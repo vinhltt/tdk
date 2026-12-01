@@ -2,7 +2,7 @@
 name: tdk-clarify
 description: "Identify underspecified areas in the current feature spec by asking up to 5 highly targeted clarification questions in one message, taking one batched reply, and encoding the answers back into the spec."
 metadata:
-  version: "14.6.1"
+  version: "14.6.3"
 ---
 
 ## ⛔ CRITICAL: Error Handling
@@ -421,6 +421,10 @@ Read the frontmatter `status:` of `spec.md` case-insensitively:
    - If any Outstanding or Deferred remain, recommend whether to proceed to `/tdk-plan` or run `/tdk-clarify` again later post-plan.
    - Suggested next command.
    - Specification Quality Gate status and iteration count.
+
+Tracker handoff (after the report above):
+- Print `Tracker: /tdk-tracker-sync {TASK_ID}` only when TRACKER_CONFIG exists with access `comment` or `write` and `tdk-tracker-sync` is in the live skill catalog. Otherwise print nothing about trackers.
+- When that line is printed and TRACKER_CONFIG.auto is true, invoke `/tdk-tracker-sync {TASK_ID}` as a separate skill only once the report above, ending with that line, has been printed in full, and never hold that report back to merge it into the sync's report; it is a handoff, not a step of this skill.
 
 Behavior rules:
 

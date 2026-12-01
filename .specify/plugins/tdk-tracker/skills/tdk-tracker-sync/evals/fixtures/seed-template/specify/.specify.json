@@ -1,0 +1,10 @@
+{
+  "name": "sample",
+  "tracker": {
+    "provider": "custom",
+    "access": "write",
+    "target": { "board": "sample-board" },
+    "recipe": ".specify/tracker/sample-print-only-recipe.md",
+    "authoring": { "seed": ".specify/tracker/templates/seed.md" }
+  }
+}

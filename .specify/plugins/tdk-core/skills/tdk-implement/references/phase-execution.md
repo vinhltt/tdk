@@ -545,7 +545,7 @@ fi
 ' -- "<agent-resolved-project-root>"
 ```
 
-Print from the JSON `recommendation`, verbatim, without re-deriving or rewording, then end the run. The printed command is the user's next choice; never execute it in this invocation:
+Print from the JSON `recommendation`, verbatim, without re-deriving or rewording, then apply the SKILL.md Step 8 tracker handoff and end the run. The printed command is the user's next choice; never execute it in this invocation. The tracker handoff is the only skill this run may invoke after its report:
 
 ```text
 Next: <recommendation.primary.command>

@@ -1,0 +1,5 @@
+{
+  "name": "tdk-tracker",
+  "description": "Opt-in issue tracker sync for TDK epics, seeds and specs: deterministic action plan, provider recipes, and a write guard against accidental writes beyond the configured access level",
+  "version": "1.0.0"
+}

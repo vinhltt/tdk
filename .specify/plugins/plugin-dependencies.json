@@ -11,6 +11,9 @@
     "tdk-inception": [
       "tdk-utils",
       "tdk-memory"
+    ],
+    "tdk-tracker": [
+      "tdk-utils"
     ]
   }
 }

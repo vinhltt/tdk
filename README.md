@@ -165,6 +165,7 @@ Full contract:
 | **tdk-test-api** | API test planning, testcase generation, Playwright TypeScript codegen |
 | **tdk-retro** | Retrospective collection, learning proposal, approved learning application |
 | **tdk-scaffold** | Sub-workspace automation recommendations, one-command sub-workspace bootstrap, skill/agent scaffolding, delegate routing, guarded golden-path recipes |
+| **tdk-tracker** | Opt-in issue tracker sync for epics, seeds and specs (`/tdk-tracker-sync`), spec start from a tracker issue (`/tdk-tracker-pull`), provider recipes (GitLab, Jira, Backlog experimental), access-level write guard; see the [setup guide](.specify/docs/en/guides/setup/setup-guide.md#issue-tracker-sync-optional) |
 
 Every install includes the coupled base `tdk-core`, `tdk-inception`, `tdk-memory`, and `tdk-utils`.
 Selection adds optional workflows to that base; there is no runtime-independent core-only install.

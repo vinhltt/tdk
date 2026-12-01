@@ -81,4 +81,11 @@ describe('tdk-task-breakdown skill contract', () => {
     expect(skill).toContain('use child `/tdk-plan`');
     expect(skill).not.toContain('child /tdk-epic-hld');
   });
+
+  it('gives each seed a canonical ref and leaves tracker sync to the opt-in plugin', () => {
+    expect(reference).toContain('Seed ref: <epic-task-id>#<slice_key>');
+    expect(reference).toContain('promoted_from: "<epic-task-id>#<slice_key>"');
+    expect(skill).toContain('`Tracker: /tdk-tracker-sync {TASK_ID}`');
+    expect(skill).toContain('opt-in sync is the `tdk-tracker` plugin');
+  });
 });

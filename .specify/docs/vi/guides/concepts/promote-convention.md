@@ -11,7 +11,9 @@ Child spec **không phải** recursion engine mới. Trong epic flow, parent lan
 
 Chỉ sau khi `tasks-breakdown/` tồn tại, một seed được chọn mới trở thành child `spec.md`
 thông qua `/tdk-specify`. Traceability của parent epic nằm trong seed file qua
-`slice_key`, PRD refs, và HLD refs. `parent_spec` là tùy chọn và chỉ áp dụng
+`slice_key`, PRD refs, và HLD refs. Child ghi lại nó đến từ seed nào bằng
+`promoted_from: "<epic-task-id>#<slice_key>"`, chép từ dòng `Seed ref:` của seed,
+và không có `parent_spec`. `parent_spec` là tùy chọn và chỉ áp dụng
 khi child được link rõ ràng tới một parent `spec.md` đã tồn tại.
 
 ---
@@ -50,11 +52,38 @@ Steps:
 2. Chọn `<child-id>` — một task id bình thường, ví dụ `feat-123`, được validate bởi normal
    task-id grammar. **Không nesting path `{epic}/{child}`** — link chỉ nằm trong
    frontmatter, không nằm trong directory path.
-3. Chạy `/tdk-specify <child-id> "<seed content from the seed file>"`.
+3. Chạy Suggested Child Spec Command của seed:
+   `/tdk-specify <child-id> "<seed content from the seed file>"`. Giữ dòng cuối
+   của nó, `Seed ref: <epic-task-id>#<slice_key>`; `/tdk-specify` chép ref đó vào
+   frontmatter của child thành `promoted_from`.
 4. Mang traceability của seed vào child spec text: source slice key, PRD refs,
    HLD refs, assumptions/risks, và clarify questions.
 5. Chạy child `/tdk-clarify`, child `/tdk-plan`, và child `/tdk-implement`.
    Child specs không chạy HLD by default.
+
+---
+
+## `promoted_from` Format Rule
+
+| Child tạo từ | Frontmatter |
+|--------------|-------------|
+| Một seed của `/tdk-task-breakdown` | `promoted_from: "<epic-task-id>#<slice_key>"`, không có `parent_spec` |
+| Một parent `spec.md` | `parent_spec: <[folder/]ticket>` và `promoted_from: "<work-item-id>"` |
+| Không có gì (root spec) | Không có field nào |
+
+- `<epic-task-id>` gồm cả category folder khi epic không nằm trong default
+  folder, giống `parent_spec`: `promoted_from: "epic-001#avatar-upload-validation"`,
+  hoặc `promoted_from: "test/epic-002#login-audit"`.
+- Dạng cũ, `promoted_from: "<work-item-id>"` mà không có `parent_spec`, vẫn được
+  TDK workflow đọc như trước. Tracker sync (opt-in) không biết child đó đến từ
+  seed nào: nó báo spec là `unlinked`, không bao giờ tạo issue cho spec đó, và
+  preview gợi ý một giá trị `<epic-task-id>#<slice_key>`. Ghi giá trị đó vào
+  `promoted_from` để link child với issue của seed. Trước khi sửa, child có giá
+  trị cũ trỏ tới epic sẽ giữ status tổng hợp của epic trên tracker ở
+  `in_progress`.
+- Khi dùng tracker sync, child promote từ seed cập nhật issue của chính seed đó.
+  Trạng thái của nó nằm trong `tracker-sync.json` của epic, ở entry
+  `seed:<slice_key>`. Sync tìm child theo `promoted_from`, kể cả trong `archive/`.
 
 ---
 
@@ -111,11 +140,11 @@ independent root spec và planning tiếp tục. Không có gì khác đổi —
 tasks, và history riêng.
 
 **Revert child spec (quay lại seed/tracker item).** Khi sub-feature không còn nên
-là spec riêng, chạy full revert checklist trong task-breakdown output contract:
-delete hoặc archive `specs/<child-id>/`, close tracker issue khi consumer
-tracker-sync tồn tại, và update `tasks-breakdown.md` nếu consumer workflow của bạn
-record child spec status ở đó. Xem task-breakdown output contract reference
-được ship cùng task-breakdown skill để biết checklist đầy đủ.
+là spec riêng, delete hoặc archive `specs/<child-id>/`, và update
+`tasks-breakdown.md` nếu workflow của bạn record child spec status ở đó. TDK không
+close issue của seed khi child bị xóa. Với child `cancelled` hoặc đã archive,
+tracker sync (opt-in) chỉ close issue khi status đó có trong `tracker.closeOn`
+(GitHub và GitLab, mức `write`); nếu không, hãy tự close issue trên tracker.
 
 ---
 
@@ -123,6 +152,7 @@ record child spec status ở đó. Xem task-breakdown output contract reference
 
 - Không có automatic promote heuristics hoặc marker engine — chỉ manual content-seed.
 - Không có path nesting `{epic}/{child}` và không có project-level epic root.
-- Không có status-rollup dashboards.
+- Không có status-rollup dashboards trong TDK. Tracker sync (opt-in) chỉ có thể
+  roll up status của epic trên board của tracker.
 - Epic PRD/HLD artifacts là parent decomposition context, không phải parent `spec.md`.
 - Child specs không chạy HLD by default; chúng chạy specify -> clarify -> plan -> implement.

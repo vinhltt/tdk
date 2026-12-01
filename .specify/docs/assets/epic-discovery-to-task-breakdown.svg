@@ -153,7 +153,7 @@
 <tspan x="82" dy="0">HANDOFF SAU TASK BREAKDOWN — ngoài phạm vi TDK core</tspan>
 </text>
 <text x="82" y="843" font-family="Noto Sans Mono" font-size="12" fill="#64748b" text-anchor="start">
-<tspan x="82" dy="0">Seed files là input cho tracker sync của consumer project; parent epic không đi thẳng tới implement như một khối lớn.</tspan>
+<tspan x="82" dy="0">Seed files là input cho /tdk-tracker-sync khi consumer bật plugin tdk-tracker; parent epic không đi thẳng tới implement như một khối lớn.</tspan>
 </text>
 <rect x="115" y="890" width="255" height="92" rx="12" ry="12" stroke="#d97706" fill="#fef3c7" stroke-width="2"/>
 <text x="242.5" y="932.5" font-family="Noto Sans Mono" font-size="14" fill="#1e40af" text-anchor="middle">
@@ -162,13 +162,13 @@
 </text>
 <rect x="485" y="890" width="260" height="92" rx="12" ry="12" stroke="#64748b" fill="#e9ecef" stroke-width="2"/>
 <text x="615.0" y="932.5" font-family="Noto Sans Mono" font-size="14" fill="#374151" text-anchor="middle">
-<tspan x="615.0" dy="0">consumer-owned</tspan>
-<tspan x="615.0" dy="17.5">tracker sync</tspan>
+<tspan x="615.0" dy="0">/tdk-tracker-sync</tspan>
+<tspan x="615.0" dy="17.5">(opt-in plugin)</tspan>
 </text>
 <rect x="865" y="890" width="260" height="92" rx="12" ry="12" stroke="#e03131" fill="#ffc9c9" stroke-width="2"/>
 <text x="995.0" y="932.5" font-family="Noto Sans Mono" font-size="14" fill="#991b1b" text-anchor="middle">
 <tspan x="995.0" dy="0">GitHub / GitLab</tspan>
-<tspan x="995.0" dy="17.5">Backlog sub-issues</tspan>
+<tspan x="995.0" dy="17.5">Jira / Backlog issues</tspan>
 </text>
 <rect x="1248" y="890" width="295" height="92" rx="12" ry="12" stroke="#2563eb" fill="#dbeafe" stroke-width="2"/>
 <text x="1395.5" y="932.5" font-family="Noto Sans Mono" font-size="14" fill="#1e40af" text-anchor="middle">
@@ -186,7 +186,7 @@
 <path d="M 1125 936 L 1245 936" fill="none" stroke="#e03131" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow_b906fbff)"/>
 <path d="M 1543 936 L 1637 936" fill="none" stroke="#2563eb" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow_dc366fd1)"/>
 <text x="655.0" y="1006" font-family="Noto Sans Mono" font-size="12" fill="#64748b" text-anchor="middle">
-<tspan x="655.0" dy="0">TDK core không tạo external issue.</tspan>
+<tspan x="655.0" dy="0">TDK core không tạo issue; plugin tdk-tracker là opt-in.</tspan>
 </text>
 <text x="1455.0" y="1006" font-family="Noto Sans Mono" font-size="12" fill="#64748b" text-anchor="middle">
 <tspan x="1455.0" dy="0">Child spec có scope riêng; parent giữ traceability + manifest.</tspan>

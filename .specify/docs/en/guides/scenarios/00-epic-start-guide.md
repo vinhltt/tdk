@@ -19,8 +19,10 @@ Type these in Claude Code chat, not in a terminal:
 /tdk-epic-hld epic-001
 /tdk-task-breakdown epic-001
 
-# Then choose one seed and implement one child:
-/tdk-specify feat-001 "Seed from tasks-breakdown/task-001-slice.md"
+# Then choose one seed and implement one child.
+# Paste the seed's suggested command; its seed ends with the Seed ref line:
+/tdk-specify feat-001 "Seed text from tasks-breakdown/task-001-slice.md
+Seed ref: epic-001#slice-key"
 /tdk-clarify feat-001
 /tdk-plan feat-001
 /tdk-implement feat-001
@@ -45,6 +47,7 @@ Do not use this workflow just to add detail to a small feature. Start at `/tdk-s
 | 2 | `/tdk-epic-prd` | `epic-prd.md` + `epic-prd/` | Blocking questions are empty and `slice-map.md` has no catch-all slice |
 | 3 | `/tdk-epic-hld` | `high-level-design.md` + `high-level-design/` | Parent design boundaries, dependencies, risks, and assumptions are recorded |
 | 4 | `/tdk-task-breakdown` | `tasks-breakdown.md` + `tasks-breakdown/` | Each seed cites a source slice and is independently specifiable |
+| 4a | `/tdk-tracker-sync` (optional) | Tracker issues + `tracker-sync.json` | Only with the `tdk-tracker` plugin and a `tracker` block; the preview matches what you expect |
 | 5 | Child `/tdk-specify` | child `spec.md` | One child scope owns concrete requirements and success criteria |
 | 6 | Child `/tdk-clarify` | updated child `spec.md` | `## 9. Unresolved Questions` is `None` |
 | 7 | Child `/tdk-plan` -> `/tdk-implement` | child `plan.md` and source changes | Plan phases match the accepted child spec |
@@ -128,6 +131,8 @@ Expected result:
 - `tasks-breakdown.md` exists.
 - `tasks-breakdown/task-NNN-*.md` seed files exist.
 - Every seed describes one independently specifiable child feature.
+- Each seed's Suggested Child Spec Command ends with
+  `Seed ref: epic-001#<slice_key>`.
 
 Continue only if:
 
@@ -137,17 +142,65 @@ If not:
 
 - Split oversized seeds or fix missing PRD/HLD traceability before child specification.
 
-## Step 5: Promote One Seed Into A Child Spec
+## Optional: Sync The Epic To Your Issue Tracker
 
-Choose one seed, then run:
+Skip this step unless the project installed the `tdk-tracker` plugin and has a
+`tracker` block; see [Issue Tracker Sync](../setup/setup-guide.md#issue-tracker-sync-optional).
+With access `comment` or `write`, `/tdk-task-breakdown` ends with:
 
 ```text
-/tdk-specify feat-001 "Seed from tasks-breakdown/task-001-slice.md"
+Tracker: /tdk-tracker-sync epic-001
+```
+
+Run:
+
+```text
+/tdk-tracker-sync epic-001 --dry-run
+/tdk-tracker-sync epic-001
+```
+
+Expected result:
+
+- The preview lists one action per unit: the epic, then each seed of
+  `tasks-breakdown.md`.
+- Each issue text in the preview has been through the bundled `redact`
+  command. `redact` replaces credentials only: private key blocks,
+  recognizable tokens (such as `ghp_…`), URLs that carry a password or a
+  signature, and secret-named assignments whose value is a single
+  credential-like token. It leaves paths, routes and hosts unchanged, so keep
+  local machine paths out of composed text yourself. It runs only on text the
+  skill composed (titles, managed blocks and comments), never on a body read
+  from the tracker.
+- With access `write`, after one confirmation, the epic issue and one child
+  issue per seed exist, and `tracker-sync.json` in the epic directory records
+  them. With access `comment`, the preview shows each unit as `unlinked` and
+  creates nothing: `comment` only comments on issues that already exist.
+- With `auto: true`, the sync runs right after `/tdk-task-breakdown` without
+  asking.
+
+Continue only if:
+
+- The preview shows the actions you expect.
+
+If not:
+
+- Fix the `tracker` block or the seeds and preview again. Child specification
+  does not depend on this step.
+
+## Step 5: Promote One Seed Into A Child Spec
+
+Choose one seed and paste its Suggested Child Spec Command. Keep the seed's last
+line, `Seed ref:`:
+
+```text
+/tdk-specify feat-001 "Seed text from tasks-breakdown/task-001-slice.md
+Seed ref: epic-001#slice-key"
 ```
 
 Expected result:
 
 - `.specify/specs/feat-001/spec.md` exists.
+- Its frontmatter has `promoted_from: "epic-001#slice-key"` and no `parent_spec`.
 - `.specify/specs/feat-001/spec.md` contains a passing or non-blocking
   `## Specification Quality Gate`.
 - The child spec owns its own `UR-*`, `FR-*`, and `SC-*` IDs.
@@ -213,7 +266,8 @@ If not:
 | Treating discovery as requirements | Treat child `spec.md` as the requirement authority. |
 | Running HLD before epic PRD is ready | Resolve PRD blocking questions and catch-all slices first. |
 | Planning the parent epic immediately after task breakdown | Create child specs from seeds, then plan each child. |
-| Expecting TDK core to create tracker issues | Task breakdown is tracker-neutral; tracker sync is consumer-owned. |
+| Expecting TDK core to create tracker issues | Task breakdown stays tracker-neutral. To create issues, install the opt-in `tdk-tracker` plugin, add a `tracker` block, and run `/tdk-tracker-sync`. |
+| Dropping the `Seed ref:` line from the child seed | Paste the whole suggested command; without the ref, the child has no `promoted_from` link to its seed. |
 | Typing `/tdk-*` in the terminal | Type workflow commands in Claude Code chat. |
 
 ## Troubleshooting

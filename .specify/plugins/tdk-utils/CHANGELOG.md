@@ -4,6 +4,12 @@ All notable changes to this plugin will be documented in this file.
 
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), Semver.
 
+## [5.0.5] - 2026-12-01
+
+### Changed
+- tdk-load-project-context: returns TRACKER_CONFIG and TRACKER_CONFIG_ERROR, and lists tdk-archive, tdk-task-breakdown, tdk-tracker-sync and tdk-tracker-pull among its callers
+- tdk-handoff: handoff-export.js bundle rebuilt with the tracker config schema
+
 ## [5.0.4] - 2026-11-28
 
 ### Changed

@@ -2,7 +2,7 @@
 name: tdk-task-breakdown
 description: "Generate parent epic child-spec-seed breakdown artifacts from epic PRD plus /tdk-epic-hld context. Use before child /tdk-specify loops."
 metadata:
-  version: "1.0.0"
+  version: "1.0.2"
 ---
 
 # tdk-task-breakdown
@@ -31,7 +31,7 @@ Trigger: `/tdk-task-breakdown <epic-id> [--force]`
 - Create implementation plans (use child `/tdk-plan`)
 - Implement code (use child `/tdk-implement`)
 - Create GitHub, GitLab, Backlog, or other tracker issues
-- Call external tracker APIs or CLIs
+- Call external tracker APIs or CLIs in its own steps (opt-in sync is the separate `tdk-tracker-sync` skill)
 - Mint `UR-*`, `FR-*`, `SC-*`, or `FS-*` identifiers
 
 Core output is tracker-neutral child spec seed Markdown. Child specs are the
@@ -121,7 +121,10 @@ Create one breakdown file for each independently specifiable slice:
 
 - Each item must cite a source slice key.
 - Each item must include source PRD/HLD references.
-- Each item must include suggested `/tdk-specify <child-id> "<seed>"` text.
+- Each item must include suggested `/tdk-specify <child-id> "<seed>"` text whose
+  seed ends with the line `Seed ref: <epic-task-id>#<slice_key>`, where
+  `<epic-task-id>` is `{TASK_ID}` (the category folder included when
+  non-default) and `<slice_key>` is the item's source slice key.
 - Each item must define boundary, dependencies, assumptions/risks, and what to
   clarify in the child spec.
 - Prefer fewer coherent child specs over fragmented one-line seeds.
@@ -153,7 +156,8 @@ stage manifest, not glob every file in `tasks-breakdown/`.
 
 Update the generated task-breakdown section in `{FEATURE_DIR}/index.md`. Link
 the `tasks-breakdown.md` stage manifest, summarize seed count and tracker
-boundary, and show the next command for child `/tdk-specify`. Preserve
+boundary (this skill's own steps never create tracker issues; opt-in sync is
+the `tdk-tracker` plugin), and show the next command for child `/tdk-specify`. Preserve
 user-owned content outside generated sections. Replace an existing generated
 task-breakdown section only after confirmation or when `--force` is supplied.
 
@@ -163,7 +167,14 @@ Report:
 - Number of child spec seed files written
 - Relative paths for `{FEATURE_DIR}/index.md`, `tasks-breakdown.md`, and each seed file
 - Reminder: child specs start with `/tdk-specify <child-id> "<seed>"`
-- Reminder: tracker issue creation is consumer-owned and out of TDK core scope
+- Reminder: this skill's own steps never create tracker issues; opt-in sync is the `tdk-tracker` plugin
+
+Tracker handoff (after the report above):
+- Print `Tracker: /tdk-tracker-sync {TASK_ID}` only when TRACKER_CONFIG exists with access `comment` or `write` and `tdk-tracker-sync` is in the live skill catalog. Otherwise print nothing about trackers.
+- When that line is printed and TRACKER_CONFIG.auto is true, invoke `/tdk-tracker-sync {TASK_ID}` as a separate skill only once the report above, ending with that line, has been printed in full, and never hold that report back to merge it into the sync's report; it is a handoff, not a step of this skill.
+
+Step 8 asks its question after this handoff, so an automatic sync of the epic
+finishes before any child `/tdk-specify` starts.
 
 ### Step 8 - Recommend Next Step
 
@@ -184,4 +195,4 @@ Use `AskUserQuestion` with header "Next Step" after reporting results:
 - [ ] Only `{FEATURE_DIR}/index.md`, `tasks-breakdown.md`, and `tasks-breakdown/task-NNN-{slice}.md` were written
 - [ ] Every seed cites a source slice key and PRD/HLD refs
 - [ ] No `UR-*`, `FR-*`, `SC-*`, or `FS-*` identifiers were minted
-- [ ] No child spec, plan, code, tracker API, or tracker CLI call was made
+- [ ] No child spec, plan, code, tracker API, or tracker CLI call was made by this skill's own steps

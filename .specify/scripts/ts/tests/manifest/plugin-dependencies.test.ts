@@ -4,7 +4,7 @@ import { resolve } from 'node:path';
 
 const SOURCE_MANIFEST_PATH = resolve(import.meta.dir, '../../../../plugins/manifest.json');
 const POLICY_PATH = resolve(import.meta.dir, '../../../../plugins/plugin-dependencies.json');
-const VALID_FIXTURE_PLUGIN_IDS = ['tdk-core', 'tdk-inception', 'tdk-memory', 'tdk-utils'];
+const VALID_FIXTURE_PLUGIN_IDS = ['tdk-core', 'tdk-inception', 'tdk-memory', 'tdk-tracker', 'tdk-utils'];
 
 type PluginDependencyPolicy = {
   version: 1;
@@ -113,6 +113,7 @@ function approvedPolicy(): PluginDependencyPolicy {
     dependencies: {
       'tdk-core': ['tdk-utils'],
       'tdk-inception': ['tdk-utils', 'tdk-memory'],
+      'tdk-tracker': ['tdk-utils'],
     },
   };
 }

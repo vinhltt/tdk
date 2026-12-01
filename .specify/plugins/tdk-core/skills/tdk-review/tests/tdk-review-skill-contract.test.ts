@@ -325,6 +325,15 @@ describe('tdk-review skill contract', () => {
       expect({ token, found: ALL.includes(token) }).toEqual({ token, found: false });
     }
   });
+
+  it('ends Step 5 with the opt-in tracker handoff, after the ladder next step and before it stops', () => {
+    const tracker = STEP5.indexOf('`Tracker: /tdk-tracker-sync {TASK_ID}`');
+    expect(tracker).toBeGreaterThan(STEP5.indexOf('Next: <recommendation.primary.command>'));
+    expect(tracker).toBeLessThan(STEP5.indexOf('Then stop.'));
+    expect(STEP5).toMatch(/only when TRACKER_CONFIG exists with access `comment` or `write` and `tdk-tracker-sync` is in the live skill catalog\. Otherwise print nothing about trackers\./);
+    // Sync is another skill that runs after this one ends, so the one-report boundary still holds.
+    expect(BOUNDARIES).toMatch(/different skill that runs after this one ends, so this skill still writes exactly one report/);
+  });
 });
 
 describe('tdk-review wiring', () => {

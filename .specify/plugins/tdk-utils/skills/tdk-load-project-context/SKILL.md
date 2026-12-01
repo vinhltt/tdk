@@ -2,15 +2,16 @@
 name: tdk-load-project-context
 description: "Load project configuration and resolve feature directory from validated TASK_ID.
   Called by: tdk-consistency-check, tdk-review, tdk-clarify,
-  tdk-implement, tdk-plan,
+  tdk-implement, tdk-plan, tdk-archive, tdk-task-breakdown,
+  tdk-tracker-sync, tdk-tracker-pull,
   tdk-specify (supports --fast mode).
   NOT user-invocable."
 user-invocable: false
 metadata:
-  version: "5.0.3"
+  version: "5.0.5"
   category: "Configuration"
   input_format: "Validated TASK_ID, require_feature_dir flag (default true), require_prefix_validation flag (default true)"
-  output_format: "PROJECT_CONTEXT object, FEATURE_DIR path"
+  output_format: "PROJECT_CONTEXT object, FEATURE_DIR path, TRACKER_CONFIG and TRACKER_CONFIG_ERROR"
 ---
 
 ## Load Project Context
@@ -70,6 +71,8 @@ Parse JSON output into `PROJECT_CONTEXT`.
 Return these values to the calling skill:
 - `PROJECT_CONTEXT` — full config object (PROJECT_NAME, METADATA, RULES_FILES, INLINE_RULES, FEATURE_ENV, TEST_CONFIG)
 - `FEATURE_DIR` — resolved absolute path to the feature directory (when `require_feature_dir` is `true`)
+- `TRACKER_CONFIG` — the parsed `tracker` block, taken from `trackerConfig` in the `detect-config` envelope; absent (`null`) when no `tracker` block is configured or the block is invalid
+- `TRACKER_CONFIG_ERROR` — taken from `trackerConfigError` in the same envelope: the reason the `tracker` block failed validation; `null` when the block is valid or not configured
 
 ### Project Context Reference
 

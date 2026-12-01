@@ -66,7 +66,7 @@ tracker_sync: "consumer-owned"
 
 ## Tracker Boundary
 
-These files are portable Markdown child spec seeds. TDK core does not create external tracker issues.
+These files are portable, tracker-neutral Markdown child spec seeds. TDK core does not create external tracker issues; a consumer that opts in syncs them with the `tdk-tracker` plugin.
 
 ## Sync Boundary
 
@@ -99,7 +99,8 @@ tracker_sync: "consumer-owned"
 ## Suggested Child Spec Command
 
 ```text
-/tdk-specify <child-id> "Seed text derived from this slice, boundary, dependencies, assumptions, and risks."
+/tdk-specify <child-id> "Seed text derived from this slice, boundary, dependencies, assumptions, and risks.
+Seed ref: {TASK_ID}#avatar-upload-validation"
 ```
 
 ## Boundary
@@ -133,6 +134,12 @@ tracker_sync: "consumer-owned"
 - `{slice}` derives from the source slice key.
 - Keep filenames stable if regenerating unless the slice meaning changes.
 
+## Seed Ref Rules
+
+- Every seed has one canonical ref, `<epic-task-id>#<slice_key>`: the seed file's `task_id` (the category folder included when non-default, as `parent_spec` does), `#`, and its `slice_key`.
+- The seed text of the Suggested Child Spec Command ends with the line `Seed ref: <epic-task-id>#<slice_key>`, alone on its line, with no trailing punctuation.
+- `/tdk-specify` copies that ref into the child spec as `promoted_from: "<epic-task-id>#<slice_key>"`. Tracker sync finds the child of a seed by that value, not by `child_spec`.
+
 ## Slice Granularity Rules
 
 - One seed should map to one independently specifiable child spec.
@@ -161,6 +168,11 @@ Task breakdown must not mint `UR-*`, `FR-*`, `SC-*`, or `FS-*`. Only child
 Generated seed files are tracker-neutral. Downstream GitHub, GitLab, Backlog,
 Jira, or other issue creation is owned by the consumer project and must not be
 performed by TDK core.
+
+`tracker_sync: "consumer-owned"` means consumer opt-in via the `tracker` config
+and the `tdk-tracker` plugin. This skill's own steps never create tracker issues;
+when the consumer opts in, sync runs as a separate skill after this one and reads
+`tasks-breakdown.md` as the manifest.
 
 ## Epic Dashboard
 

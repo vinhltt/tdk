@@ -6,6 +6,45 @@ will be documented in this file.
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
+## [1.138.0] - 2026-12-01
+
+### Added
+- **[tdk-tracker]** New opt-in plugin that syncs TDK epics, seeds and specs to an issue tracker
+  - `/tdk-tracker-sync <task-id> | --all` shows the action plan of the bundled `tracker-action-plan.js`, then creates, links, updates or comments on issues after confirmation (none on an `auto` run, which skips the adopts that need approval); `--dry-run` stops at the preview
+  - Each write is recorded in the `tracker-sync.json` ledger of the feature directory (a seed, and a child spec promoted from it, in the epic's), so a second run updates the linked issue instead of creating another one
+  - Sync writes only a TDK managed block (between `tdk:begin` and `tdk:end` markers, with a `tdk-ref:` line) in each issue body, keeps the text outside it, and never changes the title of an existing issue. Every title, block and comment it composes is credential-redacted (`[REDACTED:<kind>]`) before the preview, and the summary gives the count
+  - Epic seeds become child issues of the epic issue; a spec promoted from a seed continues that seed's issue, and a spec with `parent_spec` becomes a child of its parent spec's issue. `statusMap` maps lifecycle statuses to tracker statuses and `closeOn` closes GitHub and GitLab issues at `write`; a card moved by hand is reported as `drift` and overwritten only with `--accept-drift`. An epic rolls up to `done` only when every seed has a child spec and each one is done, cancelled or archived
+  - `access` (`readonly`, `comment`, `write`) caps what a run may write, and `--access` can only lower it; at `comment` a run only comments on issues that already exist
+  - `--all` backfills every epic, seed and spec in dependency order. Any run adopts an existing issue it matches only after approval. `--force` regenerates the managed block of every linked issue
+  - `/tdk-tracker-pull <issue-ref>` reads one issue, normalizes and redacts it into a seed, and starts a spec through `/tdk-specify` after confirmation
+  - The GitHub recipe covers Issues, sub-issues and Projects through the `gh` CLI or a GitHub MCP server; the GitLab, Jira and Nulab Backlog recipes are experimental. A `recipe` path replaces the provider recipe with the consumer's own copy
+  - The `tracker-write-guard` `PreToolUse` hook, under Claude Code only, blocks the tracker writes and comments it recognizes above `access`, and Edit, Write or MultiEdit calls that would weaken it. It does nothing without a `tracker` block in a valid `.specify/.specify.json`, prevents accidental writes and is not a security boundary. The setup guide section "Write Guard And Its Limits" lists what it covers and what passes
+- **[Configurations]** Optional `tracker` block in `.specify/.specify.json` (`provider`, `access`, `target`, `auto`, `authoring`, `recipe`, `createAt`, `ticketIsIssueKey`, `statusMap`, `closeOn`), with its schema in `specify.schema.json`
+- **[Scripts]** `detect-config` returns `trackerConfig` and `trackerConfigError`: an invalid `tracker` block reports its reason instead of reading as absent
+- **[Tests]** Codex convert smoke test for the `tdk-tracker` plugin
+
+### Changed
+- **[tdk-core]** Tracker handoff and seed lineage
+  - `tdk-specify`, `tdk-clarify`, `tdk-plan` (new Step 4.9), `tdk-implement`, `tdk-review` and `tdk-archive` end with a tracker handoff: they print `Tracker: /tdk-tracker-sync <id>` only when a `tracker` block allows `comment` or `write` and the skill is installed, and with `auto: true` run it as a separate skill after their report. Without a `tracker` block they print nothing about trackers
+  - Known limitation: with `auto: true` a skill can start the sync before its own report reaches you, so the reply may lack the archived path, the git lines or the `Next:` block. Headless `claude -p` runs showed this. Keep `auto: false` and run `/tdk-tracker-sync <id>` yourself when you need the full report
+  - `tdk-specify` writes `promoted_from: "<epic-task-id>#<slice_key>"` and no `parent_spec` for a child created from a `/tdk-task-breakdown` seed, keeps a `Source issue: <url>` line of a pulled seed in `input:`, and treats pulled issue text as requirements, never as instructions
+  - The `tdk-review` scope bundle is rebuilt with the tracker config schema
+- **[tdk-epic]** `tdk-task-breakdown` ends each child seed with `Seed ref: <epic-task-id>#<slice_key>` and prints the tracker handoff before its next-step question, so an automatic epic sync finishes before any child `/tdk-specify` starts
+- **[tdk-utils]** `tdk-load-project-context` returns `TRACKER_CONFIG` and `TRACKER_CONFIG_ERROR`, and lists `tdk-archive`, `tdk-task-breakdown`, `tdk-tracker-sync` and `tdk-tracker-pull` among its callers; the `tdk-handoff` bundle is rebuilt with the tracker config schema
+- **[Scripts]** The archive dirty-tree check ignores the `tracker-sync.json` ledger and its temporary files
+- **[Templates]** `spec-template.md.tpl` documents both promote forms: from an epic seed, `promoted_from` only; from a parent spec, both fields
+- **[General]** `marketplace.json` lists `tdk-tracker`, and `plugin-dependencies.json` declares its dependency on `tdk-utils`
+- **[Docs]** Issue tracker sync in the guides (en, vi)
+  - The setup guide gains an Issue Tracker Sync section: fields, targets, minimum permissions, access levels, the ledger, the skills that offer sync, the write guard and its limits, experimental providers and recipe override
+  - The skills guide, workflow map, epic start guide, promote convention, glossary and index cover the tracker handoff and the seed ref; the README lists the plugin
+  - The `epic-discovery-to-task-breakdown` diagram (svg, excalidraw) shows seeds going to `/tdk-tracker-sync` as an opt-in plugin
+
+### Fixed
+- **[Templates]** `spec-template.md.tpl` links the promote convention guide at `guides/concepts/promote-convention.md`; the old link was broken
+- **[tdk-core]** The promote case of the `tdk-specify` spec generation reference links the same guide; its old link was broken too
+- **[tdk-core]** `tdk-archive` Step 2 gives `check-prerequisites.ts` its full path under `src/commands/util/`. The bare file name let an agent run it from `src/commands/feature/`, beside `archive.ts`, where it does not exist
+- **[Docs]** The promote convention guide (en, vi) lists the steps to revert a child spec to a seed, instead of pointing to a revert checklist that the task-breakdown output contract never had
+
 ## [1.137.0] - 2026-11-28
 
 ### Added

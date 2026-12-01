@@ -4,6 +4,11 @@ All notable changes to this plugin will be documented in this file.
 
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), Semver.
 
+## [1.0.2] - 2026-12-01
+
+### Changed
+- tdk-task-breakdown: each child seed ends with Seed ref: <epic-task-id>#<slice_key>, and the tracker handoff runs before the next-step question so an automatic epic sync finishes before any child /tdk-specify starts
+
 ## [1.0.1] - 2026-07-20
 
 ### Changed

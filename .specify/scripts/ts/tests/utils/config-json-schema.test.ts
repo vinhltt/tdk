@@ -77,4 +77,21 @@ describe('config-json-schema.test.ts', () => {
     const exampleModule = (exampleSubWorkspace?.modules as JsonObject[] | undefined)?.[0];
     expect(exampleModule ? Object.keys(exampleModule).sort() : []).toEqual(['name', 'path']);
   });
+
+  it('describes the tracker block and accepts a valid one', () => {
+    const schema = getSpecifyConfigJsonSchema();
+    const properties = schema.properties as Record<string, JsonObject>;
+    const tracker = properties.tracker as JsonObject;
+    const trackerProperties = tracker.properties as Record<string, JsonObject>;
+    expect(Object.keys(trackerProperties).sort()).toEqual([
+      'access', 'authoring', 'auto', 'closeOn', 'createAt', 'provider', 'recipe', 'statusMap', 'target', 'ticketIsIssueKey',
+    ]);
+    expect([...(tracker.required as string[])].sort()).toEqual(['access', 'provider', 'target']);
+
+    const result = createValidator()({
+      name: 'tracker-workspace',
+      tracker: { provider: 'github', access: 'comment', target: { repo: 'sample/sample-repo' } },
+    });
+    expect(result.valid).toBe(true);
+  });
 });

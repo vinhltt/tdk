@@ -203,4 +203,62 @@ describe('detect-config.test.ts (integration)', () => {
     expect(output.featureEnv?.prefixList).toBe('feat,fix');
     expect(output.testConfig?.found).toBe(true);
   });
+
+  describe('tracker envelope keys', () => {
+    const cliPath = join(import.meta.dir, '..', '..', 'src', 'commands', 'detect-config.ts');
+
+    async function runDetect(config: unknown): Promise<Record<string, unknown>> {
+      const specDir = join(tempDir, '.specify');
+      mkdirSync(specDir);
+      writeFileSync(join(specDir, '.specify.json'), JSON.stringify(config));
+      const proc = Bun.spawn(['bun', 'run', cliPath], { cwd: tempDir, stdout: 'pipe', stderr: 'pipe' });
+      const stdout = await new Response(proc.stdout).text();
+      await proc.exited;
+      return JSON.parse(stdout) as Record<string, unknown>;
+    }
+
+    it('reports null for both keys when there is no tracker block', async () => {
+      const output = await runDetect({ version: '1.0', name: 'sample' });
+      expect(output.trackerConfig).toBeNull();
+      expect(output.trackerConfigError).toBeNull();
+    });
+
+    it('returns the parsed block with defaults when it is valid', async () => {
+      const output = await runDetect({
+        version: '1.0',
+        name: 'sample',
+        tracker: { provider: 'github', access: 'comment', target: { repo: 'sample/sample-repo' } },
+      });
+      expect(output.trackerConfigError).toBeNull();
+      expect(output.trackerConfig).toMatchObject({ provider: 'github', access: 'comment', auto: false, createAt: 'specify', closeOn: [] });
+    });
+
+    it('names the bad field when the block is invalid', async () => {
+      const output = await runDetect({
+        version: '1.0',
+        name: 'sample',
+        tracker: { provider: 'github', access: 'admin', target: { repo: 'sample/sample-repo' } },
+      });
+      expect(output.trackerConfig).toBeNull();
+      expect(output.trackerConfigError).toContain('tracker.access');
+    });
+
+    it('names a provider-specific target field when the target shape is wrong', async () => {
+      const output = await runDetect({
+        version: '1.0',
+        name: 'sample',
+        tracker: { provider: 'jira', access: 'write', target: { site: 'sample.atlassian.test' } },
+      });
+      expect(output.trackerConfigError).toContain('tracker.target.projectKey');
+    });
+
+    it('leaves the other envelope keys unchanged', async () => {
+      const output = await runDetect({ version: '1.0', name: 'sample' });
+      expect(Object.keys(output).sort()).toEqual([
+        'commands', 'configFound', 'defaultFolder', 'docsPath', 'docsSyncBackup', 'docsSyncExclude', 'featureEnv',
+        'inlineRules', 'memoryPath', 'metadata', 'rulesFiles', 'specsRoot', 'subWorkspaces', 'testConfig',
+        'trackerConfig', 'trackerConfigError', 'warnings', 'workspaceName', 'workspaceRoot',
+      ]);
+    });
+  });
 });

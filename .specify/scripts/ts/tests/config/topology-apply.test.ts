@@ -355,6 +355,39 @@ describe('config topology apply dry-run', () => {
     expect(mode).toBe(process.platform === 'win32' ? '666' : '600');
   });
 
+  it('preserves a valid tracker block through apply', async () => {
+    const tracker = {
+      provider: 'jira',
+      access: 'comment',
+      target: { projectKey: 'SAMPLE' },
+      statusMap: { done: 'Closed' },
+      closeOn: ['done'],
+    };
+    writeJson(configPath(), { name: 'demo', tracker });
+    writeJson(layoutPath(), { subWorkspaces: [{ name: 'app', path: 'apps/app' }] });
+    const dryRun = JSON.parse((await runCli(['--topology', layoutPath()])).stdout);
+
+    const { exitCode } = await runCli(['--topology', layoutPath(), '--yes', '--expect-hash', dryRun.planHash]);
+
+    expect(exitCode).toBe(0);
+    const written = JSON.parse(readFileSync(configPath(), 'utf-8'));
+    expect(written.tracker).toMatchObject(tracker);
+  });
+
+  it('keeps an invalid raw tracker block exactly as written', async () => {
+    const tracker = { provider: 'github', access: 'write' };
+    writeJson(configPath(), { name: 'demo', tracker });
+    writeJson(layoutPath(), { subWorkspaces: [{ name: 'app', path: 'apps/app' }] });
+    const dryRun = JSON.parse((await runCli(['--topology', layoutPath()])).stdout);
+
+    const { exitCode } = await runCli(['--topology', layoutPath(), '--yes', '--expect-hash', dryRun.planHash]);
+
+    expect(exitCode).toBe(0);
+    const written = JSON.parse(readFileSync(configPath(), 'utf-8'));
+    expect(written.tracker).toEqual(tracker);
+    expect(written.subWorkspaces.map((entry: { name: string }) => entry.name)).toEqual(['app']);
+  });
+
   it('reports no changes in the dry-run diff once the proposal is applied', async () => {
     writeJson(configPath(), {
       $schema: './schemas/specify.schema.json',

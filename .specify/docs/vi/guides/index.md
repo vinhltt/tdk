@@ -42,6 +42,7 @@ Khi feature `done` hoặc `cancelled`, đóng nó bằng `/tdk-archive`. Xem [Cl
 | Implement một child feature | [Child Feature Implementation](scenarios/01-child-feature-implementation.md) |
 | Làm theo recipe thực tế | [Scenario Catalog](scenarios/scenario-catalog.md) |
 | Hiểu khi nào biến child seed thành spec | [Promote Convention](concepts/promote-convention.md) |
+| Đồng bộ epic và spec với issue tracker (opt-in) | [Đồng Bộ Issue Tracker](setup/setup-guide.md#đồng-bộ-issue-tracker-tùy-chọn) |
 | Tra cứu thuật ngữ TDK | [Glossary](concepts/glossary.md) |
 | Tra cứu command, mode, và option | [Skills Guide](skills-guide.md) |
 | Xem mỗi command đọc/ghi file nào | [Workflow Map](workflow-map.md) |

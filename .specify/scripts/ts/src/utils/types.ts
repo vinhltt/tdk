@@ -35,6 +35,51 @@ export const RulesConfigSchema = z.union([
   z.array(z.unknown()).describe('Legacy inline rule definitions. Prefer rules.path for file-backed rules.'),
 ]).describe('Workspace rules configuration.');
 
+// --- Tracker sync config ---
+
+export const TRACKER_PROVIDERS = ['github', 'gitlab', 'jira', 'backlog', 'custom'] as const;
+export const TRACKER_ACCESS_LEVELS = ['readonly', 'comment', 'write'] as const;
+/** Mirrors LIFECYCLE_STATUSES in commands/util/plan-root-status.ts; a parity test keeps them equal. */
+export const TRACKER_LIFECYCLE_STATUSES = [
+  'draft', 'ready', 'planned', 'in_progress', 'blocked', 'done', 'cancelled', 'archived',
+] as const;
+
+const LifecycleStatusEnum = z.enum(TRACKER_LIFECYCLE_STATUSES);
+
+const TRACKER_TARGET_SHAPES = {
+  github: z.object({
+    repo: z.string().regex(/^[^/\s]+\/[^/\s]+$/, 'must look like owner/name'),
+    project: z.object({ owner: z.string().min(1), number: z.number().int().positive() }).optional(),
+  }),
+  gitlab: z.object({ project: z.string().min(1), host: z.string().min(1).optional() }),
+  jira: z.object({ projectKey: z.string().min(1), site: z.string().min(1).optional() }),
+  backlog: z.object({ space: z.string().min(1), projectKey: z.string().min(1) }),
+} as const;
+
+export const TrackerConfigSchema = z.object({
+  provider: z.enum(TRACKER_PROVIDERS).describe('Issue tracker provider.'),
+  access: z.enum(TRACKER_ACCESS_LEVELS).describe('Highest write level TDK may use against the tracker.'),
+  target: z.record(z.unknown()).describe('Provider-specific tracker target. github: {repo, project?}; gitlab: {project, host?}; jira: {projectKey, site?}; backlog: {space, projectKey}; custom: any object.'),
+  auto: z.boolean().default(false).describe('Run tracker sync automatically after each skill that offers it, without asking for confirmation.'),
+  authoring: z.object({
+    epic: z.string().optional(),
+    seed: z.string().optional(),
+    spec: z.string().optional(),
+  }).optional().describe('Optional template file paths, inside the workspace, for epic, seed and spec issue content.'),
+  recipe: z.string().nullable().default(null).describe('Optional recipe file path, inside the workspace, that overrides the provider recipe. Required when provider is custom.'),
+  createAt: z.enum(['specify', 'clarify']).default('specify').describe('Workflow step that creates the tracker issue.'),
+  ticketIsIssueKey: z.boolean().default(false).describe('Treat the TDK ticket id as the tracker issue key.'),
+  statusMap: z.record(LifecycleStatusEnum, z.string().min(1)).optional().describe('Maps lifecycle statuses to tracker status names.'),
+  closeOn: z.array(LifecycleStatusEnum).default([]).describe('Lifecycle statuses that close the tracker issue.'),
+}).superRefine((tracker, ctx) => {
+  if (tracker.provider === 'custom') return;
+  const result = TRACKER_TARGET_SHAPES[tracker.provider].safeParse(tracker.target);
+  if (result.success) return;
+  for (const issue of result.error.issues) {
+    ctx.addIssue({ ...issue, path: ['target', ...issue.path] });
+  }
+}).describe('Opt-in issue tracker sync settings.');
+
 // --- Main config schema ---
 // [V4-1, V4-6] Use .parse() (strict). Unknown keys stripped.
 // Plugins must define fields in this schema.
@@ -88,6 +133,7 @@ export const SpecifyConfigSchema = z.object({
     timeout: z.number().default(30).describe('Validation hook timeout in seconds.'),
     failBehavior: z.enum(['exit', 'warn']).default('exit').describe('Behavior when validation fails.'),
   }).optional().describe('Validation hook settings.'),
+  tracker: TrackerConfigSchema.optional().catch(undefined),
   // [RT3-10] test config for tdk-test-api plugin
   test: z.record(z.unknown()).optional().describe('tdk-test-api plugin settings.'),
   logLevel: z.enum([
@@ -101,3 +147,4 @@ export type SpecifyConfig = z.infer<typeof SpecifyConfigSchema>;
 export type SubWorkspace = z.infer<typeof SubWorkspaceSchema>;
 export type Module = z.infer<typeof ModuleSchema>;
 export type Architecture = z.infer<typeof ArchitectureSchema>;
+export type TrackerConfig = z.infer<typeof TrackerConfigSchema>;

@@ -1,0 +1,15 @@
+{
+  "brandColor": "#0E8A16",
+  "capabilities": [
+    "Skills",
+    "Hooks"
+  ],
+  "category": "Development",
+  "defaultPrompt": [
+    "Use tdk-tracker to sync this task to the issue tracker."
+  ],
+  "developerName": "Tihon",
+  "displayName": "TDK Tracker",
+  "longDescription": "Opt-in issue tracker sync for TDK epics, seeds and specs. A deterministic action plan decides what to create, link or update; provider recipes carry the tracker calls; a PreToolUse guard blocks tracker writes beyond the configured access level. Nothing runs without a tracker block in .specify/.specify.json.",
+  "shortDescription": "Opt-in issue tracker sync for TDK epics, seeds and specs"
+}

@@ -11,7 +11,9 @@ A child spec is **not** a new recursion engine. In the epic flow, the parent lan
 
 Only after `tasks-breakdown/` exists does a selected seed become a child `spec.md`
 through `/tdk-specify`. Parent epic traceability stays in the seed file through
-`slice_key`, PRD refs, and HLD refs. `parent_spec` is optional and only applies
+`slice_key`, PRD refs, and HLD refs. The child records which seed it came from as
+`promoted_from: "<epic-task-id>#<slice_key>"`, copied from the seed's `Seed ref:`
+line, and has no `parent_spec`. `parent_spec` is optional and only applies
 when the child is explicitly linked to an existing parent `spec.md`.
 
 ---
@@ -50,11 +52,38 @@ Steps:
 2. Choose `<child-id>` — an ordinary task id (e.g. `feat-123`), validated by the normal
    task-id grammar. **No `{epic}/{child}` path nesting** — the link lives only in
    frontmatter, never in the directory path.
-3. Run `/tdk-specify <child-id> "<seed content from the seed file>"`.
+3. Run the seed's Suggested Child Spec Command:
+   `/tdk-specify <child-id> "<seed content from the seed file>"`. Keep its last
+   line, `Seed ref: <epic-task-id>#<slice_key>`; `/tdk-specify` copies that ref
+   into the child's frontmatter as `promoted_from`.
 4. Carry the seed traceability into the child spec text: source slice key, PRD refs,
    HLD refs, assumptions/risks, and clarify questions.
 5. Run child `/tdk-clarify`, child `/tdk-plan`, and child `/tdk-implement`.
    Child specs do not run HLD by default.
+
+---
+
+## `promoted_from` Format Rule
+
+| Child created from | Frontmatter |
+|--------------------|-------------|
+| A `/tdk-task-breakdown` seed | `promoted_from: "<epic-task-id>#<slice_key>"`, no `parent_spec` |
+| A parent `spec.md` | `parent_spec: <[folder/]ticket>` and `promoted_from: "<work-item-id>"` |
+| Nothing (root spec) | Neither field |
+
+- `<epic-task-id>` includes the category folder when the epic is not in the
+  default folder, as `parent_spec` does: `promoted_from: "epic-001#avatar-upload-validation"`,
+  or `promoted_from: "test/epic-002#login-audit"`.
+- The older form, `promoted_from: "<work-item-id>"` without `parent_spec`, still
+  reads as before in the TDK workflow. The opt-in tracker sync cannot tell which
+  seed such a child came from: it reports the spec as `unlinked`, never creates an
+  issue for it, and its preview suggests a `<epic-task-id>#<slice_key>` value.
+  Write that value into `promoted_from` to link the child to its seed's issue.
+  Until then, a child whose old value names the epic keeps the epic's rolled-up
+  tracker status at `in_progress`.
+- With tracker sync, a child promoted from a seed updates the issue of that seed.
+  Its state lives in the epic's `tracker-sync.json`, under `seed:<slice_key>`.
+  Sync finds children by `promoted_from`, also under `archive/`.
 
 ---
 
@@ -111,11 +140,12 @@ normal independent root spec and planning proceeds. Nothing else changes — the
 keeps its own spec, tasks, and history.
 
 **Revert the child spec (back to a seed/tracker item).** When the sub-feature should
-no longer be its own spec, run the full revert checklist in the task-breakdown output
-contract: delete or archive `specs/<child-id>/`, close its tracker issue when consumer
-tracker-sync exists, and update `tasks-breakdown.md` if your consumer workflow
-recorded the child spec status there. See the task-breakdown output contract
-reference shipped with the task-breakdown skill for the full checklist.
+no longer be its own spec, delete or archive `specs/<child-id>/`, and update
+`tasks-breakdown.md` if your workflow records the child spec status there. TDK does
+not close the seed's issue for a deleted child. For a `cancelled` or archived child,
+the opt-in tracker sync closes the issue only when that status is listed in
+`tracker.closeOn` (GitHub and GitLab, `write` access); otherwise close it on the
+tracker by hand.
 
 ---
 
@@ -123,6 +153,7 @@ reference shipped with the task-breakdown skill for the full checklist.
 
 - No automatic promote heuristics or marker engine — manual content-seed only.
 - No `{epic}/{child}` path nesting and no project-level epic root.
-- No status-rollup dashboards.
+- No status-rollup dashboards in TDK. The opt-in tracker sync can roll an
+  epic's status up on the tracker board only.
 - Epic PRD/HLD artifacts are parent decomposition context, not parent `spec.md`.
 - Child specs do not run HLD by default; they run specify -> clarify -> plan -> implement.

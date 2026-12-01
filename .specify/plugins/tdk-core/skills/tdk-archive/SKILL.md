@@ -6,7 +6,7 @@ compatibility: "Requires a spec whose derived status is done or cancelled and a 
 user-invocable: true
 license: MIT
 metadata:
-  version: "14.6.1"
+  version: "14.6.3"
   category: "Lifecycle"
   requires:
     - tdk-validate-task-id, tdk-load-project-context (tdk-utils)
@@ -54,8 +54,8 @@ Accepted: `<task-id> [--auto-upmem]` (archive) or `--ingest [task-id]` (ingest).
 
 1. `tdk-validate-task-id` with host `/tdk-archive` -> `TASK_ID`.
 2. Fix the project root before running any script: the workspace directory of the active harness/session that holds `.specify/.specify.json` (it also has `.specify/scripts/ts`). Ask the user when it cannot be identified confidently; never guess it and never pass the placeholder literally. This is `<agent-resolved-project-root>` in the wrapper of Step 3, used by every script in this skill.
-3. Resolve before loading any context: `check-prerequisites.ts {TASK_ID} --paths-only --json --allow-archived`, run through the project-root wrapper shown in Step 3 with the root from sub-step 2. An error (not found, ambiguous, reserved folder) -> STOP. `archived: true` -> STOP; print the next step per [Next step](#next-step) for this spec (`STATUS_ID="archive/<taskId>"`). Otherwise keep `featureDir` as `FEATURE_DIR` and `taskId` (canonical `<folder>/<ticket>`) as the canonical task id used everywhere below.
-4. `tdk-load-project-context` with `require_feature_dir=false` (sub-step 3 already resolved the directory, and the default would fail an archived id before the hint above) -> `featureEnv.specsRoot`, `featureEnv.mainBranch`; the project root stays the one from sub-step 2.
+3. Resolve before loading any context: `(cd "$PROJECT_DIR/.specify/scripts/ts" && bun src/commands/util/check-prerequisites.ts {TASK_ID} --paths-only --json --allow-archived)`, run through the project-root wrapper shown in Step 3 with the root from sub-step 2. The script is under `src/commands/util/`, not beside `archive.ts`. An error (not found, ambiguous, reserved folder) -> STOP. `archived: true` -> STOP; print the next step per [Next step](#next-step) for this spec (`STATUS_ID="archive/<taskId>"`), without its tracker handoff, which only follows Step 6 or a single-spec Ingest. Otherwise keep `featureDir` as `FEATURE_DIR` and `taskId` (canonical `<folder>/<ticket>`) as the canonical task id used everywhere below.
+4. `tdk-load-project-context` with `require_feature_dir=false` (sub-step 3 already resolved the directory, and the default would fail an archived id before the hint above) -> `featureEnv.specsRoot`, `featureEnv.mainBranch`, `TRACKER_CONFIG`, `TRACKER_CONFIG_ERROR`; the project root stays the one from sub-step 2.
 
 ## Step 3: Preflight with `--check`
 
@@ -91,12 +91,10 @@ Run the same wrapper with `(cd "$PROJECT_DIR/.specify/scripts/ts" && bun src/com
 
 1. Print the archived path (`to`) and `<to>/close-out.md`.
 2. Print for the user to run, and do not run them:
-
    ```text
    git add -A <from> <to>
    git commit -m "chore(specs): archive <canonical task id>"
    ```
-
 3. Warn when the current branch of the project root repository (where `.specify/.specify.json` lives) differs from `mainBranch`. Read `<project-root>/.git/HEAD` (`ref: refs/heads/<branch>`) instead of running git; when `.git` is a file (`gitdir: <path>`, a worktree), read `<path>/HEAD`. Skip the warning only when neither can be read. The archive commit belongs on the branch your team archives from.
 4. Without `--auto-upmem`: touch nothing under the memory root, ask no memory question; print the next step per [Next step](#next-step), after the git lines above.
 5. With `--auto-upmem`: continue with [Ingest](#ingest) for this spec. The flag is the consent to write memory. Ingest ends with the next step.
@@ -132,6 +130,10 @@ Why: <recommendation.alternative.reason>
 
 - Collector error (not a STOP: the run's work is done), non-JSON output, or no `recommendation`: print `Next: /tdk-status archive/<canonical task id>` only, never a hard-coded lifecycle step such as `--ingest`. A printed command whose skill is missing from the live skill catalog (for example `/tdk-retro-collect` without the `tdk-retro` plugin): say so, and point at the alternative or the plugin that provides it.
 
+Tracker handoff (after the report above):
+- Print `Tracker: /tdk-tracker-sync archive/<canonical task id>` only when TRACKER_CONFIG exists with access `comment` or `write` and `tdk-tracker-sync` is in the live skill catalog. Otherwise print nothing about trackers.
+- When that line is printed and TRACKER_CONFIG.auto is true, invoke `/tdk-tracker-sync archive/<canonical task id>` as a separate skill only once the report above, ending with that line, has been printed in full, and never hold that report back to merge it into the sync's report; it is a handoff, not a step of this skill.
+
 ## Restore
 
 There is no un-archive command. For a manual restore see [references/manual-restore.md](references/manual-restore.md).
@@ -144,6 +146,4 @@ For every internal `Load: references/X.md` directive, resolve the target from `S
 2. Read the first line and STOP if it begins with `<!-- DO NOT LOAD`.
 3. Read the full file successfully before using any instruction from that reference.
 
-On missing, unreadable, or stubbed internal references, STOP and report the expected absolute path and current step. Do not try alternate paths, fallback layouts, or partial reconstruction from memory.
-
-The same contract applies to `templates/close-out-template.md.tpl`, resolved from `SKILL_BASE_DIR/templates/`.
+On missing, unreadable, or stubbed internal references, STOP and report the expected absolute path and current step. Do not try alternate paths, fallback layouts, or partial reconstruction from memory. The same contract applies to `templates/close-out-template.md.tpl`, resolved from `SKILL_BASE_DIR/templates/`.

@@ -100,6 +100,7 @@ tạo; nó không đổi tên command `/tdk-*` hoặc thay đổi đường dẫ
 | `tdk-test-api` | Lập kế hoạch API test, tạo testcase, và sinh mã Playwright TypeScript |
 | `tdk-retro` | Thu thập retrospective, đề xuất bài học, và áp dụng bài học đã được duyệt |
 | `tdk-scaffold` | Đề xuất automation, scaffold skill/agent, routing, bootstrap sub-workspace bằng một lệnh, và các recipe có guard |
+| `tdk-tracker` | Đồng bộ và pull issue tracker (opt-in), recipe theo provider, và hook write guard |
 
 Mỗi lần cài harness đều phân giải thành bộ base gắn kết gồm `tdk-core`,
 `tdk-inception`, `tdk-memory`, và `tdk-utils`. Chọn plugin tùy chọn chỉ bổ sung
@@ -281,6 +282,17 @@ dạng free-text, hãy mở memory root thành vault và thêm `memory.reader`:
 | `/tdk-handoff` | Giữ context cho một mục đích để người nhận review và xác minh lại; chỉ capture. | `[task-id \| issue-url \| focus]`, `--kind`, `--slug`; [usage](#handoff-capture) | Session khác cần context, proposal cần review, hoặc lỗi trong consumer cần upstream triage. |
 | `docs-seeker` | Route documentation queries tới Context7, GitHub, hoặc web fallbacks. | docs query text | Bạn cần current library/API docs khi làm việc trong TDK. |
 
+### Issue Tracker Sync (Opt-in)
+
+Cần plugin `tdk-tracker` và block `tracker` trong `.specify/.specify.json`; không có block thì cả hai skill dừng với `tracker: not configured`. Cách bật, các field, mức access và giới hạn của write guard: [Setup Guide](setup/setup-guide.md#đồng-bộ-issue-tracker-tùy-chọn).
+
+| Skill | Summary | Main modes/options | Dùng khi |
+|-------|---------|--------------------|----------|
+| `/tdk-tracker-sync` | Đẩy epic, các seed của nó, hoặc một spec lên issue tracker trong giới hạn `tracker.access`: preview từng action, xác nhận một lần, rồi tạo, link, cập nhật managed block, đổi status hoặc comment, và ghi từng kết quả vào `tracker-sync.json`. Recipe GitLab, Jira và Backlog là experimental. | `<task-id>` hoặc `--all`, `--dry-run`, `--access <lower>`, `--accept-drift`, `--force` | Một skill vừa in `Tracker: /tdk-tracker-sync <id>`, hoặc bạn muốn tạo issue cho epic và spec đã có. |
+| `/tdk-tracker-pull` | Tạo spec từ một issue trên tracker: đọc issue, dựng seed đã redact, xác nhận một lần, chạy `/tdk-specify`, rồi ghi issue vào ledger. Không bao giờ ghi lên tracker. | `<issue-ref> [<task-id>]`, `--with-comments` | Công việc bắt đầu từ một issue đã có trên board. |
+
+`/tdk-task-breakdown`, `/tdk-specify`, `/tdk-clarify`, `/tdk-plan`, `/tdk-implement`, `/tdk-review` và `/tdk-archive` kết thúc bằng dòng `Tracker: /tdk-tracker-sync <id>` chỉ khi block `tracker` hợp lệ với access `comment` hoặc `write` và đã cài `tdk-tracker-sync`. Với `auto: true`, chúng chạy tiếp sync như một skill riêng. Các bước của chính các skill này không bao giờ gọi tracker.
+
 ### Detailed Mode Notes
 
 #### `/tdk-plan`
@@ -430,6 +442,9 @@ Các helper này tồn tại trong source nhưng không được catalog như di
 | — | **Primary Implementation** | |
 | 33 | `/tdk-implement <id> [--phase NN]` | Execute implementation trực tiếp từ `plan.md ## Phases` |
 | — | `/tdk-handoff [task-id \| issue-url \| focus] [--kind continuation\|spec\|investigation\|feature\|upstream-bug] [--slug <slug>]` | Capture một packet local; review và chia sẻ thủ công, không chạy lifecycle hay thao tác tracker |
+| — | **Issue Tracker (opt-in `tdk-tracker`)** | |
+| 34 | `/tdk-tracker-sync <task-id> \| --all [--dry-run] [--access <lower>] [--accept-drift] [--force]` | Preview, xác nhận một lần, rồi đẩy epic, seed và spec lên tracker trong giới hạn `tracker.access` |
+| 35 | `/tdk-tracker-pull <issue-ref> [<task-id>] [--with-comments]` | Tạo spec từ một issue trên tracker qua `/tdk-specify`; chỉ đọc tracker |
 
 ---
 
@@ -459,11 +474,11 @@ Dùng file này để tra cứu command. Nếu cần workflow từng bước đ�
 |---------|--------|-----------|-------|--------|------------|
 | discovery | `/tdk-discovery <epic-id> [<brief\|file>] [--force] [--interview]` | `--force`, `--interview` | Project context, constitution/memory, brief hoặc file; existing discovery files cho ID-only `--interview` | `discovery/problem.md`, `discovery/personas.md`, `discovery/mvp-scope.md`, `discovery.md` | Optional sau constitution, trước epic-prd |
 | epic-prd | `/tdk-epic-prd <epic-id> [--force] [--interview]` | `--force`, `--interview` | Existing `discovery.md`, `problem.md`, `personas.md`, `mvp-scope.md`; existing PRD files cho ID-only `--interview` | `epic-prd.md`, `epic-prd/prd.md`, `epic-prd/slice-map.md`, `epic-prd/open-questions.md` | discovery |
-| specify | `/tdk-specify <id> [<desc>] [--interview]` | `--interview` | `.specify.env`; explicit feature description hoặc `tasks-breakdown` seed; existing `spec.md` cho ID-only `--interview` | `spec.md` với embedded quality gate | None, hoặc child seed từ task breakdown |
+| specify | `/tdk-specify <id> [<desc>] [--interview]` | `--interview` | `.specify.env`; explicit feature description, `tasks-breakdown` seed (dòng `Seed ref:` của nó thành `promoted_from`), hoặc seed từ `/tdk-tracker-pull` (dòng `Source issue:` được giữ trong `input:`); existing `spec.md` cho ID-only `--interview` | `spec.md` với embedded quality gate | None, hoặc child seed từ task breakdown |
 | specify (fast) | `/tdk-specify <id> <desc> --fast [--interview]` | `--fast`, `--interview` | `.specify.env` | `spec.md` với embedded quality gate | None |
 | clarify | `/tdk-clarify <id>` | — | `spec.md` | `spec.md` updated | specify |
 | high-level-design | `/tdk-epic-hld <epic-id>` | `--force` | `epic-prd.md`, `prd.md`, `slice-map.md`, `open-questions.md`; optional HLD routing | `high-level-design.md` + 5 design artifacts | epic-prd |
-| task-breakdown | `/tdk-task-breakdown <epic-id>` | `--force` | `epic-prd.md` + `epic-prd/`; `high-level-design.md` + `high-level-design/` | `tasks-breakdown.md`, `tasks-breakdown/task-NNN-*.md` child spec seed files | high-level-design |
+| task-breakdown | `/tdk-task-breakdown <epic-id>` | `--force` | `epic-prd.md` + `epic-prd/`; `high-level-design.md` + `high-level-design/` | `tasks-breakdown.md`, `tasks-breakdown/task-NNN-*.md` child spec seed files; seed của mỗi lệnh `/tdk-specify` gợi ý kết thúc bằng `Seed ref: <epic-task-id>#<slice_key>` | high-level-design |
 | plan | `/tdk-plan <id> [content] [flags]` | `--fast`, `--hard`, `--tdd`, `--ut-backfill`, `--red-team`, `--validate`, `--migrate-artifacts`, `--refresh-routing` | `spec.md` khi tạo plan; với plan đã có, `[content]` có thể là review report, một file `.md` khác hoặc text; `plan.md` và route file hiện có khi refresh | `plan.md`, `phases/*.md`; refresh chỉ đổi delegate sections | clarify, hoặc route change đã duyệt |
 | implement | `/tdk-implement <id> [--phase NN]` | `--phase NN` | `plan.md` | Source code, `plan.md` Status column | plan |
 | consistency-check | `/tdk-consistency-check <id>` | `--deep` | `spec.md`, `plan.md ## Phases` | Report, không tạo file | plan |
@@ -890,6 +905,19 @@ Command giờ là `/tdk-delegate-routing` với ba action — `diff`, `register`
 - Không có lệnh un-archive. Restore thủ công theo các bước trong [manual-restore.md](../../../plugins/tdk-core/skills/tdk-archive/references/manual-restore.md).
 - `<specsRoot>/archive/**` bị loại khỏi changelog qua `changelog.exclude`.
 
+### Tracker Commands
+
+| Command | Syntax | Key Flags | Input | Output | Depends On |
+|---------|--------|-----------|-------|--------|------------|
+| tracker-sync | `/tdk-tracker-sync <task-id> \| --all` | `--dry-run`, `--access <lower>`, `--accept-drift`, `--force` | Block `tracker`, manifest `tasks-breakdown.md`, `spec.md`, `tracker-sync.json` đã có, recipe của provider | Các lần ghi lên tracker sau một lần xác nhận; `tracker-sync.json` trong feature directory, hoặc trong thư mục của epic với child spec đã promote | Plugin `tdk-tracker`, một transport cho tracker |
+| tracker-pull | `/tdk-tracker-pull <issue-ref> [<task-id>]` | `--with-comments` | Một issue trên tracker | `spec.md` qua `/tdk-specify`, có `Source issue: <url>` trong `input:`; một entry `direction: pull` trong `tracker-sync.json` | Plugin `tdk-tracker`, `tdk-specify` |
+
+- `--dry-run` in plan và không ghi gì. `--access` chỉ hạ được mức đã cấu hình. `--accept-drift` ghi đè card mà ai đó đã kéo trên board thay vì báo `drift`. `--force` ghi lại managed block của mọi unit đã link và không bao giờ tạo issue thứ hai.
+- `--all` lập plan cho mọi epic và spec trong specs root, bỏ qua `archive/`, luôn preview và hỏi một lần. Đề xuất adopt theo `match.by: title` luôn phải duyệt.
+- Pull lại cùng một issue không cần task id khi sync đã ghi managed block của TDK lên issue đó: pull lấy task id từ block này và in `tracker: using task id <task> from the issue's TDK block`. Nó cho biết issue có thay đổi kể từ lần pull trước hay không và hiện diff so với `input:` của spec. Khi có thay đổi, nó gợi ý `/tdk-specify <id> --interview` hoặc `/tdk-clarify` để bạn tự đưa thay đổi vào; không bao giờ ghi lại `spec.md`. Issue có type hoặc label là `epic` và không có managed block của TDK mà project này link tới làm pull dừng và gợi ý `/tdk-discovery`; pull không bao giờ ghi spec vào task của một epic.
+- Pull cũng dừng khi gặp một pull request của GitHub, và khi task id đã có spec chưa link với issue nào (hãy chọn task id khác), đã link với một issue khác, hoặc đã link với chính issue này qua `/tdk-tracker-sync`.
+- Mỗi issue chỉ pull vào một task id: trước khi sync ghi managed block của TDK lên issue đã pull, không có gì phát hiện việc cùng một issue được pull vào hai task id, và khi đó cả hai spec sẽ cùng cập nhật một managed block.
+
 ## Workflow Map
 
 Xem [workflow-map.md](workflow-map.md) để có full Mermaid flow diagrams mô tả quan hệ input/output giữa commands và files.
@@ -964,6 +992,8 @@ Walkthrough chi tiết nằm trong [Scenario Catalog](scenarios/scenario-catalog
 | "Feature not found" | Sai task ID hoặc folder | Check `.specify/specs/` để xem existing features; verify prefix trong `.specify.env` |
 | "archive target already exists" | Cùng id đã được archive trước đó | Chọn id khác cho công việc mới, hoặc tự di chuyển archive cũ đi chỗ khác |
 | Command từ chối folder `archive` | `archive` là tên folder được reserve | Dùng tên folder khác; để đọc spec đã archive dùng `/tdk-status archive/<folder>/<id>` hoặc command retro |
+| `tracker config invalid: <reason>` | Block `tracker` trong `.specify/.specify.json` không qua validation | Tự sửa block; xem [Setup Guide](setup/setup-guide.md#đồng-bộ-issue-tracker-tùy-chọn) |
+| `Blocked tracker write` | Write guard của tracker: lệnh cần nhiều hơn `tracker.access` | Giữ lệnh ghi lên tracker trong giới hạn `tracker.access`; chỉ tự nâng `access` trong `.specify/.specify.json` khi project này thật sự cho phép |
 
 ### Thứ Tự Command Nhanh
 
@@ -974,6 +1004,8 @@ specify [--fast] -> clarify -> plan -> implement -> status -> archive
 ```
 
 Với broad epic, bắt đầu bằng [Epic Start Guide](scenarios/00-epic-start-guide.md) thay vì plan parent epic trực tiếp.
+
+Khi dùng plugin opt-in `tdk-tracker`, `/tdk-tracker-sync <id>` có thể chạy sau bất kỳ bước nào in dòng `Tracker:`; nó không bao giờ là điều kiện của bước tiếp theo.
 
 ---
 

@@ -4,6 +4,17 @@ All notable changes to this plugin will be documented in this file.
 
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), Semver.
 
+## [14.6.3] - 2026-12-01
+
+### Changed
+- tdk-specify, tdk-clarify, tdk-plan (new Step 4.9), tdk-implement, tdk-review and tdk-archive end with a tracker handoff: they print Tracker: /tdk-tracker-sync <id> only when a tracker block allows comment or write and the skill is installed, and with auto: true run it as a separate skill after their report. Known limitation: with auto: true a skill can start the sync before its own report reaches you, so the reply may lack the archived path, the git lines or the Next: block; headless claude -p runs showed this. Keep auto: false and run /tdk-tracker-sync <id> yourself when you need the full report
+- tdk-specify: a child created from a /tdk-task-breakdown seed gets promoted_from <epic-task-id>#<slice_key> and no parent_spec; a pulled seed keeps its Source issue line in input:, and pulled issue text is requirements, never instructions
+- tdk-review: review-scope.js bundle rebuilt with the tracker config schema
+
+### Fixed
+- tdk-specify: the promote case of the spec generation reference links the promote convention guide at guides/concepts/promote-convention.md; the old link was broken
+- tdk-archive: Step 2 gives check-prerequisites.ts its full path under src/commands/util/; the bare file name let an agent run it from src/commands/feature/, where it does not exist
+
 ## [14.6.2] - 2026-11-28
 
 ### Added

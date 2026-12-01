@@ -14,7 +14,8 @@ import {
   detectConfig,
   type SpecifyConfig,
 } from '../../src/utils/index';
-import { SpecifyConfigSchema } from '../../src/utils/types';
+import { SpecifyConfigSchema, TRACKER_LIFECYCLE_STATUSES, TrackerConfigSchema } from '../../src/utils/types';
+import { LIFECYCLE_STATUSES } from '../../src/commands/util/plan-root-status';
 
 const TDK_CONFIG_PATH = resolve(import.meta.dir, '../../../../.specify.json');
 
@@ -444,5 +445,45 @@ describe('config.test.ts', () => {
     expect(() => {
       validatePathContainment(tempDir, safePath);
     }).not.toThrow();
+  });
+});
+
+describe('tracker config schema', () => {
+  const base = { provider: 'github', access: 'write', target: { repo: 'sample/sample-repo' } };
+
+  it('keeps the lifecycle literal list equal to LIFECYCLE_STATUSES', () => {
+    expect([...TRACKER_LIFECYCLE_STATUSES]).toEqual([...LIFECYCLE_STATUSES]);
+  });
+
+  it('applies defaults to a minimal block', () => {
+    const parsed = TrackerConfigSchema.parse(base);
+    expect(parsed).toMatchObject({ auto: false, recipe: null, createAt: 'specify', ticketIsIssueKey: false, closeOn: [] });
+  });
+
+  it('validates the target shape per provider', () => {
+    const ok = (provider: string, target: unknown) => TrackerConfigSchema.safeParse({ ...base, provider, target }).success;
+    expect(ok('github', { repo: 'sample/sample-repo', project: { owner: 'sample', number: 3 } })).toBe(true);
+    expect(ok('github', { repo: 'not-a-repo' })).toBe(false);
+    expect(ok('github', { repo: 'sample/sample-repo', project: { owner: 'sample', number: 0 } })).toBe(false);
+    expect(ok('gitlab', { project: 'sample/group', host: 'gitlab.sample.test' })).toBe(true);
+    expect(ok('gitlab', {})).toBe(false);
+    expect(ok('jira', { projectKey: 'SAMPLE', site: 'sample.atlassian.test' })).toBe(true);
+    expect(ok('jira', { site: 'x' })).toBe(false);
+    expect(ok('backlog', { space: 'sample', projectKey: 'SAMPLE' })).toBe(true);
+    expect(ok('backlog', { space: 'sample' })).toBe(false);
+    expect(ok('custom', { anything: 1 })).toBe(true);
+  });
+
+  it('rejects unknown statusMap keys and empty values', () => {
+    expect(TrackerConfigSchema.safeParse({ ...base, statusMap: { done: 'Closed' }, closeOn: ['done'] }).success).toBe(true);
+    expect(TrackerConfigSchema.safeParse({ ...base, statusMap: { bogus: 'Closed' } }).success).toBe(false);
+    expect(TrackerConfigSchema.safeParse({ ...base, statusMap: { done: '' } }).success).toBe(false);
+    expect(TrackerConfigSchema.safeParse({ ...base, closeOn: ['bogus'] }).success).toBe(false);
+  });
+
+  it('parses an invalid tracker block as absent without failing the whole config', () => {
+    const parsed = SpecifyConfigSchema.parse({ name: 'sample', tracker: { provider: 'github' } });
+    expect(parsed.tracker).toBeUndefined();
+    expect(SpecifyConfigSchema.parse({ name: 'sample', tracker: base }).tracker?.provider).toBe('github');
   });
 });

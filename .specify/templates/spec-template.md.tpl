@@ -25,7 +25,10 @@ memory_context_loaded: [true/false]
 memory_validation: [enabled/disabled]
 schema_version: 1
 # Optional promote-link fields — omit entirely for a root spec. Set only when this
-# spec was promoted from a parent work-item (see .specify/docs/en/promote-convention.md):
+# spec was promoted (see .specify/docs/en/guides/concepts/promote-convention.md):
+#   From a /tdk-task-breakdown epic seed: promoted_from only, never parent_spec.
+#   promoted_from: "<epic-task-id>#<slice_key>"  # copied from the seed's `Seed ref:` line
+#   From a parent spec: both fields.
 #   parent_spec: <[folder/]ticket>   # canonical link to the parent spec; include the category folder when non-default (e.g. test/aa-100)
 #   promoted_from: "<work-item-id>"  # the parent work-item id this child was promoted from
 ---

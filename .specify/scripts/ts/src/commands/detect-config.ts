@@ -6,12 +6,29 @@ import {
   detectConfig,
   findConfigFile,
   parseConfig,
+  parseConfigRaw,
   loadFeatureEnv,
   readTestApiConfig,
   formatAgentJson,
   writeAgentJson,
   getRepoRoot,
 } from '../utils/index';
+import { TrackerConfigSchema, type TrackerConfig } from '../utils/types';
+
+/**
+ * Tracker block as the raw file states it. The main schema parses an invalid block as absent, so
+ * the reason has to come from the raw value or a broken block would look the same as no block.
+ */
+function readTrackerEnvelope(configFile: string | null): { trackerConfig: TrackerConfig | null; trackerConfigError: string | null } {
+  const raw = configFile ? parseConfigRaw(configFile).raw : null;
+  if (!raw || typeof raw !== 'object' || !('tracker' in raw)) return { trackerConfig: null, trackerConfigError: null };
+  const parsed = TrackerConfigSchema.safeParse(raw.tracker);
+  if (parsed.success) return { trackerConfig: parsed.data, trackerConfigError: null };
+  const reason = parsed.error.issues
+    .map((issue) => `${['tracker', ...issue.path].join('.')}: ${issue.message}`)
+    .join('; ');
+  return { trackerConfig: null, trackerConfigError: reason };
+}
 
 /** Create detect-config command for CLI registration */
 export function createDetectConfigCommand(): Command {
@@ -36,6 +53,7 @@ export function createDetectConfigCommand(): Command {
         ...result,
         featureEnv: loadFeatureEnv(configFile ?? undefined),
         testConfig: readTestApiConfig(config ?? undefined),
+        ...readTrackerEnvelope(configFile),
       };
       if (result.error) {
         process.stdout.write(formatAgentJson(output));

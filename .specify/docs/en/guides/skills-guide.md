@@ -99,6 +99,7 @@ rename `/tdk-*` commands or change their artifact paths.
 | `tdk-test-api` | API test planning, testcase generation, and Playwright TypeScript generation |
 | `tdk-retro` | Retrospective collection, learning proposals, and approved learning application |
 | `tdk-scaffold` | Automation recommendations, skill/agent scaffolding, routing, one-command sub-workspace bootstrap, and guarded recipes |
+| `tdk-tracker` | Opt-in issue tracker sync and pull, provider recipes, and the write guard hook |
 
 Every harness install resolves the coupled base `tdk-core`, `tdk-inception`,
 `tdk-memory`, and `tdk-utils`. Optional plugin selection adds workflows to that
@@ -287,6 +288,17 @@ for free-text questions, open the memory root as a vault and add `memory.reader`
 | `/tdk-handoff` | Preserve one purpose for a recipient to review and reverify; capture only. | `[task-id \| issue-url \| focus]`, `--kind`, `--slug`; [usage](#handoff-capture) | Another session needs context, a proposal needs review, or a consumer defect needs upstream triage. |
 | `docs-seeker` | Route documentation queries to Context7, GitHub, or web fallbacks. | docs query text | You need current library/API docs while working inside TDK. |
 
+### Issue Tracker Sync (Opt-in)
+
+Requires the `tdk-tracker` plugin and a `tracker` block in `.specify/.specify.json`; without the block both skills stop with `tracker: not configured`. Setup, fields, access levels and the write guard's limits: [Setup Guide](setup/setup-guide.md#issue-tracker-sync-optional).
+
+| Skill | Summary | Main modes/options | Use when |
+|-------|---------|--------------------|----------|
+| `/tdk-tracker-sync` | Push an epic, its seeds, or a spec to the issue tracker within `tracker.access`: preview every action, confirm once, then create, link, update the managed block, set status or comment, and record each result in `tracker-sync.json`. GitLab, Jira and Backlog recipes are experimental. | `<task-id>` or `--all`, `--dry-run`, `--access <lower>`, `--accept-drift`, `--force` | A skill printed `Tracker: /tdk-tracker-sync <id>`, or you want issues for existing epics and specs. |
+| `/tdk-tracker-pull` | Start a spec from one tracker issue: read it, build a redacted seed, confirm once, run `/tdk-specify`, and record the issue in the ledger. Never writes to the tracker. | `<issue-ref> [<task-id>]`, `--with-comments` | Work starts from an issue already on the board. |
+
+`/tdk-task-breakdown`, `/tdk-specify`, `/tdk-clarify`, `/tdk-plan`, `/tdk-implement`, `/tdk-review` and `/tdk-archive` end with `Tracker: /tdk-tracker-sync <id>` only when the `tracker` block is valid with access `comment` or `write` and `tdk-tracker-sync` is installed. With `auto: true` they then run the sync as a separate skill. Their own steps never call a tracker.
+
 ### Detailed Mode Notes
 
 #### `/tdk-plan`
@@ -436,6 +448,9 @@ These exist in source but are not cataloged as direct user commands: `_shared`, 
 | — | **Primary Implementation** | |
 | 33 | `/tdk-implement <id> [--phase NN]` | Execute implementation directly from plan.md ## Phases (recommended) |
 | — | `/tdk-handoff [task-id \| issue-url \| focus] [--kind continuation\|spec\|investigation\|feature\|upstream-bug] [--slug <slug>]` | Capture one local packet; review and share manually, without lifecycle or tracker actions |
+| — | **Issue Tracker (opt-in `tdk-tracker`)** | |
+| 34 | `/tdk-tracker-sync <task-id> \| --all [--dry-run] [--access <lower>] [--accept-drift] [--force]` | Preview, confirm once, then push epics, seeds and specs to the tracker within `tracker.access` |
+| 35 | `/tdk-tracker-pull <issue-ref> [<task-id>] [--with-comments]` | Start a spec from one tracker issue through `/tdk-specify`; read-only on the tracker |
 
 ---
 
@@ -465,11 +480,11 @@ For the full scenario list, use the [Scenario Catalog](scenarios/scenario-catalo
 |---------|--------|-----------|-------|--------|------------|
 | discovery | `/tdk-discovery <epic-id> [<brief\|file>] [--force] [--interview]` | `--force`, `--interview` | Project context, constitution/memory, brief or file; existing discovery files for ID-only `--interview` | `discovery/problem.md`, `discovery/personas.md`, `discovery/mvp-scope.md`, `discovery.md` | Optional after constitution, before epic-prd |
 | epic-prd | `/tdk-epic-prd <epic-id> [--force] [--interview]` | `--force`, `--interview` | Existing `discovery.md`, `problem.md`, `personas.md`, `mvp-scope.md`; existing PRD files for ID-only `--interview` | `epic-prd.md`, `epic-prd/prd.md`, `epic-prd/slice-map.md`, `epic-prd/open-questions.md` | discovery |
-| specify | `/tdk-specify <id> [<desc>] [--interview]` | `--interview` | `.specify.env`; explicit feature description or `tasks-breakdown` seed; existing `spec.md` for ID-only `--interview` | `spec.md` with embedded quality gate | None, or child seed from task breakdown |
+| specify | `/tdk-specify <id> [<desc>] [--interview]` | `--interview` | `.specify.env`; explicit feature description, `tasks-breakdown` seed (its `Seed ref:` line becomes `promoted_from`), or a seed from `/tdk-tracker-pull` (its `Source issue:` line stays in `input:`); existing `spec.md` for ID-only `--interview` | `spec.md` with embedded quality gate | None, or child seed from task breakdown |
 | specify (fast) | `/tdk-specify <id> <desc> --fast [--interview]` | `--fast`, `--interview` | `.specify.env` | `spec.md` with embedded quality gate | None |
 | clarify | `/tdk-clarify <id>` | — | `spec.md` | `spec.md` (updated) | specify |
 | high-level-design | `/tdk-epic-hld <epic-id>` | `--force` | `epic-prd.md`, `prd.md`, `slice-map.md`, `open-questions.md`; optional HLD routing | `high-level-design.md` + 5 design artifacts | epic-prd |
-| task-breakdown | `/tdk-task-breakdown <epic-id>` | `--force` | `epic-prd.md` + `epic-prd/`; `high-level-design.md` + `high-level-design/` | `tasks-breakdown.md`, `tasks-breakdown/task-NNN-*.md` child spec seed files | high-level-design |
+| task-breakdown | `/tdk-task-breakdown <epic-id>` | `--force` | `epic-prd.md` + `epic-prd/`; `high-level-design.md` + `high-level-design/` | `tasks-breakdown.md`, `tasks-breakdown/task-NNN-*.md` child spec seed files; each suggested `/tdk-specify` seed ends with `Seed ref: <epic-task-id>#<slice_key>` | high-level-design |
 | plan | `/tdk-plan <id> [content] [flags]` | `--fast`, `--hard`, `--tdd`, `--ut-backfill`, `--red-team`, `--validate`, `--migrate-artifacts`, `--refresh-routing` | `spec.md` for generation; on an existing plan, `[content]` may be a review report, another `.md` file, or text; existing `plan.md` and route file for refresh | `plan.md`, `phases/*.md`; refresh changes delegate sections only | clarify, or approved route change |
 | implement | `/tdk-implement <id> [--phase NN]` | `--phase NN` | `plan.md` | Source code, `plan.md` Status column | plan |
 | consistency-check | `/tdk-consistency-check <id>` | `--deep` | `spec.md`, `plan.md ## Phases` | Report (no file created) | plan |
@@ -950,6 +965,19 @@ actions were removed.
 - There is no un-archive command. Restore by hand with the steps in [manual-restore.md](../../../plugins/tdk-core/skills/tdk-archive/references/manual-restore.md).
 - `<specsRoot>/archive/**` is excluded from changelog generation through `changelog.exclude`.
 
+### Tracker Commands
+
+| Command | Syntax | Key Flags | Input | Output | Depends On |
+|---------|--------|-----------|-------|--------|------------|
+| tracker-sync | `/tdk-tracker-sync <task-id> \| --all` | `--dry-run`, `--access <lower>`, `--accept-drift`, `--force` | `tracker` block, `tasks-breakdown.md` manifest, `spec.md`, existing `tracker-sync.json`, provider recipe | Tracker writes after one confirmation; `tracker-sync.json` in the feature directory, or in the epic's directory for a promoted child spec | `tdk-tracker` plugin, a tracker transport |
+| tracker-pull | `/tdk-tracker-pull <issue-ref> [<task-id>]` | `--with-comments` | One tracker issue | `spec.md` through `/tdk-specify`, with `Source issue: <url>` in `input:`; a `direction: pull` entry in `tracker-sync.json` | `tdk-tracker` plugin, `tdk-specify` |
+
+- `--dry-run` prints the plan and writes nothing. `--access` can only lower the configured level. `--accept-drift` overwrites a card someone moved on the board instead of reporting `drift`. `--force` rewrites the managed block of every linked unit and never creates a second issue.
+- `--all` plans every epic and spec under the specs root, skips `archive/`, and always previews and asks once. `match.by: title` adopt proposals always need approval.
+- A re-pull of the same issue needs no task id once sync has written its TDK block to the issue: the pull takes the task id from that block and prints `tracker: using task id <task> from the issue's TDK block`. It says whether the issue changed since the last pull and shows a diff against the spec's `input:`. When it changed, it suggests `/tdk-specify <id> --interview` or `/tdk-clarify` to fold the change in by hand; it never rewrites `spec.md`. An issue whose type or label is `epic` and that holds no TDK block this project links stops the pull and points to `/tdk-discovery`; a pull never writes a spec into an epic's task.
+- Pull also stops on a GitHub pull request, and when the task id already has a spec not linked to any issue (pick another task id), is linked to a different issue, or is already linked to this issue by `/tdk-tracker-sync`.
+- Pull an issue into one task id only: before sync writes its TDK block to a pulled issue, nothing detects the same issue pulled into two task ids, and both specs would then update the same managed block.
+
 ## Workflow Map
 
 See [workflow-map.md](workflow-map.md) for full Mermaid flow diagrams showing input/output relationships between commands and files.
@@ -1023,6 +1051,8 @@ Detailed walkthroughs live in [Scenario Catalog](scenarios/scenario-catalog.md).
 | "Feature not found" | Wrong task ID or folder | Check `.specify/specs/` for existing features; verify prefix in `.specify.env` |
 | "archive target already exists" | The same id was archived before | Pick a different id for the new work, or move the earlier archive out of the way by hand |
 | Command refuses folder `archive` | `archive` is a reserved folder name | Use another folder name; to read an archived spec use `/tdk-status archive/<folder>/<id>` or a retro command |
+| `tracker config invalid: <reason>` | The `tracker` block in `.specify/.specify.json` fails validation | Fix the block by hand; see [Setup Guide](setup/setup-guide.md#issue-tracker-sync-optional) |
+| `Blocked tracker write` | The tracker write guard: the call needs more than `tracker.access` | Keep tracker writes within `tracker.access`; raise `access` in `.specify/.specify.json` by hand only if this project should allow them |
 
 ### Command Order Quick Reference
 
@@ -1033,6 +1063,8 @@ specify [--fast] -> clarify -> plan -> implement -> status -> archive
 ```
 
 For broad epics, start with [Epic Start Guide](scenarios/00-epic-start-guide.md) instead of planning the parent epic directly.
+
+With the opt-in `tdk-tracker` plugin, `/tdk-tracker-sync <id>` can follow any step that prints a `Tracker:` line; it is never a prerequisite of the next step.
 
 ---
 

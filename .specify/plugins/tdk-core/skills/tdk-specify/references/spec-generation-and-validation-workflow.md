@@ -122,10 +122,12 @@ Replay (`SPEC_REPLAY_INTERVIEW=true`) writes no frontmatter and therefore never 
 
 Promote case:
 
-- If description was seeded from a parent work-item, emit `parent_spec: <[folder/]ticket>` and `promoted_from: "<work-item-id>"`.
+- Epic seed: if the description ends with the line `Seed ref: <epic-task-id>#<slice_key>` (a `/tdk-task-breakdown` seed), emit `promoted_from: "<epic-task-id>#<slice_key>"`, copied exactly from that line, and no `parent_spec`. An epic is not a parent `spec.md`.
+- Parent spec: if the description was seeded from a parent spec rather than an epic seed, emit `parent_spec: <[folder/]ticket>` and `promoted_from: "<work-item-id>"`.
 - Include category folder when parent is non-default, e.g. `test/aa-100`.
 - Confirm parent spec directory exists before writing child; advisory only because `/tdk-plan` enforces hard STOP.
-- Omit both fields for a root spec. See `.specify/docs/en/guides/promote-convention.md`.
+- Omit both fields for a root spec. See `.specify/docs/en/guides/concepts/promote-convention.md`.
+- Pulled seed: a description whose last line is `Source issue: <url>` came from a tracker issue. Keep that line verbatim, on its own line, in `input:`; tracker sync reads it there to link the spec to that issue instead of creating one. It adds no lineage field, and this skill never writes to a tracker.
 
 ## Step 2.5: Optional Interview Alignment Gate
 

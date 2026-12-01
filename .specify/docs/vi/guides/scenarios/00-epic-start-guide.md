@@ -18,8 +18,10 @@ Gõ các command này trong Claude Code chat, không phải terminal:
 /tdk-epic-hld epic-001
 /tdk-task-breakdown epic-001
 
-# Sau đó chọn một seed và implement một child:
-/tdk-specify feat-001 "Seed from tasks-breakdown/task-001-slice.md"
+# Sau đó chọn một seed và implement một child.
+# Dán lệnh gợi ý của seed; seed kết thúc bằng dòng Seed ref:
+/tdk-specify feat-001 "Seed text from tasks-breakdown/task-001-slice.md
+Seed ref: epic-001#slice-key"
 /tdk-clarify feat-001
 /tdk-plan feat-001
 /tdk-implement feat-001
@@ -44,6 +46,7 @@ Nếu công việc đã là một feature nhỏ và rõ, dùng [Child Feature Im
 | 2 | `/tdk-epic-prd` | `epic-prd.md` + `epic-prd/` | Blocking questions trống và `slice-map.md` không có catch-all slice |
 | 3 | `/tdk-epic-hld` | `high-level-design.md` + `high-level-design/` | Parent design boundaries, dependencies, risks, và assumptions đã được ghi lại |
 | 4 | `/tdk-task-breakdown` | `tasks-breakdown.md` + `tasks-breakdown/` | Mỗi seed cite source slice và có thể spec độc lập |
+| 4a | `/tdk-tracker-sync` (tùy chọn) | Tracker issues + `tracker-sync.json` | Chỉ khi có plugin `tdk-tracker` và block `tracker`; preview đúng như bạn mong đợi |
 | 5 | Child `/tdk-specify` | child `spec.md` | Một child scope sở hữu concrete requirements và success criteria |
 | 6 | Child `/tdk-clarify` | updated child `spec.md` | `## 9. Unresolved Questions` là `None` |
 | 7 | Child `/tdk-plan` -> `/tdk-implement` | child `plan.md` và source changes | Plan phases khớp accepted child spec |
@@ -127,6 +130,8 @@ Kết quả mong đợi:
 - `tasks-breakdown.md` tồn tại.
 - Seed files `tasks-breakdown/task-NNN-*.md` tồn tại.
 - Mỗi seed mô tả một child feature có thể spec độc lập.
+- Suggested Child Spec Command của mỗi seed kết thúc bằng
+  `Seed ref: epic-001#<slice_key>`.
 
 Chỉ tiếp tục nếu:
 
@@ -136,17 +141,63 @@ Nếu chưa:
 
 - Split seed quá lớn hoặc fix missing PRD/HLD traceability trước child specification.
 
-## Step 5: Promote One Seed Into A Child Spec
+## Tùy Chọn: Sync Epic Lên Issue Tracker
 
-Chọn một seed, rồi run:
+Bỏ qua bước này nếu project chưa cài plugin `tdk-tracker` hoặc chưa có block
+`tracker`; xem [Đồng Bộ Issue Tracker](../setup/setup-guide.md#đồng-bộ-issue-tracker-tùy-chọn).
+Với access `comment` hoặc `write`, `/tdk-task-breakdown` kết thúc bằng:
 
 ```text
-/tdk-specify feat-001 "Seed from tasks-breakdown/task-001-slice.md"
+Tracker: /tdk-tracker-sync epic-001
+```
+
+Run:
+
+```text
+/tdk-tracker-sync epic-001 --dry-run
+/tdk-tracker-sync epic-001
+```
+
+Kết quả mong đợi:
+
+- Preview liệt kê một action cho mỗi unit: epic, rồi từng seed trong
+  `tasks-breakdown.md`.
+- Nội dung từng issue trong preview đã qua lệnh `redact` đi kèm. `redact` chỉ
+  thay credential: block private key, token có dạng nhận ra được (như
+  `ghp_…`), URL có mật khẩu hoặc chữ ký, và assignment có tên giống secret mà
+  value là một token liền trông như credential. Lệnh không đổi path, route
+  hay host, nên bạn tự giữ path trên máy mình ngoài text được soạn. Lệnh chỉ
+  chạy trên text do skill soạn (title, managed block, comment), không bao giờ
+  chạy trên body đọc từ tracker.
+- Với access `write`, sau một lần xác nhận, issue của epic và một child issue
+  cho mỗi seed đã có, và `tracker-sync.json` trong thư mục epic ghi lại chúng.
+  Với access `comment`, preview hiện mỗi unit là `unlinked` và không tạo gì:
+  `comment` chỉ comment lên issue đã có.
+- Với `auto: true`, sync tự chạy ngay sau `/tdk-task-breakdown` mà không hỏi.
+
+Chỉ tiếp tục nếu:
+
+- Preview hiện đúng các action bạn mong đợi.
+
+Nếu chưa:
+
+- Sửa block `tracker` hoặc các seed rồi preview lại. Child specification không
+  phụ thuộc vào bước này.
+
+## Step 5: Promote One Seed Into A Child Spec
+
+Chọn một seed và dán Suggested Child Spec Command của nó. Giữ dòng cuối của seed,
+`Seed ref:`:
+
+```text
+/tdk-specify feat-001 "Seed text from tasks-breakdown/task-001-slice.md
+Seed ref: epic-001#slice-key"
 ```
 
 Kết quả mong đợi:
 
 - `.specify/specs/feat-001/spec.md` tồn tại.
+- Frontmatter có `promoted_from: "epic-001#slice-key"` và không có `parent_spec`.
 - `.specify/specs/feat-001/spec.md` chứa `## Specification Quality Gate` ở
   trạng thái pass hoặc warn không có blocker.
 - Child spec sở hữu `UR-*`, `FR-*`, và `SC-*` IDs riêng.
@@ -212,7 +263,8 @@ Nếu chưa:
 | Xem discovery như requirements | Xem child `spec.md` là requirement authority. |
 | Chạy HLD trước khi epic PRD ready | Resolve PRD blocking questions và catch-all slices trước. |
 | Plan parent epic ngay sau task breakdown | Tạo child specs từ seeds, rồi plan từng child. |
-| Kỳ vọng TDK core tạo tracker issues | Task breakdown tracker-neutral; tracker sync thuộc consumer. |
+| Kỳ vọng TDK core tạo tracker issues | Task breakdown vẫn tracker-neutral. Muốn tạo issue, cài plugin opt-in `tdk-tracker`, thêm block `tracker`, rồi chạy `/tdk-tracker-sync`. |
+| Bỏ mất dòng `Seed ref:` khỏi child seed | Dán nguyên lệnh gợi ý; thiếu ref thì child không có link `promoted_from` tới seed của nó. |
 | Gõ `/tdk-*` trong terminal | Gõ workflow commands trong Claude Code chat. |
 
 ## Khắc Phục Sự Cố

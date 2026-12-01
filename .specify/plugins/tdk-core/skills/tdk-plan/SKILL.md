@@ -2,7 +2,7 @@
 name: tdk-plan
 description: "Execute the implementation planning workflow using the plan template to generate design artifacts."
 metadata:
-  version: "14.6.1"
+  version: "14.6.3"
 ---
 
 ## ⛔ CRITICAL: Error Handling
@@ -85,6 +85,7 @@ flowchart TD
     I --> J[Step 4 Report Results]
     J --> RT2[Step 4.5 Red Team Review]
     RT2 --> V[Step 4.7 Validation Interview]
+    V --> TH[Step 4.9 Tracker Handoff]
 ```
 
 **This diagram is the authoritative workflow.** Prose sections below provide detail per node.
@@ -121,7 +122,7 @@ Replace `<agent-resolved-project-root>` with the actual absolute project root; d
 
 ### Step 0.1 — Load Project Context
 **Inline.** <!-- script invocation -->
-Invoke `tdk-load-project-context` with the validated `TASK_ID`. Store: `PROJECT_CONTEXT`, `FEATURE_DIR`.
+Invoke `tdk-load-project-context` with the validated `TASK_ID`. Store: `PROJECT_CONTEXT`, `FEATURE_DIR`, `TRACKER_CONFIG` (read by Step 4.9 only).
 
 ### Step 0.migrate — Opt-in Legacy Artifact Migration
 
@@ -466,6 +467,14 @@ Skip if `MODE in {default, fast}` AND `--red-team` not set. Otherwise spawn the 
 ### Step 4.7 — Validation Interview
 Load: `references/validate-workflow.md`
 Skip if `MODE == "fast"`. Otherwise ask `Run validation interview? [y/N]` first (`N` ends the step; the `--validate` action never asks it, see Step 1.7). Then check for a legacy `(in-progress)` session from an older TDK version and offer Discard or Cancel in chat. Generate questions via the template framework, biasing toward `USER_CONTENT` as validation focus when non-empty. Consult `tdk-counsel` once for recommended answers, ask every question in one chat message, and read one reply (at most one repair prompt). Then write `## Validation Log` and phase markers once. Bumps `validation_session: N` only when it writes.
+
+### Step 4.9 — Tracker Handoff
+**Inline.** <!-- terminal output -->
+Runs last, after the Step 4 report and after Step 4.5 and Step 4.7 have finished or been skipped. A STOP earlier in the run skips it, and so do `--migrate-artifacts` and `--refresh-routing`, which end the command before this step.
+
+Tracker handoff (after the report above):
+- Print `Tracker: /tdk-tracker-sync {TASK_ID}` only when TRACKER_CONFIG exists with access `comment` or `write` and `tdk-tracker-sync` is in the live skill catalog. Otherwise print nothing about trackers.
+- When that line is printed and TRACKER_CONFIG.auto is true, invoke `/tdk-tracker-sync {TASK_ID}` as a separate skill only once the report above, ending with that line, has been printed in full, and never hold that report back to merge it into the sync's report; it is a handoff, not a step of this skill.
 
 ## Required Reference Load Contract
 

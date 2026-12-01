@@ -82,8 +82,9 @@ type DirtyCheck =
 
 // `sessions.jsonl` is appended by the session hook as soon as a prompt mentions the ticket, so it is
 // dirty by the time the archive runs. It moves byte-unchanged with the dir; `close-out.md` is the
-// skill's own output.
-const IGNORED_DIRTY_PATHSPECS = [':(exclude)close-out.md', ':(exclude)sessions.jsonl'];
+// skill's own output. `tracker-sync.json` is the tracker sync ledger, rewritten by the sync script and
+// moved with the dir; `tracker-sync.json.tmp-*` is its temporary file, left behind by a writer that died mid-write.
+const IGNORED_DIRTY_PATHSPECS = [':(exclude)close-out.md', ':(exclude)sessions.jsonl', ':(exclude)tracker-sync.json', ':(exclude)tracker-sync.json.tmp-*'];
 
 /**
  * Dirty paths under the feature dir. Only "not a git repository" counts as no-repo; any other git

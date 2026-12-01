@@ -2,7 +2,7 @@
 name: tdk-implement
 description: "Execute phases from plan.md ## Phases without asking about scope: all remaining phases in row order by default, stopping at an unfinished blocker, or exactly one with --phase NN. Use only when the user explicitly asks to implement a task or phase (for example 'implement sample-001' or 'implement phase 2 of sample-001'), and pass a phase the user names as --phase NN. Do not use when the user only asks what a phase contains or changes, its status, or its dependencies; read the files and answer instead."
 metadata:
-  version: "14.6.1"
+  version: "14.6.3"
 ---
 
 ## ⛔ CRITICAL: Error Handling
@@ -186,7 +186,7 @@ create branches for a task that then executes nothing.
 
 ### Step 6.1: Branch by Execution Mode
 
-When `PARALLEL_MODE` is true, load and execute `references/parallel-phase-orchestration.md`, then STOP;
+When `PARALLEL_MODE` is true, load and execute `references/parallel-phase-orchestration.md`, then apply the Step 8 tracker handoff and STOP;
 do not enter the serial Step 7 loop. When Step 6A was skipped, the message that makes that reference's first tool call starts with the Step 6 preview line. Otherwise continue with existing default/selected serial execution.
 
 ### Step 7: Execute Phases — Row Order
@@ -218,7 +218,13 @@ until approval or a replan updates the graph.
 
 ### Step 8: Completion Summary
 
-After all phases, report executed/skipped counts, then print the next step per `references/phase-execution.md` Completion Summary: run the `src/commands/feature/status.ts` collector last and print its `recommendation.primary` (and `recommendation.alternative`) verbatim, falling back to `/tdk-status {task_id}` only. Never suggest a lifecycle step of your own. Print it and end the run; never execute the printed command in this invocation.
+After all phases, report executed/skipped counts, then print the next step per `references/phase-execution.md` Completion Summary: run the `src/commands/feature/status.ts` collector last and print its `recommendation.primary` (and `recommendation.alternative`) verbatim, falling back to `/tdk-status {task_id}` only. Never suggest a lifecycle step of your own. Print it, apply the tracker handoff below, then end the run; never execute the printed command in this invocation. The tracker handoff is the only skill this run may invoke after its report.
+
+Tracker handoff (after the report above):
+- Print `Tracker: /tdk-tracker-sync {TASK_ID}` only when TRACKER_CONFIG exists with access `comment` or `write` and `tdk-tracker-sync` is in the live skill catalog. Otherwise print nothing about trackers.
+- When that line is printed and TRACKER_CONFIG.auto is true, invoke `/tdk-tracker-sync {TASK_ID}` as a separate skill only once the report above, ending with that line, has been printed in full, and never hold that report back to merge it into the sync's report; it is a handoff, not a step of this skill.
+
+This handoff closes serial and parallel runs alike, after their next-step line.
 
 ## Required Reference Load Contract
 
