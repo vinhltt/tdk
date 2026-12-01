@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # .specify/setup.sh — TDK thin bootstrap
-# Installs prerequisites (git, bun) then delegates to setup.ts.
+# Installs prerequisites (git, bun), offers the optional Python, then delegates to setup.ts.
 set -euo pipefail
 
 for arg in "$@"; do
@@ -31,6 +31,16 @@ if [[ -f "$TS_DIR/package.json" ]]; then
   (cd "$TS_DIR" && bun install --frozen-lockfile 2>&1) || (cd "$TS_DIR" && bun install --no-save 2>&1) || {
     echo -e "${RED}✗ bun install failed${NC}"; exit 1;
   }
+fi
+
+# Python is optional: a missing or broken helper never stops setup.
+PY_HELPER="$SCRIPT_DIR/scripts/bash/resolve-or-install-optional-python.sh"
+if [[ -r "$PY_HELPER" ]]; then
+  if source "$PY_HELPER"; then
+    tdk_ensure_optional_python || echo "warn: optional Python check skipped" >&2
+  else
+    echo "warn: optional Python check skipped" >&2
+  fi
 fi
 
 exec bun "$SCRIPT_DIR/scripts/ts/src/commands/setup/setup.ts" "$@"

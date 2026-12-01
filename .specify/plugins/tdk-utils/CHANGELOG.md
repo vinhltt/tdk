@@ -4,6 +4,11 @@ All notable changes to this plugin will be documented in this file.
 
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), Semver.
 
+## [5.0.6] - 2026-12-01
+
+### Changed
+- tdk-setup-guide: report Python as optional; probe `python`, `python3` and (on Windows shells) `py -3` with automatic install disabled, report a missing Python or bare `python` as WARN, and treat a missing venv or failed import as WARN instead of FAIL
+
 ## [5.0.5] - 2026-12-01
 
 ### Changed

@@ -23,7 +23,7 @@ CONSUMER_ROOT=/path/to/consumer-project
 bash distribute.sh "$CONSUMER_ROOT" --dry-run
 bash distribute.sh "$CONSUMER_ROOT" --yes
 
-# 2. Bootstrap: prerequisites, TypeScript deps, plugin metadata registration
+# 2. Bootstrap: prerequisites (optional Python, asks before installing), TypeScript deps, plugin metadata registration
 (cd "$CONSUMER_ROOT" && bash .specify/setup.sh)
 
 # 3. Install the Claude Code harness

@@ -29,6 +29,7 @@ export function stepHeader(label: string): string {
 export function statusIcon(status: StepStatus): string {
   switch (status) {
     case 'pass': return `${GREEN}✓ PASS${NC}`;
+    case 'warn': return `${YELLOW}! WARN${NC}`;
     case 'fail': return `${RED}✗ FAIL${NC}`;
     case 'skipped': return `${YELLOW}⟳ SKIP${NC}`;
   }
@@ -36,6 +37,10 @@ export function statusIcon(status: StepStatus): string {
 
 export function successMsg(msg: string): string {
   return `  ${GREEN}✓ ${msg}${NC}`;
+}
+
+export function warnMsg(msg: string): string {
+  return `  ${YELLOW}! ${msg}${NC}`;
 }
 
 export function failMsg(msg: string): string {
@@ -63,7 +68,48 @@ export function summaryTable(steps: StepEntry[]): string {
   return lines.join('\n');
 }
 
-export function manualSteps(claudeFound: boolean, repomixFound: boolean): string {
+/** Skills that run the bare `python` command. */
+export const PYTHON_SKILLS = ['brainstorming', 'shard-doc', 'context-engineering', 'tdk-test-api-plan'];
+
+export interface PythonAvailability {
+  /** Any Python 3.8+ was found; undefined when neither the helper nor the venv step could tell. */
+  anyFound: boolean | undefined;
+  /** The bare `python` command runs and is 3.8+. */
+  bareOk: boolean;
+  /** That `python` can import PyYAML. */
+  yamlOk: boolean;
+}
+
+function pythonManualSteps(python: PythonAvailability, nextStep: () => number): string[] {
+  const lines: string[] = [];
+  const skills = PYTHON_SKILLS.join(', ');
+  const noPython = python.anyFound === false || (python.anyFound === undefined && !python.bareOk);
+  if (noPython) {
+    lines.push(`${BOLD}${nextStep()}. Install Python 3.8+ (optional)${NC}`);
+    lines.push(`   Needed by these skills: ${skills}`);
+    lines.push(`   Re-run ${WHITE}bash .specify/setup.sh${NC} in an interactive terminal to be offered an install,`);
+    lines.push('   or install it from https://www.python.org/downloads/ and open a new terminal.');
+    lines.push('   Guide: .specify/docs/en/guides/setup/setup-guide.md');
+    lines.push('');
+  } else if (!python.bareOk) {
+    lines.push(`${BOLD}${nextStep()}. Make the \`python\` command available${NC}`);
+    lines.push(`   These skills call \`python\`: ${skills}`);
+    lines.push(`   Debian/Ubuntu: ${WHITE}sudo apt install python-is-python3${NC}`);
+    lines.push(`   Fedora: ${WHITE}sudo dnf install python-unversioned-command${NC}`);
+    lines.push('   macOS (Homebrew): add "$(brew --prefix python)/libexec/bin" to PATH');
+    lines.push('   Windows: re-run the Python installer, enable "Add python.exe to PATH", then open a new terminal');
+    lines.push('   Guide: .specify/docs/en/guides/setup/setup-guide.md');
+    lines.push('');
+  }
+  if (python.bareOk && !python.yamlOk) {
+    lines.push(`${BOLD}${nextStep()}. Install PyYAML for \`python\` (needed by tdk-test-api-plan)${NC}`);
+    lines.push(`   ${WHITE}python -m pip install --user pyyaml${NC}   (Debian/Ubuntu: sudo apt install python3-yaml)`);
+    lines.push('');
+  }
+  return lines;
+}
+
+export function manualSteps(claudeFound: boolean, repomixFound: boolean, python: PythonAvailability): string {
   const lines = [
     `${BOLD}${CYAN}━━━ Manual Setup Steps ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━${NC}`,
     '',
@@ -90,6 +136,8 @@ export function manualSteps(claudeFound: boolean, repomixFound: boolean): string
     lines.push('   Guide: .specify/docs/en/guides/setup/setup-guide.md');
     lines.push('');
   }
+
+  lines.push(...pythonManualSteps(python, nextStep));
 
   lines.push(`${BOLD}${nextStep()}. Enable Context7 MCP Plugin in settings${NC}`);
   lines.push('   Add to .claude/settings.json → enabledPlugins:');
@@ -119,9 +167,15 @@ export function manualSteps(claudeFound: boolean, repomixFound: boolean): string
   return lines.join('\n');
 }
 
-export function finalMessage(hasFails: boolean): string {
+export function finalMessage(hasFails: boolean, hasWarnings = false): string {
   if (hasFails) {
     return `${RED}Some steps failed. Fix issues above and re-run: bash .specify/setup.sh${NC}`;
+  }
+  if (hasWarnings) {
+    return [
+      `${YELLOW}Automated setup complete with warnings — see WARN steps and Manual Setup Steps above.${NC}`,
+      `${WHITE}Run '/tdk-' commands in Claude Code to verify TDK is ready.${NC}`,
+    ].join('\n');
   }
   return [
     `${GREEN}Automated setup complete! Follow manual steps above to finish.${NC}`,

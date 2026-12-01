@@ -106,4 +106,31 @@ describe('setup step orchestration', () => {
     const hasFail = results.some(r => r.result.status === 'fail');
     expect(hasFail).toBe(true);
   });
+
+  it('a venv warning does not fail the run and skips the imports step', async () => {
+    const runner = mockRunner({
+      'setup-python-venv.sh': { stdout: '', exitCode: 3 },
+      'detect-config.ts': { stdout: JSON.stringify({ configFound: true, workspaceName: 'test' }), exitCode: 0 },
+    });
+    const results = await runSetupSteps(
+      { skipVenv: false, skipConfig: false, skipPlugins: true, force: false },
+      { projectRoot: '/fake', os: 'linux', arch: 'amd64', venvPath: '/fake/.venv' },
+      runner,
+      {
+        venvPythonExists: false,
+        setupScriptExists: true,
+        nodeModulesExists: true,
+        packageJsonExists: true,
+        yamlExists: false,
+        jsonExists: true,
+        detectScriptExists: true,
+        claudeAvailable: false,
+      },
+    );
+
+    expect(results[0]!.result.status).toBe('warn');
+    expect(results[0]!.result.pythonFound).toBe(false);
+    expect(results[4]!.result.status).toBe('skipped');
+    expect(results.some(r => r.result.status === 'fail')).toBe(false);
+  });
 });

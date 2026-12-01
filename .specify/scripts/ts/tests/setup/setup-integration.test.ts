@@ -92,4 +92,26 @@ describe('setup integration — flag combinations', () => {
     const opts = parseSetupArgs(['--help']);
     expect(opts.skipVenv).toBe(false);
   });
+
+  it('broken venv build → venv warn, imports skipped, no failure', async () => {
+    const opts = parseSetupArgs(['--skip-config', '--skip-plugins']);
+    const runner = mockRunner({
+      'setup-python-venv.sh': { stdout: '', exitCode: 4 },
+    });
+    const results = await runSetupSteps(opts, baseCtx, runner, {
+      venvPythonExists: false,
+      setupScriptExists: true,
+      nodeModulesExists: true,
+      packageJsonExists: true,
+      yamlExists: false,
+      jsonExists: true,
+      detectScriptExists: true,
+      claudeAvailable: false,
+    });
+
+    expect(results[0]!.result.status).toBe('warn');
+    expect(results[0]!.result.message).toContain('exit 4');
+    expect(results[4]!.result.status).toBe('skipped');
+    expect(results.some(r => r.result.status === 'fail')).toBe(false);
+  });
 });

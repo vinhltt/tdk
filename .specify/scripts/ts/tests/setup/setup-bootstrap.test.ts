@@ -45,6 +45,16 @@ describe('setup.sh thin bootstrap validation', () => {
     expect(content).toContain('auto_install_bun');
   });
 
+  it('sources the optional Python helper behind guards and never lets it stop setup', () => {
+    // Runtime proof (helper missing, unsourceable, failing) lives in
+    // optional-python-prerequisite.test.ts, which runs setup.sh in an isolated sandbox.
+    expect(content).toContain('scripts/bash/resolve-or-install-optional-python.sh');
+    expect(content).toMatch(/if \[\[ -r "\$PY_HELPER" \]\]; then/);
+    expect(content).toMatch(/if source "\$PY_HELPER"; then/);
+    expect(content).toMatch(/tdk_ensure_optional_python \|\| echo/);
+    expect(content.indexOf('tdk_ensure_optional_python')).toBeLessThan(content.indexOf('exec bun'));
+  });
+
   it('handles --help before prereq installs (pre-bun safety)', () => {
     const result = Bun.spawnSync(['bash', SETUP_SH, '--help']);
     expect(result.exitCode).toBe(0);

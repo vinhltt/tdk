@@ -27,6 +27,45 @@ truyền `--skip-plugins`. Các lệnh `claude plugin install` tương ứng và
 trong `.claude/settings.json` được in ra ở phần manual step cuối lần chạy — xem
 mục Sau Khi Setup bên dưới.
 
+### Python 3.8+ (tuỳ chọn)
+
+Python là tuỳ chọn. Các skill sau cần Python và gọi thẳng lệnh `python`:
+`brainstorming`, `shard-doc`, `context-engineering` và `tdk-test-api-plan`
+(skill này cần thêm PyYAML).
+
+Khi không tìm thấy Python 3.8+ dùng được:
+
+- Trong terminal tương tác, setup in đúng lệnh cài sẽ chạy, rồi hỏi
+  `Run the install above? [y/N]`. Không có gì được cài nếu bạn không trả lời `y`.
+- Khi input hoặc output không phải terminal (CI, input qua pipe, output chuyển
+  vào file hoặc `tee`), setup không hỏi và không cài. Setup cảnh báo và liệt kê
+  phần còn thiếu trong manual step.
+- Trong cả hai trường hợp, setup vẫn chạy tiếp. Lỗi Python chỉ là cảnh báo, nên
+  setup chỉ exit 1 khi một step khác fail.
+- `--skip-venv` chỉ bỏ qua venv, không bỏ qua bước kiểm Python này.
+
+Khi trả lời `y`, setup chạy:
+
+| OS | Cách cài |
+|---|---|
+| Windows (Git Bash) | `winget install --id Python.Python.3.14 --scope user` (im lặng). Không có winget thì dùng bộ cài python.org đã pin, chỉ chạy sau khi SHA-256 khớp. Cả hai cách đều cài cho user hiện tại, thêm Python vào PATH của user và không cài launcher `py`. Nếu winget cài lỗi, setup không thử bộ cài còn lại mà in hướng dẫn để bạn tự cài Python. |
+| macOS | `brew install python`. Không có Homebrew thì setup in link python.org. |
+| Debian/Ubuntu | `sudo apt-get update`, rồi `sudo apt-get install python3 python3-venv python3-pip`, thêm `python-is-python3` nếu có package này. `python-is-python3` đổi lệnh `python` cho mọi user trên máy. |
+| Fedora/RHEL | `sudo dnf install python3 python3-pip` |
+| Linux khác | Setup in ra những gì cần cài. |
+
+Trên Windows, mở terminal mới sau khi cài để các phiên khác thấy PATH mới. Chính
+lần chạy setup vừa cài Python thì đã dùng được Python ngay.
+
+Gỡ những gì setup đã cài:
+
+| Đã cài | Cách gỡ |
+|---|---|
+| Windows: Python per-user và entry PATH của user | Gỡ trong "Apps & features", hoặc chạy `winget uninstall Python.Python.3.14`. Bộ gỡ cài đặt cũng xoá entry PATH đã thêm. |
+| Package trên Debian/Ubuntu | `sudo apt-get remove python-is-python3 python3-venv python3-pip`. Giữ `python3`, vì hệ thống có thể cần nó. |
+| Package trên Fedora/RHEL | `sudo dnf remove python3-pip`. Giữ `python3` vì cùng lý do. |
+| macOS | `brew uninstall python` |
+
 ## Fast Path
 
 Chạy từ consumer project root:
@@ -35,7 +74,7 @@ Chạy từ consumer project root:
 bash .specify/setup.sh
 ```
 
-Script sẽ kiểm tra prerequisite, cài Bun nếu thiếu, cài dependency TypeScript setup, tạo hoặc verify Python venv, kiểm tra config detection, và đăng ký command metadata có sẵn.
+Script sẽ kiểm tra prerequisite, cài Bun nếu thiếu, cài dependency TypeScript setup, đề nghị cài Python (tuỳ chọn) nếu thiếu, tạo hoặc verify Python venv khi có Python, kiểm tra config detection, và đăng ký command metadata có sẵn. Lỗi venv được báo là cảnh báo kèm lý do, không làm setup fail.
 
 ## Options
 
@@ -494,7 +533,11 @@ tới.
 | Vấn đề | Cách xử lý |
 |---|---|
 | Cài Bun fail | Chạy lại `bash .specify/setup.sh`; nếu vẫn fail, cài Bun thủ công từ `https://bun.sh`. |
-| Python venv fail | Chạy lại không dùng `--skip-venv`; đảm bảo có Python 3.8+. |
+| Không tìm thấy Python | Chạy lại `bash .specify/setup.sh` trong terminal tương tác để được đề nghị cài, hoặc tự cài Python 3.8+ rồi mở terminal mới. |
+| Có Python nhưng thiếu venv/ensurepip | Cài `python3-venv` (Debian/Ubuntu) hoặc gói tương ứng trên nền tảng của bạn, rồi chạy lại setup. |
+| venv setup failed (exit N) | Lý do được in phía trên danh sách kết quả các step, và có thể xen với output của step khác. Venv cũ, nếu có, vẫn được giữ, kể cả khi lần chạy bị ngắt: venv cũ được khôi phục, hoặc nằm lại ở `.venv.tdk-bak` khi có file bị khoá, và lần chạy sau sẽ khôi phục. Sửa lỗi (thường là không truy cập được PyPI) rồi chạy lại setup. |
+| Không có lệnh `python` nhưng `python3` hoặc `py` chạy được | Các skill gọi `python`. Debian/Ubuntu: `sudo apt install python-is-python3`. Fedora: `sudo dnf install python-unversioned-command`. macOS: thêm `$(brew --prefix python)/libexec/bin` vào PATH. Windows: chạy lại bộ cài, bật "Add python.exe to PATH", rồi mở terminal mới. |
+| `python` thiếu PyYAML | Chạy `python -m pip install --user pyyaml`, hoặc `sudo apt install python3-yaml`. `tdk-test-api-plan` cần package này. |
 | Command registration fail | Cài Claude Code, rồi chạy lại setup. |
 | Command `/tdk-` không hiển thị | Restart Claude Code từ project root sau khi setup xong. |
 | `tracker: not configured` | Thêm block `tracker` vào `.specify/.specify.json`; xem [Đồng Bộ Issue Tracker](#đồng-bộ-issue-tracker-tùy-chọn). |

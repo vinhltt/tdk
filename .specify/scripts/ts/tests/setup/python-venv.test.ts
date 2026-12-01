@@ -1,4 +1,7 @@
 import { describe, it, expect } from 'bun:test';
+import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { runPythonVenv } from '../../src/commands/setup/steps/python-venv';
 import type { CommandRunner, SetupOptions, SetupContext } from '../../src/commands/setup/types';
 
@@ -83,7 +86,7 @@ describe('python-venv step', () => {
     expect(result.status).toBe('fail');
   });
 
-  it('setup script fails → fail', async () => {
+  it('setup script fails → warn with the exit code, previous venv kept', async () => {
     const runner = mockRunner({
       'setup-python-venv.sh': { stdout: '', exitCode: 1 },
     });
@@ -91,6 +94,77 @@ describe('python-venv step', () => {
       venvPythonExists: false,
       setupScriptExists: true,
     });
-    expect(result.status).toBe('fail');
+    expect(result.status).toBe('warn');
+    expect(result.message).toContain('exit 1');
+    expect(result.message).toContain('previous .venv was kept');
+    expect(result.pythonFound).toBe(true);
+  });
+
+  it('script exit 3 → warn: Python not found, pythonFound false', async () => {
+    const runner = mockRunner({ 'setup-python-venv.sh': { stdout: '', exitCode: 3 } });
+    const result = await runPythonVenv(makeOpts(), makeCtx(), runner, {
+      venvPythonExists: false,
+      setupScriptExists: true,
+    });
+    expect(result.status).toBe('warn');
+    expect(result.message).toContain('not found');
+    expect(result.pythonFound).toBe(false);
+  });
+
+  it('script exit 5 → warn: venv/ensurepip missing, pythonFound true', async () => {
+    const runner = mockRunner({ 'setup-python-venv.sh': { stdout: '', exitCode: 5 } });
+    const result = await runPythonVenv(makeOpts(), makeCtx(), runner, {
+      venvPythonExists: false,
+      setupScriptExists: true,
+    });
+    expect(result.status).toBe('warn');
+    expect(result.message).toContain('venv/ensurepip missing');
+    expect(result.pythonFound).toBe(true);
+  });
+
+  it('script success → pass with pythonFound true', async () => {
+    const runner = mockRunner({ 'setup-python-venv.sh': { stdout: '', exitCode: 0 } });
+    const result = await runPythonVenv(makeOpts(), makeCtx(), runner, {
+      venvPythonExists: false,
+      setupScriptExists: true,
+    });
+    expect(result.status).toBe('pass');
+    expect(result.pythonFound).toBe(true);
+  });
+
+  it('a leftover .venv.tdk-bak on disk runs the script even when the venv imports work', async () => {
+    const root = mkdtempSync(join(tmpdir(), 'tdk-venv-backup-'));
+    try {
+      const venvPath = join(root, '.venv');
+      mkdirSync(join(venvPath, 'bin'), { recursive: true });
+      writeFileSync(join(venvPath, 'bin/python'), '');
+      mkdirSync(`${venvPath}.tdk-bak`);
+      const runner = makeMockRunner({
+        'import requests': { stdout: '', exitCode: 0 },
+        'setup-python-venv.sh': { stdout: '', exitCode: 0 },
+      });
+      const result = await runPythonVenv(makeOpts(), makeCtx({ projectRoot: root, venvPath }), runner, {
+        setupScriptExists: true,
+      });
+      expect(result.message).toBe('Python venv created');
+      expect(runner.calls.some((call) => call.includes('setup-python-venv.sh'))).toBe(true);
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
+
+  it('detects an existing Windows-layout venv on disk without overrides', async () => {
+    const root = mkdtempSync(join(tmpdir(), 'tdk-venv-detect-'));
+    try {
+      const venvPath = join(root, '.venv');
+      mkdirSync(join(venvPath, 'Scripts'), { recursive: true });
+      writeFileSync(join(venvPath, 'Scripts/python.exe'), '');
+      const runner = mockRunner({ 'import requests': { stdout: '', exitCode: 0 } });
+      const result = await runPythonVenv(makeOpts(), makeCtx({ projectRoot: root, venvPath }), runner);
+      expect(result.status).toBe('pass');
+      expect(result.resolvedPythonPath).toBe(join(venvPath, 'Scripts/python.exe'));
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
   });
 });

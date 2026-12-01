@@ -6,6 +6,7 @@ export interface PythonImportsInput {
   importsAlreadyVerified: boolean;
 }
 
+// Python is optional, so a missing interpreter or package only warns.
 export async function runPythonImports(
   runner: CommandRunner,
   input: PythonImportsInput,
@@ -14,16 +15,17 @@ export async function runPythonImports(
     return { status: 'pass', message: 'Already verified (from venv step)' };
   }
 
-  if (input.venvStepStatus === 'fail' || (input.venvStepStatus === 'skipped' && !input.venvPythonPath)) {
+  const venvUnavailable = input.venvStepStatus === 'fail' || input.venvStepStatus === 'warn';
+  if (venvUnavailable || (input.venvStepStatus === 'skipped' && !input.venvPythonPath)) {
     return { status: 'skipped', message: 'Skipped — venv not available' };
   }
 
   if (!input.venvPythonPath) {
-    return { status: 'fail', message: 'venv Python not found' };
+    return { status: 'warn', message: 'venv Python not found' };
   }
 
   const { exitCode } = await runner.run(input.venvPythonPath, ['-c', 'import requests, dotenv, yaml, git']);
   if (exitCode === 0) return { status: 'pass', message: 'All required packages available' };
 
-  return { status: 'fail', message: 'Import check failed — some packages missing' };
+  return { status: 'warn', message: 'Import check failed — some packages missing' };
 }

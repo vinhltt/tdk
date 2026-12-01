@@ -2,7 +2,7 @@
 name: tdk-setup-guide
 description: "Interactive setup guide for TDK environment. Checks prerequisites, verifies config, troubleshoots issues. Use when asking 'how to set up', 'setup help', 'verify setup', 'check prerequisites', 'tdk setup', 'installation guide', 'troubleshoot setup'."
 metadata:
-  version: "5.0.3"
+  version: "5.0.6"
 ---
 
 # TDK Setup Guide
@@ -75,11 +75,38 @@ Run verification commands and report status. Execute these sequentially:
 ### Step 1 — System prerequisites
 ```bash
 git --version
-python --version || python3 --version
 bun --version
 ```
 
+Python 3.8+ is optional. Run this block as one command. Each probe sets `PYTHON_MANAGER_AUTOMATIC_INSTALL=false` so the Windows Python install manager never installs anything, and `py -3` is tried only on Git Bash/MSYS/Cygwin:
+
+```bash
+probe() {
+  local v
+  v=$(PYTHON_MANAGER_AUTOMATIC_INSTALL=false "$@" -c 'import sys; print(sys.version.split()[0])' 2>/dev/null) || v=""
+  echo "$*: ${v:-not found}"
+}
+probe python
+probe python3
+case "$(uname -s)" in
+  MINGW*|MSYS*|CYGWIN*) probe py -3 ;;
+esac
+```
+
+A version below 3.8 counts as not found. Report Python from the labelled lines:
+
+| Result | Status |
+|--------|--------|
+| `python` prints 3.8+ | OK |
+| Only `python3` or `py -3` prints 3.8+ | WARN — "`python` command not found": the skills that need Python call bare `python` |
+| No line prints 3.8+ | WARN — "not found (optional)", never FAIL |
+
+Take the fix for a WARN from the setup guide's Troubleshooting table.
+
 ### Step 2 — Python venv
+
+When Step 1 found no Python, skip this step and report Python venv as SKIPPED. A missing venv or a failed import is WARN, not FAIL: setup treats the venv as non-blocking.
+
 ```bash
 # Check venv exists
 ls .venv/Scripts/python.exe 2>/dev/null || ls .venv/bin/python3 2>/dev/null
@@ -117,6 +144,9 @@ test -f .mcp.json && echo ".mcp.json: EXISTS" || echo ".mcp.json: MISSING"
 ```
 
 ### Output format
+
+Status is OK, WARN, FAIL, or SKIPPED.
+
 ```markdown
 ## Environment Check Results
 
@@ -175,6 +205,6 @@ test -f .mcp.json && echo ".mcp.json: EXISTS" || echo ".mcp.json: MISSING"
 | Case | Action |
 |------|--------|
 | Topic not found | "No setup guide for '<topic>'. Available topics: [list]. Use `/tdk-setup-guide` for overview." |
-| Command not available | Skip that check, report as "SKIPPED — command not found" |
+| Command not available | Skip that check, report as "SKIPPED — command not found". Python is the exception: report it as Step 1 describes (WARN) |
 | .mcp.json missing | Warn but don't fail — it's gitignored, needs manual creation |
 | OS detection needed | Use `uname -s` or check for Windows-specific paths |

@@ -58,7 +58,7 @@ describe('python-imports step', () => {
     expect(result.status).toBe('skipped');
   });
 
-  it('imports fail → fail', async () => {
+  it('imports fail → warn', async () => {
     const runner = mockRunner({
       'import requests': { stdout: 'ModuleNotFoundError', exitCode: 1 },
     });
@@ -67,6 +67,27 @@ describe('python-imports step', () => {
       venvStepStatus: 'pass',
       importsAlreadyVerified: false,
     });
-    expect(result.status).toBe('fail');
+    expect(result.status).toBe('warn');
+  });
+
+  it('venv step warned → skipped', async () => {
+    const runner = mockRunner({});
+    const result = await runPythonImports(runner, {
+      venvPythonPath: '',
+      venvStepStatus: 'warn',
+      importsAlreadyVerified: false,
+    });
+    expect(result.status).toBe('skipped');
+  });
+
+  it('venv passed without an interpreter path → warn', async () => {
+    const runner = mockRunner({});
+    const result = await runPythonImports(runner, {
+      venvPythonPath: '',
+      venvStepStatus: 'pass',
+      importsAlreadyVerified: false,
+    });
+    expect(result.status).toBe('warn');
+    expect(result.message).toContain('venv Python not found');
   });
 });

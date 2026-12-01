@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
-  "tdkVersion": "1.138.0",
+  "tdkVersion": "1.139.0",
   "algorithm": "sha256",
-  "generatedAt": "2026-12-01T13:44:34.031Z",
+  "generatedAt": "2026-12-01T14:30:44.794Z",
   "rules": {
     "source": "distribute.json",
     "ship": [
@@ -136,8 +136,8 @@
       "mode": "0644"
     },
     ".specify/docs/en/guides/setup/setup-guide.md": {
-      "sha256": "2429741680dd23af40895854d69c2ac6139b40e4f11012cf29296f75bfe568ff",
-      "size": 29897,
+      "sha256": "e1065d0eca7e38351d86e4dc7ef9ce73d7e4df4e2b7716e02d139bf9ff786608",
+      "size": 33413,
       "mode": "0644"
     },
     ".specify/docs/en/guides/skills-guide.md": {
@@ -206,8 +206,8 @@
       "mode": "0644"
     },
     ".specify/docs/vi/guides/setup/setup-guide.md": {
-      "sha256": "58746c23717c723f30d701b6d185a3ae16f2c84bf392226c24bebb40f4e8f1e3",
-      "size": 33432,
+      "sha256": "61b8c73f9afb29f779628566b8852157ee432e5121062d56348a31c2b709b0ba",
+      "size": 37378,
       "mode": "0644"
     },
     ".specify/docs/vi/guides/skills-guide.md": {
@@ -221,7 +221,7 @@
       "mode": "0644"
     },
     ".specify/plugins/manifest.json": {
-      "sha256": "a812e3e316e16a42b01a7ac90ddeee93019b80a4f45dbcfda908239f49bfa528",
+      "sha256": "fe66c226542071b75f71d1d943ba75c1e010026a110b5b79f924ce42a2c5a363",
       "size": 63021,
       "mode": "0644"
     },
@@ -2041,23 +2041,23 @@
       "mode": "0644"
     },
     ".specify/plugins/tdk-utils/.claude-plugin/plugin.json": {
-      "sha256": "cd6c56c3d4d4bae6d53f141d9fb15d4aeb1226f5cd1cb6bf7b156c437a81cd39",
+      "sha256": "04c1c9dcb1bbbe72f5b1128de76c7f8b1e5fb2c371ccdf56966096ff42fc85f2",
       "size": 214,
       "mode": "0644"
     },
     ".specify/plugins/tdk-utils/.codex-plugin/plugin.json": {
-      "sha256": "cd6c56c3d4d4bae6d53f141d9fb15d4aeb1226f5cd1cb6bf7b156c437a81cd39",
+      "sha256": "04c1c9dcb1bbbe72f5b1128de76c7f8b1e5fb2c371ccdf56966096ff42fc85f2",
       "size": 214,
       "mode": "0644"
     },
     ".specify/plugins/tdk-utils/.cursor-plugin/plugin.json": {
-      "sha256": "cd6c56c3d4d4bae6d53f141d9fb15d4aeb1226f5cd1cb6bf7b156c437a81cd39",
+      "sha256": "04c1c9dcb1bbbe72f5b1128de76c7f8b1e5fb2c371ccdf56966096ff42fc85f2",
       "size": 214,
       "mode": "0644"
     },
     ".specify/plugins/tdk-utils/CHANGELOG.md": {
-      "sha256": "87651b3c3f7fcd1dd5bc34521bb4d47736f205fd23aff4ca208888b58e04b516",
-      "size": 14266,
+      "sha256": "88c540482cfc43ac2c20cc4c5c2c3c6309b4a8923c6c8dd5daa81e73babe15f9",
+      "size": 14557,
       "mode": "0644"
     },
     ".specify/plugins/tdk-utils/agents/researcher.md": {
@@ -2376,8 +2376,8 @@
       "mode": "0644"
     },
     ".specify/plugins/tdk-utils/skills/tdk-setup-guide/SKILL.md": {
-      "sha256": "43be19f7fc0f2f00802f86c9381ded0f9f3248a3877fa9fa0b428681021e99a4",
-      "size": 6344,
+      "sha256": "04b53a44f5944a4e2b2daa3ad6ce4b714d89c5cedbfe60686862e2d73ce9ec78",
+      "size": 7508,
       "mode": "0644"
     },
     ".specify/plugins/tdk-utils/skills/tdk-skill-guide/SKILL.md": {
@@ -2395,9 +2395,14 @@
       "size": 13079,
       "mode": "0644"
     },
+    ".specify/scripts/bash/resolve-or-install-optional-python.sh": {
+      "sha256": "0742816840dd1f99e8f0ecc7440a44627ed5ae0c0b2978954833c54d9446f5ea",
+      "size": 15408,
+      "mode": "0644"
+    },
     ".specify/scripts/bash/setup-python-venv.sh": {
-      "sha256": "cd540e3d40d47552e5d544b3364a412aea4b16d08f75904c1df2adcba5b90a2b",
-      "size": 3349,
+      "sha256": "11af32f4e2177c3a7edc905104f01fee69e49a0834a38e4a5e7b35d8bb3acc60",
+      "size": 7654,
       "mode": "0644"
     },
     ".specify/scripts/ts/.gitignore": {
@@ -2686,8 +2691,13 @@
       "mode": "0644"
     },
     ".specify/scripts/ts/src/commands/setup/setup.ts": {
-      "sha256": "0e74b4c1e9c90a41f9013ab9a042a1eb8d49f1bb8603b040a5bbee4ceb02edbb",
-      "size": 3084,
+      "sha256": "e4659a6c9ec842bdd31de0d35a0f4322299fec1f9b5dce01e1f98308d553fdb0",
+      "size": 2795,
+      "mode": "0644"
+    },
+    ".specify/scripts/ts/src/commands/setup/steps/bare-python-probe.ts": {
+      "sha256": "15b41afc399f9c42cef0e2f1312c279369d512186418e4f3b40edb04669fe683",
+      "size": 1320,
       "mode": "0644"
     },
     ".specify/scripts/ts/src/commands/setup/steps/config-detect.ts": {
@@ -2706,13 +2716,13 @@
       "mode": "0644"
     },
     ".specify/scripts/ts/src/commands/setup/steps/python-imports.ts": {
-      "sha256": "fe1c6e65398b1f54ed5a23e3ce14dfc7b2fb5780d18da5bcb5cd7f520f333e12",
-      "size": 1024,
+      "sha256": "7ce54327906c5ca189064a4ec652428ac190c8ffb72fe9e6916432a6018cbe31",
+      "size": 1173,
       "mode": "0644"
     },
     ".specify/scripts/ts/src/commands/setup/steps/python-venv.ts": {
-      "sha256": "145b6472d1cdd5786f4f7b5e3dbda57de5c0856e76d3bff90ac4142211f368db",
-      "size": 2493,
+      "sha256": "640fe31ee4a7b97027216e7e1facd8dd49e945db65d382c72d7647673b19b5ef",
+      "size": 3647,
       "mode": "0644"
     },
     ".specify/scripts/ts/src/commands/setup/steps/ts-deps.ts": {
@@ -2721,18 +2731,23 @@
       "mode": "0644"
     },
     ".specify/scripts/ts/src/commands/setup/types.ts": {
-      "sha256": "b254fead6e16e2a735e8385d663cfa5399afd24af73d0b440d85660f574674b4",
-      "size": 502,
+      "sha256": "91796f012651cb3b7e81aa9271c531c1f071b96dd688220e9fbd6a15e9307ea2",
+      "size": 861,
       "mode": "0644"
     },
     ".specify/scripts/ts/src/commands/setup/utils/default-command-runner.ts": {
-      "sha256": "d7af81d7c2bef057431233ec4cbb85b47cdafee9f131845c5eaa55b67d4bd2d7",
-      "size": 402,
+      "sha256": "b2736a6666a7fb9084d57efddbc2ba44e6f794311b25462f49da599b3d33fcdc",
+      "size": 495,
       "mode": "0644"
     },
     ".specify/scripts/ts/src/commands/setup/utils/output-helpers.ts": {
-      "sha256": "8f05cea9ee227c75bd6c9f630adea43def05f6a36c8ee1ac0671533c2df6b8ef",
-      "size": 5305,
+      "sha256": "856badd6f606951840587f682a23de1f6212a4d64391332f1af48e007e0ae7e2",
+      "size": 7947,
+      "mode": "0644"
+    },
+    ".specify/scripts/ts/src/commands/setup/utils/render-setup-outcome.ts": {
+      "sha256": "202a40f5c8c76d0275ead6c00281bcf4d410ac2c79bdded5983047739698792b",
+      "size": 2365,
       "mode": "0644"
     },
     ".specify/scripts/ts/src/commands/sub-workspace/docs.ts": {
@@ -3111,8 +3126,8 @@
       "mode": "0644"
     },
     ".specify/setup.sh": {
-      "sha256": "3996aa1ce6b4e9fa2419e9f066bd4cc7689e29524bf6a334289da4368e7242e9",
-      "size": 1284,
+      "sha256": "dbe4dc1c81a76588f94c2497775a3855afcd362a5a512146287649fbdac4c7b8",
+      "size": 1666,
       "mode": "0644"
     },
     ".specify/templates/agent-file-template.md.tpl": {

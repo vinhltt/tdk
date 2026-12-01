@@ -2,7 +2,9 @@
 import { getRepoRoot } from '../../utils/index';
 import { parseSetupArgs, runSetupSteps } from './setup-cli';
 import { defaultRunner } from './utils/default-command-runner';
-import { banner, stepHeader, successMsg, failMsg, skipMsg, summaryTable, manualSteps, finalMessage } from './utils/output-helpers';
+import { banner } from './utils/output-helpers';
+import { renderOutcome, anyPythonFound } from './utils/render-setup-outcome';
+import { probeBarePython } from './steps/bare-python-probe';
 
 function detectOs(): string {
   switch (process.platform) {
@@ -73,24 +75,19 @@ OPTIONS:
   const hasClaude = opts.skipPlugins ? false : await claudeAvailable();
   const hasRepomix = await repomixAvailable();
   const results = await runSetupSteps(opts, ctx, defaultRunner, { claudeAvailable: hasClaude });
+  const barePython = await probeBarePython(defaultRunner);
 
-  for (const entry of results) {
-    process.stdout.write(`${stepHeader(entry.label)}\n`);
-    const msg = entry.result.message ?? entry.result.status;
-    switch (entry.result.status) {
-      case 'pass': process.stdout.write(`${successMsg(msg)}\n`); break;
-      case 'fail': process.stdout.write(`${failMsg(msg)}\n`); break;
-      case 'skipped': process.stdout.write(`${skipMsg(msg)}\n`); break;
-    }
-    process.stdout.write('\n');
-  }
-
-  process.stdout.write(manualSteps(hasClaude, hasRepomix));
-  process.stdout.write(summaryTable(results));
-
-  const hasFails = results.some(r => r.result.status === 'fail');
-  process.stdout.write(`${finalMessage(hasFails)}\n`);
-  process.exit(hasFails ? 1 : 0);
+  const outcome = renderOutcome({
+    results,
+    python: {
+      anyFound: anyPythonFound(Bun.env.TDK_OPTIONAL_PYTHON_STATUS, results),
+      ...barePython,
+    },
+    claudeFound: hasClaude,
+    repomixFound: hasRepomix,
+  });
+  process.stdout.write(outcome.text);
+  process.exit(outcome.exitCode);
 }
 
 main().catch((err) => {

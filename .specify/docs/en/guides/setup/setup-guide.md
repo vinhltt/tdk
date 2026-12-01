@@ -27,6 +27,45 @@ available and `--skip-plugins` was not passed. The matching `claude plugin
 install` commands and `.claude/settings.json` entries are printed in the manual
 steps at the end of the run — see the After Setup section below.
 
+### Python 3.8+ (optional)
+
+Python is optional. These skills need it, and they call the bare `python`
+command: `brainstorming`, `shard-doc`, `context-engineering`, and
+`tdk-test-api-plan`, which also needs PyYAML.
+
+When setup finds no usable Python 3.8+:
+
+- In an interactive terminal, it prints the exact install it would run, then asks
+  `Run the install above? [y/N]`. Nothing is installed unless you answer `y`.
+- When input or output is not a terminal (CI, piped input, output redirected to
+  a file or `tee`), it never asks and never installs. It warns and lists what is
+  missing in the manual steps.
+- Either way setup continues. Python problems are warnings, so setup exits 1 only
+  when another step fails.
+- `--skip-venv` skips the venv, not this check.
+
+What answering `y` runs:
+
+| OS | Install |
+|---|---|
+| Windows (Git Bash) | `winget install --id Python.Python.3.14 --scope user` (silent). Without winget, the pinned python.org installer, run only after its SHA-256 matches. Both install for the current user only, add Python to the user PATH, and skip the `py` launcher. If winget fails, setup does not try the other installer: it prints how to install Python yourself. |
+| macOS | `brew install python`. Without Homebrew, setup prints the python.org link instead. |
+| Debian/Ubuntu | `sudo apt-get update`, then `sudo apt-get install python3 python3-venv python3-pip`, plus `python-is-python3` when the package exists. `python-is-python3` changes the `python` command for every user on the machine. |
+| Fedora/RHEL | `sudo dnf install python3 python3-pip` |
+| Other Linux | Setup prints what to install. |
+
+On Windows, open a new terminal after the install so that other sessions see the
+new PATH. The setup run that installed Python already uses it.
+
+To remove what setup installed:
+
+| Installed | How to remove |
+|---|---|
+| Windows: per-user Python and its user PATH entry | Uninstall it from "Apps & features", or run `winget uninstall Python.Python.3.14`. The uninstaller also removes the PATH entry it added. |
+| Debian/Ubuntu packages | `sudo apt-get remove python-is-python3 python3-venv python3-pip`. Keep `python3`: the system may depend on it. |
+| Fedora/RHEL packages | `sudo dnf remove python3-pip`. Keep `python3` for the same reason. |
+| macOS | `brew uninstall python` |
+
 ## Fast Path
 
 Run from the consumer project root:
@@ -35,7 +74,7 @@ Run from the consumer project root:
 bash .specify/setup.sh
 ```
 
-The script checks prerequisites, installs Bun when missing, installs TypeScript setup dependencies, creates or verifies the Python venv, checks config detection, and registers available command metadata.
+The script checks prerequisites, installs Bun when missing, installs TypeScript setup dependencies, offers to install the optional Python when it is missing, creates or verifies the Python venv when Python is available, checks config detection, and registers available command metadata. A venv problem is reported as a warning with its reason and does not fail setup.
 
 ## Options
 
@@ -511,7 +550,11 @@ paths in `.specify/.specify.json`, not the content of the files they name.
 | Problem | What to do |
 |---|---|
 | Bun install failed | Re-run `bash .specify/setup.sh`; if it still fails, install Bun manually from `https://bun.sh`. |
-| Python venv failed | Re-run without `--skip-venv`; make sure Python 3.8+ is available. |
+| Python not found | Re-run `bash .specify/setup.sh` in an interactive terminal to be offered an install, or install Python 3.8+ yourself and open a new terminal. |
+| Python found but venv/ensurepip missing | Install `python3-venv` (Debian/Ubuntu) or your platform's equivalent, then re-run setup. |
+| venv setup failed (exit N) | The reason is printed above the step results and can be mixed with output from other steps. Any previous `.venv` was kept, also when the run was interrupted: it is restored, or, when a locked file blocks that, left in `.venv.tdk-bak` for the next run to restore. Fix the error (often no access to PyPI) and re-run setup. |
+| `python` command not found but `python3` or `py` works | The skills call `python`. Debian/Ubuntu: `sudo apt install python-is-python3`. Fedora: `sudo dnf install python-unversioned-command`. macOS: add `$(brew --prefix python)/libexec/bin` to PATH. Windows: re-run the installer with "Add python.exe to PATH", then open a new terminal. |
+| PyYAML missing for `python` | Run `python -m pip install --user pyyaml`, or `sudo apt install python3-yaml`. `tdk-test-api-plan` needs it. |
 | Command registration failed | Install Claude Code, then re-run setup. |
 | `/tdk-` commands are not visible | Restart Claude Code from the project root after setup completes. |
 | `tracker: not configured` | Add a `tracker` block to `.specify/.specify.json`; see [Issue Tracker Sync](#issue-tracker-sync-optional). |

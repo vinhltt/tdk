@@ -6,6 +6,22 @@ will be documented in this file.
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
+## [1.139.0] - 2026-12-01
+
+### Changed
+- **[setup]** Python is now an optional prerequisite, and setup no longer fails on Python problems
+  - When no usable Python 3.8+ is found, an interactive `bash .specify/setup.sh` prints the exact action, then asks before installing it: winget or the pinned python.org 3.14 installer (SHA256-checked) on Windows, Homebrew on macOS, apt or dnf on Linux
+  - Non-interactive runs (no terminal on stdin or stdout) never install; they warn and list the skills that need Python
+  - Python candidates are verified by running them, so broken aliases are skipped; `py -3` is tried only on Windows (Git Bash, MSYS, Cygwin), and probes set `PYTHON_MANAGER_AUTOMATIC_INSTALL=false` so they do not trigger the Python install manager's automatic install
+  - The Windows python.org installer is invoked per-user (`InstallAllUsers=0`) without the `py` launcher (`Include_launcher=0`); this path is not yet verified on Windows Server
+  - When winget fails, setup does not try another installer; it prints how to install Python manually
+  - Python venv and import problems are now `WARN` with the reason printed to stderr and the exit code in the step line; setup exits 0 when only these steps warn, and ends with "complete with warnings"
+  - A failed venv rebuild restores the previous `.venv` instead of leaving none
+  - A Python without `venv`/`ensurepip` is reported separately, with a hint to install `python3-venv`
+  - Manual Setup Steps flag when the `python` command used by `brainstorming`, `shard-doc`, `context-engineering`, and `tdk-test-api-plan` is missing, or lacks PyYAML for `tdk-test-api-plan`
+- **[tdk-utils]** `tdk-setup-guide` reports Python as optional: it probes `python`, `python3` and (on Windows shells) `py -3` with automatic install disabled, reports a missing Python or bare `python` as WARN, and treats a missing venv or failed import as WARN instead of FAIL
+- **[Docs]** Setup guide (en/vi) and README describe optional Python, per-OS install, how to remove what setup installed, and Troubleshooting rows for missing Python, missing `ensurepip`, venv failures, missing bare `python`, and missing PyYAML
+
 ## [1.138.0] - 2026-12-01
 
 ### Added
