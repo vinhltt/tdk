@@ -4,6 +4,11 @@ All notable changes to this plugin will be documented in this file.
 
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), Semver.
 
+## [5.0.7] - 2026-12-02
+
+### Changed
+- tdk-code-reviewer: runs on `opus` instead of `sonnet`
+
 ## [5.0.6] - 2026-12-01
 
 ### Changed

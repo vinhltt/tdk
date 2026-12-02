@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
-  "tdkVersion": "1.139.0",
+  "tdkVersion": "1.139.1",
   "algorithm": "sha256",
-  "generatedAt": "2026-12-01T14:30:44.794Z",
+  "generatedAt": "2026-12-02T07:56:20.694Z",
   "rules": {
     "source": "distribute.json",
     "ship": [
@@ -221,7 +221,7 @@
       "mode": "0644"
     },
     ".specify/plugins/manifest.json": {
-      "sha256": "fe66c226542071b75f71d1d943ba75c1e010026a110b5b79f924ce42a2c5a363",
+      "sha256": "fef4b4b7d02c80175f9fb2deda0af7e447af5ab8456fe87650cedb538010d8bd",
       "size": 63021,
       "mode": "0644"
     },
@@ -2041,23 +2041,23 @@
       "mode": "0644"
     },
     ".specify/plugins/tdk-utils/.claude-plugin/plugin.json": {
-      "sha256": "04c1c9dcb1bbbe72f5b1128de76c7f8b1e5fb2c371ccdf56966096ff42fc85f2",
+      "sha256": "33b7e6f0ee46fc297090fa82fd362b65d2535a6174a5af46094d9df940847104",
       "size": 214,
       "mode": "0644"
     },
     ".specify/plugins/tdk-utils/.codex-plugin/plugin.json": {
-      "sha256": "04c1c9dcb1bbbe72f5b1128de76c7f8b1e5fb2c371ccdf56966096ff42fc85f2",
+      "sha256": "33b7e6f0ee46fc297090fa82fd362b65d2535a6174a5af46094d9df940847104",
       "size": 214,
       "mode": "0644"
     },
     ".specify/plugins/tdk-utils/.cursor-plugin/plugin.json": {
-      "sha256": "04c1c9dcb1bbbe72f5b1128de76c7f8b1e5fb2c371ccdf56966096ff42fc85f2",
+      "sha256": "33b7e6f0ee46fc297090fa82fd362b65d2535a6174a5af46094d9df940847104",
       "size": 214,
       "mode": "0644"
     },
     ".specify/plugins/tdk-utils/CHANGELOG.md": {
-      "sha256": "88c540482cfc43ac2c20cc4c5c2c3c6309b4a8923c6c8dd5daa81e73babe15f9",
-      "size": 14557,
+      "sha256": "118a109eda4ec3364939c6ef8c9190d0603eccc65bb48bc54525ffeaaa99a01c",
+      "size": 14651,
       "mode": "0644"
     },
     ".specify/plugins/tdk-utils/agents/researcher.md": {
@@ -2066,8 +2066,8 @@
       "mode": "0644"
     },
     ".specify/plugins/tdk-utils/agents/tdk-code-reviewer.md": {
-      "sha256": "779fabf38209e5670c71a4022a21304198cef19ae12e0a67bd659f0a53a002c2",
-      "size": 8603,
+      "sha256": "f4c9a0fba197299da94da4343b0cc3b49c225d7113bd0453c29728f0df297b63",
+      "size": 8601,
       "mode": "0644"
     },
     ".specify/plugins/tdk-utils/agents/tdk-red-team-reliability.md": {

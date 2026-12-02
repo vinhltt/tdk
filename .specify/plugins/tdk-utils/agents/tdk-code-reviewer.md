@@ -5,9 +5,9 @@ description: "Read-only implemented-code reviewer for /tdk-review: one sub-works
   commands, or spawns agents."
 tools: Read, Grep, Glob, Skill
 color: red
-model: sonnet
+model: opus
 metadata:
-  version: "5.0.4"
+  version: "5.0.7"
 ---
 
 ## Role

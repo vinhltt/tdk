@@ -1,7 +1,7 @@
 {
   "algorithm": "sha256",
-  "tdk_version": "1.139.0",
-  "generated_at": "2026-12-01T14:30:44Z",
+  "tdk_version": "1.139.1",
+  "generated_at": "2026-12-02T07:56:20Z",
   "plugins": {
     "tdk-core": {
       "version": "14.6.3",
@@ -621,7 +621,7 @@
       }
     },
     "tdk-utils": {
-      "version": "5.0.6",
+      "version": "5.0.7",
       "components": {
         "skills": {
           "brainstorming": {
@@ -678,7 +678,7 @@
             "version": "1.10.8"
           },
           "tdk-code-reviewer": {
-            "version": "5.0.4"
+            "version": "5.0.7"
           },
           "tdk-red-team-reliability": {
             "version": "1.0.0"
@@ -698,12 +698,12 @@
       },
       "files": {
         ".claude-plugin/interface.json": "e68f07c43a122d63dbd44fafbd978b0adb4f5f18bb95537f80014e859846f8b4",
-        ".claude-plugin/plugin.json": "04c1c9dcb1bbbe72f5b1128de76c7f8b1e5fb2c371ccdf56966096ff42fc85f2",
-        ".codex-plugin/plugin.json": "04c1c9dcb1bbbe72f5b1128de76c7f8b1e5fb2c371ccdf56966096ff42fc85f2",
-        ".cursor-plugin/plugin.json": "04c1c9dcb1bbbe72f5b1128de76c7f8b1e5fb2c371ccdf56966096ff42fc85f2",
-        "CHANGELOG.md": "88c540482cfc43ac2c20cc4c5c2c3c6309b4a8923c6c8dd5daa81e73babe15f9",
+        ".claude-plugin/plugin.json": "33b7e6f0ee46fc297090fa82fd362b65d2535a6174a5af46094d9df940847104",
+        ".codex-plugin/plugin.json": "33b7e6f0ee46fc297090fa82fd362b65d2535a6174a5af46094d9df940847104",
+        ".cursor-plugin/plugin.json": "33b7e6f0ee46fc297090fa82fd362b65d2535a6174a5af46094d9df940847104",
+        "CHANGELOG.md": "118a109eda4ec3364939c6ef8c9190d0603eccc65bb48bc54525ffeaaa99a01c",
         "agents/researcher.md": "239051264f41b129ef5c59adb573b7e762a528bb58d0ff8dd1e32eee243baaaf",
-        "agents/tdk-code-reviewer.md": "779fabf38209e5670c71a4022a21304198cef19ae12e0a67bd659f0a53a002c2",
+        "agents/tdk-code-reviewer.md": "f4c9a0fba197299da94da4343b0cc3b49c225d7113bd0453c29728f0df297b63",
         "agents/tdk-red-team-reliability.md": "8585ee27a9d1f6b79b9988fc6020317baa3be7e37f80be9086708bfc35c74ea8",
         "agents/tdk-red-team-security.md": "8e808e7330b21e83e830f70bf6221150ba0e91d235061ba0c6b2a32060ea7a33",
         "agents/tdk-red-team-skeptic.md": "8e92f2cc7480c49dd1a310faf708982bc3c37fb246389c1b8938c19dd5c164f8",
