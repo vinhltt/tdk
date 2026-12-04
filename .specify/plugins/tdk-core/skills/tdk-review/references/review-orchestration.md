@@ -29,7 +29,9 @@ Before dispatching anything, run for every key in `porcelain` (the directory the
 git -C <project-root>/<key> <porcelainArgs...>
 ```
 
-and compare with `porcelain[key]`. Compare each key on its own, even when two keys snapshot one repository, and apply the report-file exemption per key. Re-run it after the dispatch and again after the retry round when one ran (§5), or once before writing in `--quick` (§8), always with this `git -C` command and never by calling `review-scope.js` again (§1). Any difference other than the one pending report file sets `verdict: blocked` with reason `working_tree_changed`, naming the round and the reviewers that were running. This is detection only: never revert anything.
+and compare with `porcelain[key]`. Compare each key on its own, even when two keys snapshot one repository, and apply the report-file and session-log exemptions per key. Re-run it after the dispatch and again after the retry round when one ran (§5), or once before writing in `--quick` (§8), always with this `git -C` command and never by calling `review-scope.js` again (§1). Any difference other than the one pending report file or a session-log entry sets `verdict: blocked` with reason `working_tree_changed`, naming the round and the reviewers that were running. This is detection only: never revert anything.
+
+A **session-log entry** is a difference, whatever its status code, whose file `<project-root>/<key>/<cdup><path>`, with `.` and `..` segments resolved, is a `sessions.jsonl` or `sessions.jsonl.lock` directly inside one task folder: `<project-root>/<specsRoot>/<defaultFolder>/<ticket>/` or `<project-root>/<specsRoot>/archive/<defaultFolder>/<ticket>/`, with `specsRoot` and `defaultFolder` from `PROJECT_CONTEXT.featureEnv` and `<ticket>` exactly one path segment. Git prints `<path>` from the root of the repository that holds the key, which is not the key itself when a directory row's key lies inside its repository, nor the project root when that repository is larger. `<cdup>` is the output of `git -C <project-root>/<key> rev-parse --show-cdup`, empty at a repository root. The key `.` is a repository root, so its `<cdup>` is empty without running anything. For another key, run it at most once per review, only when that key has a difference whose path ends in `sessions.jsonl` or `sessions.jsonl.lock`, and reuse its output; if it fails or is declined, that difference counts. Each path of a rename or copy entry is checked on its own. The tdk-core session hook writes these files when a prompt, in this session or another one, first ties a session to a ticket, named in the prompt or taken from the branch, so they change during a review without touching reviewed code. Every other difference still counts: a `sessions.jsonl` at any other depth or outside the specs root, `sessions.txt`, and every other file under the specs root.
 
 ## 3. Routing
 
@@ -100,7 +102,7 @@ Wait for each reviewer's own completion notice: never schedule a wakeup, start a
 
 ### After the dispatch
 
-1. **Integrity.** Re-run §2. A difference stops the run: no retry; go to §7 with the findings returned.
+1. **Integrity.** Re-run §2. A difference that §2 does not exempt stops the run: no retry; go to §7 with the findings returned.
 2. **Failures** follow §6 rule 4.
 3. **File coverage** (core reviewer and replacing agent): a slice file with a `diffFile` is covered when an invocation of its slice finished `ok` and lists it in `filesReviewed` or notes `<path>: generated, not reviewed`. A `<lens>: <path>: <reason>` note leaves it uncovered for that lens.
 4. **Spec rows** (replacing agent): it misses one when an FR or SC ID of the spec excerpt is the `requirement_ref` of none of its `lens: spec` findings.
@@ -143,7 +145,7 @@ Then number the deduped findings `F1`…`Fn` for the whole report: by severity (
 
 | Verdict | When |
 |---|---|
-| `blocked` | a git-map row with a branch and a recorded base that could not be diffed (`scope_incomplete`), empty scope, a working-tree change during review (`working_tree_changed`), or (standard and deep) every dispatched invocation failed or was skipped (`all_reviewers_failed`) |
+| `blocked` | a git-map row with a branch and a recorded base that could not be diffed (`scope_incomplete`), empty scope, a working-tree change during review that §2 does not exempt (`working_tree_changed`), or (standard and deep) every dispatched invocation failed or was skipped (`all_reviewers_failed`) |
 | `changes_requested` | any `critical` or `high` finding, or any criterion `missing` after spec synthesis |
 | `pass_with_concerns` | only `medium` or `low` findings, any spec coverage gap, any file coverage gap, or any unreviewed slice |
 | `pass` | none of the above |

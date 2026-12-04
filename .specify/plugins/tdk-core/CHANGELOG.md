@@ -4,6 +4,13 @@ All notable changes to this plugin will be documented in this file.
 
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), Semver.
 
+## [14.6.5] - 2026-12-04
+
+### Changed
+- tdk-review: the integrity check no longer blocks a review with working_tree_changed when the only change is the session hook writing sessions.jsonl or sessions.jsonl.lock directly inside a task folder, active or archived; every other change, including a sessions.jsonl at another depth, sessions.txt or any other file under the specs root, still blocks
+- tdk-review: session-log paths are resolved from the repository root with git rev-parse --show-cdup, at most once per key, so directory sub-workspace keys and a project root inside a larger repository are handled; the post-dispatch stop rule and the verdict table apply only to differences the check does not exempt
+- tdk-review: Step 2 reads specsRoot and defaultFolder from PROJECT_CONTEXT.featureEnv
+
 ## [14.6.4] - 2026-12-04
 
 ### Changed

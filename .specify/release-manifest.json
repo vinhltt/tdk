@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
-  "tdkVersion": "1.140.0",
+  "tdkVersion": "1.140.1",
   "algorithm": "sha256",
-  "generatedAt": "2026-12-04T02:49:51.246Z",
+  "generatedAt": "2026-12-04T09:44:52.466Z",
   "rules": {
     "source": "distribute.json",
     "ship": [
@@ -221,7 +221,7 @@
       "mode": "0644"
     },
     ".specify/plugins/manifest.json": {
-      "sha256": "879ed1c6dddad09116c1db1b04572588181356f3789e6800b005eeb69bd8677f",
+      "sha256": "da5af9c029ae2d2db4c9135bfc40fb793ceb6129dc47627879e5760f36ede08a",
       "size": 52813,
       "mode": "0644"
     },
@@ -236,23 +236,23 @@
       "mode": "0644"
     },
     ".specify/plugins/tdk-core/.claude-plugin/plugin.json": {
-      "sha256": "7567fa841aa9dce95d6866339129ba933b67804d5afde22684ec5eac29826601",
+      "sha256": "9bd15b60c613311d5a7a0bdae276903215e2bc5ee0ec3b1bbf340e858433f44d",
       "size": 191,
       "mode": "0644"
     },
     ".specify/plugins/tdk-core/.codex-plugin/plugin.json": {
-      "sha256": "40c446cb75727f9f8e451f8fb1b81780a728ea200d206e9fa2ac534cda5e15b8",
+      "sha256": "d538f977e022e4005d64b2dbb35b786bfff59eeda9bc2431bfdc61736a69408e",
       "size": 181,
       "mode": "0644"
     },
     ".specify/plugins/tdk-core/.cursor-plugin/plugin.json": {
-      "sha256": "40c446cb75727f9f8e451f8fb1b81780a728ea200d206e9fa2ac534cda5e15b8",
+      "sha256": "d538f977e022e4005d64b2dbb35b786bfff59eeda9bc2431bfdc61736a69408e",
       "size": 181,
       "mode": "0644"
     },
     ".specify/plugins/tdk-core/CHANGELOG.md": {
-      "sha256": "2324d05bbcb21184952076c268072fdcaccd456797e62d886d69913e93897996",
-      "size": 60185,
+      "sha256": "352768733f03214708e4fff365e46ba05ac4c858838dca39086e71abaa98479d",
+      "size": 60983,
       "mode": "0644"
     },
     ".specify/plugins/tdk-core/agents/tdk-counsel.md": {
@@ -471,18 +471,18 @@
       "mode": "0644"
     },
     ".specify/plugins/tdk-core/skills/tdk-review/SKILL.md": {
-      "sha256": "d22a4a5cc85dac7a55959e90919e58cc905f82f76f78e29baddaf9df1b341e37",
-      "size": 8221,
+      "sha256": "ed7a529cd22f57ad13a5e08c08e9f6dba723db552737e55fc507c0242aa022bb",
+      "size": 8339,
       "mode": "0644"
     },
     ".specify/plugins/tdk-core/skills/tdk-review/references/report-contract.md": {
-      "sha256": "c98f7c9fcb78fe11ffe6dab507c0589d93a49249bf31fb3bb2b17658d4897a6c",
-      "size": 9684,
+      "sha256": "340bb82acc6c92aa3f7cf3e45c34a769e147592be1b43e31d5159ee6e7185c0e",
+      "size": 9768,
       "mode": "0644"
     },
     ".specify/plugins/tdk-core/skills/tdk-review/references/review-orchestration.md": {
-      "sha256": "09ce9f162d7963849ab7d7f3a77ae921d4acb3ad545ea0a350cec4bcff74fea7",
-      "size": 14693,
+      "sha256": "e670a4c7ad0a0edbfcf9d143003398c18047cdf4f838b84c550e5fdf107f0fab",
+      "size": 16326,
       "mode": "0644"
     },
     ".specify/plugins/tdk-core/skills/tdk-review/scripts/RUNTIME-LICENSE.txt": {

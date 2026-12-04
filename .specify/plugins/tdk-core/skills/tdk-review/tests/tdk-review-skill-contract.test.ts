@@ -25,6 +25,7 @@ const FRONTMATTER = between(SKILL, '---\n', '\n---\n');
 const BOUNDARIES = between(SKILL, '## Boundaries', '## Running commands');
 const RUNNING = between(SKILL, '## Running commands', '## Step 1');
 const STEP1 = between(SKILL, '## Step 1', '## Step 2');
+const STEP2 = between(SKILL, '## Step 2', '## Step 3');
 const STEP5 = between(SKILL, '## Step 5', '## Bundled helpers');
 
 const SCOPE = between(ORCHESTRATION, '## 1. Scope', '## 2. Integrity snapshot');
@@ -168,7 +169,7 @@ describe('tdk-review skill contract', () => {
     }
     expect(AFTER_DISPATCH).toMatch(/Routed agents running alongside are never retried/);
     // A changed working tree stops the run before any retry.
-    expect(AFTER_DISPATCH).toMatch(/\*\*Integrity\.\*\* Re-run §2\. A difference stops the run: no retry/);
+    expect(AFTER_DISPATCH).toMatch(/\*\*Integrity\.\*\* Re-run §2\. A difference that §2 does not exempt stops the run: no retry/);
     expect(VERDICT).toMatch(/\|\s*`pass_with_concerns`\s*\|[^\n]*spec coverage gap[^\n]*file coverage gap[^\n]*unreviewed slice/);
     expect(VERDICT).toMatch(/\*\*unreviewed slice\*\* is one whose invocations, retries included, all failed or were skipped/);
     expect(VERDICT).toMatch(/add no `blocked_reason`/);
@@ -197,6 +198,32 @@ describe('tdk-review skill contract', () => {
     expect(AFTER_DISPATCH).toMatch(/After the retry round, re-run §2/);
     // One final snapshot, not two: in manual mode each one is a permission prompt.
     expect(RECHECK).toMatch(/The last snapshot of §5 is the final integrity check; in `--quick`, run it now/);
+  });
+
+  it('exempts only the session hook logs at a task folder root from the integrity check', () => {
+    expect(INTEGRITY).toMatch(/other than the one pending report file or a session-log entry sets `verdict: blocked`/);
+    expect(INTEGRITY).toMatch(/apply the report-file and session-log exemptions per key/);
+    // The hook's append can meet a clean, new or already staged file, and its lock comes and goes: no status code is singled out.
+    expect(INTEGRITY).toMatch(/A \*\*session-log entry\*\* is a difference, whatever its status code/);
+    expect(INTEGRITY).toMatch(/`sessions\.jsonl` or `sessions\.jsonl\.lock` directly inside one task folder/);
+    expect(INTEGRITY).toMatch(/`<project-root>\/<specsRoot>\/<defaultFolder>\/<ticket>\/`/);
+    expect(INTEGRITY).toMatch(/`<project-root>\/<specsRoot>\/archive\/<defaultFolder>\/<ticket>\/`/);
+    expect(INTEGRITY).toMatch(/from `PROJECT_CONTEXT\.featureEnv`/);
+    expect(INTEGRITY).toMatch(/`<ticket>` exactly one path segment/);
+    // git prints paths from the repository root, not from a key inside it nor from a project root below it.
+    expect(INTEGRITY).toMatch(/`<project-root>\/<key>\/<cdup><path>`, with `\.` and `\.\.` segments resolved/);
+    expect(INTEGRITY).toMatch(/git -C <project-root>\/<key> rev-parse --show-cdup/);
+    // Each git command is a permission prompt in manual mode: the lookup stays rare and runs once.
+    expect(INTEGRITY).toMatch(/The key `\.` is a repository root, so its `<cdup>` is empty without running anything/);
+    expect(INTEGRITY).toMatch(/run it at most once per review, only when that key has a difference whose path ends in `sessions\.jsonl`/);
+    expect(INTEGRITY).toMatch(/if it fails or is declined, that difference counts/);
+    expect(INTEGRITY).toMatch(/Each path of a rename or copy entry is checked on its own/);
+    // The hook never writes the legacy sessions.txt, and deeper files are not its output.
+    expect(INTEGRITY).toMatch(/`sessions\.jsonl` at any other depth/);
+    expect(INTEGRITY).toMatch(/Every other difference still counts:[^\n]*`sessions\.txt`/);
+    expect(VERDICT).toMatch(/a working-tree change during review that §2 does not exempt \(`working_tree_changed`\)/);
+    expect(REPORT).toMatch(/The working-tree check also ignores session-log entries/);
+    expect(STEP2).toMatch(/`PROJECT_CONTEXT\.featureEnv` \(`specsRoot` and `defaultFolder`/);
   });
 
   it('stops when the scope helper cannot write its diff directory', () => {

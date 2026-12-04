@@ -6,7 +6,7 @@ compatibility: "Requires a task with plan.md and at least one phase with status 
 user-invocable: true
 license: MIT
 metadata:
-  version: "14.6.4"
+  version: "14.6.5"
   category: "Analysis & Review"
   requires:
     - tdk-implement (phases marked done)
@@ -58,7 +58,7 @@ STOP before reading anything on: an unknown flag, a repeated flag (`--specialist
 ## Step 2: Resolve the task
 
 1. `tdk-validate-task-id` with host `/tdk-review` → `TASK_ID`.
-2. `tdk-load-project-context` → `FEATURE_DIR`, project root, `TRACKER_CONFIG`, `TRACKER_CONFIG_ERROR`.
+2. `tdk-load-project-context` → `FEATURE_DIR`, project root, `PROJECT_CONTEXT.featureEnv` (`specsRoot` and `defaultFolder`, for the session-log exemption of the integrity check), `TRACKER_CONFIG`, `TRACKER_CONFIG_ERROR`.
 3. STOP if `FEATURE_DIR/plan.md` has no `## Phases` table.
 
 ## Step 3: Review

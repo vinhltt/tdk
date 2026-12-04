@@ -117,4 +117,4 @@ Output `{ "ok": true, "path": "...", "redactions": N }` or `{ "ok": false, "erro
 | `write_failed` | I/O failure | STOP. Report it. |
 | `invalid_arguments` | Missing or unknown flag | STOP. This is a skill bug; report it. |
 
-The helper creates only `reviews/` and the new file; `reviews/.diff/` ignores itself, so the report stays the single change the working-tree check sees.
+The helper creates only `reviews/` and the new file; `reviews/.diff/` ignores itself, so the report is the only change of this skill that git sees. The working-tree check also ignores session-log entries (`review-orchestration.md` §2).
