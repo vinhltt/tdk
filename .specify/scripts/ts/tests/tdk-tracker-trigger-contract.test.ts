@@ -3,8 +3,8 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 
 // The opt-in tracker handoff. Seven lifecycle skills end with one shared paragraph: they print a `Tracker:` line only
-// when a tracker is configured with a writing access level and the sync skill is installed, and hand off to that
-// skill instead of running any tracker command themselves. Child specs of an epic seed carry the seed's canonical ref
+// when a `tracker` declaration is present and the sync skill is installed, and hand off to that skill instead of
+// running any tracker command themselves. Child specs of an epic seed carry the seed's canonical ref
 // in `promoted_from`, which is how sync finds them. The sync skill's own files are not read here.
 
 const PLUGINS = resolve(import.meta.dir, '../../../plugins');
@@ -31,8 +31,8 @@ function occurrences(text: string, needle: string): number {
 function handoff(taskRef: string): string {
   return [
     'Tracker handoff (after the report above):',
-    `- Print \`Tracker: /tdk-tracker-sync ${taskRef}\` only when TRACKER_CONFIG exists with access \`comment\` or \`write\` and \`tdk-tracker-sync\` is in the live skill catalog. Otherwise print nothing about trackers.`,
-    `- When that line is printed and TRACKER_CONFIG.auto is true, invoke \`/tdk-tracker-sync ${taskRef}\` as a separate skill only once the report above, ending with that line, has been printed in full, and never hold that report back to merge it into the sync's report; it is a handoff, not a step of this skill.`,
+    `- When \`tracker\` is present in the project config (TRACKER_CONFIG or TRACKER_CONFIG_ERROR is set) and \`tdk-tracker-sync\` is in the live skill catalog, print \`Tracker: /tdk-tracker-sync ${taskRef}\`. Otherwise print nothing about trackers. Do not check or report the declaration here; \`/tdk-tracker-sync\` does that.`,
+    `- When that line is printed and the declaration clearly asks for automatic sync (for example "sync automatically"), finish this skill first: write as reply text, exactly as you would if the run ended here, every part of the report above that the user has not been shown yet, and always that \`Tracker:\` line as the last line. Reasoning is not shown to the user and does not count. Then, in that same reply, after that text, invoke \`/tdk-tracker-sync ${taskRef}\` as a separate skill. The sync reports only its own work, so anything not written before the call is lost; it is a handoff, not a step of this skill. When the wording is unclear, do not sync automatically.`,
   ].join('\n');
 }
 
@@ -56,7 +56,7 @@ const TRIGGER_SKILLS: TriggerSkill[] = [
   { name: 'tdk-archive', path: 'tdk-core/skills/tdk-archive/SKILL.md', taskRef: ARCHIVE_REF, section: ['## Next step', '## Restore'] },
 ];
 
-/** Tracker write commands that only the tracker plugin's recipes may name. */
+/** Tracker write commands that no core skill may name; transport belongs to the integration the project declares. */
 const TRACKER_WRITE_COMMAND = /gh issue (create|edit|close)|glab issue|gh project item-edit|jira issue/;
 
 /** Every Markdown file under a directory, recursively. */
@@ -83,28 +83,27 @@ describe('tracker handoff in lifecycle skills', () => {
     }
   });
 
-  it('prints the line only when tracker access can write and the sync skill is installed, and stays silent otherwise', () => {
+  it('writes the report before an automatic sync and auto-syncs only on clear wording', () => {
     for (const skill of TRIGGER_SKILLS) {
       const text = plugin(skill.path);
-      const conditions = [
-        'TRACKER_CONFIG exists with access `comment` or `write`',
-        '`tdk-tracker-sync` is in the live skill catalog',
-        'Otherwise print nothing about trackers.',
-        'it is a handoff, not a step of this skill',
+      const clauses = [
+        'finish this skill first: write as reply text',
+        'always that `Tracker:` line as the last line',
+        'The sync reports only its own work, so anything not written before the call is lost',
+        'When the wording is unclear, do not sync automatically.',
       ].filter((clause) => !text.includes(clause));
-      expect({ skill: skill.name, missing: conditions }).toEqual({ skill: skill.name, missing: [] });
+      expect({ skill: skill.name, missing: clauses }).toEqual({ skill: skill.name, missing: [] });
     }
   });
 
-  it('prints the report with the Tracker line before an automatic sync starts', () => {
-    for (const skill of TRIGGER_SKILLS) {
-      const text = plugin(skill.path);
-      // Each skill prints its own report, ending with the Tracker line, before the sync starts, and never folds it into
-      // the sync's report.
-      expect({ skill: skill.name, held: text.includes(`as a separate skill after this skill's report;`) }).toEqual({ skill: skill.name, held: false });
-      expect({ skill: skill.name, first: text.includes('only once the report above, ending with that line, has been printed in full') })
-        .toEqual({ skill: skill.name, first: true });
-    }
+  it('drops the 1.x access, auto and ledger conditions from every core and epic skill', () => {
+    const files = [
+      ...markdownFiles(join(PLUGINS, 'tdk-core/skills')),
+      ...markdownFiles(join(PLUGINS, 'tdk-epic/skills')),
+      join(PLUGINS, 'tdk-utils/skills/tdk-load-project-context/SKILL.md'),
+    ];
+    const stale = /TRACKER_CONFIG\.auto|with access `comment`|tracker-sync\.json|tracker ledger/;
+    expect(files.filter((file) => stale.test(read(file)))).toEqual([]);
   });
 
   it('hands archived specs off by their archive/ ref and every other skill by the task id', () => {
@@ -187,10 +186,10 @@ describe('tracker config from the project-context loader', () => {
   const loader = plugin('tdk-utils/skills/tdk-load-project-context/SKILL.md');
   const outputContract = between(loader, '### Output Contract', '### Project Context Reference');
 
-  it('returns the parsed tracker block and its validation error from the detect-config envelope', () => {
-    expect(outputContract).toMatch(/- `TRACKER_CONFIG` — [^\n]*`trackerConfig`[^\n]*`detect-config`/);
-    expect(outputContract).toMatch(/- `TRACKER_CONFIG_ERROR` — [^\n]*`trackerConfigError`/);
-    expect(outputContract).toMatch(/`TRACKER_CONFIG` — [^\n]*absent \(`null`\) when no `tracker` block is configured/);
+  it('returns the tracker declaration string and its format error from the detect-config envelope', () => {
+    expect(outputContract).toMatch(/- `TRACKER_CONFIG` — the free-text `tracker` declaration string[^\n]*`trackerConfig`[^\n]*`detect-config`/);
+    expect(outputContract).toMatch(/- `TRACKER_CONFIG_ERROR` — [^\n]*`trackerConfigError`[^\n]*not a non-empty string/);
+    expect(outputContract).toMatch(/`TRACKER_CONFIG` — [^\n]*absent \(`null`\) when no `tracker` is configured/);
   });
 });
 
@@ -247,7 +246,7 @@ describe('epic seed lineage', () => {
     expect(breakdown).toContain('Core output is tracker-neutral child spec seed Markdown.');
     expect(outputContract).toContain('Generated seed files are tracker-neutral.');
     expect(occurrences(outputContract, 'tracker_sync: "consumer-owned"')).toBeGreaterThanOrEqual(2);
-    expect(flat(outputContract)).toContain('`tracker_sync: "consumer-owned"` means consumer opt-in via the `tracker` config and the `tdk-tracker` plugin');
+    expect(flat(outputContract)).toContain('`tracker_sync: "consumer-owned"` means consumer opt-in via the free-text `tracker` declaration in `.specify/.specify.json`');
     expect(occurrences(flat(breakdown), "this skill's own steps never create tracker issues; opt-in sync is the `tdk-tracker` plugin")).toBe(2);
     expect(between(outputContract, '## Index Schema', '## Seed File Schema')).toMatch(/## Tracker Boundary\n\n[^\n]*`tdk-tracker` plugin/);
   });

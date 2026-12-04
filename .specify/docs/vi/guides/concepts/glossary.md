@@ -21,7 +21,7 @@ Dùng glossary này khi TDK docs hoặc generated files có thuật ngữ mới 
 | HLD | High-level design context, thường dùng cho parent epic decomposition. |
 | Task breakdown | Các child spec seed file được tạo từ epic PRD và HLD context. |
 | Seed ref | `<epic-task-id>#<slice_key>`, dòng cuối của lệnh `/tdk-specify` gợi ý cho một seed. Child spec lưu giá trị này thành `promoted_from`. |
-| Tracker sync | Plugin opt-in `tdk-tracker`, đẩy epic, seed và spec lên issue tracker trong giới hạn `tracker.access`, và ghi từng issue vào `tracker-sync.json`. |
+| Tracker sync | Plugin opt-in `tdk-tracker`, đưa epic, seed và spec lên issue tracker qua tích hợp mà khai báo `tracker` nêu tên, và ghi link của từng issue vào `tracker-links.md` hoặc `tracker_issue` của spec. |
 
 ## Short Mental Model
 

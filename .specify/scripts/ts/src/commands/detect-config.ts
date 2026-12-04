@@ -13,21 +13,21 @@ import {
   writeAgentJson,
   getRepoRoot,
 } from '../utils/index';
-import { TrackerConfigSchema, type TrackerConfig } from '../utils/types';
+const TRACKER_FORMAT_ERROR =
+  'tracker is now a free-text declaration; rewrite it as a string, for example "use skill gh-community:gh-cli — repo sample-org/sample-repo"';
 
 /**
- * Tracker block as the raw file states it. The main schema parses an invalid block as absent, so
- * the reason has to come from the raw value or a broken block would look the same as no block.
+ * Tracker declaration as the raw file states it. The main schema parses an invalid value as absent,
+ * so the error has to come from the raw value or a broken declaration would look like no declaration.
  */
-function readTrackerEnvelope(configFile: string | null): { trackerConfig: TrackerConfig | null; trackerConfigError: string | null } {
+function readTrackerEnvelope(configFile: string | null): { trackerConfig: string | null; trackerConfigError: string | null } {
   const raw = configFile ? parseConfigRaw(configFile).raw : null;
   if (!raw || typeof raw !== 'object' || !('tracker' in raw)) return { trackerConfig: null, trackerConfigError: null };
-  const parsed = TrackerConfigSchema.safeParse(raw.tracker);
-  if (parsed.success) return { trackerConfig: parsed.data, trackerConfigError: null };
-  const reason = parsed.error.issues
-    .map((issue) => `${['tracker', ...issue.path].join('.')}: ${issue.message}`)
-    .join('; ');
-  return { trackerConfig: null, trackerConfigError: reason };
+  const declaration = raw.tracker;
+  if (typeof declaration === 'string' && declaration.trim().length > 0) {
+    return { trackerConfig: declaration, trackerConfigError: null };
+  }
+  return { trackerConfig: null, trackerConfigError: TRACKER_FORMAT_ERROR };
 }
 
 /** Create detect-config command for CLI registration */

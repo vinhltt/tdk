@@ -223,33 +223,32 @@ describe('detect-config.test.ts (integration)', () => {
       expect(output.trackerConfigError).toBeNull();
     });
 
-    it('returns the parsed block with defaults when it is valid', async () => {
-      const output = await runDetect({
-        version: '1.0',
-        name: 'sample',
-        tracker: { provider: 'github', access: 'comment', target: { repo: 'sample/sample-repo' } },
-      });
+    it('returns the declaration string unchanged when it is a non-empty string', async () => {
+      const declaration = 'use skill gh-community:gh-cli — repo sample-org/sample-repo; sync automatically';
+      const output = await runDetect({ version: '1.0', name: 'sample', tracker: declaration });
       expect(output.trackerConfigError).toBeNull();
-      expect(output.trackerConfig).toMatchObject({ provider: 'github', access: 'comment', auto: false, createAt: 'specify', closeOn: [] });
+      expect(output.trackerConfig).toBe(declaration);
     });
 
-    it('names the bad field when the block is invalid', async () => {
+    it('reports a migration error for the object block of tdk-tracker 1.x', async () => {
       const output = await runDetect({
         version: '1.0',
         name: 'sample',
-        tracker: { provider: 'github', access: 'admin', target: { repo: 'sample/sample-repo' } },
+        tracker: { provider: 'github', access: 'comment', target: { repo: 'sample-org/sample-repo' } },
       });
       expect(output.trackerConfig).toBeNull();
-      expect(output.trackerConfigError).toContain('tracker.access');
+      expect(output.trackerConfigError).toContain('tracker is now a free-text declaration');
+      expect(output.trackerConfigError).toContain('rewrite it as a string');
+      expect(output.workspaceName).toBe('sample');
     });
 
-    it('names a provider-specific target field when the target shape is wrong', async () => {
-      const output = await runDetect({
-        version: '1.0',
-        name: 'sample',
-        tracker: { provider: 'jira', access: 'write', target: { site: 'sample.atlassian.test' } },
-      });
-      expect(output.trackerConfigError).toContain('tracker.target.projectKey');
+    it('reports the same error for an empty or blank string', async () => {
+      for (const tracker of ['', '   ']) {
+        const output = await runDetect({ version: '1.0', name: 'sample', tracker });
+        expect(output.trackerConfig).toBeNull();
+        expect(output.trackerConfigError).toContain('tracker is now a free-text declaration');
+        rmSync(join(tempDir, '.specify'), { recursive: true, force: true });
+      }
     });
 
     it('leaves the other envelope keys unchanged', async () => {

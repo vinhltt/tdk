@@ -75,15 +75,14 @@ Steps:
   folder, giống `parent_spec`: `promoted_from: "epic-001#avatar-upload-validation"`,
   hoặc `promoted_from: "test/epic-002#login-audit"`.
 - Dạng cũ, `promoted_from: "<work-item-id>"` mà không có `parent_spec`, vẫn được
-  TDK workflow đọc như trước. Tracker sync (opt-in) không biết child đó đến từ
-  seed nào: nó báo spec là `unlinked`, không bao giờ tạo issue cho spec đó, và
-  preview gợi ý một giá trị `<epic-task-id>#<slice_key>`. Ghi giá trị đó vào
-  `promoted_from` để link child với issue của seed. Trước khi sửa, child có giá
-  trị cũ trỏ tới epic sẽ giữ status tổng hợp của epic trên tracker ở
-  `in_progress`.
-- Khi dùng tracker sync, child promote từ seed cập nhật issue của chính seed đó.
-  Trạng thái của nó nằm trong `tracker-sync.json` của epic, ở entry
-  `seed:<slice_key>`. Sync tìm child theo `promoted_from`, kể cả trong `archive/`.
+  TDK workflow đọc như trước. Tracker sync (opt-in) coi giá trị không có `#` chỉ
+  là lineage, nên child đó được sync như một spec độc lập có issue riêng. Ghi
+  `<epic-task-id>#<slice_key>` vào `promoted_from` để link child với issue của
+  seed thay vào đó.
+- Khi dùng tracker sync, child promote từ seed không có issue riêng: nó comment
+  lên issue của chính seed đó. Link của seed nằm trong `tracker-links.md` của
+  epic, ở key `<folder>/<epic-ticket>#<slice_key>` (folder mặc định được thêm vào
+  khi `Seed ref` bỏ qua nó).
 
 ---
 
@@ -142,9 +141,9 @@ tasks, và history riêng.
 **Revert child spec (quay lại seed/tracker item).** Khi sub-feature không còn nên
 là spec riêng, delete hoặc archive `specs/<child-id>/`, và update
 `tasks-breakdown.md` nếu workflow của bạn record child spec status ở đó. TDK không
-close issue của seed khi child bị xóa. Với child `cancelled` hoặc đã archive,
-tracker sync (opt-in) chỉ close issue khi status đó có trong `tracker.closeOn`
-(GitHub và GitLab, mức `write`); nếu không, hãy tự close issue trên tracker.
+close issue của seed khi child bị xóa. Tracker sync (opt-in) chỉ close issue khi
+khai báo `tracker` cho phép close và công việc đã done hoặc cancelled; nếu không,
+hãy tự close issue trên tracker.
 
 ---
 
@@ -152,7 +151,8 @@ tracker sync (opt-in) chỉ close issue khi status đó có trong `tracker.close
 
 - Không có automatic promote heuristics hoặc marker engine — chỉ manual content-seed.
 - Không có path nesting `{epic}/{child}` và không có project-level epic root.
-- Không có status-rollup dashboards trong TDK. Tracker sync (opt-in) chỉ có thể
-  roll up status của epic trên board của tracker.
+- Không có status-rollup dashboards trong TDK. Tracker sync (opt-in) chỉ đổi
+  status của issue spec và seed trên board của tracker khi khai báo `tracker` yêu
+  cầu, và không bao giờ roll up status của epic.
 - Epic PRD/HLD artifacts là parent decomposition context, không phải parent `spec.md`.
 - Child specs không chạy HLD by default; chúng chạy specify -> clarify -> plan -> implement.

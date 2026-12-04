@@ -82,7 +82,7 @@ Workflow/distribution assets that ship to consumers belong under `.specify/`.
 
 Standalone setup CLI source belongs under `packages/tdk-setup/`. Keep harness install, Codex package convert, and convert-flat migration code there when that package exists. Do not put setup CLI source under `.specify/`, because `.specify/` is copied to consumer projects.
 
-Workflow steps are prompt-first. Add a script only when the step needs determinism a prompt cannot give: exact repeated transforms, machine-readable output other steps parse, or logic that must be unit-tested. Put a justified script in the owning skill's `scripts/` folder by default; use `.specify/scripts/ts/` only when several skills/workflows or the `@tdk/tdk` CLI share the logic.
+Workflow steps are prompt-first: express behavior as instructions the agent follows, and declare external integrations ("use skill ...", "use mcp ...") instead of implementing them. A script, hook or config object is justified only when a prompt has failed concretely and the step is an exact repeated transform, or its output is read by code that already exists (code added in the same design does not count); every new script, hook or config object needs a `Code budget: <files> / <LOC> / <test LOC>` line approved by the user before planning. Put a justified script in the owning skill's `scripts/` folder by default; use `.specify/scripts/ts/` only when several skills/workflows or the `@tdk/tdk` CLI share the logic. In the tdk-builder workspace, the full rule is `.claude/rules/prompt-first-design.md`.
 
 ## Language Conventions
 

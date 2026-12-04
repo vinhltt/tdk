@@ -49,7 +49,7 @@ flowchart TD
     EPIC_PRD[epic-prd.md + epic-prd/<br/>PRD + Slice Map]
     HLD[high-level-design.md + high-level-design/<br/>Parent HLD]
     TASK_BREAKDOWN[tasks-breakdown.md + tasks-breakdown/<br/>Child Spec Seeds]
-    TRACKER_ISSUES[Tracker issues + tracker-sync.json<br/>Opt-in tdk-tracker]
+    TRACKER_ISSUES[Tracker issues + tracker-links.md<br/>Opt-in tdk-tracker]
 
     %% Phase 0: Feature Specification
     REQ -.->|/tdk-greenfield-start<br/>project intake| GREENFIELD_INCEPTION
@@ -402,7 +402,7 @@ Always run `config:diff` before `config:sync` to preview changes. Use `--dry-run
 | `{docs.path}/custom-workflow/high-level-design-skill-routing.md` | Human-authored from `.specify/templates/high-level-design/high-level-design-skill-routing-template.tpl` | Consumer HLD design skills | `/tdk-epic-hld` as advisory read-only routing | Optional project setup |
 | `high-level-design.md` + `high-level-design/` | `/tdk-epic-hld` | `epic-prd.md` + `epic-prd/`; built-in lenses; optional HLD routing | `/tdk-task-breakdown` | Parent epic after PRD |
 | `tasks-breakdown.md` + `tasks-breakdown/` | `/tdk-task-breakdown` | `epic-prd.md` + `epic-prd/`; `high-level-design.md` + `high-level-design/` | Child `/tdk-specify` seeds; each seed command ends with `Seed ref: <epic-task-id>#<slice_key>` | Parent epic after HLD |
-| `tracker-sync.json` | `/tdk-tracker-sync`, `/tdk-tracker-pull` (opt-in `tdk-tracker` plugin) | `tracker` block, `tasks-breakdown.md` manifest, `spec.md`, tracker lookups | Later syncs, to find each unit's issue instead of creating a new one; committed with the spec | Each sync or pull that writes; a promoted child spec records in its epic's ledger |
+| `tracker-links.md` (epic directory); `tracker_issue` in `spec.md` frontmatter | `/tdk-tracker-sync`; `/tdk-tracker-pull` writes `tracker_issue`, or an epic's line in `tracker-links.md` (opt-in `tdk-tracker` plugin) | `tracker` declaration, `tasks-breakdown.md` manifest, `spec.md`, tracker lookups by `tdk-ref:` | Later syncs, to find each unit's issue instead of creating a new one; commit before `/tdk-archive` | Each sync that creates, adopts or links an issue; each pull that writes |
 | `plan.md` | `/tdk-plan` | `spec.md`, `constitution.md`, optional context | `plan.md ## Phases`, `/tdk-implement [--phase NN]` | Feature start |
 | `plan.md ## Phases` | `/tdk-plan` | `spec.md`, design files | `/tdk-implement [--phase NN]` | Feature start |
 | `phases/*.md` owner sections | `/tdk-plan` | `spec.md`, plan graph | `/tdk-implement` | Required; data model, prose interfaces, and runbook live with owning work |
@@ -519,7 +519,7 @@ flowchart TD
 ├── high-level-design/                  # Optional parent epic HLD detail files
 ├── tasks-breakdown.md                  # Optional child spec seed manifest
 ├── tasks-breakdown/                    # Optional child spec seed files after HLD
-├── tracker-sync.json                   # Opt-in tracker ledger; commit it with the spec
+├── tracker-links.md                    # Opt-in tracker links (epic only); commit before archive
 ├── plan.md                             # Required implementation plan + optional artifact index
 ├── phases/                             # Required executable phases; owns data model/contracts/runbook prose
 │   └── phase-NN-*.md

@@ -314,7 +314,7 @@ describe('tdk-archive skill contract', () => {
     const next = between(SKILL, '## Next step', '## Restore');
     const tracker = next.indexOf('`Tracker: /tdk-tracker-sync archive/<canonical task id>`');
     expect(tracker).toBeGreaterThan(next.indexOf('Next: <recommendation.primary.command>'));
-    expect(next).toMatch(/only when TRACKER_CONFIG exists with access `comment` or `write` and `tdk-tracker-sync` is in the live skill catalog/);
+    expect(next).toMatch(/When `tracker` is present in the project config \(TRACKER_CONFIG or TRACKER_CONFIG_ERROR is set\) and `tdk-tracker-sync` is in the live skill catalog/);
     expect(between(SKILL, '## Step 2', '## Step 3')).toMatch(/tdk-load-project-context[^\n]*`TRACKER_CONFIG`, `TRACKER_CONFIG_ERROR`/);
   });
 

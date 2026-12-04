@@ -2,7 +2,7 @@
 name: tdk-implement
 description: "Execute phases from plan.md ## Phases without asking about scope: all remaining phases in row order by default, stopping at an unfinished blocker, or exactly one with --phase NN. Use only when the user explicitly asks to implement a task or phase (for example 'implement sample-001' or 'implement phase 2 of sample-001'), and pass a phase the user names as --phase NN. Do not use when the user only asks what a phase contains or changes, its status, or its dependencies; read the files and answer instead."
 metadata:
-  version: "14.6.3"
+  version: "14.6.4"
 ---
 
 ## ⛔ CRITICAL: Error Handling
@@ -221,8 +221,8 @@ until approval or a replan updates the graph.
 After all phases, report executed/skipped counts, then print the next step per `references/phase-execution.md` Completion Summary: run the `src/commands/feature/status.ts` collector last and print its `recommendation.primary` (and `recommendation.alternative`) verbatim, falling back to `/tdk-status {task_id}` only. Never suggest a lifecycle step of your own. Print it, apply the tracker handoff below, then end the run; never execute the printed command in this invocation. The tracker handoff is the only skill this run may invoke after its report.
 
 Tracker handoff (after the report above):
-- Print `Tracker: /tdk-tracker-sync {TASK_ID}` only when TRACKER_CONFIG exists with access `comment` or `write` and `tdk-tracker-sync` is in the live skill catalog. Otherwise print nothing about trackers.
-- When that line is printed and TRACKER_CONFIG.auto is true, invoke `/tdk-tracker-sync {TASK_ID}` as a separate skill only once the report above, ending with that line, has been printed in full, and never hold that report back to merge it into the sync's report; it is a handoff, not a step of this skill.
+- When `tracker` is present in the project config (TRACKER_CONFIG or TRACKER_CONFIG_ERROR is set) and `tdk-tracker-sync` is in the live skill catalog, print `Tracker: /tdk-tracker-sync {TASK_ID}`. Otherwise print nothing about trackers. Do not check or report the declaration here; `/tdk-tracker-sync` does that.
+- When that line is printed and the declaration clearly asks for automatic sync (for example "sync automatically"), finish this skill first: write as reply text, exactly as you would if the run ended here, every part of the report above that the user has not been shown yet, and always that `Tracker:` line as the last line. Reasoning is not shown to the user and does not count. Then, in that same reply, after that text, invoke `/tdk-tracker-sync {TASK_ID}` as a separate skill. The sync reports only its own work, so anything not written before the call is lost; it is a handoff, not a step of this skill. When the wording is unclear, do not sync automatically.
 
 This handoff closes serial and parallel runs alike, after their next-step line.
 

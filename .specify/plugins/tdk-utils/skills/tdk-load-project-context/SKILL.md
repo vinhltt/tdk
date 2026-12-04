@@ -8,7 +8,7 @@ description: "Load project configuration and resolve feature directory from vali
   NOT user-invocable."
 user-invocable: false
 metadata:
-  version: "5.0.5"
+  version: "5.0.8"
   category: "Configuration"
   input_format: "Validated TASK_ID, require_feature_dir flag (default true), require_prefix_validation flag (default true)"
   output_format: "PROJECT_CONTEXT object, FEATURE_DIR path, TRACKER_CONFIG and TRACKER_CONFIG_ERROR"
@@ -71,8 +71,8 @@ Parse JSON output into `PROJECT_CONTEXT`.
 Return these values to the calling skill:
 - `PROJECT_CONTEXT` — full config object (PROJECT_NAME, METADATA, RULES_FILES, INLINE_RULES, FEATURE_ENV, TEST_CONFIG)
 - `FEATURE_DIR` — resolved absolute path to the feature directory (when `require_feature_dir` is `true`)
-- `TRACKER_CONFIG` — the parsed `tracker` block, taken from `trackerConfig` in the `detect-config` envelope; absent (`null`) when no `tracker` block is configured or the block is invalid
-- `TRACKER_CONFIG_ERROR` — taken from `trackerConfigError` in the same envelope: the reason the `tracker` block failed validation; `null` when the block is valid or not configured
+- `TRACKER_CONFIG` — the free-text `tracker` declaration string (for example `use skill gh-community:gh-cli — repo sample-org/sample-repo`), taken from `trackerConfig` in the `detect-config` envelope; absent (`null`) when no `tracker` is configured or it is not a non-empty string
+- `TRACKER_CONFIG_ERROR` — taken from `trackerConfigError` in the same envelope: set when `tracker` is present but is not a non-empty string (such as the object block of `tdk-tracker` 1.x), with how to rewrite it; `null` otherwise
 
 ### Project Context Reference
 

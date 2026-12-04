@@ -6,7 +6,7 @@
   },
   "metadata": {
     "description": "TDK project plugin marketplace",
-    "version": "1.139.1"
+    "version": "1.140.0"
   },
   "plugins": [
     {
@@ -59,7 +59,7 @@
     },
     {
       "name": "tdk-tracker",
-      "description": "Opt-in issue tracker sync for TDK epics, seeds and specs: deterministic action plan, provider recipes, and a write guard against accidental writes beyond the configured access level",
+      "description": "Opt-in issue tracker sync for TDK epics, seeds and specs, through the skill, MCP server or CLI the project declares in plain words",
       "source": "./.specify/plugins/tdk-tracker",
       "strict": true
     }

@@ -146,7 +146,7 @@ describe('archive blockers', () => {
     const status = calls.find((c) => c.includes('status'));
     expect(status).toEqual([
       '--no-optional-locks', '-C', dir, 'status', '--porcelain', '--', '.',
-      ':(exclude)close-out.md', ':(exclude)sessions.jsonl', ':(exclude)tracker-sync.json', ':(exclude)tracker-sync.json.tmp-*',
+      ':(exclude)close-out.md', ':(exclude)sessions.jsonl',
     ]);
     expect(blockers[0]).toContain('(close-out.md and sessions.jsonl ignored)');
   });
@@ -278,36 +278,23 @@ describe('archive blockers', () => {
     expect(out.warnings).toBeUndefined();
   });
 
-  it('does not block on an untracked or modified root tracker-sync.json (real git)', async () => {
+  it('blocks on an uncommitted tracker-sync.json like any other file (real git)', async () => {
     const root = makeRepo();
     const dir = addFeature(root, 'sample-1');
     writeFileSync(join(dir, 'tracker-sync.json'), '{"v":1}\n');
     initGit(root);
     writeFileSync(join(dir, 'tracker-sync.json'), '{"v":2}\n');
     const modified = await run(ARCHIVE_CLI, ['sample-1', '--check'], root);
-    expect(modified.exitCode).toBe(0);
-    expect(JSON.parse(modified.stdout)).toMatchObject({ ok: true, blockers: [] });
+    expect(modified.exitCode).toBe(1);
+    expect(JSON.parse(modified.stdout).blockers[0]).toContain('tracker-sync.json');
 
     const fresh = makeRepo();
     const freshDir = addFeature(fresh, 'sample-1');
     initGit(fresh);
     writeFileSync(join(freshDir, 'tracker-sync.json'), '{"v":1}\n');
     const untracked = await run(ARCHIVE_CLI, ['sample-1', '--check'], fresh);
-    expect(untracked.exitCode).toBe(0);
-    expect(JSON.parse(untracked.stdout)).toMatchObject({ ok: true, blockers: [] });
-  });
-
-  it('does not block on a leftover tracker-sync.json temporary file (real git)', async () => {
-    const root = makeRepo();
-    const dir = addFeature(root, 'sample-1');
-    initGit(root);
-    writeFileSync(join(dir, 'tracker-sync.json.tmp-1234-abcd'), '{"v":1}\n');
-    const result = await run(ARCHIVE_CLI, ['sample-1', '--check'], root);
-    expect(result.exitCode).toBe(0);
-    expect(JSON.parse(result.stdout)).toMatchObject({ ok: true, blockers: [] });
-    writeFileSync(join(dir, 'tracker-sync.json.other'), 'x\n');
-    const other = await run(ARCHIVE_CLI, ['sample-1', '--check'], root);
-    expect(JSON.parse(other.stdout).blockers).toHaveLength(1);
+    expect(untracked.exitCode).toBe(1);
+    expect(JSON.parse(untracked.stdout).blockers[0]).toContain('tracker-sync.json');
   });
 
   it('does not block on an untracked or modified root sessions.jsonl (real git)', async () => {

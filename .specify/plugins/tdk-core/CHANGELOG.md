@@ -4,6 +4,13 @@ All notable changes to this plugin will be documented in this file.
 
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), Semver.
 
+## [14.6.4] - 2026-12-04
+
+### Changed
+- tdk-specify, tdk-clarify, tdk-plan, tdk-implement, tdk-review and tdk-archive share one tracker handoff: print Tracker: /tdk-tracker-sync <id> when tracker is configured (TRACKER_CONFIG or TRACKER_CONFIG_ERROR) and the sync skill is installed; when the declaration asks for automatic sync, write the full report first, then invoke the sync as a separate skill
+- tdk-plan: stores TRACKER_CONFIG and TRACKER_CONFIG_ERROR from the project context
+- tdk-review: review-scope.js bundle rebuilt for the free-text tracker config schema
+
 ## [14.6.3] - 2026-12-01
 
 ### Changed

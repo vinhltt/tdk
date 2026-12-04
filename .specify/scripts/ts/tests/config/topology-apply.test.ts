@@ -355,14 +355,8 @@ describe('config topology apply dry-run', () => {
     expect(mode).toBe(process.platform === 'win32' ? '666' : '600');
   });
 
-  it('preserves a valid tracker block through apply', async () => {
-    const tracker = {
-      provider: 'jira',
-      access: 'comment',
-      target: { projectKey: 'SAMPLE' },
-      statusMap: { done: 'Closed' },
-      closeOn: ['done'],
-    };
+  it('preserves a tracker declaration through apply', async () => {
+    const tracker = 'use mcp jira — project SAMPLE; sync automatically';
     writeJson(configPath(), { name: 'demo', tracker });
     writeJson(layoutPath(), { subWorkspaces: [{ name: 'app', path: 'apps/app' }] });
     const dryRun = JSON.parse((await runCli(['--topology', layoutPath()])).stdout);
@@ -371,11 +365,11 @@ describe('config topology apply dry-run', () => {
 
     expect(exitCode).toBe(0);
     const written = JSON.parse(readFileSync(configPath(), 'utf-8'));
-    expect(written.tracker).toMatchObject(tracker);
+    expect(written.tracker).toBe(tracker);
   });
 
-  it('keeps an invalid raw tracker block exactly as written', async () => {
-    const tracker = { provider: 'github', access: 'write' };
+  it('keeps a tdk-tracker 1.x object block exactly as written', async () => {
+    const tracker = { provider: 'github', access: 'write', target: { repo: 'sample-org/sample-repo' } };
     writeJson(configPath(), { name: 'demo', tracker });
     writeJson(layoutPath(), { subWorkspaces: [{ name: 'app', path: 'apps/app' }] });
     const dryRun = JSON.parse((await runCli(['--topology', layoutPath()])).stdout);

@@ -10975,53 +10975,6 @@ var RulesConfigSchema = exports_external.union([
   RulesPathSchema,
   exports_external.array(exports_external.unknown()).describe("Legacy inline rule definitions. Prefer rules.path for file-backed rules.")
 ]).describe("Workspace rules configuration.");
-var TRACKER_PROVIDERS = ["github", "gitlab", "jira", "backlog", "custom"];
-var TRACKER_ACCESS_LEVELS = ["readonly", "comment", "write"];
-var TRACKER_LIFECYCLE_STATUSES = [
-  "draft",
-  "ready",
-  "planned",
-  "in_progress",
-  "blocked",
-  "done",
-  "cancelled",
-  "archived"
-];
-var LifecycleStatusEnum = exports_external.enum(TRACKER_LIFECYCLE_STATUSES);
-var TRACKER_TARGET_SHAPES = {
-  github: exports_external.object({
-    repo: exports_external.string().regex(/^[^/\s]+\/[^/\s]+$/, "must look like owner/name"),
-    project: exports_external.object({ owner: exports_external.string().min(1), number: exports_external.number().int().positive() }).optional()
-  }),
-  gitlab: exports_external.object({ project: exports_external.string().min(1), host: exports_external.string().min(1).optional() }),
-  jira: exports_external.object({ projectKey: exports_external.string().min(1), site: exports_external.string().min(1).optional() }),
-  backlog: exports_external.object({ space: exports_external.string().min(1), projectKey: exports_external.string().min(1) })
-};
-var TrackerConfigSchema = exports_external.object({
-  provider: exports_external.enum(TRACKER_PROVIDERS).describe("Issue tracker provider."),
-  access: exports_external.enum(TRACKER_ACCESS_LEVELS).describe("Highest write level TDK may use against the tracker."),
-  target: exports_external.record(exports_external.unknown()).describe("Provider-specific tracker target. github: {repo, project?}; gitlab: {project, host?}; jira: {projectKey, site?}; backlog: {space, projectKey}; custom: any object."),
-  auto: exports_external.boolean().default(false).describe("Run tracker sync automatically after each skill that offers it, without asking for confirmation."),
-  authoring: exports_external.object({
-    epic: exports_external.string().optional(),
-    seed: exports_external.string().optional(),
-    spec: exports_external.string().optional()
-  }).optional().describe("Optional template file paths, inside the workspace, for epic, seed and spec issue content."),
-  recipe: exports_external.string().nullable().default(null).describe("Optional recipe file path, inside the workspace, that overrides the provider recipe. Required when provider is custom."),
-  createAt: exports_external.enum(["specify", "clarify"]).default("specify").describe("Workflow step that creates the tracker issue."),
-  ticketIsIssueKey: exports_external.boolean().default(false).describe("Treat the TDK ticket id as the tracker issue key."),
-  statusMap: exports_external.record(LifecycleStatusEnum, exports_external.string().min(1)).optional().describe("Maps lifecycle statuses to tracker status names."),
-  closeOn: exports_external.array(LifecycleStatusEnum).default([]).describe("Lifecycle statuses that close the tracker issue.")
-}).superRefine((tracker, ctx) => {
-  if (tracker.provider === "custom")
-    return;
-  const result = TRACKER_TARGET_SHAPES[tracker.provider].safeParse(tracker.target);
-  if (result.success)
-    return;
-  for (const issue of result.error.issues) {
-    ctx.addIssue({ ...issue, path: ["target", ...issue.path] });
-  }
-}).describe("Opt-in issue tracker sync settings.");
 var SpecifyConfigSchema = exports_external.object({
   version: exports_external.string().default("1.0").describe("TDK config schema version."),
   name: exports_external.string().min(1).describe("Workspace name shown in config detection output."),
@@ -11069,7 +11022,7 @@ var SpecifyConfigSchema = exports_external.object({
     timeout: exports_external.number().default(30).describe("Validation hook timeout in seconds."),
     failBehavior: exports_external.enum(["exit", "warn"]).default("exit").describe("Behavior when validation fails.")
   }).optional().describe("Validation hook settings."),
-  tracker: TrackerConfigSchema.optional().catch(undefined),
+  tracker: exports_external.string().min(1).optional().catch(undefined).describe('Free-text declaration of the issue-tracker integration, for example "use skill gh-community:gh-cli \u2014 repo sample-org/sample-repo".'),
   test: exports_external.record(exports_external.unknown()).optional().describe("tdk-test-api plugin settings."),
   logLevel: exports_external.enum([
     "Trace",

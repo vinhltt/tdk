@@ -75,15 +75,14 @@ Steps:
   default folder, as `parent_spec` does: `promoted_from: "epic-001#avatar-upload-validation"`,
   or `promoted_from: "test/epic-002#login-audit"`.
 - The older form, `promoted_from: "<work-item-id>"` without `parent_spec`, still
-  reads as before in the TDK workflow. The opt-in tracker sync cannot tell which
-  seed such a child came from: it reports the spec as `unlinked`, never creates an
-  issue for it, and its preview suggests a `<epic-task-id>#<slice_key>` value.
-  Write that value into `promoted_from` to link the child to its seed's issue.
-  Until then, a child whose old value names the epic keeps the epic's rolled-up
-  tracker status at `in_progress`.
-- With tracker sync, a child promoted from a seed updates the issue of that seed.
-  Its state lives in the epic's `tracker-sync.json`, under `seed:<slice_key>`.
-  Sync finds children by `promoted_from`, also under `archive/`.
+  reads as before in the TDK workflow. The opt-in tracker sync treats a value
+  without `#` as lineage only, so such a child syncs as a standalone spec with its
+  own issue. Write `<epic-task-id>#<slice_key>` into `promoted_from` to link the
+  child to its seed's issue instead.
+- With tracker sync, a child promoted from a seed gets no issue of its own: it
+  comments on the issue of that seed. The seed's link lives in the epic's
+  `tracker-links.md`, under `<folder>/<epic-ticket>#<slice_key>` (the default
+  folder is filled in when `Seed ref` omits it).
 
 ---
 
@@ -142,10 +141,9 @@ keeps its own spec, tasks, and history.
 **Revert the child spec (back to a seed/tracker item).** When the sub-feature should
 no longer be its own spec, delete or archive `specs/<child-id>/`, and update
 `tasks-breakdown.md` if your workflow records the child spec status there. TDK does
-not close the seed's issue for a deleted child. For a `cancelled` or archived child,
-the opt-in tracker sync closes the issue only when that status is listed in
-`tracker.closeOn` (GitHub and GitLab, `write` access); otherwise close it on the
-tracker by hand.
+not close the seed's issue for a deleted child. The opt-in tracker sync closes an
+issue only when the `tracker` declaration allows closing and the work is done or
+cancelled; otherwise close it on the tracker by hand.
 
 ---
 
@@ -153,7 +151,8 @@ tracker by hand.
 
 - No automatic promote heuristics or marker engine — manual content-seed only.
 - No `{epic}/{child}` path nesting and no project-level epic root.
-- No status-rollup dashboards in TDK. The opt-in tracker sync can roll an
-  epic's status up on the tracker board only.
+- No status-rollup dashboards in TDK. The opt-in tracker sync sets spec and seed
+  issue status on the tracker board only when the `tracker` declaration asks for
+  it, and never rolls up an epic's status.
 - Epic PRD/HLD artifacts are parent decomposition context, not parent `spec.md`.
 - Child specs do not run HLD by default; they run specify -> clarify -> plan -> implement.

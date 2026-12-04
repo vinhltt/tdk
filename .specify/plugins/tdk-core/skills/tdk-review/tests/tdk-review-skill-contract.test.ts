@@ -330,7 +330,7 @@ describe('tdk-review skill contract', () => {
     const tracker = STEP5.indexOf('`Tracker: /tdk-tracker-sync {TASK_ID}`');
     expect(tracker).toBeGreaterThan(STEP5.indexOf('Next: <recommendation.primary.command>'));
     expect(tracker).toBeLessThan(STEP5.indexOf('Then stop.'));
-    expect(STEP5).toMatch(/only when TRACKER_CONFIG exists with access `comment` or `write` and `tdk-tracker-sync` is in the live skill catalog\. Otherwise print nothing about trackers\./);
+    expect(STEP5).toMatch(/When `tracker` is present in the project config \(TRACKER_CONFIG or TRACKER_CONFIG_ERROR is set\) and `tdk-tracker-sync` is in the live skill catalog, print `Tracker: \/tdk-tracker-sync \{TASK_ID\}`\. Otherwise print nothing about trackers\./);
     // Sync is another skill that runs after this one ends, so the one-report boundary still holds.
     expect(BOUNDARIES).toMatch(/different skill that runs after this one ends, so this skill still writes exactly one report/);
   });

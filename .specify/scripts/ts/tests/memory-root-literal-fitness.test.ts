@@ -100,11 +100,6 @@ const ALLOWED_FILES: FileAllowance[] = [
     patterns: ['default-root-literal', 'self-resolved-root'],
     reason: 'Generated bundle: embeds the memory settings defaults of the shared config schema.',
   },
-  {
-    file: 'plugins/tdk-tracker/skills/tdk-tracker-sync/scripts/tracker-action-plan.js',
-    patterns: ['default-root-literal', 'self-resolved-root'],
-    reason: 'Generated bundle: embeds the memory settings defaults of the shared config schema.',
-  },
 ];
 
 interface Violation {

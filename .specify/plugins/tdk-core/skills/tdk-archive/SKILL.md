@@ -6,7 +6,7 @@ compatibility: "Requires a spec whose derived status is done or cancelled and a 
 user-invocable: true
 license: MIT
 metadata:
-  version: "14.6.3"
+  version: "14.6.4"
   category: "Lifecycle"
   requires:
     - tdk-validate-task-id, tdk-load-project-context (tdk-utils)
@@ -131,8 +131,8 @@ Why: <recommendation.alternative.reason>
 - Collector error (not a STOP: the run's work is done), non-JSON output, or no `recommendation`: print `Next: /tdk-status archive/<canonical task id>` only, never a hard-coded lifecycle step such as `--ingest`. A printed command whose skill is missing from the live skill catalog (for example `/tdk-retro-collect` without the `tdk-retro` plugin): say so, and point at the alternative or the plugin that provides it.
 
 Tracker handoff (after the report above):
-- Print `Tracker: /tdk-tracker-sync archive/<canonical task id>` only when TRACKER_CONFIG exists with access `comment` or `write` and `tdk-tracker-sync` is in the live skill catalog. Otherwise print nothing about trackers.
-- When that line is printed and TRACKER_CONFIG.auto is true, invoke `/tdk-tracker-sync archive/<canonical task id>` as a separate skill only once the report above, ending with that line, has been printed in full, and never hold that report back to merge it into the sync's report; it is a handoff, not a step of this skill.
+- When `tracker` is present in the project config (TRACKER_CONFIG or TRACKER_CONFIG_ERROR is set) and `tdk-tracker-sync` is in the live skill catalog, print `Tracker: /tdk-tracker-sync archive/<canonical task id>`. Otherwise print nothing about trackers. Do not check or report the declaration here; `/tdk-tracker-sync` does that.
+- When that line is printed and the declaration clearly asks for automatic sync (for example "sync automatically"), finish this skill first: write as reply text, exactly as you would if the run ended here, every part of the report above that the user has not been shown yet, and always that `Tracker:` line as the last line. Reasoning is not shown to the user and does not count. Then, in that same reply, after that text, invoke `/tdk-tracker-sync archive/<canonical task id>` as a separate skill. The sync reports only its own work, so anything not written before the call is lost; it is a handoff, not a step of this skill. When the wording is unclear, do not sync automatically.
 
 ## Restore
 

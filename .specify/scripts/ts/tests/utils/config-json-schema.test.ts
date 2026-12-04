@@ -78,20 +78,16 @@ describe('config-json-schema.test.ts', () => {
     expect(exampleModule ? Object.keys(exampleModule).sort() : []).toEqual(['name', 'path']);
   });
 
-  it('describes the tracker block and accepts a valid one', () => {
+  it('describes tracker as a free-text declaration string', () => {
     const schema = getSpecifyConfigJsonSchema();
     const properties = schema.properties as Record<string, JsonObject>;
-    const tracker = properties.tracker as JsonObject;
-    const trackerProperties = tracker.properties as Record<string, JsonObject>;
-    expect(Object.keys(trackerProperties).sort()).toEqual([
-      'access', 'authoring', 'auto', 'closeOn', 'createAt', 'provider', 'recipe', 'statusMap', 'target', 'ticketIsIssueKey',
-    ]);
-    expect([...(tracker.required as string[])].sort()).toEqual(['access', 'provider', 'target']);
+    expect(properties.tracker).toMatchObject({ type: 'string', minLength: 1 });
 
-    const result = createValidator()({
+    const validate = createValidator();
+    expect(validate({ name: 'tracker-workspace', tracker: 'use glab CLI — project sample-group/sample-repo' }).valid).toBe(true);
+    expect(validate({
       name: 'tracker-workspace',
-      tracker: { provider: 'github', access: 'comment', target: { repo: 'sample/sample-repo' } },
-    });
-    expect(result.valid).toBe(true);
+      tracker: { provider: 'github', access: 'comment', target: { repo: 'sample-org/sample-repo' } },
+    }).valid).toBe(false);
   });
 });

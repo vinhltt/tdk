@@ -4,6 +4,12 @@ All notable changes to this plugin will be documented in this file.
 
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), Semver.
 
+## [5.0.8] - 2026-12-04
+
+### Changed
+- tdk-load-project-context: exposes TRACKER_CONFIG (the free-text tracker declaration) and TRACKER_CONFIG_ERROR (a 1.x object block)
+- tdk-handoff: handoff-export.js bundle rebuilt for the free-text tracker config schema
+
 ## [5.0.7] - 2026-12-02
 
 ### Changed

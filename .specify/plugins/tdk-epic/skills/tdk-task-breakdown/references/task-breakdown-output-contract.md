@@ -66,7 +66,7 @@ tracker_sync: "consumer-owned"
 
 ## Tracker Boundary
 
-These files are portable, tracker-neutral Markdown child spec seeds. TDK core does not create external tracker issues; a consumer that opts in syncs them with the `tdk-tracker` plugin.
+These files are portable, tracker-neutral Markdown child spec seeds. TDK core does not create external tracker issues; a consumer that opts in with a free-text `tracker` declaration syncs them with the `tdk-tracker` plugin.
 
 ## Sync Boundary
 
@@ -169,8 +169,10 @@ Generated seed files are tracker-neutral. Downstream GitHub, GitLab, Backlog,
 Jira, or other issue creation is owned by the consumer project and must not be
 performed by TDK core.
 
-`tracker_sync: "consumer-owned"` means consumer opt-in via the `tracker` config
-and the `tdk-tracker` plugin. This skill's own steps never create tracker issues;
+`tracker_sync: "consumer-owned"` means consumer opt-in via the free-text
+`tracker` declaration in `.specify/.specify.json` (for example
+`use skill gh-community:gh-cli`) and the `tdk-tracker` plugin, which works through
+the integration that declaration names. This skill's own steps never create tracker issues;
 when the consumer opts in, sync runs as a separate skill after this one and reads
 `tasks-breakdown.md` as the manifest.
 

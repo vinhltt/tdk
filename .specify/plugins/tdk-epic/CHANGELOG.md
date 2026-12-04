@@ -4,6 +4,11 @@ All notable changes to this plugin will be documented in this file.
 
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), Semver.
 
+## [1.0.3] - 2026-12-04
+
+### Changed
+- tdk-task-breakdown: uses the shared tracker handoff; the output contract's Tracker Boundary follows the free-text tracker declaration
+
 ## [1.0.2] - 2026-12-01
 
 ### Changed

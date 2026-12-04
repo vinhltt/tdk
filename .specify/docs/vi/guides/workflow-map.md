@@ -49,7 +49,7 @@ flowchart TD
     EPIC_PRD[epic-prd.md + epic-prd/<br/>PRD + Slice Map]
     HLD[high-level-design.md + high-level-design/<br/>Parent HLD]
     TASK_BREAKDOWN[tasks-breakdown.md + tasks-breakdown/<br/>Child Spec Seeds]
-    TRACKER_ISSUES[Tracker issues + tracker-sync.json<br/>Opt-in tdk-tracker]
+    TRACKER_ISSUES[Tracker issues + tracker-links.md<br/>Opt-in tdk-tracker]
 
     %% Phase 0: Feature Specification
     REQ -.->|/tdk-greenfield-start<br/>project intake| GREENFIELD_INCEPTION
@@ -402,7 +402,7 @@ Luôn chạy `config:diff` trước `config:sync` để preview changes. Dùng `
 | `{docs.path}/custom-workflow/high-level-design-skill-routing.md` | Human-authored từ `.specify/templates/high-level-design/high-level-design-skill-routing-template.tpl` | Consumer HLD design skills | `/tdk-epic-hld` như advisory read-only routing | Optional project setup |
 | `high-level-design.md` + `high-level-design/` | `/tdk-epic-hld` | `epic-prd.md` + `epic-prd/`; built-in lenses; optional HLD routing | `/tdk-task-breakdown` | Parent epic sau PRD |
 | `tasks-breakdown.md` + `tasks-breakdown/` | `/tdk-task-breakdown` | `epic-prd.md` + `epic-prd/`; `high-level-design.md` + `high-level-design/` | Child `/tdk-specify` seeds; lệnh gợi ý của mỗi seed kết thúc bằng `Seed ref: <epic-task-id>#<slice_key>` | Parent epic sau HLD |
-| `tracker-sync.json` | `/tdk-tracker-sync`, `/tdk-tracker-pull` (plugin opt-in `tdk-tracker`) | Block `tracker`, manifest `tasks-breakdown.md`, `spec.md`, kết quả lookup trên tracker | Các lần sync sau, để tìm issue của từng unit thay vì tạo issue mới; commit cùng spec | Mỗi lần sync hoặc pull có ghi; child spec đã promote ghi vào ledger của epic |
+| `tracker-links.md` (thư mục epic); `tracker_issue` trong frontmatter của `spec.md` | `/tdk-tracker-sync`; `/tdk-tracker-pull` ghi `tracker_issue`, hoặc dòng của epic trong `tracker-links.md` (plugin opt-in `tdk-tracker`) | Khai báo `tracker`, manifest `tasks-breakdown.md`, `spec.md`, kết quả lookup trên tracker theo `tdk-ref:` | Các lần sync sau, để tìm issue của từng unit thay vì tạo issue mới; commit trước `/tdk-archive` | Mỗi lần sync tạo, adopt hoặc link issue; mỗi lần pull có ghi |
 | `plan.md` | `/tdk-plan` | `spec.md`, `constitution.md`, optional context | `plan.md ## Phases`, `/tdk-implement [--phase NN]` | Feature start |
 | `plan.md ## Phases` | `/tdk-plan` | `spec.md`, design files | `/tdk-implement [--phase NN]` | Feature start |
 | `phases/*.md` owner sections | `/tdk-plan` | `spec.md`, plan graph | `/tdk-implement` | Required; data model, prose interface, và runbook nằm cùng owning work |
@@ -519,7 +519,7 @@ flowchart TD
 ├── high-level-design/                  # Optional parent epic HLD detail files
 ├── tasks-breakdown.md                  # Optional child spec seed manifest
 ├── tasks-breakdown/                    # Optional child spec seed files sau HLD
-├── tracker-sync.json                   # Ledger tracker (opt-in); commit cùng spec
+├── tracker-links.md                    # Link tracker (opt-in, chỉ epic); commit trước archive
 ├── plan.md                             # Required implementation plan + optional artifact index
 ├── phases/                             # Required executable phases; owns data model/contracts/runbook prose
 │   └── phase-NN-*.md

@@ -21,7 +21,7 @@ Use this glossary when TDK docs or generated files use terms that are new to you
 | HLD | High-level design context, usually for parent epic decomposition. |
 | Task breakdown | Child spec seed files generated from epic PRD and HLD context. |
 | Seed ref | `<epic-task-id>#<slice_key>`, the last line of a seed's suggested `/tdk-specify` command. The child spec stores it as `promoted_from`. |
-| Tracker sync | Opt-in `tdk-tracker` plugin that pushes epics, seeds and specs to an issue tracker within `tracker.access`, and records each issue in `tracker-sync.json`. |
+| Tracker sync | Opt-in `tdk-tracker` plugin that mirrors epics, seeds and specs onto an issue tracker through the integration the `tracker` declaration names, and records each issue link in `tracker-links.md` or the spec's `tracker_issue`. |
 
 ## The Short Mental Model
 

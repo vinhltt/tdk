@@ -4,6 +4,45 @@ All notable changes to this plugin will be documented in this file.
 
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), Semver.
 
+## [2.0.0] - 2026-12-04
+
+### Changed (breaking)
+
+- The plugin is now prompt-only. The bundled action-plan script, the feature ledger, the PreToolUse write guard, the
+  provider recipes and the issue templates are removed. `/tdk-tracker-sync` and `/tdk-tracker-pull` say what to sync,
+  when, and how to avoid duplicate issues; the integration the project declares does the transport.
+- `tracker` in `.specify/.specify.json` is now one free-text string, for example
+  `"tracker": "use skill gh-community:gh-cli — repo sample-org/sample-repo, board project 1; sync automatically"`.
+  A skill name must match the live catalog verbatim, plugin prefix included. Other forms: `use mcp github`,
+  `use glab CLI — project sample-group/sample-repo`.
+- Links are recorded in `tracker-links.md` (epic and seeds, in the epic dir) and in `tracker_issue` (spec frontmatter).
+  Commit them with the rest of the work: uncommitted files block `/tdk-archive`.
+
+### Migration from 1.x
+
+- Rewrite the 1.x object block (`provider`, `access`, `target`, `auto`, `statusMap`, `closeOn`, ...) as one string.
+  Until then, `/tdk-tracker-sync` reports `tracker config invalid` with the expected form; other TDK commands keep
+  working, because the object block now parses as absent.
+- Say in words what the object said: the target, whether to sync automatically, whether to update status, and what
+  the sync may close.
+- `tracker-sync.json` is no longer read. Issues created by 1.x carry the line `tdk-ref: <key>`, which the new sync
+  finds and adopts, so no issue is created twice. A leftover uncommitted `tracker-sync.json` now blocks
+  `/tdk-archive` like any other file: commit or delete it.
+- `access: readonly | comment` is no longer enforced by a hook. Scope the tracker credential to what the sync may do.
+- Remove the old `PreToolUse` hook entry for `tdk-tracker/hooks/hook-gateway.cjs`: follow the upgrade order in the
+  setup guide's tracker migration section.
+
+### Removed
+
+- Bundled action-plan script, tracker-sync.json ledger, tracker-write-guard PreToolUse hook, provider recipes, issue
+  templates, references and evals.
+
+### Known limitation
+
+- When a core skill hands off to an automatic sync, its report is written before the sync starts. This ordering is
+  best-effort: it depends on the agent following the prompt.
+- Not yet verified end to end against a live GitHub repository; the manual runs are scheduled for a later release.
+
 ## [1.0.0] - 2026-12-01
 
 ### Added

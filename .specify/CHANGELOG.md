@@ -6,6 +6,29 @@ will be documented in this file.
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
+## [1.140.0] - 2026-12-04
+
+### Changed
+- **[tdk-tracker]** Breaking: the plugin is now prompt-only (plugin 2.0.0)
+  - `/tdk-tracker-sync` and `/tdk-tracker-pull` say what to sync, when, and how to avoid duplicate issues; the skill, MCP server or CLI named in the `tracker` declaration does the transport, and a name that is not available is reported, never substituted
+  - Links are recorded in `tracker-links.md` (epic and seeds, in the epic dir) and in `tracker_issue` (spec frontmatter); before creating, sync looks up recorded links, then an exact `tdk-ref: <key>` line in issue bodies and comments, so issues made by 1.x are adopted, not duplicated
+  - Keys are `<folder>/<ticket>` for epics and specs and `<folder>/<ticket>#<slice_key>` for seeds, the same form 1.x wrote
+  - Migration from 1.x: rewrite the `tracker` object as one string, remove the old `PreToolUse` hook entry by following the setup guide's upgrade order, and commit or delete any leftover `tracker-sync.json`
+- **[Configurations]** `tracker` in `.specify/.specify.json` is now one free-text string, for example `"use skill gh-community:gh-cli — repo sample-org/sample-repo"`
+  - A 1.x object block parses as absent, so other TDK commands keep working; `detect-config` reports it as `trackerConfigError` and `/tdk-tracker-sync` stops with the expected form
+  - `specify.schema.json` declares `tracker` as a non-empty string
+- **[tdk-core]** `tdk-specify`, `tdk-clarify`, `tdk-plan`, `tdk-implement`, `tdk-review` and `tdk-archive` share one tracker handoff: print `Tracker: /tdk-tracker-sync <id>` when `tracker` is configured and the sync skill is installed; when the declaration asks for automatic sync, write the full report first, then invoke the sync as a separate skill
+- **[tdk-epic]** `tdk-task-breakdown` uses the same tracker handoff; the output contract's Tracker Boundary follows the free-text declaration
+- **[tdk-utils]** `tdk-load-project-context` exposes `TRACKER_CONFIG` and `TRACKER_CONFIG_ERROR`; the `tdk-handoff` export bundle is rebuilt for the new config schema
+- **[tdk-core]** `tdk-review` scope bundle is rebuilt for the new config schema
+- **[Scripts]** `feature archive-blockers` no longer ignores `tracker-sync.json`: a leftover uncommitted ledger blocks `/tdk-archive` like any other file
+- **[Docs]** Setup guide (en/vi) tracker section rewritten: declaring the integration, what sync does, automatic sync, migrating from 1.x and troubleshooting; skills guide, epic start guide, workflow map, promote convention and glossary updated
+
+### Removed
+- **[tdk-tracker]** All code of the plugin
+  - `tracker-write-guard` PreToolUse hook (Claude Code) and its classifiers; `access: readonly | comment` is no longer enforced, scope the tracker credential instead
+  - `tdk-tracker-sync` bundled action-plan script, the `tracker-sync.json` ledger, provider recipes (GitHub, GitLab, Jira, Backlog), issue templates, references and evals
+
 ## [1.139.1] - 2026-12-02
 
 ### Changed
