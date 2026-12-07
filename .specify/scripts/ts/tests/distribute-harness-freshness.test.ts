@@ -128,8 +128,8 @@ function fixture(selection: string[] = [], prefix?: string): Fixture {
     f.skills[plugin] = `---\nname: ${skill}\ndescription: Fixture skill\n---\n# ${skill}\nInitial payload.\n`;
   }
   writePluginManifest(f);
-  put(f.source, ".specify/plugins/plugin-dependencies.json", JSON.stringify({
-    version: 1, requiredPlugins: ["tdk-core"], dependencies: {},
+  put(f.source, ".specify/plugins/tdk-settings.json", JSON.stringify({
+    version: 1, plugins: { requiredPlugins: ["tdk-core"], dependencies: {} },
   }));
   regenerateRelease(f);
   cpSync(join(f.source, ".specify"), join(f.target, ".specify"), { recursive: true });

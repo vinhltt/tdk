@@ -3,6 +3,7 @@ import * as path from 'node:path';
 import { z } from 'zod';
 import { validateContainedNoFollowPath, validateSafeSegment } from './install-settings-paths';
 import { validateHarnessTargetPath } from './target-path-safety';
+import { SKILL_OVERRIDE_VALUES, type SkillOverrideValue } from './tdk-settings';
 import type { HarnessInstallManifest, HarnessName } from './types';
 
 export interface RewriteSettings {
@@ -35,6 +36,7 @@ export interface InstallSettings {
       enabled: boolean;
       targetDir: '.claude';
       settingsPath: '.claude/settings.json';
+      skillOverrides?: Record<string, SkillOverrideValue>;
     };
     codex?: {
       enabled: boolean;
@@ -85,6 +87,10 @@ const OmpHarnessSchema = HarnessSchema.extend({
   modelMap: z.record(z.string()).optional(),
 });
 
+const ClaudeHarnessSchema = HarnessSchema.extend({
+  skillOverrides: z.record(z.enum(SKILL_OVERRIDE_VALUES)).optional(),
+});
+
 const SettingsSchema = z.object({
   version: z.literal(1),
   defaults: z.object({
@@ -94,7 +100,7 @@ const SettingsSchema = z.object({
     rewrite: RewriteSchema.default({ paths: true, textFiles: true, hooks: true }),
   }).strict(),
   harnesses: z.object({
-    claude: HarnessSchema.optional(),
+    claude: ClaudeHarnessSchema.optional(),
     codex: HarnessSchema.optional(),
     omp: OmpHarnessSchema.optional(),
   }).passthrough().default({}),
@@ -166,7 +172,8 @@ function validateSettings(root: string, input: unknown): InstallSettings {
   const sourcePrefix = normalizePrefix(raw.defaults.sourcePrefix);
   const targetPrefix = normalizePrefix(raw.defaults.targetPrefix);
   const selectedPlugins = raw.defaults.selectedPlugins.map((plugin) => validateSafeSegment(plugin, 'plugin id'));
-  const claude = raw.harnesses.claude ?? { enabled: true, targetDir: '.claude', settingsPath: '.claude/settings.json' };
+  const claude: { enabled?: boolean; targetDir: string; settingsPath?: string; skillOverrides?: Record<string, SkillOverrideValue> } =
+    parsed.data.harnesses.claude ?? { enabled: true, targetDir: '.claude', settingsPath: '.claude/settings.json' };
   const targetDir = assertAllowedHarnessTargetDir(root, claude.targetDir);
   if (claude.settingsPath !== undefined && claude.settingsPath !== '.claude/settings.json') {
     throw new Error('Only .claude/settings.json settingsPath is supported in install settings v1.');
@@ -186,7 +193,9 @@ function validateSettings(root: string, input: unknown): InstallSettings {
     version: 1,
     defaults: { sourcePrefix, targetPrefix, selectedPlugins, rewrite: raw.defaults.rewrite },
     harnesses: {
-      claude: { enabled: claude.enabled ?? true, targetDir, settingsPath: '.claude/settings.json' },
+      claude: { enabled: claude.enabled ?? true, targetDir, settingsPath: '.claude/settings.json',
+        ...(claude.skillOverrides ? { skillOverrides: { ...claude.skillOverrides } } : {}),
+      },
       ...(codex ? { codex: { enabled: Boolean(codex.enabled), targetDir: codexTargetDir! } } : {}),
       ...(omp ? {
         omp: {

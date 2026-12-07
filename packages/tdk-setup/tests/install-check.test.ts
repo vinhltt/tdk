@@ -371,7 +371,7 @@ describe('Claude install --check', () => {
     expect(checkConsumer(invalid, 2).stderr).toContain('[tdk-setup install] error:');
     const missing = installFixture();
     fs.unlinkSync(path.join(missing.root, '.specify/release-manifest.json'));
-    expect(checkConsumer(missing, 2).stderr).toContain('Missing plugin dependency policy integrity data');
+    expect(checkConsumer(missing, 2).stderr).toContain('Missing TDK settings integrity data');
   });
 
   test('invalid ownership and corrupt source integrity fail distinctly from confirmed stale', () => {

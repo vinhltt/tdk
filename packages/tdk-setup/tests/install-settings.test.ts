@@ -6,6 +6,7 @@ import {
   loadInstallSettings,
   parseHarnessList,
   resolveClaudeSettings,
+  saveInstallSettings,
   settingsPathFor,
 } from '../src/install-settings';
 import { makeConsumer } from './fixtures';
@@ -105,5 +106,23 @@ describe('install settings', () => {
     const settings = loadInstallSettings(consumer.root);
 
     expect(() => resolveClaudeSettings({ root: consumer.root, settings })).toThrow(/disabled/);
+  });
+
+  test('keeps claude skillOverrides through load and save, and rejects unknown values', () => {
+    const consumer = makeConsumer();
+    const write = (skillOverrides: Record<string, string>) => fs.writeFileSync(settingsPathFor(consumer.root), JSON.stringify({
+      version: 1,
+      defaults: { sourcePrefix: 'tdk-', targetPrefix: 'tdk-', selectedPlugins: [] },
+      harnesses: { claude: { enabled: true, targetDir: '.claude', skillOverrides } },
+    }));
+    write({ 'tdk-plan': 'name-only' });
+
+    const loaded = loadInstallSettings(consumer.root)!;
+    expect(loaded.harnesses.claude.skillOverrides).toEqual({ 'tdk-plan': 'name-only' });
+    saveInstallSettings(consumer.root, loaded);
+    expect(loadInstallSettings(consumer.root)?.harnesses.claude.skillOverrides).toEqual({ 'tdk-plan': 'name-only' });
+
+    write({ 'tdk-plan': 'hidden' });
+    expect(() => loadInstallSettings(consumer.root)).toThrow(/Invalid install-settings.json/);
   });
 });

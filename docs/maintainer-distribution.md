@@ -22,6 +22,17 @@ change:
 bun .claude/skills/tdk-bump/scripts/generate-release-manifest.ts --project-root . --write
 ```
 
+## TDK settings (.specify/plugins/tdk-settings.json)
+
+This file is the only TDK-owned config that `tdk-setup` reads.
+
+- The `plugins` section is the plugin policy that `tdk-setup` reads directly. The `harnesses.*`
+  sections are defaults that install copies into `.specify/install-settings.json`.
+- `harnesses.claude.skillOverrides` lists only values other than `on`.
+- After editing it, regenerate the release manifest, because `tdk-setup` verifies its checksum, and
+  run `cd .specify/scripts/ts && bun test tests/manifest/tdk-settings.test.ts` (strict schema; every key must exist in `manifest.json`).
+- A new section needs reader code in `tdk-setup` and a Code budget line.
+
 ## Release Version Stamps
 
 The TDK release version has a single source: `.claude-plugin/marketplace.json`, field

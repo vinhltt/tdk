@@ -69,13 +69,18 @@ export function writeManifest(consumer: FixtureConsumer, files: Record<string, s
   });
 }
 
-export function writeMultiPluginManifest(consumer: FixtureConsumer, plugins: Record<string, { version: string; files: Record<string, string> }>): void {
+export function writeMultiPluginManifest(consumer: FixtureConsumer, plugins: Record<string, { version: string; files: Record<string, string>; skills?: string[] }>): void {
   const manifestPath = path.join(consumer.root, '.specify', 'plugins', 'manifest.json');
   const manifestPlugins: Record<string, unknown> = {};
   for (const [name, plugin] of Object.entries(plugins)) {
     manifestPlugins[name] = {
       version: plugin.version,
-      components: { skills: {}, agents: {}, hooks: {}, commands: {} },
+      components: {
+        skills: Object.fromEntries((plugin.skills ?? []).map((skill) => [skill, { version: plugin.version }])),
+        agents: {},
+        hooks: {},
+        commands: {},
+      },
       files: plugin.files,
     };
   }
@@ -92,16 +97,21 @@ export function writePluginDependencyPolicy(
     requiredPlugins: [],
     dependencies: {},
   },
+  skillOverrides?: Record<string, string>,
 ): void {
-  const policyPath = path.join(consumer.root, '.specify', 'plugins', 'plugin-dependencies.json');
-  const policyContent = `${JSON.stringify({ version: 1, ...policy }, null, 2)}\n`;
+  const policyPath = path.join(consumer.root, '.specify', 'plugins', 'tdk-settings.json');
+  const policyContent = `${JSON.stringify({
+    version: 1,
+    plugins: policy,
+    ...(skillOverrides ? { harnesses: { claude: { skillOverrides } } } : {}),
+  }, null, 2)}\n`;
   fs.writeFileSync(policyPath, policyContent, 'utf-8');
   const releaseManifestPath = path.join(consumer.root, '.specify', 'release-manifest.json');
   fs.writeFileSync(releaseManifestPath, JSON.stringify({
     schemaVersion: 1,
     algorithm: 'sha256',
     files: {
-      '.specify/plugins/plugin-dependencies.json': {
+      '.specify/plugins/tdk-settings.json': {
         sha256: sha256(policyContent),
         size: Buffer.byteLength(policyContent),
       },

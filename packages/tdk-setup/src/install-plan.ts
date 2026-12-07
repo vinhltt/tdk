@@ -10,6 +10,7 @@ import { manifestPathFor } from './manifest-store';
 import { buildPrefixRewriteMap, transformFileContent, transformTargetRelativePath } from './prefix-transform';
 import { buildRuntimeAssetMap, transformRuntimeAssetContent } from './runtime-asset-transform';
 import { assertSafeClaudeTargetRelativePath, normalizeTargetRelativePath, posixTargetPath } from './target-relative-path';
+import { buildSkillOverridesMerge } from './skill-overrides';
 import { pickPluginVersions, optionalVersionFields, readPayloadTdkVersion, readSourceTdkVersion } from './tdk-version';
 import { harnessAllowedRoots, legacyOwnershipManifestPath, validateHarnessTargetPath, validateInstallPlanTargets } from './target-path-safety';
 import type {
@@ -207,6 +208,14 @@ export function buildClaudeInstallPlan(input: BuildPlanInput): InstallPlan {
     hookChecksums,
   });
   collisions.push(...hookMerge.collisions);
+  const skillOverrides = buildSkillOverridesMerge({
+    settings: hookMerge.nextSettings,
+    sourceOverrides: input.skillOverrides ?? {},
+    plugins: input.plugins,
+    renameSkill: (name) => (rewrite.textFiles ? rewriteMap.get(name) ?? name : name),
+    previousManaged: previous.managedSkillOverrides ?? [],
+  });
+  collisions.push(...skillOverrides.collisions);
 
   const managedFiles: ManagedFile[] = uniqueSelectedFiles.map((file) => ({
     plugin: file.plugin,
@@ -224,6 +233,7 @@ export function buildClaudeInstallPlan(input: BuildPlanInput): InstallPlan {
     installedAt: nowIso(),
     managedFiles,
     managedHooks: hookMerge.managedHooks,
+    ...(skillOverrides.managed.length > 0 ? { managedSkillOverrides: skillOverrides.managed } : {}),
     ...optionalVersionFields({
       tdkVersion: readPayloadTdkVersion(input.consumerRoot),
       pluginVersions: pickPluginVersions(
@@ -249,8 +259,10 @@ export function buildClaudeInstallPlan(input: BuildPlanInput): InstallPlan {
     prompts,
     warnings,
     nextManifest,
-    nextSettings: hookMerge.nextSettings,
-    settingsChanged: hookMerge.settingsChanged,
+    skillOverrideMutations: skillOverrides.mutations,
+    nextSettings: skillOverrides.nextSettings,
+    hookSettingsChanged: hookMerge.settingsChanged,
+    settingsChanged: hookMerge.settingsChanged || skillOverrides.mutations.length > 0,
     nextInstallSettings: input.nextInstallSettings,
     installSettingsChanged: input.nextInstallSettings !== undefined,
     migration: input.migration,

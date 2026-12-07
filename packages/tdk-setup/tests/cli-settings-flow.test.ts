@@ -64,7 +64,7 @@ function addCatalogPlugin(consumer: ReturnType<typeof makeConsumer>, plugin: str
 function writeProductionBaseCatalog(consumer: ReturnType<typeof makeConsumer>): void {
   writeBasicPlugin(consumer);
   for (const plugin of ['tdk-inception', 'tdk-memory', 'tdk-utils', 'tdk-epic']) addCatalogPlugin(consumer, plugin);
-  writePluginDependencyPolicy(consumer, productionBasePolicy);
+  writePluginDependencyPolicy(consumer, productionBasePolicy, { 'tdk-plan': 'name-only' });
 }
 
 function writeCodexPackageCatalog(consumer: ReturnType<typeof makeConsumer>, plugins: string[]): void {
@@ -143,6 +143,7 @@ describe('harness install CLI settings flow', () => {
     const codex = JSON.parse(fs.readFileSync(path.join(consumer.root, '.specify', 'state', 'harness-install', 'codex.json'), 'utf-8'));
 
     expect(settings.defaults.selectedPlugins).toEqual(['tdk-epic']);
+    expect(settings.harnesses.claude.skillOverrides).toEqual({ 'tdk-plan': 'name-only' });
     expect(claude.selectedPlugins).toEqual(baseClosure);
     expect(codex.selectedPlugins).toEqual(codexResolved);
     expect(fs.readFileSync(claudeManifestPath, 'utf-8')).toBe(claudeBeforeCodex);

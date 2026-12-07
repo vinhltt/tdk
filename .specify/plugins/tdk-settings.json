@@ -1,0 +1,72 @@
+{
+  "version": 1,
+  "plugins": {
+    "requiredPlugins": [
+      "tdk-core",
+      "tdk-inception"
+    ],
+    "dependencies": {
+      "tdk-core": [
+        "tdk-utils"
+      ],
+      "tdk-inception": [
+        "tdk-utils",
+        "tdk-memory"
+      ],
+      "tdk-tracker": [
+        "tdk-utils"
+      ]
+    }
+  },
+  "harnesses": {
+    "claude": {
+      "skillOverrides": {
+        "tdk-specify": "name-only",
+        "tdk-clarify": "name-only",
+        "tdk-plan": "name-only",
+        "tdk-consistency-check": "name-only",
+        "tdk-review": "name-only",
+        "tdk-archive": "name-only",
+        "tdk-status": "name-only",
+        "tdk-validate-task-id": "name-only",
+        "tdk-load-project-context": "name-only",
+        "tdk-branch-preflight": "name-only",
+        "tdk-scout": "name-only",
+        "tdk-discovery": "name-only",
+        "tdk-epic-prd": "name-only",
+        "tdk-epic-hld": "name-only",
+        "tdk-task-breakdown": "name-only",
+        "tdk-greenfield-start": "name-only",
+        "tdk-brownfield-start": "name-only",
+        "tdk-architecture-advisor": "name-only",
+        "tdk-workspace-layout-propose": "name-only",
+        "tdk-workspace-dependency-policy": "name-only",
+        "tdk-workflow-config-apply": "name-only",
+        "tdk-constitution": "name-only",
+        "tdk-sub-workspace-docs": "name-only",
+        "tdk-config-index": "name-only",
+        "tdk-config-sync": "name-only",
+        "tdk-config-diff": "name-only",
+        "tdk-sub-workspace-init": "name-only",
+        "tdk-sub-workspace-list": "name-only",
+        "tdk-delegate-routing": "name-only",
+        "tdk-golden-path-scaffold": "name-only",
+        "tdk-scaffold-from-recommendation": "name-only",
+        "tdk-sub-workspace-automation-recommend": "name-only",
+        "tdk-sub-workspace-bootstrap": "name-only",
+        "tdk-memory-init": "name-only",
+        "tdk-memory-changelog": "name-only",
+        "tdk-memory-checksum": "name-only",
+        "tdk-retro-collect": "name-only",
+        "tdk-retro-propose": "name-only",
+        "tdk-retro-apply": "name-only",
+        "tdk-tracker-sync": "name-only",
+        "tdk-test-api-generate-testcase": "name-only",
+        "tdk-test-api-gen-code-playwright-ts": "name-only",
+        "tdk-repo-worktree": "name-only",
+        "tdk-project-bootstrap": "name-only",
+        "tdk-test-api-plan": "name-only"
+      }
+    }
+  }
+}

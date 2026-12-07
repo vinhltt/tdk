@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
-  "tdkVersion": "1.140.1",
+  "tdkVersion": "1.141.0",
   "algorithm": "sha256",
-  "generatedAt": "2026-12-04T09:44:52.466Z",
+  "generatedAt": "2026-12-07T14:10:04.919Z",
   "rules": {
     "source": "distribute.json",
     "ship": [
@@ -221,13 +221,8 @@
       "mode": "0644"
     },
     ".specify/plugins/manifest.json": {
-      "sha256": "da5af9c029ae2d2db4c9135bfc40fb793ceb6129dc47627879e5760f36ede08a",
+      "sha256": "9047e18f2cf6c04252e7981764e36f23c8a1385583fe503d86311591176024aa",
       "size": 52813,
-      "mode": "0644"
-    },
-    ".specify/plugins/plugin-dependencies.json": {
-      "sha256": "1dd5b116afc3ac19d6dbc29f8ab4b7b782e24ae3112a324fd353e86f1e93a926",
-      "size": 264,
       "mode": "0644"
     },
     ".specify/plugins/tdk-core/.claude-plugin/interface.json": {
@@ -1560,6 +1555,11 @@
       "size": 9765,
       "mode": "0644"
     },
+    ".specify/plugins/tdk-settings.json": {
+      "sha256": "a549af71e026280cccc992d5b1fd939edce85aba2a23e66af95212bdc683cdd2",
+      "size": 2383,
+      "mode": "0644"
+    },
     ".specify/plugins/tdk-test-api/.claude-plugin/interface.json": {
       "sha256": "f5e611f93a445bff5e37d8f8897538d1c14dcd4bfb8e121502b573538a9b6ec8",
       "size": 547,
@@ -2466,8 +2466,8 @@
       "mode": "0644"
     },
     ".specify/scripts/ts/src/commands/util/check-phase-write-disjointness.ts": {
-      "sha256": "a26ecafb5ef66fa05f3cbb5ede64977229b8a819a1bc62970a92165b37d01938",
-      "size": 27347,
+      "sha256": "dafb23754cdc87a2140161841fba69bc7afe29a0138a1f2250beeb0a203b9ee4",
+      "size": 27340,
       "mode": "0644"
     },
     ".specify/scripts/ts/src/commands/util/check-prerequisites.ts": {

@@ -31,7 +31,10 @@ export function claudeInstallIsStale(plan: InstallPlan, previous: HarnessInstall
       reason: `hook ${mutation.action}: ${mutation.hook.plugin} ${mutation.hook.event}:${mutation.hook.matcher}`,
     });
   }
-  if (plan.settingsChanged) {
+  for (const mutation of plan.skillOverrideMutations ?? []) {
+    items.push({ path: plan.claudeSettingsPath, reason: `skillOverrides ${mutation.action}: ${mutation.key}` });
+  }
+  if (plan.hookSettingsChanged ?? plan.settingsChanged) {
     items.push({ path: plan.claudeSettingsPath, reason: 'hook settings differ from payload' });
   }
   for (const collision of plan.collisions) {

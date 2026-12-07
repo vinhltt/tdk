@@ -36,7 +36,8 @@ when ownership state is absent. Saved prefix and rewrite settings still apply.
 An explicit selector is required if neither saved selection exists.
 
 Exit codes are **0** for a current projection, **1** for confirmed stale
-targets, removals, hook/settings drift, or structural collisions, and **2** for
+targets, removals, hook/settings drift, a managed `skillOverrides` key that was
+edited or removed, or structural collisions, and **2** for
 an operational or invalid-input error. Each stale item is printed. A managed
 target edited locally while its payload is unchanged is reported as
 `modified (informational)` and does not make the projection stale; a payload
@@ -108,7 +109,7 @@ upstream project or tracker.
 
 Codex install writes skills to `.agents/skills/`, hooks and lib files to `.codex/`, generates `.codex/agents/*.toml` and `.codex/config.toml` at install time from plugin source agents, merges `.codex/hooks.json`, and writes ownership state to `.specify/state/harness-install/codex.json`.
 
-Claude install writes managed artifacts to `.claude/`, copies `.specify/claude-rules/*.md` to `.claude/rules/` with the same prefix transform, merges hook runtime entries into `.claude/settings.json`, and writes ownership state to `.specify/state/harness-install/claude.json`.
+Claude install writes managed artifacts to `.claude/`, copies `.specify/claude-rules/*.md` to `.claude/rules/` with the same prefix transform, merges hook runtime entries and managed `skillOverrides` into `.claude/settings.json`, and writes ownership state to `.specify/state/harness-install/claude.json`.
 
 Runtime asset references are resolved against the selected plugin inventory before
 installation. Skill directory references ending in `/` (for example, template
@@ -147,6 +148,32 @@ set globally. Each harness ownership manifest under
 `.specify/state/harness-install/` independently records the resolved plugins
 actually installed for that harness, so a later Claude run does not rewrite
 Codex ownership state (or vice versa).
+
+### Skill visibility overrides
+
+The source of truth is `harnesses.claude.skillOverrides` in
+`.specify/plugins/tdk-settings.json` (see
+[maintainer distribution notes](../../docs/maintainer-distribution.md)).
+
+- Every install, Claude or Codex, copies the values unchanged (source `tdk-*` names) into
+  `harnesses.claude.skillOverrides` of `.specify/install-settings.json`. Editing that copy by hand
+  changes nothing, because every install re-copies it from `tdk-settings.json`; a value outside
+  `on`, `name-only`, `user-invocable-only` and `off` makes `install` and `convert-flat` fail until
+  it is fixed. To change visibility for yourself only, use `/skills`, which writes
+  `.claude/settings.local.json`.
+- A Claude install also writes the values other than `on` into `skillOverrides` of
+  `.claude/settings.json`, for skills of the resolved plugins only. The key is the effective skill
+  name (the frontmatter `name`), so it carries the target prefix when `rewrite.textFiles` is on.
+- `managedSkillOverrides` in `claude.json` lists the keys the installer owns. It overwrites them on
+  every install and removes them when the source drops the key or sets it to `on`, the plugin is
+  deselected, or `--migrate-prefix` renames the skill. The installer takes ownership of every key it writes, even
+  when the consumer had already set that exact value, so the key is removed if the source later
+  drops it. Keys outside the source set, such as a skill outside TDK or a skill the source leaves
+  `on`, are never touched.
+- Review the change with `--dry-run` or `git diff`.
+- An override-only change counts as a Claude projection change: it prints the `convert-flat`
+  recommendation for OMP and Codex, and `install --check` reports an older consumer as stale after
+  `distribute.sh` until it is reinstalled.
 
 ### Version stamps in ownership state
 

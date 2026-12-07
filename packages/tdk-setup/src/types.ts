@@ -1,6 +1,7 @@
 import type { ManifestEntry } from './manifest-types';
 import type { ConvertPart } from './convert-parts';
 import type { HookTargetPlatform } from './lib/harness-transform/hook-command';
+import type { SkillOverrideValue } from './tdk-settings';
 
 export type HarnessName = 'claude' | 'codex' | 'omp';
 
@@ -18,6 +19,7 @@ export type CollisionKind =
   | 'unmanaged-stale-hooks-json'
   | 'invalid-manifest'
   | 'invalid-hook-config'
+  | 'invalid-skill-overrides'
   | 'unknown-hook-command'
   | 'io-error';
 
@@ -29,6 +31,8 @@ export interface HarnessInstallManifest {
   installedAt: string;
   managedFiles: ManagedFile[];
   managedHooks: ManagedHook[];
+  /** Target skill keys this installer wrote to `.claude/settings.json` `skillOverrides`. */
+  managedSkillOverrides?: string[];
   convertedParts?: ConvertPart[];
   hookTargetPlatform?: HookTargetPlatform;
   /** Version of the payload applied by the last install (from the consumer release manifest). */
@@ -132,6 +136,12 @@ export interface PlannedHookMutation {
   hook: ManagedHook;
 }
 
+export interface PlannedSkillOverrideMutation {
+  action: 'set' | 'remove';
+  key: string;
+  value?: SkillOverrideValue;
+}
+
 export interface InstallPlan {
   harness: HarnessName;
   consumerRoot: string;
@@ -143,12 +153,15 @@ export interface InstallPlan {
   writes: PlannedWrite[];
   removals: PlannedRemoval[];
   hookMutations: PlannedHookMutation[];
+  skillOverrideMutations?: PlannedSkillOverrideMutation[];
   collisions: Collision[];
   prompts: RequiredPrompt[];
   warnings: string[];
   nextManifest: HarnessInstallManifest;
   nextSettings?: unknown;
   settingsChanged: boolean;
+  /** Hook merge alone changed settings; absent for plans without skill overrides. */
+  hookSettingsChanged?: boolean;
   nextInstallSettings?: unknown;
   installSettingsChanged: boolean;
   migration?: PrefixMigrationPlan;
@@ -165,6 +178,7 @@ export interface BuildPlanInput {
   rewritePlugins?: DiscoveredPlugin[];
   previousManifest: HarnessInstallManifest;
   settings: unknown;
+  skillOverrides?: Record<string, SkillOverrideValue>;
   sourcePrefix?: string;
   targetPrefix?: string;
   rewrite?: {

@@ -232,7 +232,7 @@ export function findFixedDenyReason(relativePath: string): string | null {
   if (specifyDepsCacheBasename(segments, basename)) return 'tdk-specify-generated';
   if (underSpecifyChild(segments, 'state')) return 'tdk-specify-generated';
   if (specifyExactSuffix(segments, ['plugins', 'manifest.json'])) return 'tdk-specify-generated';
-  if (specifyExactSuffix(segments, ['plugins', 'plugin-dependencies.json'])) return 'tdk-specify-generated';
+  if (specifyExactSuffix(segments, ['plugins', 'tdk-settings.json'])) return 'tdk-specify-generated';
   if (specifyExactSuffix(segments, ['.specify.json'])) return 'tdk-specify-generated';
   if (basename === 'distribute.json') return 'tdk-generated-file';
   if (specifyExactSuffixFrom(segments, '.claude-plugin', ['marketplace.json'])) return 'tdk-generated-file';

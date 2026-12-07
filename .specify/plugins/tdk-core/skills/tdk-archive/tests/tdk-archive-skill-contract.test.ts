@@ -14,9 +14,9 @@ const INGEST = read('references/ingest-workflow.md');
 const RESTORE = read('references/manual-restore.md');
 const TEMPLATE = read('templates/close-out-template.md.tpl');
 const MEMORY_UPDATE = readFileSync(join(PLUGINS_DIR, 'tdk-memory/skills/tdk-memory-update/SKILL.md'), 'utf-8');
-const DEPENDENCIES = JSON.parse(readFileSync(join(PLUGINS_DIR, 'plugin-dependencies.json'), 'utf-8')) as {
-  dependencies: Record<string, string[]>;
-};
+const DEPENDENCIES = (JSON.parse(readFileSync(join(PLUGINS_DIR, 'tdk-settings.json'), 'utf-8')) as {
+  plugins: { dependencies: Record<string, string[]> };
+}).plugins;
 
 /** Text between two markers; fails loudly when a marker is missing so a renamed heading cannot hide a regression. */
 function between(text: string, start: string, end?: string): string {
@@ -227,7 +227,7 @@ describe('tdk-archive skill contract', () => {
     expect(`${SKILL}\n${DRAFTING}\n${INGEST}`).not.toMatch(/(Write|Edit)\(["'`]?\.specify\/memory/);
   });
 
-  it('keeps an optional memory dependency at prompt level, not in plugin-dependencies', () => {
+  it('keeps an optional memory dependency at prompt level, not in the plugin dependency settings', () => {
     expect(DEPENDENCIES.dependencies['tdk-core']).toEqual(['tdk-utils']);
     expect(SKILL).toMatch(/Optional: tdk-memory/);
   });

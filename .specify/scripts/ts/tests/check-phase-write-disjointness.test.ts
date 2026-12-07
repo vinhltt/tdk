@@ -522,7 +522,7 @@ describe('findFixedDenyReason', () => {
     const specifyCases = [
       '.specify/codex-plugins/tdk-core/plugin.json', '.specify/release-manifest.json', '.specify/.deps-cache.json',
       '.specify/scripts/.deps-cache.json.bak', '.specify/state/lease.json', '.specify/plugins/manifest.json',
-      '.specify/plugins/plugin-dependencies.json', '.specify/.specify.json',
+      '.specify/plugins/tdk-settings.json', '.specify/.specify.json',
     ];
     for (const p of specifyCases) {
       it(`denies ${p}`, () => expect(findFixedDenyReason(p)).not.toBeNull());

@@ -41,6 +41,7 @@ function readManifest(manifestPath: string, expectedHarness: HarnessName): Harne
     data.harness !== expectedHarness ||
     !Array.isArray(data.managedFiles) ||
     !Array.isArray(data.managedHooks) ||
+    (data.managedSkillOverrides !== undefined && !(Array.isArray(data.managedSkillOverrides) && data.managedSkillOverrides.every((key) => typeof key === 'string'))) ||
     (data.convertedParts !== undefined && (
       !Array.isArray(data.convertedParts) ||
       !data.convertedParts.every(isConvertPart)

@@ -30,6 +30,12 @@ export function renderInstallPlan(
   for (const mutation of plan.hookMutations) {
     lines.push(`  ${mutation.action}: ${mutation.hook.event} ${mutation.hook.matcher}`);
   }
+  if (plan.skillOverrideMutations?.length) {
+    lines.push(`Skill overrides: ${plan.skillOverrideMutations.length}`);
+    for (const m of plan.skillOverrideMutations) {
+      lines.push(m.action === 'set' ? `  set: ${m.key} = ${m.value}` : `  remove: ${m.key}`);
+    }
+  }
   lines.push(`Manifest: ${plan.nextManifest.managedFiles.length} managed files, ${plan.nextManifest.managedHooks.length} managed hooks`);
 
   if (plan.warnings.length > 0) {

@@ -1,7 +1,4 @@
-import * as fs from 'node:fs';
-import * as path from 'node:path';
 import { z } from 'zod';
-import { sha256Buffer } from './checksum';
 import { validateSafeSegment } from './install-settings-paths';
 
 export interface PluginDependencyPolicy {
@@ -17,19 +14,11 @@ export interface ResolvedPluginSelection {
   resolvedPlugins: string[];
 }
 
-const POLICY_RELATIVE_PATH = '.specify/plugins/plugin-dependencies.json';
 const PolicySchema = z.object({
   version: z.literal(1),
   requiredPlugins: z.array(z.string()),
   dependencies: z.record(z.array(z.string())),
 }).strict();
-const ReleaseManifestSchema = z.object({
-  algorithm: z.literal('sha256'),
-  files: z.record(z.object({
-    sha256: z.string().regex(/^[a-f0-9]{64}$/),
-    size: z.number().int().nonnegative(),
-  }).passthrough()),
-}).passthrough();
 
 function sortedUnique(values: string[], label: string): string[] {
   const seen = new Set<string>();
@@ -75,7 +64,7 @@ function validateGraph(policy: PluginDependencyPolicy, manifestPluginNames: stri
   for (const plugin of [...manifestIds].sort()) visit(plugin, []);
 }
 
-function parsePolicy(input: unknown, manifestPluginNames: string[]): PluginDependencyPolicy {
+export function parsePluginDependencyPolicy(input: unknown, manifestPluginNames: string[]): PluginDependencyPolicy {
   const parsed = PolicySchema.safeParse(input);
   if (!parsed.success) throw new Error(`Invalid plugin dependency policy: ${parsed.error.message}`);
   const policy: PluginDependencyPolicy = {
@@ -104,46 +93,13 @@ function dependencyClosure(policy: PluginDependencyPolicy, roots: string[]): str
   return [...visited].sort();
 }
 
-export function dependencyPolicyPath(consumerRoot: string): string {
-  return path.join(consumerRoot, POLICY_RELATIVE_PATH);
-}
-
-export function loadPluginDependencyPolicy(consumerRoot: string, manifestPluginNames: string[]): PluginDependencyPolicy {
-  const policyPath = dependencyPolicyPath(consumerRoot);
-  const releaseManifestPath = path.join(consumerRoot, '.specify', 'release-manifest.json');
-  if (!fs.existsSync(policyPath) || !fs.existsSync(releaseManifestPath)) {
-    throw new Error(`Missing plugin dependency policy integrity data at ${policyPath}. Rerun distribute.sh to sync the consumer payload.`);
-  }
-
-  let releaseManifest: z.infer<typeof ReleaseManifestSchema>;
-  try {
-    releaseManifest = ReleaseManifestSchema.parse(JSON.parse(fs.readFileSync(releaseManifestPath, 'utf-8')));
-  } catch (error) {
-    throw new Error(`Invalid release manifest at ${releaseManifestPath}: ${(error as Error).message}`);
-  }
-  const expected = releaseManifest.files[POLICY_RELATIVE_PATH];
-  if (!expected) {
-    throw new Error(`Release manifest is missing integrity data for ${POLICY_RELATIVE_PATH}. Rerun distribute.sh to sync the consumer payload.`);
-  }
-
-  const policyBytes = fs.readFileSync(policyPath);
-  if (policyBytes.length !== expected.size || sha256Buffer(policyBytes) !== expected.sha256) {
-    throw new Error(`Plugin dependency policy checksum mismatch at ${policyPath}. Rerun distribute.sh to sync the consumer payload.`);
-  }
-  try {
-    return parsePolicy(JSON.parse(policyBytes.toString('utf-8')), manifestPluginNames);
-  } catch (error) {
-    throw new Error(`Invalid plugin dependency policy at ${policyPath}: ${(error as Error).message}`);
-  }
-}
-
 export function resolvePluginSelection(
   policy: PluginDependencyPolicy,
   manifestPluginNames: string[],
   requestedPlugins: string[],
 ): ResolvedPluginSelection {
   const manifestIds = validateManifestPluginNames(manifestPluginNames);
-  const validatedPolicy = parsePolicy(policy, manifestIds);
+  const validatedPolicy = parsePluginDependencyPolicy(policy, manifestIds);
   const manifestSet = new Set(manifestIds);
   const requested = sortedUnique(requestedPlugins, 'requested plugin id');
   for (const plugin of requested) {

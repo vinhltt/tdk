@@ -7,7 +7,8 @@ import { discoverPluginInventory, discoverPrefixRewritePlugins, listManifestPlug
 import { loadHarnessManifest, manifestPathFor } from './manifest-store';
 import { legacyOwnershipManifestPath } from './target-path-safety';
 import { assertResolvedCodexPackages } from './codex-install-preflight';
-import { loadPluginDependencyPolicy, resolvePluginSelection } from './plugin-dependencies';
+import { resolvePluginSelection } from './plugin-dependencies';
+import { loadTdkSettings, type SkillOverrideValue } from './tdk-settings';
 import { validateInstallPlanTargets } from './target-path-safety';
 import { readSettings } from './hook-merge';
 import {
@@ -73,12 +74,15 @@ function buildNextInstallSettings(
   settings: InstallSettings | undefined,
   resolved: ResolvedClaudeSettings | ResolvedCodexSettings,
   requestedOptionalPlugins: string[],
+  skillOverrides: Record<string, SkillOverrideValue>,
 ): InstallSettings {
   const base = settings ?? defaultInstallSettings();
+  const claude = { ...base.harnesses.claude, skillOverrides: { ...skillOverrides } };
   const harnesses = resolved.harness === 'claude'
     ? {
       ...base.harnesses,
       claude: {
+        ...claude,
         enabled: true,
         targetDir: resolved.targetDir,
         settingsPath: resolved.settingsPath,
@@ -86,6 +90,7 @@ function buildNextInstallSettings(
     }
     : {
       ...base.harnesses,
+      claude,
       codex: {
         enabled: true,
         targetDir: resolved.targetDir,
@@ -164,7 +169,8 @@ export function createInstallCommand(): Command {
         }
         const root = resolveConsumerRoot(rootArg ? path.resolve(rootArg) : process.cwd());
         const manifestPluginNames = listManifestPluginNames(root.consumerRoot);
-        const policy = loadPluginDependencyPolicy(root.consumerRoot, manifestPluginNames);
+        const tdkSettings = loadTdkSettings(root.consumerRoot, manifestPluginNames);
+        const policy = tdkSettings.policy;
         const optionalPlugins = resolvePluginSelection(policy, manifestPluginNames, []).optionalPlugins;
         const targetHarness = harnesses.includes('codex') ? 'codex' : 'claude';
         const installSettings = loadInstallSettings(root.consumerRoot);
@@ -195,6 +201,7 @@ export function createInstallCommand(): Command {
           installSettings,
           resolvedSettings,
           selection.requestedPlugins,
+          tdkSettings.claudeSkillOverrides,
         );
         if (targetHarness === 'codex') {
           assertResolvedCodexPackages({ consumerRoot: root.consumerRoot, resolvedPlugins: selection.resolvedPlugins });
@@ -220,6 +227,7 @@ export function createInstallCommand(): Command {
               rewritePlugins,
               previousManifest,
               settings,
+              skillOverrides: tdkSettings.claudeSkillOverrides,
               sourcePrefix: resolvedSettings.sourcePrefix,
               targetPrefix: resolvedSettings.targetPrefix,
               rewrite: resolvedSettings.rewrite,

@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
 const SOURCE_MANIFEST_PATH = resolve(import.meta.dir, '../../../../plugins/manifest.json');
-const POLICY_PATH = resolve(import.meta.dir, '../../../../plugins/plugin-dependencies.json');
+const SETTINGS_PATH = resolve(import.meta.dir, '../../../../plugins/tdk-settings.json');
 const VALID_FIXTURE_PLUGIN_IDS = ['tdk-core', 'tdk-inception', 'tdk-memory', 'tdk-tracker', 'tdk-utils'];
 
 type PluginDependencyPolicy = {
@@ -41,7 +41,7 @@ function assertKnownPlugin(id: string, pluginIds: readonly string[], label: stri
 }
 
 function validatePolicy(value: unknown, pluginIds: readonly string[]): PluginDependencyPolicy {
-  if (!isRecord(value) || value.version !== 1 || !isRecord(value.dependencies)) {
+  if (!isRecord(value) || !isRecord(value.dependencies)) {
     throw new Error('Invalid plugin dependency policy');
   }
 
@@ -89,6 +89,52 @@ function validatePolicy(value: unknown, pluginIds: readonly string[]): PluginDep
   return { version: 1, requiredPlugins, dependencies };
 }
 
+const OVERRIDE_VALUES = ['on', 'name-only', 'user-invocable-only', 'off'];
+
+function assertKeysWithin(value: Record<string, unknown>, allowed: string[], label: string): void {
+  const unknown = Object.keys(value).find((key) => !allowed.includes(key));
+  if (unknown) throw new Error(`Unknown key in ${label}: ${unknown}`);
+}
+
+function manifestSkillNames(manifest: PluginManifest): Set<string> {
+  const names = new Set<string>();
+  for (const plugin of Object.values(manifest.plugins ?? {})) {
+    const skills = isRecord(plugin) && isRecord(plugin.components) ? plugin.components.skills : undefined;
+    if (isRecord(skills)) Object.keys(skills).forEach((name) => names.add(name));
+  }
+  return names;
+}
+
+function validateTdkSettings(value: unknown, manifest: PluginManifest): { plugins: Record<string, unknown> } {
+  if (!isRecord(value) || value.version !== 1 || !isRecord(value.plugins)) {
+    throw new Error('Invalid TDK settings');
+  }
+  assertKeysWithin(value, ['version', 'plugins', 'harnesses'], 'settings');
+  assertKeysWithin(value.plugins, ['requiredPlugins', 'dependencies'], 'plugins');
+  const { harnesses } = value;
+  if (harnesses !== undefined) {
+    if (!isRecord(harnesses)) throw new Error('Invalid harnesses section');
+    assertKeysWithin(harnesses, ['claude'], 'harnesses');
+    const claude = harnesses.claude;
+    if (claude !== undefined) {
+      if (!isRecord(claude)) throw new Error('Invalid harnesses.claude section');
+      assertKeysWithin(claude, ['skillOverrides'], 'harnesses.claude');
+      const overrides = claude.skillOverrides;
+      if (overrides !== undefined) {
+        if (!isRecord(overrides)) throw new Error('Invalid skillOverrides section');
+        const skills = manifestSkillNames(manifest);
+        for (const [skill, override] of Object.entries(overrides)) {
+          if (!skills.has(skill)) throw new Error(`Unknown skill in skillOverrides: ${skill}`);
+          if (typeof override !== 'string' || !OVERRIDE_VALUES.includes(override)) {
+            throw new Error(`Invalid skillOverrides value for ${skill}`);
+          }
+        }
+      }
+    }
+  }
+  return { plugins: value.plugins };
+}
+
 function resolveDependencyClosure(policy: PluginDependencyPolicy, roots: string[]): string[] {
   const closure = new Set<string>();
   const pending = [...roots].sort();
@@ -121,8 +167,8 @@ function approvedPolicy(): PluginDependencyPolicy {
 describe('source plugin dependency policy', () => {
   it('requires the approved graph and deterministic base closure', () => {
     const manifest = JSON.parse(readFileSync(SOURCE_MANIFEST_PATH, 'utf-8')) as PluginManifest;
-    const policyValue: unknown = JSON.parse(readFileSync(POLICY_PATH, 'utf-8'));
-    const policy = validatePolicy(policyValue, Object.keys(manifest.plugins ?? {}));
+    const settings = validateTdkSettings(JSON.parse(readFileSync(SETTINGS_PATH, 'utf-8')), manifest);
+    const policy = validatePolicy({ version: 1, ...settings.plugins }, Object.keys(manifest.plugins ?? {}));
 
     expect(policy).toEqual(approvedPolicy());
     expect(resolveDependencyClosure(policy, policy.requiredPlugins)).toEqual([
@@ -131,6 +177,38 @@ describe('source plugin dependency policy', () => {
       'tdk-memory',
       'tdk-utils',
     ]);
+  });
+
+  it('rejects skill overrides that drift from the manifest or leave the supported values', () => {
+    const manifest = JSON.parse(readFileSync(SOURCE_MANIFEST_PATH, 'utf-8')) as PluginManifest;
+    const source = JSON.parse(readFileSync(SETTINGS_PATH, 'utf-8')) as Record<string, unknown>;
+    const withClaude = (skillOverrides: Record<string, string>) => ({
+      ...source,
+      harnesses: { claude: { skillOverrides } },
+    });
+
+    expect(() => validateTdkSettings(withClaude({ 'tdk-not-a-skill': 'name-only' }), manifest)).toThrow('Unknown skill');
+    expect(() => validateTdkSettings(withClaude({ 'tdk-plan': 'hidden' }), manifest)).toThrow('Invalid skillOverrides value');
+    expect(() => validateTdkSettings({ ...source, harnesses: { codex: {} } }, manifest)).toThrow('Unknown key in harnesses');
+  });
+
+  it('keys skill overrides by the skill frontmatter name, which Claude Code matches on', () => {
+    const manifest = JSON.parse(readFileSync(SOURCE_MANIFEST_PATH, 'utf-8')) as PluginManifest;
+    const source = JSON.parse(readFileSync(SETTINGS_PATH, 'utf-8')) as {
+      harnesses?: { claude?: { skillOverrides?: Record<string, string> } };
+    };
+    const owners = new Map<string, string>();
+    for (const [pluginId, plugin] of Object.entries(manifest.plugins ?? {})) {
+      const skills = isRecord(plugin) && isRecord(plugin.components) ? plugin.components.skills : undefined;
+      if (isRecord(skills)) Object.keys(skills).forEach((skill) => owners.set(skill, pluginId));
+    }
+    const mismatched = Object.keys(source.harnesses?.claude?.skillOverrides ?? {}).filter((skill) => {
+      const skillMd = resolve(import.meta.dir, '../../../../plugins', owners.get(skill) ?? '', 'skills', skill, 'SKILL.md');
+      const name = /^name:\s*["']?([^"'\n]+?)["']?\s*$/m.exec(readFileSync(skillMd, 'utf-8'))?.[1];
+      return name !== skill;
+    });
+
+    expect(mismatched).toEqual([]);
   });
 
   it('rejects duplicate roots and dependency edges plus unknown plugin IDs', () => {

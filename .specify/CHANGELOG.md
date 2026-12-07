@@ -6,6 +6,25 @@ will be documented in this file.
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
+## [1.141.0] - 2026-12-07
+
+### Added
+- **[General]** `.specify/plugins/tdk-settings.json` is the one settings file for TDK-owned config that `tdk-setup` reads
+  - `plugins` holds the plugin dependency policy, unchanged
+  - `harnesses.claude.skillOverrides` sets 45 workflow skills to `name-only`, so Claude Code lists their names without descriptions; every other skill stays `on`
+- **[tdk-setup]** `install` applies skill visibility overrides
+  - Every install, Claude or Codex, copies `harnesses.claude.skillOverrides` from `tdk-settings.json` into `.specify/install-settings.json`
+  - `install --harness claude` writes the values other than `on` into `skillOverrides` of `.claude/settings.json`, only for skills of the resolved plugins, keyed by the effective skill name (the target prefix applies when `rewrite.textFiles` is on)
+  - The installer owns only the keys it writes, listed in `managedSkillOverrides` of `.specify/state/harness-install/claude.json`: it overwrites them on every install and removes them when the source drops a key or sets it to `on`, a plugin is deselected, or `--migrate-prefix` renames the skill; any other key is left alone
+  - `--dry-run` lists the override changes; `--check` reports a managed key edited or removed by hand as stale
+
+### Changed
+- **[Scripts]** `check-phase-write-disjointness` denies phase writes to `.specify/plugins/tdk-settings.json` as a TDK-generated file
+- **[Docs]** `packages/tdk-setup/README.md` documents skill visibility overrides; maintainer distribution notes describe `tdk-settings.json`
+
+### Removed
+- **[General]** `.specify/plugins/plugin-dependencies.json`; its content moved to the `plugins` section of `tdk-settings.json`
+
 ## [1.140.1] - 2026-12-04
 
 ### Fixed
