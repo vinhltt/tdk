@@ -46,34 +46,44 @@ const SANCTIONED_LEGACY_REFERENCES: Record<string, string> = {
   '.specify/docs/vi/guides/skills-guide.md': 'migration section `mv` command (VI)',
 };
 
-function filesContaining(needle: string): string[] {
-  const result = execFileSync('git', ['grep', '-l', '--untracked', '--fixed-strings', needle, '--', '.', ...EXCLUDED_PATHS], {
-    cwd: REPO_ROOT,
-    encoding: 'utf8',
-    // git grep exits 1 when nothing matches, which is a valid result here rather than a failure.
-    stdio: ['ignore', 'pipe', 'ignore'],
-  }).trim();
-  return result.length === 0 ? [] : result.split('\n').sort();
-}
+// git grep exits 1 when nothing matches, which is a valid empty result. Any other failure (bad
+// arguments, unsupported flag combination, not a repository) must surface with git's stderr so the
+// reader sees the cause instead of an empty list that looks like a real mismatch.
+const GIT_GREP_NO_MATCH_EXIT = 1;
 
-function filesContainingOrEmpty(needle: string): string[] {
+function filesContaining(needle: string): string[] {
+  let result: string;
   try {
-    return filesContaining(needle);
-  } catch {
-    return [];
+    // --no-recurse-submodules keeps the search scoped to this repository even when the global
+    // config sets submodule.recurse=true, which makes git grep refuse --untracked.
+    result = execFileSync(
+      'git',
+      ['grep', '-l', '--untracked', '--no-recurse-submodules', '--fixed-strings', needle, '--', '.', ...EXCLUDED_PATHS],
+      { cwd: REPO_ROOT, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] },
+    ).trim();
+  } catch (error) {
+    const failure = error as { status?: number | null; stderr?: string | Buffer; message: string };
+    if (failure.status === GIT_GREP_NO_MATCH_EXIT) {
+      return [];
+    }
+    const stderr = String(failure.stderr ?? '').trim();
+    throw new Error(
+      `git grep for "${needle}" failed (exit ${failure.status ?? 'unknown'}): ${stderr || failure.message}`,
+    );
   }
+  return result.length === 0 ? [] : result.split('\n').sort();
 }
 
 describe('delegate-routing legacy reference guard', () => {
   it('mentions the pre-rename filename only where a legacy warning or migration step requires it', () => {
-    expect(filesContainingOrEmpty(LEGACY_BASENAME)).toEqual(Object.keys(SANCTIONED_LEGACY_REFERENCES).sort());
+    expect(filesContaining(LEGACY_BASENAME)).toEqual(Object.keys(SANCTIONED_LEGACY_REFERENCES).sort());
   });
 
   it('retains no pre-rename identifier, template lead line, or CLI command path', () => {
     expect({
-      placeholder: filesContainingOrEmpty(LEGACY_PLACEHOLDER),
-      templateLead: filesContainingOrEmpty(LEGACY_TEMPLATE_LEAD),
-      command: filesContainingOrEmpty(LEGACY_COMMAND),
+      placeholder: filesContaining(LEGACY_PLACEHOLDER),
+      templateLead: filesContaining(LEGACY_TEMPLATE_LEAD),
+      command: filesContaining(LEGACY_COMMAND),
     }).toEqual({ placeholder: [], templateLead: [], command: [] });
   });
 });

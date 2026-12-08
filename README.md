@@ -176,6 +176,24 @@ Selection adds optional workflows to that base; there is no runtime-independent 
 Bun runtime, TypeScript in strict mode with `noUncheckedIndexedAccess`, Commander.js CLI, Zod
 validation, Bun test runner, `.specify.json` config, setup CLI in `packages/tdk-setup/`.
 
+## Tests
+
+The repo has two independent test suites, each run from its own directory. Run `bash bootstrap.sh`
+first if `bun` is missing or does not match `.bun-version`.
+
+```bash
+bun test                                           # from the repo root: runs both suites in full
+(cd packages/tdk-setup && bun test --parallel)     # setup CLI suite
+(cd .specify/scripts/ts && bun test --parallel)    # toolkit scripts suite
+(cd packages/tdk-setup && bun test tests/cli.test.ts)  # filter by file or -t pattern inside a suite
+```
+
+The root `bunfig.toml` preloads `bun-test-dispatch.ts`, which runs each suite in its own directory
+with `--parallel` and exits non-zero if either fails. It cannot forward filters, so filter from
+inside a suite. `--parallel` runs test files in worker processes; `bunfig.toml` cannot enable it,
+so pass the flag when running a whole suite directly.
+Typecheck with `bunx tsc --noEmit` in each suite directory.
+
 ## Documentation
 
 | Topic | Start here |

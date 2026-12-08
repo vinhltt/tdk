@@ -6,6 +6,17 @@ will be documented in this file.
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
+## [1.141.1] - 2026-12-08
+
+### Fixed
+- **[General]** `bun test` at the repo root runs both test suites and fails when either one fails
+- **[Scripts]** The `delegate-routing-legacy-reference-contract` test works with `submodule.recurse=true` and reports `git grep` errors instead of passing
+
+### Changed
+- **[Scripts]** `phase-delegates` tests run concurrently and finish several times faster
+- **[Docs]** `README.md` explains how to run the test suites
+- **[Claude Skills]** `tdk-bump` 1.5.1 drafts one short sentence per change, stating the result without history, cause or measurements
+
 ## [1.141.0] - 2026-12-07
 
 ### Added

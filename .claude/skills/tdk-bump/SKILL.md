@@ -2,7 +2,7 @@
 name: tdk-bump
 description: "Generate Keep-a-Changelog entries for .specify/, .claude/, .github/ config changes. Use when updating commands, scripts, templates, or governance files."
 metadata:
-  version: "1.5.0"
+  version: "1.5.1"
 ---
 
 # tdk-bump
@@ -170,7 +170,31 @@ Group entries by component (from script output: Scripts, Commands, Templates, Em
 
 This avoids repetitive `**[tdk-core]**` tags across many lines. The parent line MAY include a brief summary when one naturally fits; otherwise just the component tag is sufficient.
 
-Draft human-readable descriptions by reading the actual diffs. Be specific about what changed, not just "updated file X".
+Draft each entry from the actual diff, not the file list. Keep entries short by choosing what to say, not by compressing grammar: every bullet stays a plain sentence, except a tag-only parent line and the Step 6 removal form.
+
+- Write one bullet per logical change. State the result: what a maintainer or consumer now gets, runs or must do, naming the file, command, flag or setting.
+- Leave out the before-state, root cause, mechanism and rationale. The diff and the commit hold those. Keep an old name, version or form only for a rename, a removal or a breaking change.
+- Start a breaking change with `Breaking:`, and give each migration step a consumer must take its own bullet.
+- Leave out timings, test counts and failure counts, unless the number is itself the change (a new limit or default).
+- Fold test-only and internal refactors of one component into one bullet. Skip that bullet when a maintainer would not notice the change, unless it is the only bullet of the release or of a plugin's Added, Changed or Removed category: `plugin-bump` writes `TODO: describe` into any category Step 11 leaves empty.
+- Use sub-bullets only for separate changes, never to explain the parent line. Each sub-bullet must read on its own, because Step 11 passes it to `plugin-bump` without the parent.
+- Aim for one sentence of about 25 words. A longer bullet usually hides an explanation or a second change: cut the explanation first, then split what remains.
+
+Too long:
+
+```markdown
+- **[General]** `bun test` at the repo root runs both test suites
+  - Before, the root run resolved the setup CLI and fixtures from the wrong directory (79 failures, 3 errors) and never ran `.specify/scripts/ts`, because bun skips dot-directories during discovery
+  - The new root `bunfig.toml` preloads `bun-test-dispatch.ts`, which runs `bun test --parallel` in `packages/tdk-setup` and then in `.specify/scripts/ts`, each from its own directory, and exits non-zero if either suite fails
+- **[Scripts]** `phase-delegates` tests run concurrently and remove their fixtures once the whole file has finished; the file drops from about 113s to about 12s
+```
+
+Right size:
+
+```markdown
+- **[General]** `bun test` at the repo root runs both test suites and fails when either one fails
+- **[Scripts]** `phase-delegates` tests run concurrently and finish several times faster
+```
 
 ### Step 8: Ask version bump type
 

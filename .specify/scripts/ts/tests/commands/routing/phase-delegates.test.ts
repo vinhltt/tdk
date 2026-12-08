@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from 'bun:test';
+import { afterAll, describe, expect, it } from 'bun:test';
 import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, symlinkSync, unlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
@@ -56,9 +56,11 @@ function withoutDelegates(markdown: string): string {
   return markdown.replace(/^## Delegate (?:Skills|Agents)(?:\r?\n|$)[\s\S]*?(?=^## |(?![\s\S]))/gm, '');
 }
 
-afterEach(() => { for (const root of roots.splice(0)) rmSync(root, { recursive: true, force: true }); });
+// Tests in this file run concurrently, so a fixture must outlive its own test.
+// Cleanup therefore runs once after every test in the file has finished.
+afterAll(() => { for (const root of roots.splice(0)) rmSync(root, { recursive: true, force: true }); });
 
-describe('routing phase-delegates real CLI route-state matrix', () => {
+describe.concurrent('routing phase-delegates real CLI route-state matrix', () => {
   it('missing is an opt-out: check and apply leave all old delegate bytes and the route absence untouched', async () => {
     const fixture = makeFixture();
     const before = readFileSync(fixture.phases[0]!);
@@ -137,7 +139,7 @@ describe('routing phase-delegates real CLI route-state matrix', () => {
   });
 });
 
-describe('routing phase-delegates matching, anchors and byte preservation', () => {
+describe.concurrent('routing phase-delegates matching, anchors and byte preservation', () => {
   it('matches configured path prefixes and workspace names, merges route order and per-domain global fallbacks', async () => {
     const fixture = makeFixture('none', [{ number: 1, title: 'UI database API', paths: ['src/backend/schema.ts', 'src/web/component.ts'] }, { number: 2, paths: ['src/backend-extra/api.ts'] }]);
     writeFileSync(fixture.route, '## global\n- database: /db\n- implement: /global-impl\n\n## WEB\n- design: /web-design\n- implement: /web-impl, /shared, @web-agent\n\n## BACKEND\n- implement: /backend-impl, /shared, @backend-agent\n');
@@ -666,7 +668,7 @@ describe('routing phase-delegates matching, anchors and byte preservation', () =
   });
 });
 
-describe('routing phase-delegates container-fence admission', () => {
+describe.concurrent('routing phase-delegates container-fence admission', () => {
   for (const endings of ['LF', 'CRLF', 'mixed'] as const) {
     for (const character of ['`', '~'] as const) {
       for (const probe of containerFenceRepros) {
@@ -866,7 +868,7 @@ describe('routing phase-delegates container-fence admission', () => {
   });
 });
 
-describe('routing phase-delegates snapshot and status refusals', () => {
+describe.concurrent('routing phase-delegates snapshot and status refusals', () => {
   for (const changedInput of ['phase', 'route', 'test_mode', 'subWorkspaces', 'docs.path', 'plan-status'] as const) {
     it(`refuses stale ${changedInput} bytes and preserves phase bytes on apply`, async () => {
       const fixture = makeFixture();
@@ -1032,7 +1034,7 @@ describe('routing phase-delegates snapshot and status refusals', () => {
   });
 });
 
-describe('generation routing draft lifecycle through real CLI commands', () => {
+describe.concurrent('generation routing draft lifecycle through real CLI commands', () => {
   for (const spikeNumber of [0, 1]) {
     for (const populated of [false, true]) {
       it(`injects every invocation-owned draft before blocking spike ${String(spikeNumber).padStart(2, '0')} dependents and still refuses ordinary blocked refresh (${populated ? 'populated' : 'present-empty'})`, async () => {
@@ -1109,7 +1111,7 @@ describe('generation routing draft lifecycle through real CLI commands', () => {
   }
 });
 
-describe('routing phase-delegates canonical containment and rollback', () => {
+describe.concurrent('routing phase-delegates canonical containment and rollback', () => {
   for (const targetType of ['file', 'parent-directory'] as const) {
     it(`rejects an escaping ${targetType} symlink before reading or writing its target`, async () => {
       const fixture = makeFixture();
@@ -1213,7 +1215,7 @@ describe('routing phase-delegates canonical containment and rollback', () => {
   });
 });
 
-describe('routing phase-delegates resolve', () => {
+describe.concurrent('routing phase-delegates resolve', () => {
   async function resolveCli(fixture: Fixture, domain: string, paths: string[]) {
     const proc = Bun.spawn(['bun', CLI, 'routing', 'phase-delegates', 'resolve', '--project-root', fixture.root, '--domain', domain, '--path', ...paths], { cwd: fixture.root, stdout: 'pipe', stderr: 'pipe' });
     const [stdout, stderr] = await Promise.all([new Response(proc.stdout).text(), new Response(proc.stderr).text()]);
