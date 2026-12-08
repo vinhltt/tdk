@@ -19,13 +19,17 @@ describe('TDK README contract', () => {
     expect(missing).toEqual([]);
   });
 
-  it('documents serial, parallel, safety, recovery, and harness boundaries', () => {
+  it('documents the parallel default, the --serial opt-out, safety, recovery, and harness-agnostic dispatch', () => {
     const markdown = readFileSync(README_PATH, 'utf8').replace(/\s+/g, ' ');
     for (const token of [
-      '/tdk-implement <task-id>', '--phase NN', '--parallel', 'parallel_safe: auto',
-      'parallel_safe: never', 'Modify', 'Create', 'Delete', 'case-sensitive',
-      'DrvFS', 'nested mount', 'four workers', 'crash-atomic', 'mutation reservation',
-      'synchronous', 'no worker timeout', 'Codex', 'default serial',
+      '/tdk-implement <task-id>', '--phase NN', '--serial', '--parallel', 'no-op alias',
+      'Default: parallel waves', 'parallel_safe: auto', 'parallel_safe: never', 'Modify', 'Create',
+      'Delete', 'case-sensitive', 'DrvFS', 'nested mount', 'four workers', 'synchronous',
+      'no worker timeout', 'harness-agnostic', 'F3 recovery', 'Git-backed', 'BlockedBy',
+      'should run with `--serial`',
     ]) expect(markdown).toContain(token);
+    for (const retired of ['mutation reservation', 'recovery journal', 'concurrency canaries', 'codex stops on']) {
+      expect(markdown.toLowerCase()).not.toContain(retired);
+    }
   });
 });

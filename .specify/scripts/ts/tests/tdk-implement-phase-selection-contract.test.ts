@@ -126,10 +126,11 @@ describe('tdk-implement phase selection contract', () => {
     expect(implementContract).not.toContain('rows[id].status');
   });
 
-  it('keeps targeted mode serial and preserves global stale in_progress recovery', () => {
+  it('runs waves by default, keeps --serial and targeted mode serial, and recovers stale rows in every mode', () => {
     expect(implementContract).toContain('scan all rows');
-    expect(implementContract).toContain('default and selected modes remain serial');
-    expect(implementContract).toContain('Step 6 reports them and STOPs before any canary or status write');
+    expect(implementContract).toContain('the default mode runs waves, `--serial` and `--phase NN` stay serial');
+    expect(implementContract).toContain('In every mode, scan all rows for stale `in_progress` status');
+    expect(implementContract).not.toContain('STOPs before any canary');
   });
 
   it('previews the run without asking about scope', () => {
@@ -177,17 +178,26 @@ describe('tdk-implement phase selection contract', () => {
     expect(parallelStep).toContain('starts with the Step 6 preview line');
   });
 
-  it('stops a parallel run on a stale phase before any dispatch', () => {
+  it('recovers stale rows before the preview instead of stopping a wave run', () => {
     const referenceStep6 = section(read(PROJECT_PHASE_CONTRACT), '## Step 6 - Execution Preview');
 
-    expect(referenceStep6).toContain('STOP before branch preflight, canaries, and any status write');
-    expect(referenceStep6).toContain('--phase {NN}');
+    expect(referenceStep6).toContain('Step 4 has already recovered every stale `in_progress` row in every mode');
+    expect(implementContract).not.toContain('--parallel does not recover stale phases');
   });
 
   it('states the next step in the F3 question', () => {
     expect(implementContract).toContain('must state what the run does next');
     expect(implementContract).toContain('end the run with nothing executed');
     expect(implementContract).toContain('reruns with --phase {row.number}');
+    expect(implementContract).toContain('by default in parallel waves, stopping when every `todo` row left has an unsatisfied blocker');
+    expect(implementContract).toContain('with --serial in row order, stopping at the first `todo` row whose blocker is unfinished');
+  });
+
+  it('accepts --parallel with every form except --serial and lists the --serial --phase rerun form', () => {
+    for (const form of [
+      '`/tdk-implement <TASK_ID> --serial --phase NN`',
+      '`--parallel --no-branch`, `--parallel --worktree`, and `--parallel --phase NN` parse the same',
+    ]) expect(implementContract).toContain(form);
   });
 
   it('asks about one stale row per question', () => {
@@ -212,11 +222,13 @@ describe('tdk-implement phase selection contract', () => {
     expect(description).toContain('--phase NN');
   });
 
-  it('describes the default scope as row order up to an unfinished blocker', () => {
+  it('describes the default scope as parallel waves up to an unfinished blocker, with --serial for row order', () => {
     const description = implementSkill.split('\n').find((line) => line.startsWith('description:'));
 
     expect(description, 'SKILL.md frontmatter description line').toBeDefined();
+    expect(description).toContain('in parallel waves by default');
     expect(description).toContain('stopping at an unfinished blocker');
+    expect(description).toContain('in row order with --serial');
     expect(description).not.toContain('every runnable');
     expect(read(SKILLS_GUIDE_EN)).toContain('stopping at an unfinished blocker');
     expect(read(SKILLS_GUIDE_VI)).toContain('dừng ở blocker chưa xong');
@@ -225,7 +237,7 @@ describe('tdk-implement phase selection contract', () => {
   it('prints rerun commands that keep the selected phase and flags', () => {
     expect(implementContract).toContain('Every rerun command this skill prints carries RERUN_FLAGS');
     expect(implementContract).toContain('Recover it with /tdk-implement {TASK_ID} --phase NN {RERUN_FLAGS}');
-    expect(implementContract).toContain('--phase {NN} {RERUN_FLAGS} to recover it');
+    expect(implementContract).toContain('`RERUN_FLAGS` = whichever of `--serial`, `--no-branch` and `--worktree` this run has');
     expect(implementContract).toContain('then rerun /tdk-implement {TASK_ID} --phase NN {RERUN_FLAGS}');
     expect(implementContract).toContain('Fix readiness and rerun /tdk-implement {TASK_ID} with the same arguments as this run');
     expect(implementContract).toContain('before rerunning `/tdk-implement` with `--phase NN`');
@@ -247,14 +259,15 @@ describe('tdk-implement phase selection contract', () => {
   });
 
   it('sends script errors to the error handling block', () => {
-    const scopePromptBullet = section(implementSkill, '- **No scope prompt**', '- **Parallel path**');
+    const scopePromptBullet = section(implementSkill, '- **No scope prompt**', '- **`--parallel` alias**');
 
     expect(scopePromptBullet).toContain('a script error follows Error Handling above');
   });
 
-  it('handles stale rows differently in serial and parallel mode', () => {
-    expect(implementContract).toContain('serial mode enters the F3 recovery gate');
+  it('runs one F3 recovery gate in every mode before any wave', () => {
+    expect(implementContract).toContain('every mode enters the F3 recovery gate');
     expect(implementContract).toContain('parallel mode skips the PRE-LOOP scan');
+    expect(implementContract).toContain('because Step 4 already ran the F3 recovery gate before any wave was selected');
     expect(implementContract).not.toContain('The only difference is the status write');
   });
 });

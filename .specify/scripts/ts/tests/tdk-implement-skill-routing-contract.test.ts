@@ -153,7 +153,7 @@ describe('tdk-implement skill routing contract', () => {
 
   it('does not import ck:cook modes or generated Codex mirror scope', () => {
     expect(implementContract).not.toContain('--auto');
-    expect(implementContract).toContain('/tdk-implement <TASK_ID> --parallel');
+    expect(implementContract).toContain('/tdk-implement <TASK_ID> --serial');
     expect(implementContract).not.toContain('tester/code-reviewer/project-management');
     expect(implementContract).not.toContain('.specify/codex-plugins');
   });
@@ -244,7 +244,7 @@ describe('tdk-implement skill routing contract', () => {
     const phaseExecution = read(IMPLEMENT_PHASE_REFERENCE);
     const completion = phaseExecution.slice(phaseExecution.indexOf('## Completion Summary'));
     const parallel = read(resolve(IMPLEMENT_REFERENCES_DIR, 'parallel-phase-orchestration.md'));
-    const finalStop = parallel.slice(parallel.indexOf('Stop when no candidate remains.'));
+    const finalStop = parallel.slice(parallel.indexOf('Stop when no `todo` row has every blocker'));
     for (const [name, text] of [['SKILL.md step 8', serialSummary], ['phase-execution completion block', completion], ['parallel final stop', finalStop]] as const) {
       expect({
         name,

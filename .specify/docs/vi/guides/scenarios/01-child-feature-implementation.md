@@ -108,10 +108,16 @@ Kết quả nên có:
 
 ## Step 4: Implement
 
-Run các phase còn lại theo thứ tự row (dừng ở phase có blocker chưa xong):
+Run các phase còn lại theo wave song song khi an toàn (dừng khi chỉ còn các phase có blocker chưa xong):
 
 ```text
 /tdk-implement feat-001
+```
+
+Hoặc run lần lượt từng phase theo thứ tự row:
+
+```text
+/tdk-implement feat-001 --serial
 ```
 
 Hoặc run một phase:

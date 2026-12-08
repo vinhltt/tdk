@@ -108,10 +108,16 @@ Read `plan.md` before implementation. Check:
 
 ## Step 4: Implement
 
-Run the remaining phases in row order (the run stops at a phase whose blocker is unfinished):
+Run the remaining phases in parallel waves where safe (the run stops when only phases with an unfinished blocker are left):
 
 ```text
 /tdk-implement feat-001
+```
+
+Or run them one at a time in row order:
+
+```text
+/tdk-implement feat-001 --serial
 ```
 
 Or run one phase:

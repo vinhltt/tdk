@@ -244,7 +244,7 @@ flowchart TD
     class CODE_BE,CODE_FE,TESTS code
 ```
 
-`/tdk-implement <id>` chạy các row còn lại từ `plan.md ## Phases` theo thứ tự row và dừng ở row đầu tiên có blocker chưa xong.
+`/tdk-implement <id>` chạy các row còn lại từ `plan.md ## Phases` theo wave song song khi an toàn và dừng khi chỉ còn các row có blocker chưa xong; `/tdk-implement <id> --serial` thì chạy lần lượt từng row theo thứ tự row.
 `/tdk-implement <id> --phase NN` chạy một selected phase, đồng thời vẫn tôn trọng dependencies và global stale `in_progress` recovery.
 
 ### Phase 3: Close-out và Archive

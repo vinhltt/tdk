@@ -324,7 +324,7 @@ describe('buildCodexPluginArtifacts - official layout', () => {
     }
   });
 
-  test('specializes only generated tdk-implement with an early deterministic Codex parallel stop', async () => {
+  test('emits tdk-implement skill files byte-identical to source', async () => {
     const implementSource = [
       '---',
       'name: tdk-implement',
@@ -375,14 +375,9 @@ describe('buildCodexPluginArtifacts - official layout', () => {
     const first = await buildCodexPluginArtifacts(plugin);
     const second = await buildCodexPluginArtifacts(plugin);
     const emitted = first.artifacts.find((item) => item.artifactRelativePath === 'skills/tdk-implement/SKILL.md')!;
-    const text = emitted.content.toString('utf8');
-    const guard = '## ⛔ Codex: `--parallel` is unsupported';
 
-    expect(text).toStartWith('---\nname: tdk-implement\ndescription: Implement a plan\n---\n\n' + guard);
-    expect(text).toContain('If `$ARGUMENTS` contains `--parallel`, **STOP immediately**.');
-    expect(text).toContain('`/tdk-implement <task-id>` uses the default serial path');
-    expect(text.indexOf(guard)).toBeLessThan(text.indexOf('## Core Contract'));
-    expect(text.indexOf(guard)).toBeLessThan(text.indexOf('### Step 0.1 — Validate Task ID'));
+    expect(emitted.content).toEqual(buf(implementSource));
+    expect(emitted.content.toString('utf8')).not.toContain('Codex: `--parallel`');
     expect(emitted.content).toEqual(second.artifacts.find((item) => item.artifactRelativePath === emitted.artifactRelativePath)!.content);
     expect(first.artifacts.find((item) => item.artifactRelativePath === 'skills/tdk-plan/SKILL.md')!.content).toEqual(buf(planSource));
     expect(first.artifacts.find((item) => item.artifactRelativePath === 'skills/tdk-implement/references/parallel.md')!.content)

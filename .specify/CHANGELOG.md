@@ -6,6 +6,15 @@ will be documented in this file.
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
+## [1.142.0] - 2026-12-08
+
+### Changed
+- **[tdk-core]** Phases run in parallel by default
+  - Breaking: `/tdk-implement <id>` runs the remaining phases in parallel waves; `--serial` keeps the old row order
+  - Migration: run plans that rely on row order instead of `BlockedBy` edges with `--serial`
+  - `/tdk-plan` adds a `BlockedBy` edge only for a real data or contract dependency
+- **[tdk-setup]** Codex no longer stops on `/tdk-implement --parallel`, which every harness now accepts as a no-op
+
 ## [1.141.1] - 2026-12-08
 
 ### Fixed

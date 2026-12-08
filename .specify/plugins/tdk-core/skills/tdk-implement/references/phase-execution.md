@@ -35,10 +35,10 @@ Execution pseudo-code, ascending `row.number`:
       Spike phases follow `## Spike Phase Execution` instead.
 ```
 
-This is the default/selected serial path. Parallel mode also lands here: every phase the checker reports in
+This is the `--serial`/selected serial path. Parallel mode also lands here: every phase the checker reports in
 `conflicts` or `rejected`, plus every `parallel_safe: never`, legacy, or spike phase, runs through this same
 behavior synchronously, one phase at a time. Two things differ: parallel mode skips the PRE-LOOP scan in
-step 3, because it performs no F3 recovery and its preview already STOPped on stale rows; and a phase deferred
+step 3, because Step 4 already ran the F3 recovery gate before any wave was selected; and a phase deferred
 from a parallel wave writes both surfaces with a single `transition-phase-status` call per transition, as defined
 in `parallel-phase-orchestration.md`, instead of the two legacy status CLIs above. Nothing is retained
 between phases and no ownership is asserted; each phase runs, then writes its status, then the next begins.
@@ -251,7 +251,7 @@ Select rules from the exact subagent-dispatch primitive the controller is about 
 OMP `task`; Claude `Agent` or `Task`. Phase-7 G3 retry (Claude CLI, `claude-sonnet-5-5`) emitted
 `tool_use` name `Agent` with `subagent_type` while `init.tools` listed `Task`, so both names select the
 Claude rule set. Different capitalization and any other/unobserved primitive are `unverified`; never infer
-a harness from environment, paths, installation metadata, or canary output.
+a harness from environment, paths, or installation metadata.
 Claude dispatch exposure is not proof of successful Claude preload or inherited-`Skill` behavior.
 
 Resolve bindings and skill availability under that rule set:

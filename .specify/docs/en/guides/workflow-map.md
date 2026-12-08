@@ -244,7 +244,7 @@ flowchart TD
     class CODE_BE,CODE_FE,TESTS code
 ```
 
-`/tdk-implement <id>` runs the remaining rows from `plan.md ## Phases` in row order and stops at the first row whose blocker is unfinished.
+`/tdk-implement <id>` runs the remaining rows from `plan.md ## Phases` in parallel waves where safe and stops when only rows with an unfinished blocker are left; `/tdk-implement <id> --serial` runs them one at a time in row order instead.
 `/tdk-implement <id> --phase NN` runs one selected phase while still honoring dependencies and global stale `in_progress` recovery.
 
 ### Phase 3: Close-out And Archive

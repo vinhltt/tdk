@@ -14,6 +14,7 @@ const RESEARCH_PHASE_REFERENCE = resolve(REFERENCES_DIR, 'research-phase.md');
 const SKILL_ROUTING_REFERENCE = resolve(REFERENCES_DIR, 'delegate-routing-injection.md');
 const VALIDATE_WORKFLOW = resolve(REFERENCES_DIR, 'validate-workflow.md');
 const VALIDATE_QUESTION_FRAMEWORK = resolve(REFERENCES_DIR, 'validate-question-framework.md');
+const DESIGN_PHASE_REFERENCE = resolve(REFERENCES_DIR, 'design-phase.md');
 const PLUGINS_DIR = resolve(import.meta.dir, '../../../plugins');
 const MANIFEST = resolve(PLUGINS_DIR, 'manifest.json');
 const UTILS_PLANNING_SKILL = resolve(PLUGINS_DIR, 'tdk-utils/skills/planning');
@@ -274,6 +275,19 @@ describe('tdk-plan reference contract', () => {
       'printf \'%s\' "$ACCESS_SETS_JSON" | bun src/commands/util/check-phase-write-disjointness.ts --project-root "$PROJECT_DIR" --validate-only',
     );
     expect(outputContract).not.toContain('resolve-parallel-phase-wave.ts');
+  });
+
+  it('adds a BlockedBy edge only for a real dependency and isolates shared-file edits', () => {
+    const design = read(DESIGN_PHASE_REFERENCE).replace(/\s+/g, ' ');
+    const outputContract = read(resolve(REFERENCES_DIR, 'plan-output-contract.md'));
+
+    expect(design).toContain('A dependency exists only when one unit reads, modifies, or calls something another unit creates');
+    expect(design).toContain('Numbering order is not a dependency');
+    expect(design).toContain('move those shared-file edits into one small integration phase');
+    expect(outputContract).toContain(
+      '- [ ] Every BlockedBy edge is a real data or contract dependency; numbering order alone adds no edge.',
+    );
+    expect(outputContract).not.toContain('/tdk-implement --parallel');
   });
 
   it('requires the explicit --validate-only flag for planner validation and prohibits it in parallel-implementation scheduling examples', () => {

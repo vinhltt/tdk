@@ -7,6 +7,7 @@ const referencePath = resolve(dirname(skillPath), 'references/parallel-phase-orc
 const projectPath = resolve(dirname(skillPath), 'references/project-and-phase-contract.md');
 const executionPath = resolve(dirname(skillPath), 'references/phase-execution.md');
 const read = (path: string): string => readFileSync(path, 'utf8');
+const flat = (path: string): string => read(path).replace(/\s+/g, ' ');
 
 // Every operation the retired repo-wide controller CLI exposed. Word-boundary matched
 // because plain substrings collide with ordinary prose ("Preserve" contains "reserve",
@@ -18,13 +19,20 @@ const RETIRED_CONTROLLER_OPERATIONS = [
 ];
 
 describe('tdk-implement parallel orchestration contract', () => {
-  it('loads the progressive parallel reference and rejects incompatible args first', () => {
-    const skill = read(skillPath); const project = read(projectPath);
+  it('defaults to parallel waves, opts out with --serial, and keeps --parallel as a no-op alias', () => {
+    const skill = read(skillPath); const project = flat(projectPath);
     expect(skill).toContain('Load: `references/parallel-phase-orchestration.md`');
     expect(skill.indexOf('### Step 0 — Parse Args')).toBeLessThan(skill.indexOf('### Step 0.1 — Validate Task ID'));
-    expect(project).toContain('/tdk-implement <TASK_ID> --parallel');
-    expect(project).toContain('duplicate `--parallel`');
-    expect(project).toContain('reject `--parallel` with either `--phase` form before task-id validation');
+    expect(project).toContain('`/tdk-implement <TASK_ID>` — parallel waves (the default)');
+    expect(project).toContain('`/tdk-implement <TASK_ID> --serial` — serial, plan-table row order');
+    expect(project).toContain('SERIAL_MODE = true only when one --serial token is provided');
+    expect(project).toContain('PARALLEL_MODE = true when SERIAL_MODE is false and PHASE_FILTER_PRESENT is false');
+    expect(project).toContain('so `--parallel --phase NN` runs exactly like `--phase NN`');
+    for (const rule of ['- duplicate `--serial`', '- a value attached to `--serial`', '- `--serial` together with `--parallel`', '- duplicate `--parallel`']) {
+      expect(project).toContain(rule);
+    }
+    expect(project).not.toContain('reject `--parallel` with either `--phase` form');
+    expect(project).toContain('`RERUN_FLAGS` = whichever of `--serial`, `--no-branch` and `--worktree` this run has');
   });
 
   it('documents all six prompt-driven main-agent steps with the unchanged frontmatter schema', () => {
@@ -69,11 +77,17 @@ describe('tdk-implement parallel orchestration contract', () => {
     expect(contract).not.toMatch(/parallel-controller|controllerId|--controller-id|resolve-parallel-phase-wave/);
   });
 
-  it('keeps canary proof and one synchronous concurrent worker batch', () => {
+  it('dispatches one harness-agnostic worker batch with no capability canary', () => {
     const parallel = read(referencePath);
-    expect(parallel).toContain('"probe": "A|B"');
-    expect(parallel).toContain('"status": "READY"');
-    expect(parallel).toContain('one synchronous concurrent batch in a single message');
+    expect(parallel).not.toContain('Capability Proof');
+    expect(parallel).not.toContain('"probe"');
+    expect(parallel).not.toContain('READY');
+    expect(parallel).not.toMatch(/canar/i);
+    expect(parallel).not.toContain('does not add OMP');
+    expect(parallel.replace(/\s+/g, ' ')).toContain('Do not probe the harness or infer its identity to decide whether a wave runs.');
+    expect(parallel.replace(/\s+/g, ' ')).toContain('The one per-harness choice is the dispatch parameter that Tier 1 selects in step 5.');
+    expect(parallel).toContain('wave as one batch of subagents in a single message');
+    expect(parallel).toContain('Whether the harness runs that batch concurrently or one worker after another\nis its own decision');
     expect(parallel).toContain('join every\nstarted worker before continuing');
     expect(parallel).toContain('No polling, sleeping, retry loop, background dispatch, worker timeout, or wait-state machine.');
     expect(parallel).not.toMatch(/while\s*\(/);
@@ -89,14 +103,67 @@ describe('tdk-implement parallel orchestration contract', () => {
     expect(project).toContain('writes every status through the single `transition-phase-status` call defined in');
   });
 
-  it('names the serial rerun command when canaries fail', () => {
-    const parallel = read(referencePath);
-    const start = parallel.indexOf('## Capability Proof Before Dispatch');
-    const end = parallel.indexOf('## Main Agent Contract');
+  it('consults tdk-counsel and points a failed wave at a plain rerun that F3 recovers', () => {
+    const parallel = flat(referencePath);
+    expect(parallel).toContain('consult the `tdk-counsel` agent once for each failed phase');
+    expect(parallel).toContain('*Counsel Before Escalating a Failed Phase*');
+    expect(parallel).toContain('report `/tdk-implement {TASK_ID} {RERUN_FLAGS}` as the recovery path');
+    expect(parallel).toContain('The report lists every phase of the wave with its outcome');
+    expect(parallel).toContain('This rerun line replaces the per-phase `--phase NN` reminder for every failure inside a wave.');
+    expect(parallel).toContain('Tier 2 load failure leaves the already-started wave `in_progress` and follows step 6\'s failure path');
+    expect(parallel).not.toContain('--parallel` STOPs at the preview');
+  });
 
-    expect(start).toBeGreaterThanOrEqual(0);
-    expect(end).toBeGreaterThan(start);
-    expect(parallel.slice(start, end)).toContain('`/tdk-implement {TASK_ID} {RERUN_FLAGS}`');
+  it('runs TDD and backfill controller gates after join and before any done write', () => {
+    const parallel = flat(referencePath);
+    const gates = parallel.indexOf('run the controller gates for each TDD- or backfill-shaped phase whose worker completed');
+    expect(gates).toBeGreaterThanOrEqual(0);
+    expect(gates).toBeLessThan(parallel.indexOf('A fully successful wave persists in one batch with `--wave-id`'));
+    expect(parallel).toContain('`## Test Quality Gate Enforcement` and the rest of that phase\'s shape section');
+    expect(parallel).toContain('even when a sibling failed or an earlier gate failed, so every such phase leaves the wave with a known gate result');
+    expect(parallel).toContain('Mark done fits only a phase that completed and, when it has gates, passed them.');
+    expect(parallel).toContain('Such a worker never edits its phase file');
+    expect(parallel).toContain('the controller writes them.');
+    expect(parallel).toContain('A failing gate is a wave failure.');
+    expect(parallel).toContain('or any controller gate fails, mark no sibling `done`');
+    expect(parallel).toContain('runs its routed `test` delegate first');
+    expect(parallel).toContain('without `## Test Quality Gate` (the old shape in `phase-execution.md`) is not a candidate');
+  });
+
+  it('sends a candidate that fails parallel validation to the serial step instead of stopping', () => {
+    const parallel = flat(referencePath);
+    expect(parallel).toContain('A candidate that fails this parallel validation leaves the candidate set for this iteration and goes to the serial step instead of stopping the run.');
+    expect(parallel).toContain('a `Create:` target that already exists or a `Delete:` target that is already gone');
+    expect(parallel).toContain('Print one line for each candidate that left the set in step 2, with the validator\'s reason.');
+    expect(parallel).toContain('Here the validator\'s exit `1` with `valid: false` is a result, not a script error.');
+    expect(parallel).toContain('serial validation does not check access sets');
+    expect(parallel).not.toContain('Validation failure STOPs before status mutation.');
+  });
+
+  it('treats checker exit 2 as a result and points exit 1 at --serial', () => {
+    const parallel = flat(referencePath);
+    expect(parallel).toContain('Exit `2` is a result, not a script error');
+    expect(parallel).toContain('reporting `/tdk-implement {TASK_ID} --serial {RERUN_FLAGS}` as the way to run the task without waves');
+  });
+
+  it('applies the unit-test guard before a candidate joins a wave', () => {
+    const parallel = flat(referencePath);
+    const guard = parallel.indexOf('apply the unit-test guard from `phase-execution.md`');
+    expect(guard).toBeGreaterThanOrEqual(0);
+    expect(guard).toBeLessThan(parallel.indexOf('### 3. Infer each candidate'));
+    expect(parallel).toContain('A worker never writes tests inline in place of the missing delegate.');
+  });
+
+  it('runs the phases a wave cannot take and stops only when nothing is runnable', () => {
+    const parallel = flat(referencePath);
+    expect(parallel).toContain('When the candidate set is empty, skip steps 3–5 and go straight to the serial step.');
+    expect(parallel).toContain('A wave is dispatched only when `safe` is non-empty.');
+    expect(parallel).toContain('or when this iteration dispatches no wave, run the serial step: every `todo` phase whose blockers are all `done` or `skipped` and that this iteration did not dispatch, except `safe` phases held back only by the four-worker cap.');
+    expect(parallel).toContain('phases with any other `parallel_safe` value');
+    expect(parallel).toContain('Each iteration therefore runs at least one phase or stops.');
+    expect(parallel).toContain('Stop when no `todo` row has every blocker `done` or `skipped`');
+    expect(parallel).toContain("`phase NN blocked by MM which is status='X'`");
+    expect(parallel).not.toContain('Stop when no candidate remains.');
   });
 
   it('gives the complete parallel validation command before access sets are inferred', () => {
@@ -110,8 +177,6 @@ describe('tdk-implement parallel orchestration contract', () => {
 });
 
 describe('tdk-implement working root', () => {
-  const flat = (path: string): string => read(path).replace(/\s+/g, ' ');
-
   it('re-verifies HEAD at the working root in serial dispatch and in workers', () => {
     const execution = flat(executionPath); const parallel = flat(referencePath);
     expect(execution).toContain('WORKING_ROOT="$PROJECT_DIR/<Worktree path>"');
@@ -133,7 +198,7 @@ describe('tdk-implement working root', () => {
   it('parses --worktree as a per-run flag that rejects duplicates, values and --no-branch', () => {
     const project = flat(projectPath); const skill = flat(skillPath);
     expect(project).toContain('WORKTREE_MODE = true only when one --worktree token is provided');
-    expect(project).toContain('/tdk-implement <TASK_ID> --parallel --worktree');
+    expect(project).toContain('/tdk-implement <TASK_ID> --serial --worktree');
     expect(project).toContain('- duplicate `--worktree`');
     expect(project).toContain('- a value attached to `--worktree`');
     expect(project).toContain('- `--worktree` together with `--no-branch`');
@@ -144,10 +209,10 @@ describe('tdk-implement working root', () => {
     expect(skill).toContain('`--worktree needs a sub-workspace repository; root-repository worktrees are not supported`');
   });
 
-  it('separates --parallel from concurrent tasks', () => {
+  it('separates the default wave mode from concurrent tasks', () => {
     const parallel = flat(referencePath);
-    expect(parallel).toContain('`--parallel` runs phases concurrently inside **one** working root per repository');
-    expect(parallel).toContain('isolation from worktrees — one task per worktree — never from `--parallel`');
+    expect(parallel).toContain('The default wave mode runs phases concurrently inside **one** working root per repository');
+    expect(parallel).toContain('isolation from worktrees — one task per worktree — never from wave mode');
   });
 });
 

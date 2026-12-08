@@ -121,13 +121,13 @@ Memory stores accepted durable domain knowledge. Retrospectives only propose cha
 
 | Form | Behavior |
 |---|---|
-| `/tdk-implement <task-id>` | Serial: ready phases in plan-table order |
+| `/tdk-implement <task-id>` | Default: parallel waves, at most four workers per wave |
+| `/tdk-implement <task-id> --serial` | Serial: ready phases one at a time, in plan-table order |
 | `/tdk-implement <task-id> --phase NN` | One phase, serially, after its dependencies |
-| `/tdk-implement <task-id> --parallel` | Claude Code only: dynamic waves, max four workers |
 
-`--phase` and `--parallel` are mutually exclusive. The default serial path keeps the existing
-routing, recovery, review, test, and status behavior, and stays the escape hatch for any phase
-parallel mode refuses.
+`--parallel` is still accepted as a no-op alias of the default, so older commands keep working; it
+cannot be combined with `--serial`. `--serial` keeps the routing, recovery, review, test, and status
+behavior of the earlier default and is the way to run a task strictly one phase at a time.
 
 Parallel essentials:
 
@@ -135,20 +135,23 @@ Parallel essentials:
   and `Delete` grant exact write ownership. Read/read overlap is fine; write/write and either
   direction of read/write overlap, including ancestor/descendant paths, cannot share a wave.
 - **Plans classify phases.** `parallel_safe: auto` only when the complete access set is known;
-  otherwise `parallel_safe: never` with a factual reason. Legacy phases without the metadata are
-  serial barriers, executed through the serial path.
-- **Admission is strict.** Clean Git worktree, Git-backed project, and case-sensitive POSIX paths
-  (WSL with exact case). Native Windows, DrvFS, case-insensitive or unknown roots, and an
-  unsupported nested mount under an access path are rejected. Concurrency canaries must prove
-  concurrent spawn and join. There is no silent serial fallback.
-- **Waves are all-or-nothing.** Dispatch is synchronous, so there is no worker timeout or polling
-  loop. Status writes are crash-atomic through a recovery journal. Any worker, gate, audit, or
-  malformed-result failure leaves admitted siblings `in_progress`; explicit recovery reconciles the
-  journal and requires a clean rerun.
-- **One mutation reservation.** Mutating `/tdk-implement` and `/tdk-plan` flows share a single
-  repo-wide mutation reservation, cleared by state, never by TTL, PID, or mtime.
-- **Codex STOPs on `--parallel`.** Rerun without the flag to use the default serial path; harness
-  identity is fixed at conversion time, not guessed at runtime.
+  otherwise `parallel_safe: never` with a factual reason. `never`, legacy (no metadata), and spike
+  phases never join a wave; the same run executes them one at a time through the serial path.
+- **Only declared dependencies order phases.** A phase with no `BlockedBy` edge may run before a
+  lower-numbered phase. A plan written for the old serial default that relies on row order instead
+  of `BlockedBy` edges should run with `--serial`, or gain the missing edges first.
+- **The checker decides what can share a wave.** Waves need a Git-backed project and case-sensitive
+  POSIX paths (WSL with exact case); on a case-insensitive root the checker compares them
+  case-folded. Outside Git, and on native Windows, DrvFS, an unknown root, or a nested mount under
+  an access path, the phases are rejected from the wave and the same run executes them serially
+  instead of stopping.
+- **Dispatch is harness-agnostic.** The skill dispatches each wave as one batch of subagents and
+  joins every worker before writing status; whether they run concurrently is the harness's choice.
+  Dispatch is synchronous, so there is no worker timeout or polling loop.
+- **Waves are all-or-nothing.** `transition-phase-status` writes each status file atomically, and a
+  wave's `done` writes go in one batch call after every worker joins and TDD or backfill gates pass.
+  Any worker failure, block, unmet success criterion, or failed gate leaves the whole wave
+  `in_progress`; the next run's F3 recovery asks about each of those phases, then continues.
 
 Full contract:
 [parallel phase orchestration](.specify/plugins/tdk-core/skills/tdk-implement/references/parallel-phase-orchestration.md).

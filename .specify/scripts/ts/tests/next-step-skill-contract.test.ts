@@ -41,7 +41,7 @@ describe('tdk-implement next step', () => {
   const step8 = between(skill, '### Step 8', '## Required Reference Load Contract');
   const completion = between(phaseExecution, '## Completion Summary');
   const nextStep = between(phaseExecution, '### Next step');
-  const finalStop = between(parallel, 'Stop when no candidate remains.', '## Worker Boundary');
+  const finalStop = between(parallel, 'Stop when no `todo` row has every blocker', '## Worker Boundary');
 
   it('every way an implement run ends points at the status collector and ladder fields', () => {
     expect(step8).toContain('Completion Summary');
@@ -50,7 +50,7 @@ describe('tdk-implement next step', () => {
     expect(step8).toContain(COLLECTOR);
     expect(step8).toContain('recommendation.primary');
     expect(step8).toContain('/tdk-status');
-    expect(parallel.slice(parallel.indexOf('Stop when no candidate remains.'))).toContain('phase-execution.md');
+    expect(parallel.slice(parallel.indexOf('Stop when no `todo` row has every blocker'))).toContain('phase-execution.md');
   });
 
   it('runs the collector last, after the phase status writes, on the active task id', () => {

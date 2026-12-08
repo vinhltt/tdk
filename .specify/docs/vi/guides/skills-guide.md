@@ -139,7 +139,7 @@ Excluded:
 | `/tdk-epic-hld` | Tạo parent epic high-level design context. | `<epic-id>`, `--force` | Epic PRD tồn tại và cần design lenses trước child breakdown. |
 | `/tdk-task-breakdown` | Generate child spec seed Markdown từ epic PRD cộng HLD. | `<epic-id>`, `--force` | Một epic cần các child slices có thể spec độc lập. |
 | `/tdk-plan` | Tạo implementation plan hoặc chỉ làm mới delegate của phase hiện có. | `<id> [content]`, `--fast`, `--hard`, `--tdd`, `--ut-backfill`, `--red-team`, `--validate`, `--migrate-artifacts`, `--refresh-routing` | `spec.md` đã sẵn sàng để lập plan; dùng refresh sau khi duyệt đổi route, hoặc migration cho legacy feature folder. |
-| `/tdk-implement` | Execute các row từ `plan.md ## Phases` mà không hỏi về phạm vi: mặc định tất cả row còn lại theo thứ tự, dừng ở blocker chưa xong, hoặc đúng một phase với `--phase NN`. | `<id>`, `--phase NN`, `--no-branch`, `--worktree` | Plan đã tồn tại và một hoặc nhiều implementation phases đã ready. `--worktree` chạy task trên worktree kể cả khi sub-workspace repository đang rảnh. |
+| `/tdk-implement` | Execute các row từ `plan.md ## Phases` mà không hỏi về phạm vi: mặc định chạy tất cả row còn lại theo wave song song khi an toàn, dừng ở blocker chưa xong; theo thứ tự row với `--serial`; hoặc đúng một phase với `--phase NN`. | `<id>`, `--serial`, `--phase NN`, `--no-branch`, `--worktree` | Plan đã tồn tại và một hoặc nhiều implementation phases đã ready. `--worktree` chạy task trên worktree kể cả khi sub-workspace repository đang rảnh. |
 | `/tdk-consistency-check` | Cross-artifact consistency check trên spec, plan, và constitution. | `<id>`, `--deep` | Bạn cần read-only verification trên spec, plan, và phases; thêm `--deep` để verify claim của plan so với source. |
 | `/tdk-review` | Review một task đã implement: diff so với spec và success criteria của phase, kèm các fix group và một Ready line `/tdk-plan` trỏ về chính report. | `<id>`, `--phase NN`, `--quick`, `--deep`, `--specialist`, `[focus]` | Các phase đã `done` và bạn muốn review code so với spec trước khi ship; ghi một report trong `reviews/`. |
 | `/tdk-status` | Hiển thị workflow progress, branch state theo từng repository, evidence về test và review, retro và memory status, cùng command tiếp theo chọn từ evidence đó. | `<id>`, `archive/<folder>/<id>` | Bạn cần read-only status snapshot. Spec đã archive vẫn đọc được. |
@@ -440,7 +440,7 @@ Các helper này tồn tại trong source nhưng không được catalog như di
 | 30 | `/tdk-delegate-routing <diff\|register\|verify> [--proposal <path>] [--approval <approvalDigest>] [--yes] [--auto]` | Chỉ đăng ký diff đã duyệt; register bắt buộc có approval và `--yes`, trừ `register --auto` tự cung cấp hai giá trị này và chỉ cho section mới |
 | 30a | `/tdk-sub-workspace-bootstrap [--sub-workspace <name>]` | Chạy 27–30 cho mọi sub-workspace đã configure mà không hỏi; ghi `bootstrap-report.md` để review sau |
 | — | **Primary Implementation** | |
-| 33 | `/tdk-implement <id> [--phase NN]` | Execute implementation trực tiếp từ `plan.md ## Phases` |
+| 33 | `/tdk-implement <id> [--serial] [--phase NN]` | Execute implementation trực tiếp từ `plan.md ## Phases` |
 | — | `/tdk-handoff [task-id \| issue-url \| focus] [--kind continuation\|spec\|investigation\|feature\|upstream-bug] [--slug <slug>]` | Capture một packet local; review và chia sẻ thủ công, không chạy lifecycle hay thao tác tracker |
 | — | **Issue Tracker (opt-in `tdk-tracker`)** | |
 | 34 | `/tdk-tracker-sync <task-id> \| --all` | Preview, xác nhận một lần, rồi đưa epic, seed và spec lên tracker qua tích hợp đã khai báo |
@@ -480,7 +480,7 @@ Dùng file này để tra cứu command. Nếu cần workflow từng bước đ�
 | high-level-design | `/tdk-epic-hld <epic-id>` | `--force` | `epic-prd.md`, `prd.md`, `slice-map.md`, `open-questions.md`; optional HLD routing | `high-level-design.md` + 5 design artifacts | epic-prd |
 | task-breakdown | `/tdk-task-breakdown <epic-id>` | `--force` | `epic-prd.md` + `epic-prd/`; `high-level-design.md` + `high-level-design/` | `tasks-breakdown.md`, `tasks-breakdown/task-NNN-*.md` child spec seed files; seed của mỗi lệnh `/tdk-specify` gợi ý kết thúc bằng `Seed ref: <epic-task-id>#<slice_key>` | high-level-design |
 | plan | `/tdk-plan <id> [content] [flags]` | `--fast`, `--hard`, `--tdd`, `--ut-backfill`, `--red-team`, `--validate`, `--migrate-artifacts`, `--refresh-routing` | `spec.md` khi tạo plan; với plan đã có, `[content]` có thể là review report, một file `.md` khác hoặc text; `plan.md` và route file hiện có khi refresh | `plan.md`, `phases/*.md`; refresh chỉ đổi delegate sections | clarify, hoặc route change đã duyệt |
-| implement | `/tdk-implement <id> [--phase NN]` | `--phase NN` | `plan.md` | Source code, `plan.md` Status column | plan |
+| implement | `/tdk-implement <id> [--serial] [--phase NN]` | `--serial`, `--phase NN` | `plan.md` | Source code, `plan.md` Status column | plan |
 | consistency-check | `/tdk-consistency-check <id>` | `--deep` | `spec.md`, `plan.md ## Phases` | Report, không tạo file | plan |
 | review | `/tdk-review <id> [--phase NN]` | `--quick`, `--deep`, `--specialist` | `spec.md`, `plan.md ## Phases`, git diff của các phase done | Một report mới `reviews/<timestamp>-<slug>.md`, có các fix group và một Ready line | implement |
 | status | `/tdk-status <id>` | — | Feature directory | Progress report và lệnh tiếp theo, ví dụ `/tdk-plan <id> "reviews/<file>"` sau một review có đề xuất fix; không tạo file | specify |
@@ -860,9 +860,9 @@ Command giờ là `/tdk-delegate-routing` với ba action — `diff`, `register`
 
 | Command | Syntax | Key Flags | Input | Output | Depends On |
 |---------|--------|-----------|-------|--------|------------|
-| implement | `/tdk-implement <id> [--phase NN]` | `--phase NN` | `plan.md` with ## Phases | Source code, `plan.md` Status column | plan |
+| implement | `/tdk-implement <id> [--serial] [--phase NN]` | `--serial`, `--phase NN` | `plan.md` with ## Phases | Source code, `plan.md` Status column | plan |
 
-`/tdk-implement` đọc `## Phases` table từ `plan.md` và mặc định chạy các phase còn lại theo thứ tự row, mark progress trong Status column, và dừng ở phase đầu tiên có blocker chưa xong thay vì nhảy qua phase sau. Command chạy ngay, không hỏi về phạm vi, và thường in một dòng preview trước khi bắt đầu. Nó chỉ hỏi những quyết định không tự đưa ra được: memory gate, recovery phase dở dang, routing drift, kết quả spike và branch preflight. Dùng `/tdk-implement <id> --phase NN` để execute một numeric phase; selected mode không auto-run dependencies. Phù hợp nhất với small/medium features có thể complete trong một session.
+`/tdk-implement` đọc `## Phases` table từ `plan.md` và mặc định chạy các phase còn lại theo wave song song: các phase `parallel_safe: auto` có write set không chồng nhau được chạy chung một wave (tối đa bốn phase một lúc), còn mọi phase khác chạy lần lượt từng phase ngay trong run đó. Command mark progress trong Status column và dừng khi chỉ còn các phase có blocker chưa xong. Dùng `--serial` để chạy từng phase một theo thứ tự row; `--parallel` vẫn được nhận như một alias no-op của chế độ mặc định. Command chạy ngay, không hỏi về phạm vi, và thường in một dòng preview trước khi bắt đầu. Nó chỉ hỏi những quyết định không tự đưa ra được: memory gate, recovery phase dở dang, routing drift, kết quả spike và branch preflight. Dùng `/tdk-implement <id> --phase NN` để execute một numeric phase; selected mode không auto-run dependencies. Phù hợp nhất với small/medium features có thể complete trong một session.
 
 **Re-running `/tdk-plan` after implementation:**
 

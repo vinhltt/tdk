@@ -51,14 +51,22 @@ Mode: **embedded — reasoning technique only.**
 **Trigger:** during Step 3 plan workflow execution.
 
 1. List all implementation units from spec requirements.
-2. Identify dependencies between units (data model → service → endpoint).
+2. Identify dependencies between units (data model → service → endpoint). A
+   dependency exists only when one unit reads, modifies, or calls something
+   another unit creates: a file, contract, schema, migration, or interface.
 3. Group into phases by dependency level (no circular deps).
-4. Order phases: foundational → core → integration → polish.
+4. Number phases foundational → core → integration → polish. Numbering order is
+   not a dependency: add a `BlockedBy` edge only for a dependency from step 2,
+   never because one phase has a lower number than another.
 5. For each phase, identify: prerequisites, deliverables, success criteria.
 6. Maximize real DAG width: split implementation units into independent phases
    only when their dependencies and complete project-file access sets prove the
    separation. Inter-phase access overlap does not change classification; the
    runtime resolver defers conflicts between otherwise valid `auto` phases.
+   When several units must each edit one shared file (a registry, barrel or
+   index, routing table, config, or changelog), move those shared-file edits
+   into one small integration phase that depends on the others, so the other
+   phases keep disjoint write sets and stay `auto`.
 6b. **Subworkspace-aware grouping**: If spec.md ## 5. User Requirements & Testing and ## 6. Functional Requirements contain `[sw/module]` tags:
    - Group implementation units by subworkspace first, then by dependency
    - Prefer a separate phase when all writes stay in exactly one configured sub-workspace and the work is independent

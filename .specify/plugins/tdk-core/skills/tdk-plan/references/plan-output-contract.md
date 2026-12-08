@@ -392,8 +392,8 @@ variables below:
 
    Planner validation is platform-independent: it always passes `--validate-only`,
    which never runs the host case-sensitivity probe or mount-capability check —
-   it is not the same invocation `/tdk-implement --parallel` uses to actually
-   schedule work. The deliberate consequence is that two paths differing only by
+   it is not the same invocation the default `/tdk-implement` wave scheduling
+   uses to actually schedule work. The deliberate consequence is that two paths differing only by
    case are not flagged at plan time; that check belongs to the real execution
    host:
    `(cd "$PROJECT_DIR/.specify/scripts/ts" && printf '%s' "$ACCESS_SETS_JSON" | bun src/commands/util/check-phase-write-disjointness.ts --project-root "$PROJECT_DIR" --validate-only)`
@@ -418,6 +418,7 @@ artifacts for manual cleanup after a failed gate.
 - [ ] All phases have success criteria.
 - [ ] File paths are specific and complete.
 - [ ] Dependencies are documented with `blockedBy` / `blocks` where applicable.
+- [ ] Every BlockedBy edge is a real data or contract dependency; numbering order alone adds no edge.
 - [ ] The five-column phases table is unchanged; no parallel column was added.
 - [ ] Every generated phase has canonical parallel metadata and exact access entries.
 - [ ] New/touched artifacts pass the ordered transactional validation gates.

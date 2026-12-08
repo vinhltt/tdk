@@ -4,6 +4,13 @@ All notable changes to this plugin will be documented in this file.
 
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), Semver.
 
+## [14.6.6] - 2026-12-08
+
+### Changed
+- Breaking: `/tdk-implement <id>` runs the remaining phases in parallel waves; `--serial` keeps the old row order
+- Migration: run plans that rely on row order instead of `BlockedBy` edges with `--serial`
+- `/tdk-plan` adds a `BlockedBy` edge only for a real data or contract dependency
+
 ## [14.6.5] - 2026-12-04
 
 ### Changed

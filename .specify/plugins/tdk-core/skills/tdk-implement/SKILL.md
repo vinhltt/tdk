@@ -1,8 +1,8 @@
 ---
 name: tdk-implement
-description: "Execute phases from plan.md ## Phases without asking about scope: all remaining phases in row order by default, stopping at an unfinished blocker, or exactly one with --phase NN. Use only when the user explicitly asks to implement a task or phase (for example 'implement sample-001' or 'implement phase 2 of sample-001'), and pass a phase the user names as --phase NN. Do not use when the user only asks what a phase contains or changes, its status, or its dependencies; read the files and answer instead."
+description: "Execute phases from plan.md ## Phases without asking about scope: all remaining phases in parallel waves by default (phases that cannot share a wave run one at a time), stopping at an unfinished blocker; in row order with --serial; or exactly one with --phase NN. Use only when the user explicitly asks to implement a task or phase (for example 'implement sample-001' or 'implement phase 2 of sample-001'), pass a phase the user names as --phase NN, and pass --serial only when the user asks to run the phases one at a time. Do not use when the user only asks what a phase contains or changes, its status, or its dependencies; read the files and answer instead."
 metadata:
-  version: "14.6.4"
+  version: "14.6.6"
 ---
 
 ## ⛔ CRITICAL: Error Handling
@@ -26,18 +26,19 @@ You **MUST** consider the user input before proceeding (if not empty).
 
 This skill reads plan.md and executes phases using the `## Phases` table as the single source of truth (SoT).
 
-- **Primary implementation path**: executes all phases in row order, updating Status cells in the `## Phases` table
+- **Primary implementation path**: executes all remaining phases in parallel waves of `parallel_safe: auto` phases gated by the write-disjointness checker; every phase that cannot join a wave runs one at a time through the serial path. Status cells in the `## Phases` table are updated as phases finish
+- **Serial path**: `--serial` executes all phases in row order, one at a time, updating Status cells in the `## Phases` table
 - **Selected phase path**: optional `--phase NN` / `--phase=NN` executes one numeric phase only. A request that names one phase uses this path; never widen it: this path does not also run that phase's blockers, its dependents, or any other row. A request that names several phases or a range, or identifies a phase only by title, never falls back to all phases: resolve a title to its number from `## Phases`; for several phases or a range, list the `--phase NN` commands and STOP
 - **No scope prompt**: the invocation already chose the scope, so the skill neither asks the user to confirm it nor pauses between phases. It asks only to resolve a project root or task ID it cannot determine, and at the memory gate, F3 recovery, routing drift, the spike decision, and branch preflight. None of these asks which phases to run; a script error follows Error Handling above, and anything else that stops the run is a reported STOP
-- **Parallel path**: `--parallel` executes agent-selected `auto` waves gated by the write-disjointness checker
+- **`--parallel` alias**: accepted as a no-op so older commands still parse; it never changes the mode
 - **Status tracking**: reads/writes the Status column via `update-phase-status.ts` (parallel waves via the status reconciler), which also syncs the plan root and `spec.md` lifecycle status - no HTML comment markers
-- **Dependency enforcement**: validates BlockedBy before each phase; aborts on unsatisfied deps
+- **Dependency enforcement**: validates BlockedBy before each phase. `--serial` stops at the first `todo` row with an unsatisfied blocker; parallel waves run only phases whose blockers are `done` or `skipped` and stop when every remaining `todo` row is blocked
 - **Phase validation**: validates every phase contract before status mutation;
   spike phases require executable evidence and a user decision gate
-- **F3 crash recovery**: detects stale `in_progress` rows at startup. Default and selected modes require an explicit recovery choice before any status mutation; `--parallel` STOPs at Step 6 instead
+- **F3 crash recovery**: detects stale `in_progress` rows at startup. Every mode requires an explicit recovery choice before any status mutation, then continues in that mode
 - **Counsel on failure**: when a phase fails during execution, consults the `tdk-counsel` agent once and folds its diagnosis into the failure report before handing the recovery decision back to the user; never blocks recovery when the consult is unavailable
 - **Branch preflight**: on polyrepo projects, `tdk-branch-preflight` places every affected sub-workspace repository on the agreed feature branch at Step 6A; `--no-branch` skips every Git step, and `--worktree` asks for a worktree even when the main checkout is free
-- **Serial by default**: default and selected modes remain serial, and no invocation locks the repository — do not run two TDK commands on the same `TASK_ID` concurrently, and two different `TASK_ID`s sharing one working root of a sub-workspace repository are equally unsupported as a concurrent run — give the second task a worktree (`--worktree`, or the busy-repository route)
+- **Parallel by default**: the default mode runs waves, `--serial` and `--phase NN` stay serial, and no invocation locks the repository — do not run two TDK commands on the same `TASK_ID` concurrently, and two different `TASK_ID`s sharing one working root of a sub-workspace repository are equally unsupported as a concurrent run — give the second task a worktree (`--worktree`, or the busy-repository route)
 
 ## Core Contract
 
@@ -51,7 +52,7 @@ Load: `references/phase-execution.md`
 Use this reference for row-order execution, delegate skill and delegate agent parsing/running, generic implementation, failure escalation via `tdk-counsel`, and completion reporting.
 
 Load: `references/parallel-phase-orchestration.md`
-Load this progressive reference only when `PARALLEL_MODE` is true. It owns canaries, wave selection,
+Load this progressive reference only when `PARALLEL_MODE` is true. It owns wave selection,
 the write-disjointness gate, synchronous dispatch, worker boundaries, and all parallel status persistence.
 
 ## Outline
@@ -146,9 +147,9 @@ Parse `## Phases` with `parse-phases-table.ts "{FEATURE_DIR}/plan.md" --json`. T
 
 ### Step 4: F3 Recovery Gate
 
-In serial mode, scan all rows for stale `in_progress` status and use AskUserQuestion recovery. Any recovery
-write must update phase frontmatter first, then `plan.md`, then reparse.
-In parallel mode, collect stale rows read-only; Step 6 reports them and STOPs before any canary or status write.
+In every mode, scan all rows for stale `in_progress` status and use AskUserQuestion recovery before any wave
+or phase starts. Any recovery write must update phase frontmatter first, then `plan.md`, then reparse. After
+recovery the run continues in the mode the flags chose: parallel waves by default, row order with `--serial`.
 
 ### Step 5: Resolve Target Rows
 
@@ -160,7 +161,7 @@ Start your next message with this one line of plain text, before that message's 
 
 `Execution preview ({label}): {TASK_ID}, phases {numbers}`
 
-`{label}` is `selected phase execution` with `PHASE_FILTER`, `parallel wave execution` with `PARALLEL_MODE`, otherwise `all-phase execution`. `{numbers}` lists the `TARGET_ROWS` whose status is `todo`, separated by commas, or `none`. In parallel mode, a stale `in_progress` row STOPs here with the message in the reference.
+`{label}` is `selected phase execution` with `PHASE_FILTER`, `parallel wave execution` with `PARALLEL_MODE` (the default), otherwise `all-phase execution` (`--serial`). `{numbers}` lists the `TARGET_ROWS` whose status is `todo`, separated by commas, or `none`.
 
 ### Step 6A: Branch Preflight
 
@@ -187,7 +188,7 @@ create branches for a task that then executes nothing.
 ### Step 6.1: Branch by Execution Mode
 
 When `PARALLEL_MODE` is true, load and execute `references/parallel-phase-orchestration.md`, then apply the Step 8 tracker handoff and STOP;
-do not enter the serial Step 7 loop. When Step 6A was skipped, the message that makes that reference's first tool call starts with the Step 6 preview line. Otherwise continue with existing default/selected serial execution.
+do not enter the serial Step 7 loop. When Step 6A was skipped, the message that makes that reference's first tool call starts with the Step 6 preview line. Otherwise (`--serial` or `--phase NN`) continue with serial execution.
 
 ### Step 7: Execute Phases — Row Order
 
