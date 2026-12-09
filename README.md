@@ -210,3 +210,4 @@ Typecheck with `bunx tsc --noEmit` in each suite directory.
 | Command catalog and tips | [Skills Guide](.specify/docs/en/guides/skills-guide.md) |
 | All guides and scenarios | [Docs Index](.specify/docs/README.md) · [Scenario Catalog](.specify/docs/en/guides/scenarios/scenario-catalog.md) |
 | Shipping a payload (maintainers) | [Maintainer Distribution Notes](docs/maintainer-distribution.md) |
+| Code-quality checks (maintainers) | [Code-quality CI](docs/code-quality-ci.md) |
