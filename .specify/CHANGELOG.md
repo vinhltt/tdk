@@ -6,6 +6,11 @@ will be documented in this file.
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
+## [1.142.1] - 2026-12-09
+
+### Fixed
+- **[Distribution]** `distribute.sh` accepts a leading `~` in the target path, both as an argument and at the prompt, and ignores `CDPATH` when resolving paths
+
 ## [1.142.0] - 2026-12-08
 
 ### Changed

@@ -1,7 +1,7 @@
 {
   "algorithm": "sha256",
-  "tdk_version": "1.142.0",
-  "generated_at": "2026-12-08T14:08:55Z",
+  "tdk_version": "1.142.1",
+  "generated_at": "2026-12-09T06:51:55Z",
   "plugins": {
     "tdk-core": {
       "version": "14.6.6",

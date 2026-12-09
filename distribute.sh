@@ -29,6 +29,7 @@
 #
 # Examples:
 #   bash distribute.sh                                      # interactive
+#   bash distribute.sh "~/sample-project" --dry-run         # "~" and cwd-relative paths both work
 #   bash distribute.sh /path/to/my-project                  # sync paths from distribute.json
 #   bash distribute.sh /path/to/my-project --dry-run        # preview changes
 #   bash distribute.sh /path/to/my-project --prefix sample --dry-run
@@ -39,6 +40,8 @@
 # Harness install hints preserve saved plugin selection and preview with --dry-run.
 
 set -euo pipefail
+# An exported CDPATH makes relative `cd` resolve elsewhere and print the path to stdout.
+unset CDPATH
 # ERR trap: only fires on unexpected failures (not inside || && if contexts per bash spec)
 trap 'echo -e "${RED:-}[$(date +%H:%M:%S)] ERROR (exit $?) at line $LINENO: $BASH_COMMAND${NC:-}" >&2' ERR
 
@@ -79,6 +82,20 @@ normalize_prefix() {
         return 1
     fi
     printf '%s' "$value"
+}
+
+# Expand a leading "~" or "~/" to $HOME, as an unquoted shell word would when HOME is set.
+# An empty or unset HOME leaves the path as is. A quoted argument or a path typed at the
+# prompt reaches us with a literal tilde.
+expand_target_tilde() {
+    local p="$1"
+    if [[ -n "${HOME:-}" ]]; then
+        case "$p" in
+            "~")   p="$HOME" ;;
+            "~/"*) p="$HOME/${p#"~/"}" ;;
+        esac
+    fi
+    printf '%s' "$p"
 }
 
 # ─── Args ─────────────────────────────────────────────────────────────────────
@@ -140,6 +157,10 @@ if [[ -n "$BRAND_PREFIX" ]]; then
     BRAND_WORD_UPPER="${BRAND_WORD^^}"
 fi
 
+if [[ -n "$TARGET_PATH" ]]; then
+    TARGET_PATH="$(expand_target_tilde "$TARGET_PATH")"
+fi
+
 # ─── Log file tee setup ─────────────────────────────────────────────────────
 if [[ -n "$LOG_FILE" ]]; then
     exec > >(tee >(sed -e 's/\x1b\[[0-9;]*[a-zA-Z]//g' -e 's/\r[^\n]*\r//g' -e 's/\r//g' >> "$LOG_FILE")) 2>&1
@@ -162,6 +183,7 @@ if [[ -z "$TARGET_PATH" ]]; then
             echo ""
             continue
         fi
+        TARGET_PATH="$(expand_target_tilde "$TARGET_PATH")"
         if [[ ! -d "$TARGET_PATH" ]]; then
             echo -e "${RED}Directory not found: $TARGET_PATH${NC}"
             echo ""
@@ -188,7 +210,7 @@ if [[ ! -d "$SOURCE_SPECIFY" ]]; then
     exit 1
 fi
 
-TARGET_ROOT="$(cd "$TARGET_PATH" 2>/dev/null && pwd || echo "$TARGET_PATH")"
+TARGET_ROOT="$(cd -- "$TARGET_PATH" 2>/dev/null && pwd || echo "$TARGET_PATH")"
 
 if [[ ! -d "$TARGET_ROOT" ]]; then
     echo -e "${RED}Error: target directory not found: $TARGET_ROOT${NC}" >&2
