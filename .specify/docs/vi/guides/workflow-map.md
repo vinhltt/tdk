@@ -19,6 +19,7 @@ Workflow vẫn là một đồ thị command/artifact thống nhất dù trách 
 | Parent epic discovery, PRD, HLD, và task breakdown | `tdk-epic` |
 | Generic research/scout/context/problem-solving helpers | `tdk-utils` |
 | Đồng bộ và pull issue tracker (opt-in) | `tdk-tracker` |
+| E2E UI test (opt-in, Beta) | `tdk-test-e2e` |
 
 Mỗi lần cài vẫn phân giải thành bộ base gắn kết gồm `tdk-core`, `tdk-inception`,
 `tdk-memory`, và `tdk-utils`. Việc tách này chỉ thay đổi quyền sở hữu đóng gói;
@@ -50,6 +51,7 @@ flowchart TD
     HLD[high-level-design.md + high-level-design/<br/>Parent HLD]
     TASK_BREAKDOWN[tasks-breakdown.md + tasks-breakdown/<br/>Child Spec Seeds]
     TRACKER_ISSUES[Tracker issues + tracker-links.md<br/>Opt-in tdk-tracker]
+    E2E_TEST[e2e/ticket/<br/>viewpoints.md + testcases.md + runs/ts/report.md<br/>Opt-in tdk-test-e2e]
 
     %% Phase 0: Feature Specification
     REQ -.->|/tdk-greenfield-start<br/>project intake| GREENFIELD_INCEPTION
@@ -102,6 +104,7 @@ flowchart TD
 
     %% Phase 3: Close-out
     PLAN -.->|done: /tdk-review then /tdk-archive<br/>cancelled: /tdk-archive| ARCHIVED[archive/folder/id/<br/>+ close-out.md]
+    PLAN -.->|/tdk-test-e2e-viewpoint, -testcase, -run<br/>opt-in, sau một phase done| E2E_TEST
 
     classDef phase0 fill:#e1f5ff,stroke:#01579b,stroke-width:2px,color:#0f172a
     classDef phase1 fill:#f3e5f5,stroke:#4a148c,stroke-width:2px,color:#0f172a
@@ -118,7 +121,7 @@ flowchart TD
     class CONSTITUTION,MEMORY_CONTROL,TYPED_MEMORY,ARC42,UIUX,REF_DATAMODEL,REF_STATE reference
     class CODE_BE,CODE_FE,TESTS code
     class ARCHIVED phase3
-    class TRACKER_ISSUES infra
+    class TRACKER_ISSUES,E2E_TEST infra
 ```
 
 ---
@@ -403,6 +406,9 @@ Luôn chạy `config:diff` trước `config:sync` để preview changes. Dùng `
 | `high-level-design.md` + `high-level-design/` | `/tdk-epic-hld` | `epic-prd.md` + `epic-prd/`; built-in lenses; optional HLD routing | `/tdk-task-breakdown` | Parent epic sau PRD |
 | `tasks-breakdown.md` + `tasks-breakdown/` | `/tdk-task-breakdown` | `epic-prd.md` + `epic-prd/`; `high-level-design.md` + `high-level-design/` | Child `/tdk-specify` seeds; lệnh gợi ý của mỗi seed kết thúc bằng `Seed ref: <epic-task-id>#<slice_key>` | Parent epic sau HLD |
 | `tracker-links.md` (thư mục epic); `tracker_issue` trong frontmatter của `spec.md` | `/tdk-tracker-sync`; `/tdk-tracker-pull` ghi `tracker_issue`, hoặc dòng của epic trong `tracker-links.md` (plugin opt-in `tdk-tracker`) | Khai báo `tracker`, manifest `tasks-breakdown.md`, `spec.md`, kết quả lookup trên tracker theo `tdk-ref:` | Các lần sync sau, để tìm issue của từng unit thay vì tạo issue mới; commit trước `/tdk-archive` | Mỗi lần sync tạo, adopt hoặc link issue; mỗi lần pull có ghi |
+| `<specsRoot>/e2e/<ticket>/viewpoints.md` | `/tdk-test-e2e-viewpoint` (plugin opt-in `tdk-test-e2e`) | `spec.md`, các phase trong `plan.md`, review mới nhất | `/tdk-test-e2e-testcase`; `/tdk-test-e2e-run` (đọc nó, và ghi `base_url`, `e2e_root`); `/tdk-test-e2e-a2z` | Sau khi ít nhất một phase `done`; `approved` sau review, `pending` với `--auto` |
+| `<specsRoot>/e2e/<ticket>/testcases.md` | `/tdk-test-e2e-testcase` | `viewpoints.md`, `spec.md` | `/tdk-test-e2e-run` | Sau viewpoint; làm mới khi spec hoặc viewpoint đổi |
+| `<specsRoot>/e2e/<ticket>/runs/<yyyyMMdd-HHmmss>/report.md` | `/tdk-test-e2e-run` | `testcases.md`, app đang chạy, một browser driver | Người review; các lần run sau so sánh với nó | Mỗi lần run, kèm evidence bên cạnh |
 | `plan.md` | `/tdk-plan` | `spec.md`, `constitution.md`, optional context | `plan.md ## Phases`, `/tdk-implement [--phase NN]` | Feature start |
 | `plan.md ## Phases` | `/tdk-plan` | `spec.md`, design files | `/tdk-implement [--phase NN]` | Feature start |
 | `phases/*.md` owner sections | `/tdk-plan` | `spec.md`, plan graph | `/tdk-implement` | Required; data model, prose interface, và runbook nằm cùng owning work |

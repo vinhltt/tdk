@@ -1,7 +1,7 @@
 {
   "algorithm": "sha256",
-  "tdk_version": "1.142.1",
-  "generated_at": "2026-12-09T06:51:55Z",
+  "tdk_version": "1.143.0",
+  "generated_at": "2026-12-12T14:26:44Z",
   "plugins": {
     "tdk-core": {
       "version": "14.6.6",
@@ -513,6 +513,45 @@
         "skills/tdk-test-api-generate-testcase/SKILL.md": "a2ee9e6fd3c36832d2f85de7f58dbc0016a94e077328fc43159e470abf87bbd7",
         "skills/tdk-test-api-plan/SKILL.md": "3349ab9161e0fd93cd14e696f528a8998df2f4a1b3493d3682510ea464db9585",
         "skills/tdk-test-api-plan/scripts/parse_openapi_spec.py": "0a04d5529a958c46b284d4f8b67d2f87504e01ec0ab3e99688de9477c5bf74d6"
+      }
+    },
+    "tdk-test-e2e": {
+      "version": "0.1.0",
+      "components": {
+        "skills": {
+          "tdk-test-e2e-a2z": {
+            "version": "0.1.0"
+          },
+          "tdk-test-e2e-run": {
+            "version": "0.1.0"
+          },
+          "tdk-test-e2e-testcase": {
+            "version": "0.1.0"
+          },
+          "tdk-test-e2e-viewpoint": {
+            "version": "0.1.0"
+          }
+        },
+        "agents": {},
+        "hooks": {},
+        "commands": {}
+      },
+      "files": {
+        ".claude-plugin/interface.json": "8f438a3a368cedf0b6447976d9daa2b806b4e3c7bc7c500982356e3324bd98ac",
+        ".claude-plugin/plugin.json": "6747fe72e5d29175bd21845a55f9294dee89a0e2ca2379e545c10e6a8abc26ba",
+        ".codex-plugin/plugin.json": "6747fe72e5d29175bd21845a55f9294dee89a0e2ca2379e545c10e6a8abc26ba",
+        ".cursor-plugin/plugin.json": "6747fe72e5d29175bd21845a55f9294dee89a0e2ca2379e545c10e6a8abc26ba",
+        "CHANGELOG.md": "ceb1ebdc13aeceaf224a8d4bf2d76ec95348bed09652aeb981fe0086ae1b5e1a",
+        "skills/tdk-test-e2e-a2z/SKILL.md": "71c61b3e8abc65d4772059b90d25d5db0ce29b07f5cb6677aaed3369ec3982a3",
+        "skills/tdk-test-e2e-run/SKILL.md": "a295819e69b11ba7a7df720af6f3c75f8b599a1dc8691474354101ae66ddca74",
+        "skills/tdk-test-e2e-run/references/codegen-file-rules.md": "efb6dbe7c7950cc6ad897e97faf2c2a961265d74d5f5cc11486a1dcc81c0ae13",
+        "skills/tdk-test-e2e-run/references/driver-setup.md": "006206d854ceb9318c3a3b2064d68074d01884f5dfdc29a52d0a40664987460f",
+        "skills/tdk-test-e2e-run/references/run-report-template.md": "c9c181efc496874e17f2b1e3e10e7b4ba197f3a973db3dd65cc490daaf970fb4",
+        "skills/tdk-test-e2e-run/references/verdict-rules.md": "bded4d394d3681c66757d08c1260568d184da4ef1a2abbb92129472300ea0ac1",
+        "skills/tdk-test-e2e-testcase/SKILL.md": "a1e3cfb3129d6be961604e173b472375afae5fbe5e08d26c95911a5bf0ab08c2",
+        "skills/tdk-test-e2e-testcase/references/testcase-format.md": "b4c634891ea81e8a4c76d88c632c5a6cfe36cadd96dc63a3c04e144bfb47c7b4",
+        "skills/tdk-test-e2e-viewpoint/SKILL.md": "8fa65bb6917efc2276153028a52169985a1b3605240de91683dc9676fdc4db65",
+        "skills/tdk-test-e2e-viewpoint/references/viewpoints-template.md": "6b85cfe74c84a09f373523c26739d98f5853d94dab8c26713d8fe67a711d9052"
       }
     },
     "tdk-tracker": {

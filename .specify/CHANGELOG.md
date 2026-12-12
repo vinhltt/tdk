@@ -6,6 +6,24 @@ will be documented in this file.
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
+## [1.143.0] - 2026-12-12
+
+### Added
+- **[tdk-test-e2e]** New opt-in plugin, Beta (plugin 0.1.0), for E2E UI tests of an implemented feature; install it with `--plugins tdk-test-e2e`
+  - `/tdk-test-e2e-viewpoint <id>` writes `viewpoints.md`: what to test, traced to the spec, with a coverage check of every acceptance scenario, FR, edge case and success criterion, and spec-gap questions
+  - `/tdk-test-e2e-testcase <id>` writes step-by-step `testcases.md`; each expect line is self-checked against its spec source, which the review gate quotes beside it
+  - `/tdk-test-e2e-run <id>` runs test cases in a browser with per-step evidence and never changes an expected result to match the app
+  - `/tdk-test-e2e-run <id> --codegen [--priority P1|P2|P3]` writes Playwright Test files from accessibility snapshots, `P1` by default, and each file must pass three runs in a row
+  - `/tdk-test-e2e-run <id> --regression` re-runs the recorded tests after a fix and classifies each failure
+  - `/tdk-test-e2e-a2z <id> [--priority P1|P2|P3]` runs the whole flow unattended after one preflight and opens its report with an `Awaiting your review` list
+  - The plugin installs nothing; its setup doc lists the driver capabilities each mode needs, with example install commands
+
+### Changed
+- **[General]** `marketplace.json` lists `tdk-test-e2e`
+- **[Docs]** E2E UI tests in the guides (en, vi) and README
+  - The setup guide gains an E2E UI Tests (Optional, Beta) section
+  - The skills guide and workflow map cover the four commands, the glossary defines viewpoint and test case, the guides index links the setup section, and the README lists the plugin
+
 ## [1.142.1] - 2026-12-09
 
 ### Fixed

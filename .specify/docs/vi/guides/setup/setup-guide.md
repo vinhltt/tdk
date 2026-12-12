@@ -213,6 +213,25 @@ cần đọc đủ report trước, hãy tự chạy sync.
   nghĩa là một hook chép tay trùng với hook mà plugin đang khai báo: xóa mục đó
   dưới `<event>` trong `.claude/settings.json` rồi chạy lại `install`.
 
+## Test E2E UI (Tùy Chọn, Beta)
+
+Plugin tùy chọn `tdk-test-e2e` (Beta) viết viewpoint và test case E2E UI cho một
+feature đã implement, chạy chúng trên browser, và có thể ghi lại thành test. Cài
+bằng `--plugins tdk-test-e2e`, riêng lẻ hoặc cùng các plugin tùy chọn khác. Cần
+một feature có ít nhất một phase `done`; file của nó nằm trong
+`<specsRoot>/e2e/<ticket>/`.
+
+Bản thân plugin không cài gì. Cần browser driver nào, cách thiết lập, và việc ghi
+cũng như chạy lại test đòi hỏi gì đều nằm trong
+[driver-setup.md](../../../../plugins/tdk-test-e2e/skills/tdk-test-e2e-run/references/driver-setup.md).
+`--codegen` cần các năng lực của evidence mode, với accessibility snapshot hiện
+role và tên, cộng khả năng đọc một thuộc tính của phần tử theo reference của nó
+trong snapshot (để đọc test id) và tự mở một session riêng nạp storage state
+được chỉ định, và `@playwright/test` cùng các browser của nó
+đã cài trong `e2e_root`. Không có luật version Playwright nào áp cho driver.
+Khi thiếu thứ gì, các skill in ra việc cần cài từ doc đó rồi dừng. Command và
+luồng chạy: [Skills Guide](../skills-guide.md#e2e-ui-tests-opt-in-beta).
+
 ## Khắc Phục Sự Cố
 
 | Vấn đề | Cách xử lý |

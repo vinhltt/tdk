@@ -98,6 +98,7 @@ tạo; nó không đổi tên command `/tdk-*` hoặc thay đổi đường dẫ
 | `tdk-utils` | Các tiện ích dùng chung cho scout, research, tra cứu docs, context, brainstorm, và giải quyết vấn đề |
 | `tdk-memory` | Các command domain memory và memory agent |
 | `tdk-test-api` | Lập kế hoạch API test, tạo testcase, và sinh mã Playwright TypeScript |
+| `tdk-test-e2e` | Opt-in: viewpoint, test case, chạy trên browser và ghi test Playwright cho E2E UI (Beta) |
 | `tdk-retro` | Thu thập retrospective, đề xuất bài học, và áp dụng bài học đã được duyệt |
 | `tdk-scaffold` | Đề xuất automation, scaffold skill/agent, routing, bootstrap sub-workspace bằng một lệnh, và các recipe có guard |
 | `tdk-tracker` | Đồng bộ và pull issue tracker (opt-in) qua tích hợp mà khai báo `tracker` nêu tên |
@@ -293,6 +294,19 @@ Cần plugin `tdk-tracker` và khai báo `tracker` trong `.specify/.specify.json
 
 `/tdk-task-breakdown`, `/tdk-specify`, `/tdk-clarify`, `/tdk-plan`, `/tdk-implement`, `/tdk-review` và `/tdk-archive` kết thúc bằng dòng `Tracker: /tdk-tracker-sync <id>` chỉ khi có khai báo `tracker` và đã cài `tdk-tracker-sync`. Khi khai báo nói rõ là sync tự động (ví dụ "sync automatically"), chúng chạy tiếp sync như một skill riêng; lời lẽ không rõ thì không sync tự động. Các bước của chính các skill này không bao giờ gọi tracker.
 
+### E2E UI Tests (Opt-in, Beta)
+
+Cần plugin `tdk-test-e2e` và một feature có ít nhất một phase `done`. Plugin không cài browser driver hay Playwright: xem [Setup Guide](setup/setup-guide.md#test-e2e-ui-tùy-chọn-beta). File của nó nằm trong `<specsRoot>/e2e/<ticket>/`, ngay cạnh feature được test.
+
+| Skill | Summary | Main modes/options | Dùng khi |
+|-------|---------|--------------------|----------|
+| `/tdk-test-e2e-viewpoint` | Quyết định cần test gì: đọc spec, plan và review mới nhất, rồi ghi `viewpoints.md` với level, priority và nguồn trong spec cho từng viewpoint, kèm bảng coverage phủ mọi acceptance scenario, FR, edge case và success criterion (`SC-<nnn>`, mục Success Criteria của spec.md). Câu hỏi spec gap hỏi kết quả của nhánh lỗi mà spec bỏ sót, và không chặn gì cả. | `<ticket> [--auto]` | Feature đã có phase done và bạn muốn chốt cần test gì trước khi có test case nào. |
+| `/tdk-test-e2e-testcase` | Biến các viewpoint `e2e-ui` thành test case từng bước trong `testcases.md`, mỗi expected result gắn với một nguồn trong spec. Mỗi expect line được viết hoặc sửa đều qua bước tự kiểm (đúng với nguồn, bắt được một lỗi hợp lý của feature), nếu không thì được viết chặt lại theo nguồn hoặc chuyển thành câu hỏi. Review gate hiện đoạn spec được trích ngay cạnh từng expect line. | `<ticket> [--auto]` | Viewpoint đã sẵn sàng, hoặc spec hay viewpoint đã đổi kể từ lúc viết test case. |
+| `/tdk-test-e2e-run` | Chạy test case trên browser và ghi report kèm evidence. Mặc định chỉ giữ evidence; `--codegen` ghi file Playwright `.spec.ts` cho các test case tới mức `--priority` (mặc định `P1`); `--regression` chạy lại các test đã ghi của ticket và phân loại lỗi. Phần Findings liệt kê control mà test case chạm tới nhưng không có locator ổn định. | `<ticket> [--tc TC-xxx ...] [--codegen [--priority P1\|P2\|P3] \| --regression] [--auto]` | Đã có test case và app đang chạy. |
+| `/tdk-test-e2e-a2z` | Chạy cả luồng cho một ticket mà không cần canh: hỏi một lượt ở bước preflight, rồi với `--auto`: chạy viewpoint, testcase, run và run `--codegen` cho test task mới. Với test task đã có, nó chạy update mode của viewpoint và testcase; rồi, khi đã có test được ghi, Playwright sẵn sàng và bạn không từ chối runner settings của nó ở preflight, chạy `--regression` và chạy evidence cho các test case mới hoặc đã đổi, còn không thì chạy evidence cho mọi test case; rồi `--codegen` cho những test case đã pass, tới mức `--priority` (mặc định `P1`). | `<ticket> [--priority P1\|P2\|P3]` | Vừa implement hoặc sửa xong một feature và bạn muốn xem kết quả sau. |
+
+Không có `--auto`, `/tdk-test-e2e-viewpoint` và `/tdk-test-e2e-testcase` mở review gate và đánh dấu `approved` cho phần bạn duyệt. Có `--auto` thì chúng không hỏi gì, và mọi thứ chúng ghi vẫn là `pending` cho đến khi bạn chạy lại skill đó không kèm `--auto`. Run không bao giờ chờ review: report đánh dấu các test case chưa được duyệt. `/tdk-test-e2e-a2z` đặt danh sách `## Awaiting your review` ở đầu run report của nó; danh sách này nêu các test case đã pass nhưng nằm ngoài mức nên chưa được ghi (mặc định là P2 và P3), kèm lệnh `--codegen --priority` để ghi chúng. Không skill nào tự commit; hãy tự commit test task và các file test.
+
 ### Detailed Mode Notes
 
 #### `/tdk-plan`
@@ -445,6 +459,11 @@ Các helper này tồn tại trong source nhưng không được catalog như di
 | — | **Issue Tracker (opt-in `tdk-tracker`)** | |
 | 34 | `/tdk-tracker-sync <task-id> \| --all` | Preview, xác nhận một lần, rồi đưa epic, seed và spec lên tracker qua tích hợp đã khai báo |
 | 35 | `/tdk-tracker-pull <issue-ref> [<task-id>]` | Tạo spec từ một issue trên tracker qua `/tdk-specify`; chỉ đọc tracker |
+| — | **E2E UI Tests (opt-in `tdk-test-e2e`)** | |
+| 36 | `/tdk-test-e2e-viewpoint <id> [--auto]` | Ghi `viewpoints.md`: cần test gì, lấy từ spec của feature đã implement |
+| 37 | `/tdk-test-e2e-testcase <id> [--auto]` | Ghi `testcases.md` từng bước từ các viewpoint `e2e-ui` |
+| 38 | `/tdk-test-e2e-run <id> [--tc TC-xxx ...] [--codegen [--priority P1\|P2\|P3] \| --regression] [--auto]` | Chạy test case trên browser kèm evidence; `--codegen` ghi test Playwright tới một mức priority, `--regression` chạy lại chúng |
+| 39 | `/tdk-test-e2e-a2z <id> [--priority P1\|P2\|P3]` | Cả luồng không cần canh, ghi test cho các test case đã pass tới mức priority, kèm danh sách Awaiting your review |
 
 ---
 
@@ -917,6 +936,19 @@ Command giờ là `/tdk-delegate-routing` với ba action — `diff`, `register`
 - Pull lại một issue mà một spec đã sở hữu (qua `tracker_issue`, `Source issue:` hoặc dòng `tdk-ref:`) tự tìm ra task đó. Nó không ghi đè gì: nó hiện issue khác gì so với `input:` của spec và, khi có thay đổi, gợi ý `/tdk-specify <id> --interview` hoặc `/tdk-clarify` để bạn tự đưa thay đổi vào. Issue có type hoặc label là `epic` không tạo spec: pull in ra một seed, gợi ý `/tdk-discovery` rồi `/tdk-task-breakdown`, và khi được duyệt thì ghi issue đó làm issue của epic trong `tracker-links.md`.
 - Pull dừng khi gặp pull request, issue đã sync từ một epic hoặc seed, task id là một epic, và task id đã có TDK artifacts (hãy chọn task id khác).
 
+### E2E Test Commands
+
+| Command | Syntax | Key Flags | Input | Output | Depends On |
+|---------|--------|-----------|-------|--------|------------|
+| test-e2e-viewpoint | `/tdk-test-e2e-viewpoint <id> [--auto]` | `--auto` | `spec.md`, `plan.md` có phase `done`, review mới nhất | `<specsRoot>/e2e/<id>/viewpoints.md` | `/tdk-implement` (một phase done) |
+| test-e2e-testcase | `/tdk-test-e2e-testcase <id> [--auto]` | `--auto` | `viewpoints.md`, `spec.md` | `testcases.md`; bảng Traceability trong `viewpoints.md` | test-e2e-viewpoint |
+| test-e2e-run | `/tdk-test-e2e-run <id> [--tc TC-xxx ...] [--codegen [--priority P1\|P2\|P3] \| --regression] [--auto]` | `--tc`, `--codegen`, `--priority`, `--regression`, `--auto` | `testcases.md`, app đang chạy, một browser driver | `runs/<yyyyMMdd-HHmmss>/report.md` kèm evidence; file `.spec.ts` khi có `--codegen` | test-e2e-testcase |
+| test-e2e-a2z | `/tdk-test-e2e-a2z <id> [--priority P1\|P2\|P3]` | `--priority` | Ticket của feature | Các file trên; run report đầu tiên mở đầu bằng `## Awaiting your review` | `/tdk-implement` (một phase done) |
+
+- Expected result chỉ lấy từ spec. Run không bao giờ sửa spec, application hay nội dung các test case (chỉ cập nhật dòng `**Flags:**` của chúng); mỗi lỗi được phân loại là `product bug`, `test case defect`, `test data or state` hoặc `environment`. Kết quả phụ thuộc ngày giờ hoặc múi giờ, hay dữ liệu ngẫu nhiên mà test không kiểm soát, thuộc `test data or state`; dịch vụ bên ngoài bị lỗi hoặc timeout thuộc `environment`. Phần Findings liệt kê từng control mà test case chạm tới nhưng không có role kèm tên, label hay test id, kèm gợi ý cho developer thêm label hoặc test id; finding không đổi verdict.
+- Evidence mode chỉ cần một browser driver, và setup doc của plugin có cách cài driver không cần project Playwright. `--codegen` cần các năng lực của evidence mode, với accessibility snapshot hiện role và tên, cộng khả năng đọc một thuộc tính của phần tử theo reference của nó trong snapshot (để đọc test id) và tự mở một session riêng nạp storage state được chỉ định, và `@playwright/test` cùng các browser của nó đã cài trong `e2e_root`. Không có luật version Playwright nào áp cho driver. `--regression` cũng cần `@playwright/test` đó trong `e2e_root`. Với cả hai mode, `e2e_root` mà skill tự tìm thấy được xác nhận với bạn trước khi dùng; xem [setup doc](../../../plugins/tdk-test-e2e/skills/tdk-test-e2e-run/references/driver-setup.md) của plugin.
+- Với `--codegen`, agent thao tác từng step trên browser, rồi tự viết file Playwright Test từ các accessibility snapshot đã thấy (locator theo thứ tự role kèm tên, rồi label, rồi test id), và file phải pass ba lần chạy liên tiếp; test case fail hoặc blocked không được ghi. Nó chọn test case tới mức `--priority`, mặc định `P1`; priority của một test case là mức cao nhất trong các viewpoint nó phủ. Mức này chỉ lọc test case chưa có file: test case đã có file mà mang `re-record` vẫn được ghi lại. `--priority` chỉ hợp lệ khi đi với `--codegen`, không đi cùng `--tc` hay `--regression`.
+
 ## Workflow Map
 
 Xem [workflow-map.md](workflow-map.md) để có full Mermaid flow diagrams mô tả quan hệ input/output giữa commands và files.
@@ -1005,6 +1037,12 @@ specify [--fast] -> clarify -> plan -> implement -> status -> archive
 Với broad epic, bắt đầu bằng [Epic Start Guide](scenarios/00-epic-start-guide.md) thay vì plan parent epic trực tiếp.
 
 Khi dùng plugin opt-in `tdk-tracker`, `/tdk-tracker-sync <id>` có thể chạy sau bất kỳ bước nào in dòng `Tracker:`; nó không bao giờ là điều kiện của bước tiếp theo.
+
+Với plugin opt-in `tdk-test-e2e`, test E2E UI chạy sau khi feature đã implement (ít nhất một phase `done`); `/tdk-test-e2e-a2z <id> [--priority P1|P2|P3]` chạy cả chuỗi:
+
+```text
+tdk-test-e2e-viewpoint -> tdk-test-e2e-testcase -> tdk-test-e2e-run [--codegen [--priority P1|P2|P3] | --regression]
+```
 
 ---
 

@@ -43,6 +43,7 @@ When a feature is `done` or `cancelled`, close it out with `/tdk-archive`. See [
 | Follow a real-world recipe | [Scenario Catalog](scenarios/scenario-catalog.md) |
 | Understand when a child seed becomes a spec | [Promote Convention](concepts/promote-convention.md) |
 | Sync epics and specs with an issue tracker (opt-in) | [Issue Tracker Sync](setup/setup-guide.md#issue-tracker-sync-optional) |
+| Add E2E UI tests for an implemented feature (opt-in, Beta) | [E2E UI Tests](setup/setup-guide.md#e2e-ui-tests-optional-beta) |
 | Look up TDK terminology | [Glossary](concepts/glossary.md) |
 | Look up commands, modes, and options | [Skills Guide](skills-guide.md) |
 | See what each command reads and writes | [Workflow Map](workflow-map.md) |

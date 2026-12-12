@@ -19,6 +19,7 @@ split across plugins:
 | Parent epic discovery, PRD, HLD, and task breakdown | `tdk-epic` |
 | Generic research/scout/context/problem-solving helpers | `tdk-utils` |
 | Opt-in issue tracker sync and pull | `tdk-tracker` |
+| Opt-in E2E UI tests, Beta | `tdk-test-e2e` |
 
 Every install still resolves the coupled base `tdk-core`, `tdk-inception`,
 `tdk-memory`, and `tdk-utils`. This split changes packaging ownership only;
@@ -50,6 +51,7 @@ flowchart TD
     HLD[high-level-design.md + high-level-design/<br/>Parent HLD]
     TASK_BREAKDOWN[tasks-breakdown.md + tasks-breakdown/<br/>Child Spec Seeds]
     TRACKER_ISSUES[Tracker issues + tracker-links.md<br/>Opt-in tdk-tracker]
+    E2E_TEST[e2e/ticket/<br/>viewpoints.md + testcases.md + runs/ts/report.md<br/>Opt-in tdk-test-e2e]
 
     %% Phase 0: Feature Specification
     REQ -.->|/tdk-greenfield-start<br/>project intake| GREENFIELD_INCEPTION
@@ -102,6 +104,7 @@ flowchart TD
 
     %% Phase 3: Close-out
     PLAN -.->|done: /tdk-review then /tdk-archive<br/>cancelled: /tdk-archive| ARCHIVED[archive/folder/id/<br/>+ close-out.md]
+    PLAN -.->|/tdk-test-e2e-viewpoint, -testcase, -run<br/>opt-in, after a done phase| E2E_TEST
 
     %% Styling
     classDef phase0 fill:#e1f5ff,stroke:#01579b,stroke-width:2px,color:#0f172a
@@ -119,7 +122,7 @@ flowchart TD
     class CONSTITUTION,MEMORY_CONTROL,TYPED_MEMORY,ARC42,UIUX,REF_DATAMODEL,REF_STATE reference
     class CODE_BE,CODE_FE,TESTS code
     class ARCHIVED phase3
-    class TRACKER_ISSUES infra
+    class TRACKER_ISSUES,E2E_TEST infra
 ```
 
 ---
@@ -403,6 +406,9 @@ Always run `config:diff` before `config:sync` to preview changes. Use `--dry-run
 | `high-level-design.md` + `high-level-design/` | `/tdk-epic-hld` | `epic-prd.md` + `epic-prd/`; built-in lenses; optional HLD routing | `/tdk-task-breakdown` | Parent epic after PRD |
 | `tasks-breakdown.md` + `tasks-breakdown/` | `/tdk-task-breakdown` | `epic-prd.md` + `epic-prd/`; `high-level-design.md` + `high-level-design/` | Child `/tdk-specify` seeds; each seed command ends with `Seed ref: <epic-task-id>#<slice_key>` | Parent epic after HLD |
 | `tracker-links.md` (epic directory); `tracker_issue` in `spec.md` frontmatter | `/tdk-tracker-sync`; `/tdk-tracker-pull` writes `tracker_issue`, or an epic's line in `tracker-links.md` (opt-in `tdk-tracker` plugin) | `tracker` declaration, `tasks-breakdown.md` manifest, `spec.md`, tracker lookups by `tdk-ref:` | Later syncs, to find each unit's issue instead of creating a new one; commit before `/tdk-archive` | Each sync that creates, adopts or links an issue; each pull that writes |
+| `<specsRoot>/e2e/<ticket>/viewpoints.md` | `/tdk-test-e2e-viewpoint` (opt-in `tdk-test-e2e` plugin) | `spec.md`, `plan.md` phases, newest review | `/tdk-test-e2e-testcase`; `/tdk-test-e2e-run` (reads it, and writes `base_url` and `e2e_root`); `/tdk-test-e2e-a2z` | After at least one phase is `done`; `approved` after review, `pending` with `--auto` |
+| `<specsRoot>/e2e/<ticket>/testcases.md` | `/tdk-test-e2e-testcase` | `viewpoints.md`, `spec.md` | `/tdk-test-e2e-run` | After viewpoints; refreshed when the spec or viewpoints change |
+| `<specsRoot>/e2e/<ticket>/runs/<yyyyMMdd-HHmmss>/report.md` | `/tdk-test-e2e-run` | `testcases.md`, the running app, a browser driver | Human review; later runs compare against it | Each run, with its evidence beside it |
 | `plan.md` | `/tdk-plan` | `spec.md`, `constitution.md`, optional context | `plan.md ## Phases`, `/tdk-implement [--phase NN]` | Feature start |
 | `plan.md ## Phases` | `/tdk-plan` | `spec.md`, design files | `/tdk-implement [--phase NN]` | Feature start |
 | `phases/*.md` owner sections | `/tdk-plan` | `spec.md`, plan graph | `/tdk-implement` | Required; data model, prose interfaces, and runbook live with owning work |

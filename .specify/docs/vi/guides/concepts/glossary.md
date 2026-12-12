@@ -22,6 +22,8 @@ Dùng glossary này khi TDK docs hoặc generated files có thuật ngữ mới 
 | Task breakdown | Các child spec seed file được tạo từ epic PRD và HLD context. |
 | Seed ref | `<epic-task-id>#<slice_key>`, dòng cuối của lệnh `/tdk-specify` gợi ý cho một seed. Child spec lưu giá trị này thành `promoted_from`. |
 | Tracker sync | Plugin opt-in `tdk-tracker`, đưa epic, seed và spec lên issue tracker qua tích hợp mà khai báo `tracker` nêu tên, và ghi link của từng issue vào `tracker-links.md` hoặc `tracker_issue` của spec. |
+| Viewpoint | Một hành vi quan sát được cần test, do `/tdk-test-e2e-viewpoint` ghi trong `viewpoints.md` kèm level, priority và nguồn trong spec. |
+| Test case (TC) | Một test từng bước, `TC-NNN`, do `/tdk-test-e2e-testcase` ghi trong `testcases.md`; mỗi expected result trích một nguồn trong spec. Priority của nó là mức cao nhất trong các viewpoint nó phủ. |
 
 ## Short Mental Model
 

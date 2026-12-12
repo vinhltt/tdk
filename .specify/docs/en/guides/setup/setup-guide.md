@@ -216,6 +216,25 @@ need the full report first.
   a hand-copied hook duplicates one a plugin now declares: delete that entry under
   `<event>` in `.claude/settings.json` and rerun `install`.
 
+## E2E UI Tests (Optional, Beta)
+
+The optional `tdk-test-e2e` plugin (Beta) writes E2E UI viewpoints and test cases
+for an implemented feature, runs them in a browser, and can record them as
+tests. Install it with `--plugins tdk-test-e2e`, alone or with other optional
+plugins. It needs a feature with at least one `done` phase; its files go to
+`<specsRoot>/e2e/<ticket>/`.
+
+The plugin installs nothing itself. Which browser driver it needs, how to set it
+up, and what recording and re-running tests require are all in
+[driver-setup.md](../../../../plugins/tdk-test-e2e/skills/tdk-test-e2e-run/references/driver-setup.md).
+`--codegen` needs the evidence capabilities with an accessibility snapshot that
+shows roles and names, plus reading an element's attribute by its snapshot
+reference (to read test ids) and opening a session of its own that loads a
+given storage state, and `@playwright/test` with its browsers installed
+in `e2e_root`. No Playwright version rule applies to the driver.
+When something is missing, the skills print what to install from that doc and
+stop. Commands and flow: [Skills Guide](../skills-guide.md#e2e-ui-tests-opt-in-beta).
+
 ## Troubleshooting
 
 | Problem | What to do |

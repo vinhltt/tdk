@@ -166,6 +166,7 @@ Full contract:
 | **tdk-utils** | Scout, research, docs-seeker, context engineering, brainstorming, problem-solving |
 | **tdk-memory** | Domain memory init, update, query, changelog, checksum, memory agent |
 | **tdk-test-api** | API test planning, testcase generation, Playwright TypeScript codegen |
+| **tdk-test-e2e** | Opt-in E2E UI tests (Beta): viewpoints, step-by-step test cases, browser runs with evidence, optional Playwright recording (`/tdk-test-e2e-viewpoint`, `-testcase`, `-run`, `-a2z`); see the [setup guide](.specify/docs/en/guides/setup/setup-guide.md#e2e-ui-tests-optional-beta) |
 | **tdk-retro** | Retrospective collection, learning proposal, approved learning application |
 | **tdk-scaffold** | Sub-workspace automation recommendations, one-command sub-workspace bootstrap, skill/agent scaffolding, delegate routing, guarded golden-path recipes |
 | **tdk-tracker** | Opt-in issue tracker sync for epics, seeds and specs (`/tdk-tracker-sync`) and spec start from a tracker issue (`/tdk-tracker-pull`), through the skill, MCP server or CLI the project declares in `tracker`; see the [setup guide](.specify/docs/en/guides/setup/setup-guide.md#issue-tracker-sync-optional) |

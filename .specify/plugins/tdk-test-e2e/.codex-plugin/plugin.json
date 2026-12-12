@@ -1,0 +1,5 @@
+{
+  "name": "tdk-test-e2e",
+  "description": "Beta: E2E UI test design and execution for an implemented feature: viewpoints, step-by-step test cases, agent-driven runs with evidence, optional Playwright codegen and regression",
+  "version": "0.1.0"
+}

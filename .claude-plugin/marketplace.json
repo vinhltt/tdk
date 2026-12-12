@@ -6,7 +6,7 @@
   },
   "metadata": {
     "description": "TDK project plugin marketplace",
-    "version": "1.142.1"
+    "version": "1.143.0"
   },
   "plugins": [
     {
@@ -61,6 +61,12 @@
       "name": "tdk-tracker",
       "description": "Opt-in issue tracker sync for TDK epics, seeds and specs, through the skill, MCP server or CLI the project declares in plain words",
       "source": "./.specify/plugins/tdk-tracker",
+      "strict": true
+    },
+    {
+      "name": "tdk-test-e2e",
+      "description": "Beta: E2E UI test design and execution for an implemented feature: viewpoints, step-by-step test cases, agent-driven runs with evidence, optional Playwright codegen and regression",
+      "source": "./.specify/plugins/tdk-test-e2e",
       "strict": true
     }
   ]

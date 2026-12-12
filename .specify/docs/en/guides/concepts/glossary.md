@@ -22,6 +22,8 @@ Use this glossary when TDK docs or generated files use terms that are new to you
 | Task breakdown | Child spec seed files generated from epic PRD and HLD context. |
 | Seed ref | `<epic-task-id>#<slice_key>`, the last line of a seed's suggested `/tdk-specify` command. The child spec stores it as `promoted_from`. |
 | Tracker sync | Opt-in `tdk-tracker` plugin that mirrors epics, seeds and specs onto an issue tracker through the integration the `tracker` declaration names, and records each issue link in `tracker-links.md` or the spec's `tracker_issue`. |
+| Viewpoint | One observable behaviour to test, written by `/tdk-test-e2e-viewpoint` in `viewpoints.md` with a level, priority and spec source. |
+| Test case (TC) | A step-by-step test, `TC-NNN`, written by `/tdk-test-e2e-testcase` in `testcases.md`; each expected result cites a spec source. Its priority is the highest priority among the viewpoints it covers. |
 
 ## The Short Mental Model
 

@@ -97,6 +97,7 @@ rename `/tdk-*` commands or change their artifact paths.
 | `tdk-utils` | Generic scout, research, docs lookup, context, brainstorm, and problem-solving utilities |
 | `tdk-memory` | Domain memory commands and memory agent |
 | `tdk-test-api` | API test planning, testcase generation, and Playwright TypeScript generation |
+| `tdk-test-e2e` | Opt-in E2E UI test viewpoints, test cases, browser runs, and Playwright recording (Beta) |
 | `tdk-retro` | Retrospective collection, learning proposals, and approved learning application |
 | `tdk-scaffold` | Automation recommendations, skill/agent scaffolding, routing, one-command sub-workspace bootstrap, and guarded recipes |
 | `tdk-tracker` | Opt-in issue tracker sync and pull through the integration the `tracker` declaration names |
@@ -299,6 +300,19 @@ Requires the `tdk-tracker` plugin and a `tracker` declaration in `.specify/.spec
 
 `/tdk-task-breakdown`, `/tdk-specify`, `/tdk-clarify`, `/tdk-plan`, `/tdk-implement`, `/tdk-review` and `/tdk-archive` end with `Tracker: /tdk-tracker-sync <id>` only when a `tracker` declaration is present and `tdk-tracker-sync` is installed. When the declaration clearly asks to sync automatically (for example "sync automatically"), they then run the sync as a separate skill; unclear wording means no automatic sync. Their own steps never call a tracker.
 
+### E2E UI Tests (Opt-in, Beta)
+
+Requires the `tdk-test-e2e` plugin and a feature with at least one `done` phase. The plugin installs no browser driver and no Playwright: see [Setup Guide](setup/setup-guide.md#e2e-ui-tests-optional-beta). Its files live in `<specsRoot>/e2e/<ticket>/`, beside the feature they test.
+
+| Skill | Summary | Main modes/options | Use when |
+|-------|---------|--------------------|----------|
+| `/tdk-test-e2e-viewpoint` | Decide what to test: read the spec, plan, and newest review, then write `viewpoints.md` with a level, priority, and spec source per viewpoint, plus a coverage check of every acceptance scenario, FR, edge case and success criterion (`SC-<nnn>`, under Success Criteria in spec.md). Spec-gap questions ask for the outcome of an error branch the spec leaves out, without blocking anything. | `<ticket> [--auto]` | A feature has a done phase and you want to agree on what to test before any test case exists. |
+| `/tdk-test-e2e-testcase` | Turn the `e2e-ui` viewpoints into step-by-step test cases in `testcases.md`, each expected result tied to a spec source. Every expect line written or revised is self-checked (faithful to its source, able to catch a plausible defect), else tightened to its source or turned into a question. The review gate shows the cited spec text next to each expect line. | `<ticket> [--auto]` | Viewpoints are ready, or the spec or viewpoints changed since the test cases were written. |
+| `/tdk-test-e2e-run` | Run test cases in the browser and write a report with evidence. Default mode keeps evidence only; `--codegen` records Playwright `.spec.ts` files for test cases up to the `--priority` level (`P1` by default); `--regression` re-runs the ticket's recorded tests and classifies failures. Findings list the controls a test case touches that have no stable locator. | `<ticket> [--tc TC-xxx ...] [--codegen [--priority P1\|P2\|P3] \| --regression] [--auto]` | Test cases exist and the app is running. |
+| `/tdk-test-e2e-a2z` | Run the whole flow for one ticket without supervision: one preflight batch of questions, then, with `--auto`: viewpoint, testcase, run, and run `--codegen` for a new test task. For an existing one it runs the update modes of viewpoint and testcase; then, when recorded tests exist, Playwright is ready and you did not decline its runner settings in the preflight, `--regression` and evidence runs for new or changed test cases, and otherwise evidence runs for every test case; then `--codegen` for those that passed, up to the `--priority` level (`P1` by default). | `<ticket> [--priority P1\|P2\|P3]` | A feature was just implemented or fixed and you want to review the results afterwards. |
+
+Without `--auto`, `/tdk-test-e2e-viewpoint` and `/tdk-test-e2e-testcase` open a review gate and mark what you approve as `approved`. With `--auto` they ask nothing and everything they write stays `pending` until you run the skill again without `--auto`. A run never waits for review: the report marks test cases not yet approved. `/tdk-test-e2e-a2z` puts an `## Awaiting your review` list at the top of its run report; it names the passing test cases the level left out of recording (P2 and P3 by default), with the `--codegen --priority` command that records them. None of these skills commits; commit the test task and any test files yourself.
+
 ### Detailed Mode Notes
 
 #### `/tdk-plan`
@@ -451,6 +465,11 @@ These exist in source but are not cataloged as direct user commands: `_shared`, 
 | — | **Issue Tracker (opt-in `tdk-tracker`)** | |
 | 34 | `/tdk-tracker-sync <task-id> \| --all` | Preview, confirm once, then mirror epics, seeds and specs onto the tracker through the declared integration |
 | 35 | `/tdk-tracker-pull <issue-ref> [<task-id>]` | Start a spec from one tracker issue through `/tdk-specify`; read-only on the tracker |
+| — | **E2E UI Tests (opt-in `tdk-test-e2e`)** | |
+| 36 | `/tdk-test-e2e-viewpoint <id> [--auto]` | Write `viewpoints.md`: what to test, from the spec of an implemented feature |
+| 37 | `/tdk-test-e2e-testcase <id> [--auto]` | Write step-by-step `testcases.md` from the `e2e-ui` viewpoints |
+| 38 | `/tdk-test-e2e-run <id> [--tc TC-xxx ...] [--codegen [--priority P1\|P2\|P3] \| --regression] [--auto]` | Run test cases in a browser with evidence; `--codegen` records Playwright tests up to a priority level, `--regression` re-runs them |
+| 39 | `/tdk-test-e2e-a2z <id> [--priority P1\|P2\|P3]` | Whole flow without supervision, recording passing test cases up to the level, with an Awaiting your review list |
 
 ---
 
@@ -977,6 +996,19 @@ actions were removed.
 - A re-pull of an issue a spec already owns (through `tracker_issue`, `Source issue:` or a `tdk-ref:` line) finds that task by itself. It overwrites nothing: it shows how the issue differs from the spec's `input:` and, when it changed, suggests `/tdk-specify <id> --interview` or `/tdk-clarify` to fold the change in by hand. An issue whose type or label is `epic` creates no spec: pull prints a seed, points to `/tdk-discovery`, then `/tdk-task-breakdown`, and on approval records the issue as the epic's issue in `tracker-links.md`.
 - Pull stops on a pull request, on an issue synced from an epic or seed, on a task id that is an epic, and on a task id that already has TDK artifacts (pick another task id).
 
+### E2E Test Commands
+
+| Command | Syntax | Key Flags | Input | Output | Depends On |
+|---------|--------|-----------|-------|--------|------------|
+| test-e2e-viewpoint | `/tdk-test-e2e-viewpoint <id> [--auto]` | `--auto` | `spec.md`, `plan.md` with a `done` phase, newest review | `<specsRoot>/e2e/<id>/viewpoints.md` | `/tdk-implement` (one phase done) |
+| test-e2e-testcase | `/tdk-test-e2e-testcase <id> [--auto]` | `--auto` | `viewpoints.md`, `spec.md` | `testcases.md`; Traceability in `viewpoints.md` | test-e2e-viewpoint |
+| test-e2e-run | `/tdk-test-e2e-run <id> [--tc TC-xxx ...] [--codegen [--priority P1\|P2\|P3] \| --regression] [--auto]` | `--tc`, `--codegen`, `--priority`, `--regression`, `--auto` | `testcases.md`, the running app, a browser driver | `runs/<yyyyMMdd-HHmmss>/report.md` with evidence; `.spec.ts` files with `--codegen` | test-e2e-testcase |
+| test-e2e-a2z | `/tdk-test-e2e-a2z <id> [--priority P1\|P2\|P3]` | `--priority` | The feature's ticket | The files above; the first run report opens with `## Awaiting your review` | `/tdk-implement` (one phase done) |
+
+- Expected results come only from the spec. A run never edits the spec, the application, or the content of the test cases (it updates only their `**Flags:**` lines); a failure is classified as `product bug`, `test case defect`, `test data or state`, or `environment`. A result that depends on the date, time or time zone, or on random data the test does not control, is `test data or state`; an external service that fails or times out is `environment`. Findings list each control a test case touches that has no role with a name, no label and no test id, suggesting a label or test id to the developer; a finding changes no verdict.
+- Evidence mode needs only a browser driver, and the plugin's setup doc has a way to install one without a Playwright project. `--codegen` needs the evidence capabilities with an accessibility snapshot that shows roles and names, plus reading an element's attribute by its snapshot reference (to read test ids) and opening a session of its own that loads a given storage state, and `@playwright/test` with its browsers installed in `e2e_root`. No Playwright version rule applies to the driver. `--regression` needs the same `@playwright/test` install in `e2e_root`. For both modes, an `e2e_root` the skill finds is confirmed with you before use; see the [setup doc](../../../plugins/tdk-test-e2e/skills/tdk-test-e2e-run/references/driver-setup.md).
+- With `--codegen`, the agent drives each step in the browser, then writes the Playwright Test file itself from the accessibility snapshots it saw (locators by role with name, then label, then test id), and the file must pass three runs in a row; a test case that fails or is blocked is not recorded. It picks test cases up to the `--priority` level, `P1` by default; a test case's priority is the highest of its viewpoints. The level filters only test cases without a file: a test case whose file exists and that carries `re-record` is recorded again. `--priority` is valid only with `--codegen`, not with `--tc` or `--regression`.
+
 ## Workflow Map
 
 See [workflow-map.md](workflow-map.md) for full Mermaid flow diagrams showing input/output relationships between commands and files.
@@ -1064,6 +1096,12 @@ specify [--fast] -> clarify -> plan -> implement -> status -> archive
 For broad epics, start with [Epic Start Guide](scenarios/00-epic-start-guide.md) instead of planning the parent epic directly.
 
 With the opt-in `tdk-tracker` plugin, `/tdk-tracker-sync <id>` can follow any step that prints a `Tracker:` line; it is never a prerequisite of the next step.
+
+With the opt-in `tdk-test-e2e` plugin, E2E UI tests follow an implemented feature (at least one `done` phase); `/tdk-test-e2e-a2z <id> [--priority P1|P2|P3]` runs the whole chain:
+
+```text
+tdk-test-e2e-viewpoint -> tdk-test-e2e-testcase -> tdk-test-e2e-run [--codegen [--priority P1|P2|P3] | --regression]
+```
 
 ---
 

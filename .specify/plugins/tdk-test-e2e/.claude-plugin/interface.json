@@ -1,0 +1,14 @@
+{
+  "brandColor": "#C2410C",
+  "capabilities": [
+    "Skills"
+  ],
+  "category": "Development",
+  "defaultPrompt": [
+    "Use tdk-test-e2e to test this implemented feature end to end."
+  ],
+  "developerName": "Tihon",
+  "displayName": "TDK Test E2E (Beta)",
+  "longDescription": "Beta. Opt-in E2E UI testing for a TDK feature that is already implemented. Viewpoints traced to the spec's acceptance scenarios and functional requirements, with a coverage check that includes edge cases and success criteria, and questions on spec gaps; step-by-step test cases whose expected results come from the spec; and runs where the agent drives the browser through the driver the user declares in plain words and keeps evidence for every step. Optional Playwright codegen turns passing test cases into Playwright Test files by priority, P1 by default, and a regression mode re-runs them after a fix without ever changing an expected result. An a2z skill runs the whole flow unattended and leaves a review list. The skills never install anything.",
+  "shortDescription": "Beta: E2E UI test viewpoints, test cases and agent-driven runs for implemented TDK features"
+}
