@@ -1,7 +1,7 @@
 {
   "algorithm": "sha256",
-  "tdk_version": "1.143.0",
-  "generated_at": "2026-12-12T14:26:44Z",
+  "tdk_version": "1.144.0",
+  "generated_at": "2026-12-13T11:38:52Z",
   "plugins": {
     "tdk-core": {
       "version": "14.6.6",
@@ -516,20 +516,20 @@
       }
     },
     "tdk-test-e2e": {
-      "version": "0.1.0",
+      "version": "0.2.0",
       "components": {
         "skills": {
           "tdk-test-e2e-a2z": {
-            "version": "0.1.0"
+            "version": "0.2.0"
           },
           "tdk-test-e2e-run": {
-            "version": "0.1.0"
+            "version": "0.2.0"
           },
           "tdk-test-e2e-testcase": {
-            "version": "0.1.0"
+            "version": "0.2.0"
           },
           "tdk-test-e2e-viewpoint": {
-            "version": "0.1.0"
+            "version": "0.2.0"
           }
         },
         "agents": {},
@@ -538,20 +538,20 @@
       },
       "files": {
         ".claude-plugin/interface.json": "8f438a3a368cedf0b6447976d9daa2b806b4e3c7bc7c500982356e3324bd98ac",
-        ".claude-plugin/plugin.json": "6747fe72e5d29175bd21845a55f9294dee89a0e2ca2379e545c10e6a8abc26ba",
-        ".codex-plugin/plugin.json": "6747fe72e5d29175bd21845a55f9294dee89a0e2ca2379e545c10e6a8abc26ba",
-        ".cursor-plugin/plugin.json": "6747fe72e5d29175bd21845a55f9294dee89a0e2ca2379e545c10e6a8abc26ba",
-        "CHANGELOG.md": "ceb1ebdc13aeceaf224a8d4bf2d76ec95348bed09652aeb981fe0086ae1b5e1a",
-        "skills/tdk-test-e2e-a2z/SKILL.md": "71c61b3e8abc65d4772059b90d25d5db0ce29b07f5cb6677aaed3369ec3982a3",
-        "skills/tdk-test-e2e-run/SKILL.md": "a295819e69b11ba7a7df720af6f3c75f8b599a1dc8691474354101ae66ddca74",
-        "skills/tdk-test-e2e-run/references/codegen-file-rules.md": "efb6dbe7c7950cc6ad897e97faf2c2a961265d74d5f5cc11486a1dcc81c0ae13",
-        "skills/tdk-test-e2e-run/references/driver-setup.md": "006206d854ceb9318c3a3b2064d68074d01884f5dfdc29a52d0a40664987460f",
-        "skills/tdk-test-e2e-run/references/run-report-template.md": "c9c181efc496874e17f2b1e3e10e7b4ba197f3a973db3dd65cc490daaf970fb4",
-        "skills/tdk-test-e2e-run/references/verdict-rules.md": "bded4d394d3681c66757d08c1260568d184da4ef1a2abbb92129472300ea0ac1",
-        "skills/tdk-test-e2e-testcase/SKILL.md": "a1e3cfb3129d6be961604e173b472375afae5fbe5e08d26c95911a5bf0ab08c2",
-        "skills/tdk-test-e2e-testcase/references/testcase-format.md": "b4c634891ea81e8a4c76d88c632c5a6cfe36cadd96dc63a3c04e144bfb47c7b4",
-        "skills/tdk-test-e2e-viewpoint/SKILL.md": "8fa65bb6917efc2276153028a52169985a1b3605240de91683dc9676fdc4db65",
-        "skills/tdk-test-e2e-viewpoint/references/viewpoints-template.md": "6b85cfe74c84a09f373523c26739d98f5853d94dab8c26713d8fe67a711d9052"
+        ".claude-plugin/plugin.json": "579617a0ac26ccda7be920c6734eff70136395cd7a7ba23fd3bcd46fc0be394b",
+        ".codex-plugin/plugin.json": "579617a0ac26ccda7be920c6734eff70136395cd7a7ba23fd3bcd46fc0be394b",
+        ".cursor-plugin/plugin.json": "579617a0ac26ccda7be920c6734eff70136395cd7a7ba23fd3bcd46fc0be394b",
+        "CHANGELOG.md": "338c0605f3cd37ab6b6533c6ee8c955051dd29daf0daa1be8f48073dc2873c0f",
+        "skills/tdk-test-e2e-a2z/SKILL.md": "2cbee5f7d28e0067f29418d3faa4eeee39285ff4f3dd8a41703ae838b4edf0e3",
+        "skills/tdk-test-e2e-run/SKILL.md": "f670c787c1c17925daf79710f8bc387f4a03e46b0ef4c44f753c5b36de70d9f9",
+        "skills/tdk-test-e2e-run/references/codegen-file-rules.md": "510d5b93b6d6a37e4ec9e29343f26a8d2baa198538314e771680f0e3d9271cfd",
+        "skills/tdk-test-e2e-run/references/driver-setup.md": "ff0343e823d278d5383907815a3b65f80354fff5c9ddda43c1c457d7b43ab057",
+        "skills/tdk-test-e2e-run/references/run-report-template.md": "7f59e8f216c50569ff04df55b2092b698794c3e1d263462e41d07d71971fe6c5",
+        "skills/tdk-test-e2e-run/references/verdict-rules.md": "a195f28aeaaf16731131714b0676c3cd161823914d7fca8bafa942f361ad8872",
+        "skills/tdk-test-e2e-testcase/SKILL.md": "2e1e7557b18c39274f6ec80576d640af32329d3c31be54a6b84bf7fed1970e8b",
+        "skills/tdk-test-e2e-testcase/references/testcase-format.md": "4e05fcc5347ae860a455e8af8f2fbf64b124c1ce506d7ea3170495bee79b7a4a",
+        "skills/tdk-test-e2e-viewpoint/SKILL.md": "d5ed5baf6ccad80946f2bbd3d6691633b11941e69ddcdb66541ddbffff5771f7",
+        "skills/tdk-test-e2e-viewpoint/references/viewpoints-template.md": "0d4d71f89525364395565478b50cf203b4f0113d7d530c8eed4bbc1a64d3614e"
       }
     },
     "tdk-tracker": {

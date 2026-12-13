@@ -6,7 +6,7 @@ compatibility: "Requires a TDK feature, active or archived, with spec.md and a p
 user-invocable: true
 license: MIT
 metadata:
-  version: "0.1.0"
+  version: "0.2.0"
   category: "Testing"
   requires:
     - tdk-validate-task-id (tdk-utils)
@@ -139,15 +139,24 @@ Write `<TEST_DIR>/viewpoints.md` in the shape of
   `deferred: unit, covered by /tdk-plan <SOURCE_SPEC> --ut-backfill`, and `api` rows `deferred: api, no API flow yet`.
 - Priority defaults to the priority of the UR the source belongs to. An FR, Edge or SC source belongs to no UR: take
   the highest priority of a UR whose scenarios exercise it, else `P2` with an Assumptions line.
-- Technique names the test design technique.
+- Technique names the test design technique. Two techniques derive viewpoints, and only from what the spec states:
+  - boundary values, when a source states a limit (a minimum, a maximum, a length, an amount): one viewpoint for each
+    of min-1, min, max and max+1 that the limit defines;
+  - state transition, when a source states a lifecycle (the statuses or steps an item or a flow goes through): one
+    viewpoint for each transition the spec allows and each one it states as forbidden.
+
+  A derived case whose outcome the spec does not state becomes a `Spec gap:` question, never a viewpoint with an
+  invented outcome. Other techniques stay labels; decision tables of combined conditions are not derived.
 - Any cited source, `UR-<n>/AS-<m>`, `FR-<nnn>`, `Edge-<n>` or `SC-<nnn>`, that names no outcome a user or a test can
   observe becomes a question, not a viewpoint: a Then such as "works correctly" or "the user is informed", an FR such
   as "MUST handle X gracefully", an Edge bullet left as a question ("What happens when ...?"). Add it to Questions
   with the next `Q-<n>`, with state `awaiting answer`; its Coverage row is `awaiting answer` too. It gets a viewpoint
   only once answered.
 - Spec gaps: when an acceptance scenario or an FR involves user input, a state change or a role-restricted action, and
-  the spec states no outcome for its error branch (invalid input, a failure, denied access), add a question whose
-  Question cell starts with `Spec gap:`, with state `awaiting answer`. Never write an expected result for that branch.
+  the spec states no outcome for its error branch (invalid input, denied access, or a failure the user can cause
+  through the UI: submitting twice, a resource that expired or is used up, data that already exists), add a question
+  whose Question cell starts with `Spec gap:`, with state `awaiting answer`. A technical failure (a server error, no
+  network, a timeout) is a spec gap only when the spec mentions it. Never write an expected result for that branch.
   Skip a spec gap whose source and branch already have a question, unless the branch text changed. A spec-gap question
   never changes a Coverage row and withholds none of its source's viewpoints. Once answered, it becomes a new viewpoint
   that cites its `Q-<n>`.

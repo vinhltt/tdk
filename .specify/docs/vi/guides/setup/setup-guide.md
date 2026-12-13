@@ -229,8 +229,10 @@ role và tên, cộng khả năng đọc một thuộc tính của phần tử t
 trong snapshot (để đọc test id) và tự mở một session riêng nạp storage state
 được chỉ định, và `@playwright/test` cùng các browser của nó
 đã cài trong `e2e_root`. Không có luật version Playwright nào áp cho driver.
-Khi thiếu thứ gì, các skill in ra việc cần cài từ doc đó rồi dừng. Command và
-luồng chạy: [Skills Guide](../skills-guide.md#e2e-ui-tests-opt-in-beta).
+Khi thiếu thứ gì, các skill in ra việc cần cài từ doc đó rồi dừng. Evidence mode
+mở một browser trống cho mỗi test case, trừ khi bạn chỉ định browser hay profile.
+Các skill không bao giờ tự đoán URL thuộc môi trường nào: hãy kiểm base URL và
+nguồn của nó mà lần chạy hiện ra. Command và luồng chạy: [Skills Guide](../skills-guide.md#e2e-ui-tests-opt-in-beta).
 
 ## Khắc Phục Sự Cố
 

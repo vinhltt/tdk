@@ -1,14 +1,15 @@
 # Codegen file rules
 
 How `/tdk-test-e2e-run --codegen` turns one test case into one Playwright Test file, the runner settings both
-`--codegen` and `--regression` use, and the rules `--regression` follows when it repairs a file. Files written here are
-the consumer's test code in `e2e_root`; they are never part of TDK.
+`--codegen` and `--regression` use ("Regression flags" included), the storage state check evidence mode shares, and the
+rules `--regression` follows when it repairs a file. Files written here are the consumer's test code in `e2e_root`; they
+are never part of TDK.
 Commands for the example drivers are in the setup doc, [`driver-setup.md`](driver-setup.md).
 
 ## Runner settings
 
 Step 3 of the run skill resolves these for `--codegen` and `--regression`. Every runner command of the run uses them:
-the listing check, the stability check and the regression run.
+the listing check, the stability check, the `--workers=1` diagnostic run and the regression run.
 
 **Project.** Always write the flag as `--project=<name>`. The flag accepts several values, so when a space separates
 the flag from its value, the runner reads a file path that follows as one more project name. With one project in the
@@ -23,13 +24,20 @@ config. A file that is not listed, like a "No tests found", is a configuration p
 and the listing, and STOP the mode. It never means that the ticket has no `.spec.ts` file, and never makes a file
 `not runnable`.
 
+**Regression flags.** The regression run adds `--retries=0`, so that a test passing only on a retry still fails, and
+`--trace retain-on-failure --output=<run folder>/evidence/test-results`, so that a failing test leaves a trace in the
+run's evidence. Regression creates the run folder before its first runner command and passes it as an absolute
+path. Both are command-line flags; never edit the config. When the runner rejects `--trace`, run without it; the
+report says no trace was kept.
+
 **Base URL.** The base URL is the one the runner resolves: `use.baseURL` of the config in `e2e_root`, with the
 environment variable it reads when that variable is set. The driver, and the evidence run of a failing regression
 test, use it too. A different URL the user gave in this session counts only when the config reads its base URL from
 an environment variable: set that variable to it on every runner command, and record it in the report. Otherwise,
 without `--auto`, say that the runner will use the config's URL and ask once: use it, which replaces the user's URL
 for the rest of the session, or stop. With `--auto`, STOP. When the config resolves no base URL, ask once for the
-value of the variable it reads; when it reads none, or with `--auto`, STOP.
+value of the variable it reads; when it reads none, or with `--auto`, STOP. Never judge the environment from the URL
+(run Step 3).
 
 ## Recording
 
@@ -45,13 +53,26 @@ value of the variable it reads; when it reads none, or with `--auto`, STOP.
 - **Sign-in as a precondition** (the test case does not test signing in): the browser is signed in through the storage
   state, written by the setup project or given as a file, renewed first through the project's own setup when it may
   have expired. No account is typed through the driver, so the file carries no credential.
+- **Signed out as a precondition** (a guest, or a signed-out visitor, in a test case that does not test signing in):
+  the session loads no storage state, and the file starts with
+  `test.use({ storageState: { cookies: [], origins: [] } })`.
 - **Sign-in as the behaviour under test** (a successful sign-in, a locked account, a wrong password): drive those steps
   through the driver and record them like any other step. The account typed is the test-environment account resolved
-  for the test case's role (the Sign-in row of Step 3 of the run skill). When the project loads a storage state, the
-  recording and the file start signed out: record these steps in a session that loads no storage state, and start the
-  file with `test.use({ storageState: { cookies: [], origins: [] } })`.
+  for the test case's role (the Sign-in row of Step 3 of the run skill). The recording and the file start signed out,
+  as for a signed-out precondition.
 - The driver and its snapshots may be used on the sign-in page whenever a test case needs it. What the report and the
   evidence may show is limited by the masking rule of [`run-report-template.md`](run-report-template.md).
+- **Check a storage state before its first use** in a run, once per role, in evidence mode and in codegen. Open a
+  session that loads it, go to a page the role can reach, and look for the signed-in marker, the element or URL the
+  project's setup test checks after signing in, and for a control only that role has when the spec sets the role apart by one. A
+  marker is never a control a picked test case acts on or names in an expect line. A missing marker: renew the storage
+  state once (in codegen only through the project's own setup, where its config writes it; in evidence mode as the
+  `environment` row of [`verdict-rules.md`](verdict-rules.md) allows) and check again; still missing makes the role's
+  test cases `blocked`, class `environment`. With no marker to name, write `role not verified: <role>` under Findings
+  and go on; the test case's expect lines decide its verdict. In a browser the user chose, check its own session
+  before each test case that needs a signed-in role, loading and renewing nothing; a missing marker there goes by
+  "Browser and session" of [`driver-setup.md`](driver-setup.md), not by the renewal above. The check is never an expect
+  line and never a step of the file.
 
 ## Locators from the snapshot
 
@@ -119,8 +140,8 @@ test('TC-001: Signed-in user confirms the order and sees the summary', { tag: ['
 
   // Step 2: Click "Checkout".
   await page.getByRole('button', { name: 'Checkout' }).click();
-  // expect: The checkout form is shown (FR-001)
-  await expect(page.getByRole('form', { name: 'Checkout' })).toBeVisible();
+  // expect: The checkout form lists the item added in the precondition (FR-001)
+  await expect(page.getByRole('form', { name: 'Checkout' }).getByRole('link', { name: addedName, exact: true })).toBeVisible();
 
   // Step 3: Enter the order note from Data and click "Confirm order".
   await page.getByLabel('Order note').fill(orderNote);
@@ -169,6 +190,38 @@ test('TC-001: Signed-in user confirms the order and sees the summary', { tag: ['
 - Every value the Data line marks `<unique>` is generated at run time, unique across workers and repeats, for example
   from `Date.now()` with the worker and repeat index.
 - No assertion on a global count, such as the total number of records. Assert on the records the test created.
+- When the Data fixes a date, time or time zone, set them before the first `goto`, in the session and in the file:
+  `test.use({ timezoneId: '<zone>' })` and `await page.clock.setFixedTime(new Date('<time>'))`.
+- Cleanup removes only what the test case created: records that carry its `<unique>` values, or ids it read when it
+  created them. Never delete by a broad filter. In the file, cleanup is the test's last code, without `try`/`catch`; a
+  failing cleanup fails the stability check, and the fix is to the test data.
+
+## Patterns that pass when the feature is broken
+
+A file must fail when the behaviour its expect lines state is broken. Never write:
+
+- `force: true` on an action: it acts through an overlay or on a disabled control the user could not use.
+- `try`/`catch` around a step or an assertion, a `.catch(` that swallows its error, or a branch on the page's state
+  (`if (await x.isVisible())`, or a variable read from the page): the test then passes whichever way the page goes.
+- An assertion on a value read once, such as `expect(await x.textContent()).toBe(...)` or `expect(await x.isVisible())`:
+  it does not retry. Use the web-first assertion on the locator. A response or API result the test awaited (step 3
+  of "Assertions") is the exception.
+- `page.evaluate`, `locator.evaluate`, `$eval` or `dispatchEvent` to act on the page (set a value, click, submit): act
+  through the control.
+- `test.only` or `.only(`: the runner then runs that test alone and skips the rest of the suite without a sign.
+- `test.setTimeout` or `test.slow`. When one assertion needs longer, give it `{ timeout: <ms> }` with a comment
+  that says why.
+
+Also:
+
+- When a step waits for a response, start waiting before the action that triggers it: `const response =
+  page.waitForResponse(...)` before the click, `await response` after it.
+- Use the action that matches the control: `check()` or `uncheck()` for a checkbox or a radio, `selectOption()` for
+  a select, `fill()` for a field.
+- An assertion must not be met by the text that its own locator matches: with `getByRole('status', { name: 'Saved' })`,
+  `toContainText('Saved')` repeats the locator's filter and checks nothing more. To check a text, locate the element
+  by other means, then use `toHaveText` or `toContainText`. `toBeVisible()` on a role-with-name locator, with
+  `exact: true` for a run-time value ("Position"), stays allowed.
 
 ## Credentials
 
@@ -185,8 +238,11 @@ test('TC-001: Signed-in user confirms the order and sees the summary', { tag: ['
 ## Finish and stability check
 
 1. Confirm through the driver that no session this run opened is left open.
-2. Search the file for `waitForTimeout`, `networkidle`, `waitForLoadState` and `waitForNavigation`. Remove any hit
-   and let the next auto-waiting locator or web-first assertion do the waiting, before going on.
+2. Search the file for `waitForTimeout`, `networkidle`, `waitForLoadState` and `waitForNavigation`, and for
+   `force:\s*true`, `try\s*\{`, `\.catch\(`, `if \(await`, `isVisible\(`, `isHidden\(`, `isEnabled\(`, `isChecked\(`
+   and `\.count\(\)` used outside an `expect`, `expect\(await` (allowed only on a response or API result the test
+   awaited), `evaluate\(`, `\$eval`, `dispatchEvent\(`, `\.only\(`, `test\.setTimeout` and `test\.slow`. Review every
+   hit of these patterns and rewrite those the rules above forbid before going on.
 3. Run the listing check above. When the file is not listed, delete it as for `not runnable` below, keep its content
    in the report with the configuration problem as the cause, and STOP the mode; the test case is `not recorded`.
 4. Run, with the working directory set to `e2e_root`, headless, with the runner settings above:
@@ -197,11 +253,16 @@ test('TC-001: Signed-in user confirms the order and sees the summary', { tag: ['
 
 All three runs must pass. When one fails, the only allowed fixes are to the locator, to the way the test waits (within
 the rules above), or to the test data (fresh unique values, cleanup, a created precondition). List each fix in the
-report, then run the check again. When it still fails, the file is `not runnable`: delete it from `e2e_root`, so it
-breaks neither the consumer's suite nor a later `--regression`, and keep its last content in the report under the test
-case (masked like any report content). When the attempt replaced an earlier committed file, say so in the report and
-print `git -C <e2e_root> restore <file>` for the user to run. Expected outcomes, and the matcher and expected value of
-an assertion, never change to make the check pass (a change to its locator is a locator fix like any other), and
+report, then run the check again. A failure the recording session did not show may come from state shared between tests:
+`--repeat-each` runs each repeat in a worker of its own, several at once when more than one worker is allowed. For
+diagnosis only, run `npx --no playwright test <file> --repeat-each=3 --retries=0 --workers=1` with the runner settings.
+When it passes, fix the data so that the repeats share no state and run the stability check again; never accept a file
+that passes only with one worker. When the stability check still fails after the allowed fixes, the file is
+`not runnable`: delete it from `e2e_root`, so it breaks neither the consumer's suite nor a later `--regression`, and
+keep its last content in the report under the test case (masked like any report content). When the attempt replaced an
+earlier committed file, say so in the report and print `git -C <e2e_root> restore <file>` for the user to run. Expected
+outcomes, and the matcher and expected value of an assertion, never change to make the check pass (a change to its
+locator is a locator fix like any other, except for one whose element was found with a wrong value or state), and
 `test.skip()`, `test.fixme()` or `test.fail()` is never added.
 
 ## Existing file

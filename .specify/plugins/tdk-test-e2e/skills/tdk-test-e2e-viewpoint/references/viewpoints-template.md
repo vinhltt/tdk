@@ -38,8 +38,8 @@ page designs: none.
 
 | VP-ID | Viewpoint | Source | Level | Priority | Technique | Status | Notes |
 |---|---|---|---|---|---|---|---|
-| VP-001 | A signed-in user who confirms the order sees the order summary | UR-1/AS-1, FR-001, FR-008 | e2e-ui | P1 | state transition | approved | |
-| VP-002 | The quantity field rejects values below 1 | FR-003, Edge-2 | e2e-ui | P2 | boundary values | pending | spec changed: FR-003 |
+| VP-001 | A signed-in user who confirms the order sees the order summary | UR-1/AS-1, FR-001, FR-008 | e2e-ui | P1 | use case | approved | |
+| VP-002 | Quantity 0 (min-1 of FR-003) is rejected | FR-003, Edge-2 | e2e-ui | P2 | boundary values | pending | spec changed: FR-003 |
 | VP-003 | The order total is rounded to two decimals | FR-004 | unit | P2 | equivalence partitioning | approved | deferred: unit, covered by /tdk-plan feature/sample-001 --ut-backfill |
 | VP-004 | A confirmed order is stored with status "new" | FR-005 | api | P1 | state transition | approved | deferred: api, no API flow yet |
 | VP-005 | A guest sees the sign-in prompt at checkout | UR-2/AS-1 | e2e-ui | P2 | permissions | approved | tc-update needed |
@@ -69,7 +69,8 @@ page designs: none.
 |---|---|---|---|
 | Q-1 | UR-1/AS-2 | The Then says "the user is informed". What exactly is shown, and where? | awaiting answer |
 | Q-2 | Edge-3 | The edge case asks "What happens when the cart is empty at checkout?" and gives no outcome. What should the user see? | awaiting answer |
-| Q-3 | UR-1/AS-1 | Spec gap: UR-1/AS-1 states no outcome when confirming the order fails. What should the buyer see? | awaiting answer |
+| Q-3 | UR-1/AS-1 | Spec gap: UR-1/AS-1 states no outcome when the buyer clicks "Confirm order" twice. What should the buyer see? | awaiting answer |
+| Q-4 | FR-003 | Spec gap: FR-003 states no outcome for quantity 1 (min). What should the buyer see? | awaiting answer |
 
 ## Traceability (VP → TC)
 
@@ -99,7 +100,7 @@ page designs: none.
 | Source | One or more of `UR-<n>/AS-<m>` (the m-th acceptance scenario under UR-n), `FR-<nnn>` (as numbered in the spec), `Edge-<n>` (the n-th bullet under Edge Cases), `SC-<nnn>` (as numbered under Success Criteria), `Q-<n>` (an answered question) |
 | Level | `e2e-ui`, `api`, `unit`, `manual` |
 | Priority | `P1`, `P2`, `P3`; default to the priority of the UR the source belongs to; for an FR, Edge or SC source, the highest priority of a UR that exercises it, else `P2` with an Assumptions line |
-| Technique | equivalence partitioning, boundary values, state transition, error handling, permissions, or another named test design technique |
+| Technique | equivalence partitioning, boundary values, state transition, error handling, permissions, or another named test design technique. A `boundary values` or `state transition` row covers one case derived from a limit or a lifecycle the spec states |
 | Status | `pending`, `approved`, `retired` |
 | Notes | Free text. Reserved tokens: `deferred: <level>, <route>` for `api` and `unit` rows; `spec changed: <source>` set by update mode; `tc-update needed` when the row changed after test cases were written from it; `retired <date>: <reason>` |
 
@@ -108,12 +109,12 @@ Coverage check states: `covered` (Detail lists VP-IDs), `excluded` (Detail gives
 row.
 
 Questions come from any cited source (`UR-<n>/AS-<m>`, `FR-<nnn>`, `Edge-<n>`, `SC-<nnn>`) that names no observable
-outcome. A question whose Question cell starts with `Spec gap:` asks for the outcome of an error branch the spec leaves
-out; it never changes a Coverage row. Question answers: `awaiting answer`; the user's answer with its date; or
-`excluded: <reason>` with its date, when the user closed the question without an answer, which makes its Coverage row
-`excluded` unless it is a spec gap or another viewpoint still covers that source; or `excluded: source changed` with its
-date, when update mode ended a viewpoint's wait on it, and that viewpoint covers the Coverage row. An answered question
-can be cited as a source.
+outcome. A question whose Question cell starts with `Spec gap:` asks for the outcome of an error branch, or of a
+boundary or transition case, that the spec leaves out; it never changes a Coverage row. Question answers:
+`awaiting answer`; the user's answer with its date; or `excluded: <reason>` with its date, when the user closed the
+question without an answer, which makes its Coverage row `excluded` unless it is a spec gap or another viewpoint still
+covers that source; or `excluded: source changed` with its date, when update mode ended a viewpoint's wait on it, and
+that viewpoint covers the Coverage row. An answered question can be cited as a source.
 
 A Traceability cell lists the viewpoint's test cases that are not retired, or `awaiting Q-<n>` while the testcase skill
 waits for that answer to write them. The viewpoint skill clears an `awaiting` cell when it retires the viewpoint or

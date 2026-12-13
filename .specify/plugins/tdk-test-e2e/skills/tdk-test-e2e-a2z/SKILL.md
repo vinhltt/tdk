@@ -6,7 +6,7 @@ compatibility: "Requires what /tdk-test-e2e-run needs for its evidence mode; cod
 user-invocable: true
 license: MIT
 metadata:
-  version: "0.1.0"
+  version: "0.2.0"
   category: "Testing"
   requires:
     - tdk-test-e2e-viewpoint (tdk-test-e2e)
@@ -21,8 +21,8 @@ metadata:
 Run the whole E2E test flow for one ticket without supervision, right after implementing, and leave the review for
 later. This skill is only a sequence: it holds the preflight and the run order. Every rule, format and guard belongs to
 the skills it calls and stays in force under `--auto`: expected results never change to make a test pass, application
-code is never edited, no production credential is used, no `skip`, `fixme` or `fail` marker is accepted silently,
-and nothing is installed.
+code is never edited, no production credential is used, no `skip`, `fixme`, `fail` or `only` marker is accepted
+silently, and nothing is installed.
 
 ## Step 1: Parse arguments
 
@@ -70,7 +70,15 @@ and start nothing before the answers.
    - A missing driver capability or Playwright install comes with the matching install suggestion from the setup doc
      [`../tdk-test-e2e-run/references/driver-setup.md`](../tdk-test-e2e-run/references/driver-setup.md). Never install
      anything. When the user installs and says so, check that item once more.
-5. After the answers, ask nothing more. The called skills run with `--auto` and find the answers in this session.
+   - The browser follows "Browser and session" of the setup doc: when the declared driver drives only the user's
+     everyday browser and none was named, ask "use that browser, or stop"; when its own browser keeps a profile on
+     disk, ask whether its in-memory mode is on and, for "off", "use that browser, or stop". When the user chose their
+     own browser, say that the run will not wait for a sign-in or sign-out by hand: a test case that needs another
+     sign-in state is `blocked`.
+5. Show each base URL the run lines will use (evidence, runner) and its source, masked and worded as the report rules of
+   [`../tdk-test-e2e-run/references/run-report-template.md`](../tdk-test-e2e-run/references/run-report-template.md)
+   say (`base_url_source`), even when nothing is asked about it. Step 3 of the run skill decides when a URL is a STOP.
+6. After the answers, ask nothing more. The called skills run with `--auto` and find the answers in this session.
 
 ## Step 3: Run order
 

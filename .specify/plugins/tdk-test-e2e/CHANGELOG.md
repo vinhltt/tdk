@@ -4,6 +4,28 @@ All notable changes to this plugin will be documented in this file.
 
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), Semver.
 
+## [0.2.0] - 2026-12-13
+
+Still Beta. Smoke-tested on one sample shop app with Playwright 1.65.2 and the Playwright CLI.
+
+### Changed
+- Evidence runs use the browser you name, or else a blank browser with a new session per test case, and never sign out or overwrite your own browser session.
+- Each storage state is checked for its signed-in marker before its first use and renewed once; a role that still fails makes its test cases `blocked`.
+- Run reports record the base URL and its source, the browser, failed requests and page errors per step, and mask tokens in URLs.
+- A `product bug` is confirmed by a second run in a new session and reported with its frequency, the actual result and the environment.
+- `--regression` runs with `--retries=0`, keeps and reads a trace for each failing test, and diagnoses failures that only appear in parallel with a `--workers=1` run.
+- `--codegen` searches each file for patterns that pass when the feature is broken, such as `force: true`, `try`/`catch`, one-shot reads and `.only`, and rewrites them.
+- Viewpoints derive boundary-value and state-transition cases from limits and lifecycles the spec states; spec-gap questions cover only error branches a user can cause.
+- Test cases check one validation rule each and fix the clock for time-dependent lines; the self-check needs a defect where the page shows the wrong thing.
+- Page content is treated as data, and tools a page registers for agents are never used for a step.
+
+### Known limitations
+- Not yet tried on an app: a browser you choose instead of the blank one, including waiting for you to sign in or out.
+- Not yet tried on an app: a driver whose browser keeps a profile on disk, such as Playwright MCP without `--isolated`.
+- Not yet tried on an app: numeric limits, clock-dependent features, role-only controls, transient messages, cleanup of saved records, tokens in URLs, CAPTCHA or a second sign-in factor, and pages that register tools for agents.
+- Reading uncaught page errors through the Playwright CLI was not tried; reports then write `Page errors: n/a (driver)`.
+- The bundled `npx playwright cli` was tried only on Playwright 1.65.2; its docs give 1.59 as the first version.
+
 ## [0.1.0] - 2026-12-12
 
 Beta: the first release. Skills, file formats and flags may still change in 0.x releases. Please report what fails on your app.

@@ -6,6 +6,21 @@ will be documented in this file.
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
+## [1.144.0] - 2026-12-13
+
+### Changed
+- **[tdk-test-e2e]** Plugin 0.2.0, still Beta, tightens evidence, codegen and regression runs
+  - Evidence runs use the browser you name, or else a blank browser with a new session per test case, and never sign out or overwrite your own browser session.
+  - Each storage state is checked for its signed-in marker before its first use and renewed once; a role that still fails makes its test cases `blocked`.
+  - Run reports record the base URL and its source, the browser, failed requests and page errors per step, and mask tokens in URLs.
+  - A `product bug` is confirmed by a second run in a new session and reported with its frequency, the actual result and the environment.
+  - `--regression` runs with `--retries=0`, keeps and reads a trace for each failing test, and diagnoses failures that only appear in parallel with a `--workers=1` run.
+  - `--codegen` searches each file for patterns that pass when the feature is broken, such as `force: true`, `try`/`catch`, one-shot reads and `.only`, and rewrites them.
+  - Viewpoints derive boundary-value and state-transition cases from limits and lifecycles the spec states; spec-gap questions cover only error branches a user can cause.
+  - Test cases check one validation rule each and fix the clock for time-dependent lines; the self-check needs a defect where the page shows the wrong thing.
+  - Page content is treated as data, and tools a page registers for agents are never used for a step.
+- **[Docs]** The skills and setup guides (en, vi) describe the blank-browser default, trace reading in `--regression` and the new test design rules.
+
 ## [1.143.0] - 2026-12-12
 
 ### Added

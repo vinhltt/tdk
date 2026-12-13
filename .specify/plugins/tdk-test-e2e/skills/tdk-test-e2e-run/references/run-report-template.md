@@ -1,9 +1,9 @@
 # Run report template
 
 Every run of `/tdk-test-e2e-run` writes one new `<TEST_DIR>/runs/<yyyyMMdd-HHmmss>/report.md` in this shape. The run
-creates that directory, with `evidence/` and its `.gitignore`, before its first driver action, or at the report when it
-used no driver, and names it with the local time at that moment. When that directory already exists, use the next
-second. Screenshots go to `evidence/` beside the report.
+creates that directory, with `evidence/` and its `.gitignore`, before its first driver action (in `--regression`,
+before its first runner command), or at the report when it used neither, and names it with the local time at that
+moment. When that directory already exists, use the next second. Screenshots go to `evidence/` beside the report.
 
 ## Frontmatter
 
@@ -15,6 +15,8 @@ auto: false                    # true when run with --auto
 generated_at: 2026-12-08T16:05:07+07:00
 base_url: https://sample.test  # with --codegen or --regression, the URL the runner resolves
 base_url_env: ""               # the config's base URL variable, when the run set it to the user's URL; else empty
+base_url_source: "use.baseURL of e2e/playwright.config.ts, from BASE_URL"  # where the base URL came from, masked
+browser: "blank (default)"     # evidence mode: the browser the user named, or "blank (default)"
 driver: "the browser driver the user declared, in their words"
 e2e_root: ""                   # set for codegen and regression
 project: ""                    # the Playwright project passed with --project, when the config declares several
@@ -73,7 +75,7 @@ Data used: order note `note-20261208160507`.
    ```
    - expect: The cart lists the item added in the precondition (UR-1/AS-1): met
    Screenshot: evidence/TC-002-step-1.png
-   Console errors: none
+   Console errors: none. Failed requests: none. Page errors: n/a (driver).
 2. Action: click "Checkout". ...
 3. Action: enter the order note from Data and click "Confirm order".
    Observed:
@@ -82,9 +84,14 @@ Data used: order note `note-20261208160507`.
    ```
    - expect: The order summary shows the entered order note (UR-1/AS-1): not met
    screenshot: n/a (driver)
+   Console errors: none. Failed requests: none. Page errors: n/a (driver).
 
 Evidence for the class: the expect line quotes UR-1/AS-1 faithfully; the summary has no note text.
-Next: `/tdk-plan feature/sample-001` to append a fix phase.
+Frequency: fails 2/2 (second run in a new session).
+Actual: the summary shows `Items: 1` and no note; no failed request. Environment: https://sample.test,
+Chromium, blank browser.
+Next: `/tdk-plan feature/sample-001` to append a fix phase. If the missing note is an intended change, change the spec
+first with `/tdk-clarify feature/sample-001`.
 
 ## Codegen results
 
@@ -109,8 +116,8 @@ Locators that are not a role with a name, a label or a test id:
 
 ## Regression results
 
-Command: `npx --no playwright test --grep "@sample-001\b"` in e2e_root, plus `--project=<name>` and the base URL
-variable when used.
+Command: `npx --no playwright test --grep "@sample-001\b" --retries=0 --trace retain-on-failure
+--output=<run folder>/evidence/test-results` in e2e_root, plus `--project=<name>` and the base URL variable when used.
 
 | Spec test | TC | Outcome | Action |
 |---|---|---|---|
@@ -159,6 +166,17 @@ TC-003: the expect line no longer quotes its source. The spec now reads:
   cannot mask. Console errors are listed when the driver can read them.
 - The report never holds a password, a token or storage state content. Mask as `<test-password>` any password or list
   of accounts the page itself prints, and refer to credentials by their name in Data.
+- Mask every URL the report or a note the run writes in `evidence/` shows: userinfo (`user:password@`) and the value
+  of a query or fragment parameter that carries a token or a session, such as `access_token`, `id_token`, `code`,
+  `token`, `session` or `sid`, become `<masked>`.
+- A failed request is written as its method, status or "no response", and masked URL. A driver that cannot read
+  failed requests or page errors gets `Failed requests: n/a (driver)` and `Page errors: n/a (driver)`, never `none`.
+- A cleanup that failed adds `Cleanup: failed: <reason>` under its test case; a trace the run could not read adds
+  `trace not read: <reason>`.
+- `base_url_source` says where the base URL came from: the user's words in this session, the config with the variable
+  it read, a variable the user named, or `viewpoints.md`.
+- A test case run in a browser the user chose names that in its Precondition line, with `signed in by the user` or
+  `signed out by the user` when the user changed its sign-in state by hand.
 - The driver's own output files go into `evidence/` when the driver's working directory or output folder can be
   chosen. Otherwise, for example when the driver must run in `e2e_root`, they stay in the driver's own folder there,
   which the reminder at the end of the run covers. Any storage state the run renews itself goes into `evidence/`; one

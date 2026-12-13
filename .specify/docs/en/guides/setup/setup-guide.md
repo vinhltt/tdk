@@ -233,7 +233,9 @@ reference (to read test ids) and opening a session of its own that loads a
 given storage state, and `@playwright/test` with its browsers installed
 in `e2e_root`. No Playwright version rule applies to the driver.
 When something is missing, the skills print what to install from that doc and
-stop. Commands and flow: [Skills Guide](../skills-guide.md#e2e-ui-tests-opt-in-beta).
+stop. Evidence mode opens a blank browser for each test case unless you name a
+browser or profile. The skills never decide from a URL which environment it is:
+check the base URL and its source that the run shows. Commands and flow: [Skills Guide](../skills-guide.md#e2e-ui-tests-opt-in-beta).
 
 ## Troubleshooting
 

@@ -34,7 +34,7 @@ review_status: pending            # approved | pending
 1. Open the cart page.
    - expect: The cart lists the item added in the precondition (UR-1/AS-1)
 2. Click "Checkout".
-   - expect: The checkout form is shown (FR-001)
+   - expect: The checkout form lists the item added in the precondition (FR-001)
 3. Enter the order note from Data and click "Confirm order".
    - expect: The order summary shows the entered order note (UR-1/AS-1)
    - expect: A confirmation email is sent to the buyer (FR-008)
@@ -75,7 +75,7 @@ review_status: pending            # approved | pending
 | `**Status:**` | `pending`, `approved` or `retired`. A test case written from a `pending` viewpoint is `pending`. |
 | `**Flags:**` | `none`, or a comma list of `rerun` (run it again in evidence mode) and `re-record` (its `.spec.ts` is stale). |
 | `**Precondition:**` | The state the test needs and how it is reached: storage state, an existing record, a page. |
-| `**Data:**` | Every input value the steps use. A field that must be unique gets `<unique>` in its value; the run replaces it with a fresh value each run, for example a timestamp. |
+| `**Data:**` | Every input value the steps use. A field that must be unique gets `<unique>` in its value; the run replaces it with a fresh value each run, for example a timestamp. A test case whose expect lines depend on the date, time or time zone fixes them: `- clock: 2026-01-15T09:00:00+09:00 (Asia/Tokyo)`. |
 | `**Steps:**` | Numbered user-level actions, one action per step. |
 | `- expect:` | One observable outcome, under the step that causes it, ending with its source in parentheses. A test case has at least one. |
 
@@ -87,11 +87,14 @@ answered question. Several sources are separated by commas: `(UR-1/AS-1, FR-007)
 - The wording comes from the cited source in the spec, or from the user's answer to the cited question. It never comes
   from what the running app shows.
 - When the source names a value (a message, a status, an amount), quote it exactly. When it names an observable
-  outcome but no value, describe that outcome without inventing a value: write "an error message is shown next to the
-  quantity field", not a message text you expect the app to use.
+  outcome but no value, describe that outcome without inventing a value: write "the quantity field shows an error
+  message", not a message text you expect the app to use.
 - When the source names no observable outcome at all (a vague Then, an FR such as "MUST handle X gracefully", an Edge
   bullet left as a question), write no expect line: it becomes a question in `viewpoints.md`.
 - One expect line holds one outcome. Split "the summary is shown and the cart is empty" into two lines.
+- A step that the source says changes a state (creates, edits, deletes, sorts, filters) gets an expect line on that
+  state.
+- A test case checks one validation rule. A boundary or state-transition case gets its own test case.
 - An outcome the browser cannot observe (a stored record, a sent email, a call to another system) is still written as
   an expect line with its source. The run reports it as not observable; it is never dropped.
 - No expect line asserts a global count such as the total number of records in the system. Assert on the records this

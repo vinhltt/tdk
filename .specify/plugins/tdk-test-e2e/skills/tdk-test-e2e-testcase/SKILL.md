@@ -6,7 +6,7 @@ compatibility: "Requires viewpoints.md from /tdk-test-e2e-viewpoint and the feat
 user-invocable: true
 license: MIT
 metadata:
-  version: "0.1.0"
+  version: "0.2.0"
   category: "Testing"
   requires:
     - tdk-test-e2e-viewpoint (tdk-test-e2e)
@@ -102,8 +102,15 @@ Write `<TEST_DIR>/testcases.md` in the shape of [`references/testcase-format.md`
   Traceability cell, one Q-ID per question that left it so (never a `Spec gap:` question), and waits while any of
   them is `awaiting answer`. Once none is, write its test cases from the answers that name an outcome, citing each
   `Q-<n>`. When all were closed or answered with an exclusion, the viewpoint skill retires it.
+- One validation rule per test case: a `fail` stops a test case at its step, so a second rule in it would never be
+  checked. Each `boundary values` or `state transition` viewpoint gets a test case of its own, never shared with
+  another such viewpoint. A boundary case the spec allows gets an expect line on the state it leads to, worded from
+  the spec text the case derives from (the value saved, the next status shown), never only "no error is shown".
 - Test data is unique per run: mark every field that must be unique with `<unique>`. Never assert a global count such
   as the total number of records; assert on the records the test case creates.
+- When an expect line depends on the date, time or time zone, Data fixes them in a `- clock:` line (see the format), and
+  the run sets the browser to it. When the server computes the time, use data relative to the current time, or make it a
+  question.
 - Credentials: name a storage state in the precondition. Write a plaintext username and password only for a sign-in
   step, and only for an account the user has said is a test-environment account. Never a production credential.
 - ID rules: IDs are `TC-NNN`. A new test case takes the highest number ever used plus one, retired ones included. IDs
@@ -112,12 +119,17 @@ Write `<TEST_DIR>/testcases.md` in the shape of [`references/testcase-format.md`
 Self-check, before the gate. For every `- expect:` line written or revised in this run:
 
 1. Check that it says exactly what its cited source says, adding, dropping, tightening or loosening nothing.
-2. Name one plausible defect of the feature that would make it fail. "The order summary is shown" passes with a wrong
-   summary; "The order summary shows the entered order note" catches it.
+2. Name one plausible defect of the feature that would make it fail, where the element the line names is present, but
+   its value, record or state is wrong; another page shown in place of the one the line names counts as wrong too. Only
+   a page or element missing outright does not count; almost any line catches it. "The order summary is shown" passes
+   with a wrong summary; "The order summary shows the entered order note" catches it.
+3. A step that the source of its test case describes as changing a state (creates, edits, deletes, sorts, filters) has
+   an expect line on that state, in the source's words. When the source names no observable result for it, it becomes a
+   question by the rule above.
 
-Rewrite a line that fails 1 from its source. Sharpen a line that fails 2 with what its source names, never with what
-the app shows; when the source itself is that weak, turn the line into a question by the rule above. With `--auto`,
-record each line rewritten or turned into a question as the Assumptions line
+Rewrite a line that fails 1 from its source. Sharpen a line that fails 2, or add the line 3 asks for, with what its
+source names, never with what the app shows; when the source itself is that weak, turn the line into a question by the
+rule above. With `--auto`, record each line rewritten, added or turned into a question as the Assumptions line
 `<date>, <TC-ID>: self-check: <what changed and why>`, with the VP-ID for a test case not written.
 
 Then update `viewpoints.md`: the Traceability table lists, for each `e2e-ui` viewpoint, the IDs of its test cases that
