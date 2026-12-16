@@ -4,6 +4,12 @@ All notable changes to this plugin will be documented in this file.
 
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), Semver.
 
+## [14.6.7] - 2026-12-16
+
+### Changed
+- tdk-counsel proposes a disposition for each epic review panel finding before the user decides
+- /tdk-plan never injects the epic-review routing domain into phase delegate sections
+
 ## [14.6.6] - 2026-12-08
 
 ### Changed

@@ -40,7 +40,18 @@ status: "draft"
 
 ## Readiness Gate
 
-<!-- All boxes must be checked before this HLD feeds /tdk-task-breakdown. -->
+<!-- Write this gate as defined by `## Readiness Gate` in .specify/_shared/skills/epic-review-panel.md. Only the last box follows the verdict. -->
+
+Tier: {tier} ({reason})
+
+| Check | Status | Note |
+|---|---|---|
+| {check} | {status} | {note} |
+
+Verdict: {verdict}
+
+| Slice | Blocking item | Proposal |
+|---|---|---|
 
 - [ ] Epic PRD artifacts exist
 - [ ] `epic-prd/open-questions.md` has no blocking questions
@@ -48,3 +59,7 @@ status: "draft"
 - [ ] Every artifact traces claims to epic PRD sections or slice keys
 - [ ] No `UR-*`, `FR-*`, `SC-*`, or `FS-*` identifiers are minted
 - [ ] Ready for `/tdk-task-breakdown`
+
+## Review Log
+
+<!-- One session per review panel run, appended as defined by `## Review Log` in .specify/_shared/skills/epic-review-panel.md. Copied back verbatim on update or overwrite. -->

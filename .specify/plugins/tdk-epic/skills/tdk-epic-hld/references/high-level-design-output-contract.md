@@ -83,16 +83,36 @@ status: "draft"
 
 ## Readiness Gate
 
+Tier: <full|light> (<reason>)
+
+| Check | Status | Note |
+|---|---|---|
+
+Verdict: <PASS|CONCERNS|FAIL> — <reason>
+
+| Slice | Blocking item | Proposal |
+|---|---|---|
+
 - [ ] Epic PRD artifacts exist
 - [ ] `epic-prd/open-questions.md` has no blocking questions
 - [ ] `epic-prd/slice-map.md` has no catch-all slice
 - [ ] Every artifact traces claims to epic PRD sections or slice keys
 - [ ] No `UR-*`, `FR-*`, `SC-*`, or `FS-*` identifiers are minted
 - [ ] Ready for `/tdk-task-breakdown`
+
+## Review Log
 ```
 
 The `mode` field is fixed to `epic` in the current contract. Child specs do not
 run HLD by default.
+
+`## Readiness Gate` and `## Review Log` follow the sections of the same names in
+`.specify/_shared/skills/epic-review-panel.md`, which defines their content.
+Write the `Verdict:` line as plain text at the start of its line, because
+`/tdk-task-breakdown` reads it. An HLD whose `## Readiness Gate` has no
+`Verdict:` line is an old HLD; never detect one by the heading, which old HLDs
+also have. `## Review Log` stays the last section and is copied back verbatim on
+update or overwrite.
 
 ## Artifact Schemas
 
@@ -197,6 +217,9 @@ design reveals a new slice, split, merge, or unresolved product decision, record
 it as a follow-up in `decisions-and-risks.md` and direct the user back to
 `/tdk-epic-prd {TASK_ID} --interview` or an epic PRD update. Do not hide new
 scope inside HLD.
+A review panel finding that changes a slice becomes a row of the gate's
+`| Slice | Blocking item | Proposal |` table instead, resolved through
+`/tdk-epic-prd {TASK_ID} --interview`.
 
 ### Design Detail Rule
 
@@ -204,6 +227,59 @@ Design detail that has no epic PRD home may be originated in
 `project-and-technical-overview.md`, `data-flow.md`, or `screen-flow.md`, but
 every such entry MUST be marked `assumed`. Originated design detail is not a
 requirement and must not be cited as `UR-*`, `FR-*`, `SC-*`, or `FS-*`.
+
+## Self-Review
+
+After the HLD set is written, review it in two passes. The first pass checks
+consistency across the six artifacts and against the epic PRD. The second pass
+rereads the four epic PRD files and checks that no claim affecting decomposition
+was dropped. Fix objective failures in place. Tell the user only when a pass
+changes something they already approved. Under `--review`, change nothing: each
+failed check becomes a review panel finding.
+
+An HLD set passes when:
+
+- Every originated design detail is marked `assumed`.
+- No entity or interface appears that the epic PRD does not name, except as
+  originated detail marked `assumed`.
+- Every touched unit (sub-workspace, module, entity, interface) belongs to a
+  slice, is out of scope, or is a touch point with a named owner.
+- Each shared decision lives in one place; other artifacts point to it instead
+  of restating it.
+- The Slice Boundary Map in `project-and-technical-overview.md` matches the
+  Breakdown Readiness Map in `high-level-design.md`: same slice keys, same
+  boundaries.
+- The Dependency Map carries every `Depends on` entry of
+  `epic-prd/slice-map.md` and contradicts none.
+
+## Impact Refinement
+
+Refine the impact that `/tdk-epic-prd` recorded. Read docs and config only,
+never source code:
+
+1. Take the touched sub-workspaces from the `Impact` column and
+   `## Impact Surface` of `epic-prd/slice-map.md`. For an older slice map with
+   neither, match the slice text against the configured sub-workspace names
+   (`PROJECT_CONTEXT.subWorkspaces[].name`). A project with no configured
+   sub-workspace has no sub-workspace docs to read; say so in the Dependency Map.
+2. For each touched sub-workspace, read its docs under
+   `{PROJECT_CONTEXT.docs.path}/sub-workspaces/<name>/`, such as
+   `interfaces.md` and `architecture.md`, when they exist.
+3. Read the dependency policy that `/tdk-workspace-dependency-policy` writes,
+   `.specify/configurations/workspace-dependency-policy/workspace-dependency-policy.md`,
+   when it exists.
+4. Write the result by slice key into the Dependency Map of
+   `project-and-technical-overview.md` and the Breakdown Readiness Map of
+   `high-level-design.md`. Label each item `confirmed`, `candidate`, or
+   `unknown`. A clean result states what was read and in what scope.
+5. Each dependency policy violation becomes a review panel finding with its
+   slice key. Under `--no-review`, record it in
+   `decisions-and-risks.md ## Risks & Mitigations` instead.
+6. Code-level collisions stay `code-level collisions not checked`, left to the
+   child `/tdk-specify` Step 1.5. Keep that line in the Dependency Map.
+
+The refinement adds rows and notes to existing sections only. It never adds a
+section or a file.
 
 ## Boundary
 
@@ -216,9 +292,12 @@ issues. Downstream stages consume `high-level-design.md`.
 
 The command also updates the generated HLD section in `{FEATURE_DIR}/index.md`.
 That epic dashboard section summarizes the current stage manifest, HLD readiness,
-and next command (`/tdk-task-breakdown {TASK_ID}`). Preserve user-owned content
-outside generated sections. If a generated section already exists, replace it
-only after explicit confirmation or when `--force` is supplied.
+and next command, picked by the rule of SKILL.md Step 6.5:
+`/tdk-task-breakdown {TASK_ID}` only while the `Ready for /tdk-task-breakdown`
+box is ticked; `/tdk-epic-prd {TASK_ID} --interview` when the verdict is FAIL;
+otherwise answering the pending confirmation. Preserve user-owned content outside generated sections. If a generated
+section already exists, replace it only after explicit confirmation or when
+`--force` is supplied.
 
 ## Legacy Layout Detection
 

@@ -3,7 +3,7 @@ name: tdk-discovery
 description: "EPIC-ONLY v1 discovery entry point that creates context-only problem, persona, MVP, and discovery manifest artifacts before tdk-epic-prd, or interviews existing discovery artifacts with --interview"
 argument-hint: "<epic-id> [<brief|file>] [--force] [--interview]"
 metadata:
-  version: "1.0.1"
+  version: "1.0.4"
 ---
 
 # tdk-discovery
@@ -192,11 +192,21 @@ tracker records, or a `discovery_ref`.
 candidate checklist only. Product-level facts live in the constitution plus
 typed memory routes and are updated only through `tdk-constitution`.
 
+**Light impact note.** When the project config declares sub-workspaces or modules
+(`PROJECT_CONTEXT.subWorkspaces[].name` or `subWorkspaces[].modules[].name`) and the brief
+explicitly names one of them, record each obvious collision as a one-line note labeled
+`candidate` in `discovery/problem.md` `## Constraints` and `discovery/mvp-scope.md` `## Risks`.
+This note does not call any agent, consult memory, scan in-flight work, or add a section. Write nothing when the brief names no declared sub-workspace or module.
+The full impact scan runs in `/tdk-epic-prd`.
+
 Update `{FEATURE_DIR}/index.md` as the epic dashboard. The dashboard must link
 `discovery.md` as the current stage manifest, summarize readiness, state the
 next command, and restate that only child `spec.md` mints requirements. Preserve
 user-owned sections outside generated markers; if a generated section contains
 user edits and would be replaced, ask for confirmation or require `--force`.
+
+**Self-review.** After the four files are written, run the two-pass self-review in
+`references/discovery-output-contract.md` `## Self-Review` before Step 4.5.
 
 ### Step 4.5 - Optional Interview Alignment Gate
 
@@ -236,6 +246,7 @@ Before completion, verify:
 - `discovery.md` links all three detail artifacts.
 - `{FEATURE_DIR}/index.md` links `discovery.md`, states current stage, readiness, and next command.
 - Product-level signals are candidate notes, not authority.
+- Impact notes, if any, appear only in `problem.md` `## Constraints` and `mvp-scope.md` `## Risks` and carry the `candidate` label.
 - No `UR-*`, `FR-*`, `SC-*`, `discovery_ref`, tracker command, or market/business-model file was created.
 
 ### Step 6 - Report Completion

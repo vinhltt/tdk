@@ -118,8 +118,8 @@ describe('delegate routing parser and mutator', () => {
     ).toHaveLength(0);
   });
 
-  it('does not warn for the explicit review domain', () => {
-    const entry = { subWorkspace: 'global', domain: 'review', delegates: ['/my-lens', '@my-reviewer'] };
+  it.each(['review', 'epic-review'])('does not warn for the explicit %s domain', (domain) => {
+    const entry = { subWorkspace: 'global', domain, delegates: ['/my-lens', '@my-reviewer'] };
     expect(validateRoutingProposal({ version: 1, entries: [entry] }).warnings).toEqual([]);
   });
 

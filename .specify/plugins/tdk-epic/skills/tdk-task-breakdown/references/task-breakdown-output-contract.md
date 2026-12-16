@@ -100,6 +100,7 @@ tracker_sync: "consumer-owned"
 
 ```text
 /tdk-specify <child-id> "Seed text derived from this slice, boundary, dependencies, assumptions, and risks.
+Impact: candidate overlap with the sample-api media module; code-level collisions not checked.
 Seed ref: {TASK_ID}#avatar-upload-validation"
 ```
 
@@ -116,10 +117,12 @@ Seed ref: {TASK_ID}#avatar-upload-validation"
 ## Dependencies
 
 - Upstream/downstream slice keys or external dependencies.
+- Impact hint from `../epic-prd/slice-map.md`: shares the `sample-api` media module with slice `sample-slice` (candidate).
 
 ## Assumptions And Risks
 
 - Assumptions or risks that the child spec should clarify.
+- Impact hint: overlaps in-flight work `sample-001` on upload limits (candidate); code-level collisions not checked.
 
 ## Clarify In Child Spec
 
@@ -148,6 +151,24 @@ Seed ref: {TASK_ID}#avatar-upload-validation"
 - Split seeds when actors, outcomes, dependencies, or clarification questions differ materially.
 - Do not include implementation file paths unless the epic PRD or HLD already states them.
 - Do not add owners, estimates, priorities, labels, milestones, or tracker IDs unless the epic PRD already states them.
+
+## Self-Review
+
+Before writing, review every seed in two passes. The first pass checks that the seed is
+consistent with its slice, the epic PRD, and the HLD. The second pass checks that no claim
+those sources make about the slice was dropped. A seed passes when:
+
+- A child `/tdk-specify` can run from it without inventing a decision that the seed, the epic
+  PRD, or the HLD does not record.
+- `### In` and `### Out` draw a real boundary, not a restatement of the slice title.
+- It does not duplicate in-flight work recorded in `## Impact Surface` of
+  `epic-prd/slice-map.md`.
+- It carries the slice's impact hints, when Step 4 found any, in `## Dependencies`,
+  `## Assumptions And Risks`, and the seed text before the `Seed ref:` line.
+
+When a source answers a gap, fix the seed wording. When no source answers it, add the
+question to `## Clarify In Child Spec`. Tell the user only when a pass changes something they
+already approved.
 
 ## Source Authority Rules
 

@@ -6,6 +6,35 @@ will be documented in this file.
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
+## [1.145.0] - 2026-12-16
+
+### Added
+- **[tdk-epic]** Review panel, readiness gate and review flags for the epic flow
+  - `/tdk-epic-prd` and `/tdk-epic-hld` end with a tiered panel of read-only reviewers whose findings counsel triages and you settle in one reply
+  - `/tdk-epic-prd <epic-id> [--force] [--interview] [--review | --no-review]` and `/tdk-epic-hld <epic-id> [--force] [--review | --no-review]`: `--review` reviews existing artifacts without regenerating them, and `--no-review` skips only the panel
+  - `high-level-design.md` `## Readiness Gate` records the tier, each check's status and a PASS, CONCERNS or FAIL verdict that decides the breakdown box
+  - `epic-prd.md` and `high-level-design.md` keep a `## Review Log` that survives `--force` and keeps rejected findings from coming back
+  - Blocking items of an earlier run are carried into the next one, marked `(carried)`, until you clear them
+  - `slice-map.md` gains an `Impact` column and `## Impact Surface`, scanned from docs and config only
+- **[Skills]** Shared reference `.specify/_shared/skills/epic-review-panel.md` holds every review panel rule for the two epic stages
+
+### Changed
+- **[General]** `tdk-settings.json` changes which skills Claude Code lists by name only after the next install
+  - `tdk-settings.json` no longer sets `name-only` for `tdk-specify`, `tdk-clarify`, `tdk-plan`, `tdk-review`, `tdk-status`, `tdk-scout` and `tdk-repo-worktree`, so Claude Code shows their descriptions
+  - `tdk-settings.json` sets `name-only` for the four `tdk-test-e2e` skills
+- **[tdk-epic]** Discovery and breakdown follow the review panel
+  - `/tdk-discovery` self-reviews its four files in two passes and notes `candidate` impact when the brief names a declared sub-workspace or module
+  - `/tdk-task-breakdown` stops on `Verdict: FAIL` or an unticked breakdown box and warns on CONCERNS, a skipped or pending review, or an HLD without a verdict
+  - `/tdk-task-breakdown` self-reviews each seed and carries impact hints into it, ending the seed text with an `Impact:` line before `Seed ref:`
+- **[tdk-utils]** `tdk-red-team-skeptic`, `tdk-red-team-security` and `tdk-red-team-reliability` review epic PRD and HLD artifacts when the prompt starts with `REVIEW_MODE: epic`; plan review is unchanged
+- **[tdk-core]** Counsel and plan routing know the epic review panel
+  - `tdk-counsel` proposes a disposition for each epic review panel finding before the user decides
+  - `/tdk-plan` never injects the `epic-review` routing domain into phase delegate sections
+- **[tdk-scaffold]** `epic-review` is an explicit delegate routing domain that registers without a warning and that scaffold never emits
+- **[Scripts]** `routing phase-delegates resolve --domain epic-review` resolves epic review delegates, and contract tests pin the panel reference, red-team epic mode and the epic docs
+- **[Templates]** Epic PRD and HLD templates carry `## Review Log`, the `Impact` column, `## Impact Surface` and the readiness gate tables, and `delegate-routing-template.tpl` documents `epic-review`
+- **[Docs]** Skills guide, epic start guide and workflow map (en, vi) cover the review panel, `--review` and `--no-review`, the readiness gate and its troubleshooting
+
 ## [1.144.0] - 2026-12-13
 
 ### Changed

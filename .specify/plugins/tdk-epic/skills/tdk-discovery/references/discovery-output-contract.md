@@ -114,9 +114,34 @@ outputs:
 - An advisory, non-blocking readiness checklist inside `## Ready For Epic PRD`.
 - Interview alignment notes from optional `--interview`, folded into the relevant
   existing problem, persona, MVP-scope, readiness, or open-question section.
+- Light impact notes labeled `candidate`, one line each, inside `problem.md` `## Constraints`
+  and `mvp-scope.md` `## Risks`, written only when the brief explicitly names a declared
+  sub-workspace or module. They are hints for `/tdk-epic-prd`, which runs the full impact scan.
 
 These add no requirement IDs, no new files, and no tracker records. They refine the existing
 sections only and do not change the allowed output shape.
+
+## Self-Review
+
+After the four artifacts are written, review them in two passes. The first pass checks
+consistency across `discovery.md`, `problem.md`, `personas.md`, and `mvp-scope.md`. The
+second pass rereads the brief and its source files and checks that no claim from them was
+dropped. Fix objective failures in place. Tell the user only when a pass changes something
+they already approved.
+
+A discovery set passes when:
+
+- No template placeholder remains.
+- No item listed under `## Out Of Scope Candidates` appears in `## MVP Cutline` tagged `Must`,
+  `Should`, or `Could`. Tagging it `Won't` is expected; the cutline keeps at least one `Won't`.
+- Every durable claim traces to the brief, the brief file, project context (declared
+  sub-workspaces and modules included), or constitution and memory context already available.
+  Move a claim with no trace to the artifact's `## Open Questions` (for `discovery.md`, to
+  `problem.md` `## Open Questions`); never delete it.
+- Every persona named in `problem.md` appears in `personas.md`.
+- Risks and open questions are not written as decisions.
+- Impact notes appear only as the light impact notes allowed above and carry the `candidate` label.
+- No `UR-*`, `FR-*`, `SC-*`, or `discovery_ref` appears.
 
 ## Forbidden outputs
 

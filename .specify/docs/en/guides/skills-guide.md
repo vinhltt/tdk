@@ -80,9 +80,11 @@ workflow commands enabled.
 
 For feature-sized work, skip discovery, epic PRD, HLD, and task breakdown by default. If the feature is small and clear, the current spec continues directly to `plan` and `implement`. For broad epics, `epic-prd.md` plus `epic-prd/` turns discovery into product alignment and slice map, `/tdk-epic-hld` adds parent design context, and `/tdk-task-breakdown` creates child spec seeds. Each seed then starts a child `/tdk-specify` loop.
 
+The epic PRD and the HLD each self-review their draft, scan impact from docs and config only, and end with a review panel of read-only agents. You settle the panel's findings in one reply, and the HLD records the result in `## Readiness Gate`. Usage: `/tdk-epic-prd <epic-id> [--force] [--interview] [--review | --no-review]` and `/tdk-epic-hld <epic-id> [--force] [--review | --no-review]`. `--review` runs the panel on existing artifacts without regenerating them; `--no-review` skips only the panel.
+
 Each command reads the output of the previous one. For minimal feature work, the chain is `spec.md` -> `plan.md` (with `## Phases`) -> source code. For epic-sized work, optional `discovery.md` plus `discovery/` feeds `epic-prd.md` plus `epic-prd/`; epic PRD feeds parent HLD; parent HLD feeds task breakdown; task breakdown seeds child specs. Child specs do not run HLD by default.
 
-`/tdk-epic-hld` always uses built-in design lenses and may optionally read `{docs.path}/custom-workflow/high-level-design-skill-routing.md` for advisory consumer design skills. This HLD routing file is separate from `delegate-routing.md`, which remains implementation/test routing for planning and UT workflows.
+`/tdk-epic-hld` always uses built-in design lenses and may optionally read `{docs.path}/custom-workflow/high-level-design-skill-routing.md` for advisory consumer design skills. This HLD routing file is separate from `delegate-routing.md`, which remains implementation/test routing for planning and UT workflows. The review panel that runs after the HLD draft (and after the epic PRD) reads its own domain, `epic-review`, in `delegate-routing.md`: declare an `@agent` architect there to add it to the panel.
 
 ### Plugin Ownership And Coupled Base
 
@@ -133,10 +135,10 @@ Excluded:
 | Skill | Summary | Main modes/options | Use when |
 |-------|---------|--------------------|----------|
 | `/tdk-discovery` | Create optional epic context before product alignment. | `<epic-id> [brief|file]`, `--force`, `--interview` | The work is broad enough that problem, persona, and MVP context should exist before epic PRD. |
-| `/tdk-epic-prd` | Turn discovery into epic PRD, slice map, and blocking questions. | `<epic-id>`, `--force`, `--interview` | Discovery exists and you need product alignment before decomposition. |
+| `/tdk-epic-prd` | Turn discovery into epic PRD, slice map, and blocking questions. | `<epic-id>`, `--force`, `--interview`, `--review`, `--no-review` | Discovery exists and you need product alignment before decomposition. |
 | `/tdk-specify` | Create or interview a feature/child `spec.md`. | `<id> [desc]`, `--fast`, `--interview` | You are ready to write the requirement authority for one feature or child slice. |
 | `/tdk-clarify` | Ask up to 5 targeted questions in one message and write the answers back into `spec.md`. | `<id>` | `spec.md` has gaps that should be resolved before planning. |
-| `/tdk-epic-hld` | Create parent epic high-level design context. | `<epic-id>`, `--force` | Epic PRD exists and needs design lenses before child breakdown. |
+| `/tdk-epic-hld` | Create parent epic high-level design context. | `<epic-id>`, `--force`, `--review`, `--no-review` | Epic PRD exists and needs design lenses before child breakdown. |
 | `/tdk-task-breakdown` | Generate child spec seed Markdown from epic PRD plus HLD. | `<epic-id>`, `--force` | An epic needs independently specifiable child slices. |
 | `/tdk-plan` | Generate implementation plan, or refresh existing phase delegates only. | `<id> [content]`, `--fast`, `--hard`, `--tdd`, `--ut-backfill`, `--red-team`, `--validate`, `--migrate-artifacts`, `--refresh-routing` | `spec.md` is ready for planning; use refresh after approved routing changes, or migration for a legacy feature folder. |
 | `/tdk-implement` | Execute rows from `plan.md ## Phases` without asking about scope: by default all remaining rows in parallel waves where safe, stopping at an unfinished blocker; in row order with `--serial`; or exactly one with `--phase NN`. | `<id>`, `--serial`, `--phase NN`, `--no-branch`, `--worktree` | A plan exists and one or more implementation phases are ready. `--worktree` starts the task on a worktree even when the sub-workspace repository is free. |
@@ -424,11 +426,11 @@ These exist in source but are not cataloged as direct user commands: `_shared`, 
 | # | Command | Description |
 |---|---------|-------------|
 | 0 | `/tdk-discovery <epic-id> [<brief\|file>] [--force] [--interview]` | Optional epic discovery context before `tdk-epic-prd`; ID-only `--interview` rechecks existing discovery artifacts |
-| 0a | `/tdk-epic-prd <epic-id> [--force] [--interview]` | Optional epic product alignment, slice map, and blocking-question gate after discovery; ID-only `--interview` rechecks existing PRD artifacts |
+| 0a | `/tdk-epic-prd <epic-id> [--force] [--interview] [--review \| --no-review]` | Optional epic product alignment, slice map, and blocking-question gate after discovery, ending with the review panel; ID-only `--interview` rechecks existing PRD artifacts |
 | 1 | `/tdk-specify <id> [<desc>] [--interview]` | Create a child or feature spec, or run ID-only `--interview` against existing `spec.md` |
 | 2 | `/tdk-specify <id> <desc> --fast [--interview]` | Quick specification (skips brainstorm, fewer tokens); `--fast --interview` is valid |
 | 3 | `/tdk-clarify <id>` | Ask up to 5 targeted questions to fill spec gaps |
-| 4 | `/tdk-epic-hld <epic-id> [--force]` | Generate parent epic high-level design artifacts from epic PRD |
+| 4 | `/tdk-epic-hld <epic-id> [--force] [--review \| --no-review]` | Generate parent epic high-level design artifacts from epic PRD, ending with the review panel and `## Readiness Gate` |
 | 5 | `/tdk-task-breakdown <epic-id> [--force]` | Generate child spec seed Markdown from epic PRD + HLD |
 | 7 | `/tdk-plan <id> [content] [flags]` | Generate implementation plan with design artifacts |
 | 10 | `/tdk-consistency-check <id> [--deep]` | Cross-artifact consistency check; `--deep` verifies plan claims against source |
@@ -498,12 +500,12 @@ For the full scenario list, use the [Scenario Catalog](scenarios/scenario-catalo
 | Command | Syntax | Key Flags | Input | Output | Depends On |
 |---------|--------|-----------|-------|--------|------------|
 | discovery | `/tdk-discovery <epic-id> [<brief\|file>] [--force] [--interview]` | `--force`, `--interview` | Project context, constitution/memory, brief or file; existing discovery files for ID-only `--interview` | `discovery/problem.md`, `discovery/personas.md`, `discovery/mvp-scope.md`, `discovery.md` | Optional after constitution, before epic-prd |
-| epic-prd | `/tdk-epic-prd <epic-id> [--force] [--interview]` | `--force`, `--interview` | Existing `discovery.md`, `problem.md`, `personas.md`, `mvp-scope.md`; existing PRD files for ID-only `--interview` | `epic-prd.md`, `epic-prd/prd.md`, `epic-prd/slice-map.md`, `epic-prd/open-questions.md` | discovery |
+| epic-prd | `/tdk-epic-prd <epic-id> [--force] [--interview] [--review \| --no-review]` | `--force`, `--interview`, `--review`, `--no-review` | Existing `discovery.md`, `problem.md`, `personas.md`, `mvp-scope.md`; existing PRD files for ID-only `--interview` | `epic-prd.md` (with `## Review Log`), `epic-prd/prd.md`, `epic-prd/slice-map.md` (with `## Impact Surface`), `epic-prd/open-questions.md` | discovery |
 | specify | `/tdk-specify <id> [<desc>] [--interview]` | `--interview` | `.specify.env`; explicit feature description, `tasks-breakdown` seed (its `Seed ref:` line becomes `promoted_from`), or a seed from `/tdk-tracker-pull` (its `Source issue:` line stays in `input:`); existing `spec.md` for ID-only `--interview` | `spec.md` with embedded quality gate | None, or child seed from task breakdown |
 | specify (fast) | `/tdk-specify <id> <desc> --fast [--interview]` | `--fast`, `--interview` | `.specify.env` | `spec.md` with embedded quality gate | None |
 | clarify | `/tdk-clarify <id>` | — | `spec.md` | `spec.md` (updated) | specify |
-| high-level-design | `/tdk-epic-hld <epic-id>` | `--force` | `epic-prd.md`, `prd.md`, `slice-map.md`, `open-questions.md`; optional HLD routing | `high-level-design.md` + 5 design artifacts | epic-prd |
-| task-breakdown | `/tdk-task-breakdown <epic-id>` | `--force` | `epic-prd.md` + `epic-prd/`; `high-level-design.md` + `high-level-design/` | `tasks-breakdown.md`, `tasks-breakdown/task-NNN-*.md` child spec seed files; each suggested `/tdk-specify` seed ends with `Seed ref: <epic-task-id>#<slice_key>` | high-level-design |
+| high-level-design | `/tdk-epic-hld <epic-id> [--force] [--review \| --no-review]` | `--force`, `--review`, `--no-review` | `epic-prd.md`, `prd.md`, `slice-map.md`, `open-questions.md`; optional HLD routing; optional `epic-review` route | `high-level-design.md` (with `## Readiness Gate` and `## Review Log`) + 5 design artifacts | epic-prd |
+| task-breakdown | `/tdk-task-breakdown <epic-id>` | `--force` | `epic-prd.md` + `epic-prd/`; `high-level-design.md` + `high-level-design/`, whose `## Readiness Gate` must tick `Ready for /tdk-task-breakdown` | `tasks-breakdown.md`, `tasks-breakdown/task-NNN-*.md` child spec seed files; each suggested `/tdk-specify` seed ends with `Seed ref: <epic-task-id>#<slice_key>` | high-level-design |
 | plan | `/tdk-plan <id> [content] [flags]` | `--fast`, `--hard`, `--tdd`, `--ut-backfill`, `--red-team`, `--validate`, `--migrate-artifacts`, `--refresh-routing` | `spec.md` for generation; on an existing plan, `[content]` may be a review report, another `.md` file, or text; existing `plan.md` and route file for refresh | `plan.md`, `phases/*.md`; refresh changes delegate sections only | clarify, or approved route change |
 | implement | `/tdk-implement <id> [--serial] [--phase NN]` | `--serial`, `--phase NN` | `plan.md` | Source code, `plan.md` Status column | plan |
 | consistency-check | `/tdk-consistency-check <id>` | `--deep` | `spec.md`, `plan.md ## Phases` | Report (no file created) | plan |
@@ -1035,6 +1037,7 @@ Detailed walkthroughs live in [Scenario Catalog](scenarios/scenario-catalog.md).
 - **Use `/tdk-specify --fast`** for small, well-understood features. Default mode includes brainstorm exploration for unclear scope. Auto-detect picks mode based on description complexity.
 - **Add `--interview`** when hidden assumptions would be costly. It asks artifact-grounded alignment questions and records only accepted artifact changes or unresolved questions.
 - **Use ID-only `--interview`** only for existing artifacts: `/tdk-discovery <id> --interview` requires the four discovery files, `/tdk-epic-prd <id> --interview` requires the four epic PRD files, and `/tdk-specify <id> --interview` requires `spec.md`.
+- **Use `--review`** on an existing epic PRD or HLD, for example one created before the review panel existed, to run the panel without regenerating anything; it runs alone. **Use `--no-review`** to skip only the panel: self-review and the impact scan still run, and the HLD gate records `Verdict: CONCERNS`.
 - **Always run `clarify`** before `plan` — it catches ambiguities early, saving rework during implementation.
 - **Run `analyze` before `implement`** — it catches spec-plan-tasks inconsistencies that would cause bugs.
 - **Use `status` liberally** — it's read-only and shows what's done vs. remaining.
@@ -1075,6 +1078,9 @@ Detailed walkthroughs live in [Scenario Catalog](scenarios/scenario-catalog.md).
 | "Discovery replay interview requires existing discovery artifacts" | Running `/tdk-discovery <id> --interview` before all four discovery files exist | Create discovery first with `/tdk-discovery <id> <brief\|file> --interview` |
 | "Epic PRD requires existing discovery artifacts" | Running `/tdk-epic-prd <id>` before the four discovery files exist | Create discovery first with `/tdk-discovery <id> <brief\|file>` |
 | "Epic PRD already exists" | `epic-prd.md` already exists | Re-run `/tdk-epic-prd ... --force` only when replacing PRD artifacts, or use `--interview` to replay alignment |
+| "--review runs alone: it cannot be combined with --force, --no-review, or --interview." | `/tdk-epic-prd` or `/tdk-epic-hld` got `--review` with another mode flag | Run the flags one at a time |
+| "--review needs the complete epic PRD set" or "--review needs the complete HLD set" | `--review` on an epic whose PRD or HLD files are incomplete | Create them first with `/tdk-epic-prd <id>` or `/tdk-epic-hld <id>` |
+| HLD `## Readiness Gate` shows `Verdict: FAIL` | The review panel found a blocking item for a slice; HLD never edits the epic PRD | Run `/tdk-epic-prd <id> --interview`, which asks about each blocking row first, then rerun `/tdk-epic-hld <id>` |
 | "Spec replay interview requires existing `spec.md`" | Running `/tdk-specify <id> --interview` before spec creation | Create the spec first with `/tdk-specify <id> <description> --interview` |
 | "Did you mean `--interview`?" | Using positional `interview` as a mode | Replace `interview` with the `--interview` flag |
 | "No UT skill found" | Running UT commands without a consumer UT skill | Create one in `.claude/skills/{name}/SKILL.md` with UT conventions |

@@ -7,6 +7,7 @@ const SHARED_PROTOCOL_PATH = resolve(
   import.meta.dir,
   '../../../../_shared/skills/interview-alignment-protocol.md',
 );
+const SHARED_PANEL_PATH = resolve(import.meta.dir, '../../../../_shared/skills/epic-review-panel.md');
 const ROOT_README_PATH = resolve(import.meta.dir, '../../../../../README.md');
 const SETUP_README_PATH = resolve(import.meta.dir, '../../../../../packages/tdk-setup/README.md');
 const PRIMARY_WORKFLOW_ROUTING_PATH = resolve(
@@ -57,6 +58,15 @@ describe('tdk-epic plugin ownership', () => {
     const sourceManifest = readManifest();
     const sourceFiles = sourceManifest.plugins?.['tdk-core']?.files ?? {};
     expect(sourceFiles['skills/_shared/interview-alignment-protocol.md']).toBeUndefined();
+  });
+
+  it('ships the epic review panel reference as root shared payload', () => {
+    expect(existsSync(SHARED_PANEL_PATH)).toBe(true);
+
+    const plugins = readManifest().plugins ?? {};
+    for (const pluginId of ['tdk-epic', 'tdk-core']) {
+      expect(plugins[pluginId]?.files?.['skills/_shared/epic-review-panel.md']).toBeUndefined();
+    }
   });
 
   it('documents workflow command availability in root README and CLI package selection in setup README', () => {

@@ -2,7 +2,7 @@ export type RoutingProposalOperation = 'add' | 'update' | 'register';
 
 const AUTO_DETECTED_DOMAINS = ['research', 'implement', 'test', 'database', 'design'];
 /** Domains a command looks up by name. They are never auto-detected or injected into phases, so they need no warning. */
-const EXPLICIT_DOMAINS = ['review'];
+const EXPLICIT_DOMAINS = ['review', 'epic-review'];
 
 export interface RoutingProposalEntry {
   subWorkspace: string;

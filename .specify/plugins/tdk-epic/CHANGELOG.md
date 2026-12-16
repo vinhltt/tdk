@@ -4,6 +4,21 @@ All notable changes to this plugin will be documented in this file.
 
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), Semver.
 
+## [1.0.4] - 2026-12-16
+
+### Added
+- /tdk-epic-prd and /tdk-epic-hld end with a tiered panel of read-only reviewers whose findings counsel triages and you settle in one reply
+- /tdk-epic-prd <epic-id> [--force] [--interview] [--review | --no-review] and /tdk-epic-hld <epic-id> [--force] [--review | --no-review]: --review reviews existing artifacts without regenerating them, and --no-review skips only the panel
+- high-level-design.md ## Readiness Gate records the tier, each check's status and a PASS, CONCERNS or FAIL verdict that decides the breakdown box
+- epic-prd.md and high-level-design.md keep a ## Review Log that survives --force and keeps rejected findings from coming back
+- Blocking items of an earlier run are carried into the next one, marked (carried), until you clear them
+- slice-map.md gains an Impact column and ## Impact Surface, scanned from docs and config only
+
+### Changed
+- /tdk-discovery self-reviews its four files in two passes and notes candidate impact when the brief names a declared sub-workspace or module
+- /tdk-task-breakdown stops on Verdict: FAIL or an unticked breakdown box and warns on CONCERNS, a skipped or pending review, or an HLD without a verdict
+- /tdk-task-breakdown self-reviews each seed and carries impact hints into it, ending the seed text with an Impact: line before Seed ref:
+
 ## [1.0.3] - 2026-12-04
 
 ### Changed

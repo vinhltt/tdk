@@ -81,9 +81,11 @@ cần dùng.
 
 Với feature-sized work, mặc định bỏ qua discovery, epic PRD, HLD, và task breakdown. Nếu feature nhỏ và rõ, spec hiện tại đi thẳng đến `plan` và `implement`. Với broad epic, `epic-prd.md` cộng với `epic-prd/` biến discovery thành product alignment và slice map, `/tdk-epic-hld` thêm parent design context, và `/tdk-task-breakdown` tạo child spec seeds. Mỗi seed sau đó bắt đầu một child `/tdk-specify` loop.
 
+Epic PRD và HLD đều tự review bản nháp của mình, quét impact chỉ từ docs và config, rồi kết thúc bằng một review panel gồm các agent chỉ đọc. Bạn chốt các finding của panel trong một lần trả lời, và HLD ghi kết quả vào `## Readiness Gate`. Usage: `/tdk-epic-prd <epic-id> [--force] [--interview] [--review | --no-review]` và `/tdk-epic-hld <epic-id> [--force] [--review | --no-review]`. `--review` chạy panel trên artifact đã có mà không generate lại; `--no-review` chỉ bỏ qua panel.
+
 Mỗi command đọc output của command trước đó. Với minimal feature work, chain là `spec.md` -> `plan.md` với `## Phases` -> source code. Với epic-sized work, optional `discovery.md` cộng với `discovery/` feed `epic-prd.md` cộng với `epic-prd/`; epic PRD feed parent HLD; parent HLD feed task breakdown; task breakdown seed child specs. Child specs không chạy HLD by default.
 
-`/tdk-epic-hld` luôn dùng built-in design lenses và có thể optional đọc `{docs.path}/custom-workflow/high-level-design-skill-routing.md` cho advisory consumer design skills. File HLD routing này tách biệt với `delegate-routing.md`, vốn vẫn là implementation/test routing cho planning và UT workflows.
+`/tdk-epic-hld` luôn dùng built-in design lenses và có thể optional đọc `{docs.path}/custom-workflow/high-level-design-skill-routing.md` cho advisory consumer design skills. File HLD routing này tách biệt với `delegate-routing.md`, vốn vẫn là implementation/test routing cho planning và UT workflows. Review panel chạy sau bản nháp HLD (và sau epic PRD) đọc domain riêng `epic-review` trong `delegate-routing.md`: khai một `@agent` architect ở đó để thêm nó vào panel.
 
 ### Quyền Sở Hữu Plugin Và Bộ Base Gắn Kết
 
@@ -134,10 +136,10 @@ Excluded:
 | Skill | Summary | Main modes/options | Dùng khi |
 |-------|---------|--------------------|----------|
 | `/tdk-discovery` | Tạo optional epic context trước product alignment. | `<epic-id> [brief\|file]`, `--force`, `--interview` | Work đủ rộng để problem, persona, và MVP context nên tồn tại trước epic PRD. |
-| `/tdk-epic-prd` | Biến discovery thành epic PRD, slice map, và blocking questions. | `<epic-id>`, `--force`, `--interview` | Discovery đã tồn tại và bạn cần product alignment trước decomposition. |
+| `/tdk-epic-prd` | Biến discovery thành epic PRD, slice map, và blocking questions. | `<epic-id>`, `--force`, `--interview`, `--review`, `--no-review` | Discovery đã tồn tại và bạn cần product alignment trước decomposition. |
 | `/tdk-specify` | Tạo hoặc interview feature/child `spec.md`. | `<id> [desc]`, `--fast`, `--interview` | Bạn sẵn sàng viết requirement authority cho một feature hoặc child slice. |
 | `/tdk-clarify` | Hỏi tối đa 5 targeted questions trong một tin nhắn và ghi answer lại vào `spec.md`. | `<id>` | `spec.md` có gaps cần resolve trước planning. |
-| `/tdk-epic-hld` | Tạo parent epic high-level design context. | `<epic-id>`, `--force` | Epic PRD tồn tại và cần design lenses trước child breakdown. |
+| `/tdk-epic-hld` | Tạo parent epic high-level design context. | `<epic-id>`, `--force`, `--review`, `--no-review` | Epic PRD tồn tại và cần design lenses trước child breakdown. |
 | `/tdk-task-breakdown` | Generate child spec seed Markdown từ epic PRD cộng HLD. | `<epic-id>`, `--force` | Một epic cần các child slices có thể spec độc lập. |
 | `/tdk-plan` | Tạo implementation plan hoặc chỉ làm mới delegate của phase hiện có. | `<id> [content]`, `--fast`, `--hard`, `--tdd`, `--ut-backfill`, `--red-team`, `--validate`, `--migrate-artifacts`, `--refresh-routing` | `spec.md` đã sẵn sàng để lập plan; dùng refresh sau khi duyệt đổi route, hoặc migration cho legacy feature folder. |
 | `/tdk-implement` | Execute các row từ `plan.md ## Phases` mà không hỏi về phạm vi: mặc định chạy tất cả row còn lại theo wave song song khi an toàn, dừng ở blocker chưa xong; theo thứ tự row với `--serial`; hoặc đúng một phase với `--phase NN`. | `<id>`, `--serial`, `--phase NN`, `--no-branch`, `--worktree` | Plan đã tồn tại và một hoặc nhiều implementation phases đã ready. `--worktree` chạy task trên worktree kể cả khi sub-workspace repository đang rảnh. |
@@ -418,11 +420,11 @@ Các helper này tồn tại trong source nhưng không được catalog như di
 | # | Command | Description |
 |---|---------|-------------|
 | 0 | `/tdk-discovery <epic-id> [<brief\|file>] [--force] [--interview]` | Optional epic discovery context trước `tdk-epic-prd`; ID-only `--interview` recheck existing discovery artifacts |
-| 0a | `/tdk-epic-prd <epic-id> [--force] [--interview]` | Optional epic product alignment, slice map, và blocking-question gate sau discovery; ID-only `--interview` recheck existing PRD artifacts |
+| 0a | `/tdk-epic-prd <epic-id> [--force] [--interview] [--review \| --no-review]` | Optional epic product alignment, slice map, và blocking-question gate sau discovery, kết thúc bằng review panel; ID-only `--interview` recheck existing PRD artifacts |
 | 1 | `/tdk-specify <id> [<desc>] [--interview]` | Tạo child hoặc feature spec, hoặc run ID-only `--interview` trên existing `spec.md` |
 | 2 | `/tdk-specify <id> <desc> --fast [--interview]` | Quick specification, skip brainstorm, ít token hơn; `--fast --interview` hợp lệ |
 | 3 | `/tdk-clarify <id>` | Hỏi tối đa 5 targeted questions để fill spec gaps |
-| 4 | `/tdk-epic-hld <epic-id> [--force]` | Generate parent epic high-level design artifacts từ epic PRD |
+| 4 | `/tdk-epic-hld <epic-id> [--force] [--review \| --no-review]` | Generate parent epic high-level design artifacts từ epic PRD, kết thúc bằng review panel và `## Readiness Gate` |
 | 5 | `/tdk-task-breakdown <epic-id> [--force]` | Generate child spec seed Markdown từ epic PRD + HLD |
 | 7 | `/tdk-plan <id> [content] [flags]` | Generate implementation plan với design artifacts |
 | 10 | `/tdk-consistency-check <id> [--deep]` | Cross-artifact consistency check; `--deep` verify claim của plan so với source |
@@ -492,12 +494,12 @@ Dùng file này để tra cứu command. Nếu cần workflow từng bước đ�
 | Command | Syntax | Key Flags | Input | Output | Depends On |
 |---------|--------|-----------|-------|--------|------------|
 | discovery | `/tdk-discovery <epic-id> [<brief\|file>] [--force] [--interview]` | `--force`, `--interview` | Project context, constitution/memory, brief hoặc file; existing discovery files cho ID-only `--interview` | `discovery/problem.md`, `discovery/personas.md`, `discovery/mvp-scope.md`, `discovery.md` | Optional sau constitution, trước epic-prd |
-| epic-prd | `/tdk-epic-prd <epic-id> [--force] [--interview]` | `--force`, `--interview` | Existing `discovery.md`, `problem.md`, `personas.md`, `mvp-scope.md`; existing PRD files cho ID-only `--interview` | `epic-prd.md`, `epic-prd/prd.md`, `epic-prd/slice-map.md`, `epic-prd/open-questions.md` | discovery |
+| epic-prd | `/tdk-epic-prd <epic-id> [--force] [--interview] [--review \| --no-review]` | `--force`, `--interview`, `--review`, `--no-review` | Existing `discovery.md`, `problem.md`, `personas.md`, `mvp-scope.md`; existing PRD files cho ID-only `--interview` | `epic-prd.md` (có `## Review Log`), `epic-prd/prd.md`, `epic-prd/slice-map.md` (có `## Impact Surface`), `epic-prd/open-questions.md` | discovery |
 | specify | `/tdk-specify <id> [<desc>] [--interview]` | `--interview` | `.specify.env`; explicit feature description, `tasks-breakdown` seed (dòng `Seed ref:` của nó thành `promoted_from`), hoặc seed từ `/tdk-tracker-pull` (dòng `Source issue:` được giữ trong `input:`); existing `spec.md` cho ID-only `--interview` | `spec.md` với embedded quality gate | None, hoặc child seed từ task breakdown |
 | specify (fast) | `/tdk-specify <id> <desc> --fast [--interview]` | `--fast`, `--interview` | `.specify.env` | `spec.md` với embedded quality gate | None |
 | clarify | `/tdk-clarify <id>` | — | `spec.md` | `spec.md` updated | specify |
-| high-level-design | `/tdk-epic-hld <epic-id>` | `--force` | `epic-prd.md`, `prd.md`, `slice-map.md`, `open-questions.md`; optional HLD routing | `high-level-design.md` + 5 design artifacts | epic-prd |
-| task-breakdown | `/tdk-task-breakdown <epic-id>` | `--force` | `epic-prd.md` + `epic-prd/`; `high-level-design.md` + `high-level-design/` | `tasks-breakdown.md`, `tasks-breakdown/task-NNN-*.md` child spec seed files; seed của mỗi lệnh `/tdk-specify` gợi ý kết thúc bằng `Seed ref: <epic-task-id>#<slice_key>` | high-level-design |
+| high-level-design | `/tdk-epic-hld <epic-id> [--force] [--review \| --no-review]` | `--force`, `--review`, `--no-review` | `epic-prd.md`, `prd.md`, `slice-map.md`, `open-questions.md`; optional HLD routing; optional route `epic-review` | `high-level-design.md` (có `## Readiness Gate` và `## Review Log`) + 5 design artifacts | epic-prd |
+| task-breakdown | `/tdk-task-breakdown <epic-id>` | `--force` | `epic-prd.md` + `epic-prd/`; `high-level-design.md` + `high-level-design/`, với `## Readiness Gate` đã tick ô `Ready for /tdk-task-breakdown` | `tasks-breakdown.md`, `tasks-breakdown/task-NNN-*.md` child spec seed files; seed của mỗi lệnh `/tdk-specify` gợi ý kết thúc bằng `Seed ref: <epic-task-id>#<slice_key>` | high-level-design |
 | plan | `/tdk-plan <id> [content] [flags]` | `--fast`, `--hard`, `--tdd`, `--ut-backfill`, `--red-team`, `--validate`, `--migrate-artifacts`, `--refresh-routing` | `spec.md` khi tạo plan; với plan đã có, `[content]` có thể là review report, một file `.md` khác hoặc text; `plan.md` và route file hiện có khi refresh | `plan.md`, `phases/*.md`; refresh chỉ đổi delegate sections | clarify, hoặc route change đã duyệt |
 | implement | `/tdk-implement <id> [--serial] [--phase NN]` | `--serial`, `--phase NN` | `plan.md` | Source code, `plan.md` Status column | plan |
 | consistency-check | `/tdk-consistency-check <id>` | `--deep` | `spec.md`, `plan.md ## Phases` | Report, không tạo file | plan |
@@ -976,6 +978,7 @@ Walkthrough chi tiết nằm trong [Scenario Catalog](scenarios/scenario-catalog
 - **Dùng `/tdk-specify --fast`** cho feature nhỏ, đã hiểu rõ. Default mode có brainstorm exploration cho unclear scope. Auto-detect chọn mode dựa trên description complexity.
 - **Thêm `--interview`** khi hidden assumptions sẽ tốn kém nếu sai. Command hỏi artifact-grounded alignment questions và chỉ ghi accepted artifact changes hoặc unresolved questions.
 - **Dùng ID-only `--interview`** chỉ cho existing artifacts: `/tdk-discovery <id> --interview` cần bốn discovery files, `/tdk-epic-prd <id> --interview` cần bốn epic PRD files, và `/tdk-specify <id> --interview` cần `spec.md`.
+- **Dùng `--review`** trên epic PRD hoặc HLD đã có, ví dụ epic tạo trước khi có review panel, để chạy panel mà không generate lại gì; cờ này chạy một mình. **Dùng `--no-review`** để chỉ bỏ qua panel: self-review và quét impact vẫn chạy, và gate của HLD ghi `Verdict: CONCERNS`.
 - **Luôn chạy `clarify`** trước `plan` — nó bắt ambiguities sớm, giảm rework trong implementation.
 - **Chạy `analyze` trước `implement`** — nó bắt spec-plan-tasks inconsistencies có thể tạo bug.
 - **Dùng `status` thoải mái** — nó read-only và hiển thị phần đã xong vs. còn lại.
@@ -1016,6 +1019,9 @@ Walkthrough chi tiết nằm trong [Scenario Catalog](scenarios/scenario-catalog
 | "Discovery replay interview requires existing discovery artifacts" | Chạy `/tdk-discovery <id> --interview` trước khi đủ bốn discovery files | Create discovery trước bằng `/tdk-discovery <id> <brief\|file> --interview` |
 | "Epic PRD requires existing discovery artifacts" | Chạy `/tdk-epic-prd <id>` trước khi bốn discovery files tồn tại | Create discovery trước bằng `/tdk-discovery <id> <brief\|file>` |
 | "Epic PRD already exists" | `epic-prd.md` đã tồn tại | Re-run `/tdk-epic-prd ... --force` chỉ khi replace PRD artifacts, hoặc dùng `--interview` để replay alignment |
+| "--review runs alone: it cannot be combined with --force, --no-review, or --interview." | `/tdk-epic-prd` hoặc `/tdk-epic-hld` nhận `--review` cùng một cờ mode khác | Chạy từng cờ một |
+| "--review needs the complete epic PRD set" hoặc "--review needs the complete HLD set" | Chạy `--review` trên epic có bộ file PRD hoặc HLD chưa đủ | Tạo chúng trước bằng `/tdk-epic-prd <id>` hoặc `/tdk-epic-hld <id>` |
+| `## Readiness Gate` của HLD ghi `Verdict: FAIL` | Review panel tìm thấy một mục chặn cho một slice; HLD không bao giờ sửa epic PRD | Chạy `/tdk-epic-prd <id> --interview`, lượt này hỏi từng dòng chặn trước, rồi chạy lại `/tdk-epic-hld <id>` |
 | "Spec replay interview requires existing `spec.md`" | Chạy `/tdk-specify <id> --interview` trước spec creation | Create spec trước bằng `/tdk-specify <id> <description> --interview` |
 | "Did you mean `--interview`?" | Dùng positional `interview` như mode | Thay `interview` bằng flag `--interview` |
 | "No UT skill found" | Chạy UT commands khi chưa có consumer UT skill | Tạo skill trong `.claude/skills/{name}/SKILL.md` với UT conventions |

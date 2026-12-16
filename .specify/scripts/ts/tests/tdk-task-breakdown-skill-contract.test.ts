@@ -88,4 +88,13 @@ describe('tdk-task-breakdown skill contract', () => {
     expect(skill).toContain('`Tracker: /tdk-tracker-sync {TASK_ID}`');
     expect(skill).toContain('opt-in sync is the `tdk-tracker` plugin');
   });
+
+  it('reads the HLD readiness verdict and Review Log, self-reviews seeds, and carries impact hints', () => {
+    for (const token of ['Verdict: FAIL', 'Verdict: CONCERNS', 'this is a legacy HLD', '## Review Log', 'skipped by --no-review']) {
+      expect(skill).toContain(token);
+    }
+    expect(reference).toContain('## Self-Review');
+    const seedCommand = reference.slice(reference.indexOf('## Suggested Child Spec Command'), reference.indexOf('## Boundary'));
+    expect(seedCommand).toMatch(/\nImpact: [^\n]+\nSeed ref: /);
+  });
 });

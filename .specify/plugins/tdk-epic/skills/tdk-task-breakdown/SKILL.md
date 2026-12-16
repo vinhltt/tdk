@@ -2,7 +2,7 @@
 name: tdk-task-breakdown
 description: "Generate parent epic child-spec-seed breakdown artifacts from epic PRD plus /tdk-epic-hld context. Use before child /tdk-specify loops."
 metadata:
-  version: "1.0.3"
+  version: "1.0.4"
 ---
 
 # tdk-task-breakdown
@@ -90,6 +90,20 @@ STOP before writing any file when:
   "entire MVP", or "whole epic".
 - `high-level-design.md` does not mark the HLD set ready for task breakdown.
 
+Read `## Readiness Gate` in `high-level-design.md` to apply the last condition:
+
+- A `Verdict: FAIL` line, or an unchecked `Ready for /tdk-task-breakdown` box: STOP under that
+  condition and print the fix command the gate records, when it records one.
+- `Verdict: CONCERNS` with the box checked: continue, and print a warning that lists each concern
+  the gate records with its slice key.
+- `Verdict: PASS` with the box checked: continue.
+- No `Verdict:` line: this is a legacy HLD. Decide readiness from the box alone, warn that the
+  HLD has no readiness verdict, and suggest `/tdk-epic-hld {TASK_ID} --review`. Recognize a legacy HLD by the
+  missing `Verdict:` line, not by the heading, which older HLDs already have.
+
+Warn, without stopping, when `epic-prd.md` or `high-level-design.md` has no `## Review Log`, or when
+the latest session of either log records `skipped by --no-review` or a `- Pending:` line other than `none`.
+
 ### Step 3 - Load Output Contract
 
 Read `references/task-breakdown-output-contract.md` from this skill directory.
@@ -105,7 +119,14 @@ Use that reference as the single source of truth for:
 ### Step 4 - Extract Source Slices
 
 From `epic-prd/slice-map.md`, extract slice keys, capability, actor, outcome,
-dependencies, suggested child spec title, priority, and seed text.
+dependencies, suggested child spec title, priority, and seed text. Also read the
+`Impact` column and `## Impact Surface`. An older slice map without the `Impact`
+column: read only `## Impact Surface`. Then read the impact `/tdk-epic-hld` refined
+by slice key in the Breakdown Readiness Map of `high-level-design.md` and the
+Dependency Map of `high-level-design/project-and-technical-overview.md`; when both
+sources label the same item, the HLD label wins. A slice that none of these sources
+names has no impact data: its seed carries no impact hint, and the Step 7 report
+says so.
 
 From HLD artifacts, extract only boundary, dependency, data/user flow,
 interface, assumption, risk, and follow-up context that affects child spec seed
@@ -127,7 +148,13 @@ Create one breakdown file for each independently specifiable slice:
   non-default) and `<slice_key>` is the item's source slice key.
 - Each item must define boundary, dependencies, assumptions/risks, and what to
   clarify in the child spec.
+- Each item must carry its slice's impact hints, when Step 4 found any, into
+  `## Dependencies` and `## Assumptions And Risks`, and add one impact sentence to the seed
+  text before the `Seed ref:` line, which stays the last line.
 - Prefer fewer coherent child specs over fragmented one-line seeds.
+
+Before writing, self-review every seed with `## Self-Review` in the output contract. List
+each question it adds to `## Clarify In Child Spec` in the Step 7 report.
 
 If a slice is too broad to become a child spec, STOP and tell the user to refine
 the epic PRD slice map before writing output.
@@ -168,6 +195,9 @@ Report:
 - Relative paths for `{FEATURE_DIR}/index.md`, `tasks-breakdown.md`, and each seed file
 - Reminder: child specs start with `/tdk-specify <child-id> "<seed>"`
 - Reminder: this skill's own steps never create tracker issues; opt-in sync is the `tdk-tracker` plugin
+- Readiness: the verdict read in Step 2 (`PASS`, `CONCERNS`, or `legacy HLD`) with each concern and its slice key
+- Review Log: the Step 2 warning, when `## Review Log` is missing or its latest session was skipped by `--no-review` or has pending items
+- Seed self-review: the questions added to `## Clarify In Child Spec`, by seed file, and a note when the slice map has no impact data
 
 Tracker handoff (after the report above):
 - When `tracker` is present in the project config (TRACKER_CONFIG or TRACKER_CONFIG_ERROR is set) and `tdk-tracker-sync` is in the live skill catalog, print `Tracker: /tdk-tracker-sync {TASK_ID}`. Otherwise print nothing about trackers. Do not check or report the declaration here; `/tdk-tracker-sync` does that.

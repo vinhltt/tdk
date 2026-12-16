@@ -39,3 +39,7 @@ Use `slice-map.md` seeds to create child specs:
 ```text
 /tdk-specify <child-id> "<slice seed>"
 ```
+
+## Review Log
+
+<!-- One session per review panel run, in the format of `## Review Log` in .specify/_shared/skills/epic-review-panel.md. -->

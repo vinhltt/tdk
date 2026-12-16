@@ -27,6 +27,7 @@ const PLAN_ROUTING_TEMPLATE_PATH = resolve(
   import.meta.dir,
   '../../../templates/plan/delegate-routing-template.tpl',
 );
+const PANEL_PATH = resolve(import.meta.dir, '../../../_shared/skills/epic-review-panel.md');
 
 function readIfExists(path: string): string {
   return existsSync(path) ? readFileSync(path, 'utf-8') : '';
@@ -36,6 +37,7 @@ describe('tdk-epic-hld routing contract', () => {
   const skill = readIfExists(HLD_SKILL_PATH);
   const contract = readIfExists(HLD_CONTRACT_PATH);
   const planRoutingTemplate = readIfExists(PLAN_ROUTING_TEMPLATE_PATH);
+  const panel = readIfExists(PANEL_PATH);
 
   it('loads built-in HLD lenses and the HLD-specific routing reference', () => {
     expect(existsSync(HLD_SKILL_PATH)).toBe(true);
@@ -54,13 +56,27 @@ describe('tdk-epic-hld routing contract', () => {
     expect(lenses).toContain('Operability');
   });
 
-  it('keeps HLD routing separate from delegate routing', () => {
+  it('HLD authoring routing stays separate; epic review reads delegate-routing through the shared panel reference', () => {
     expect(skill).toContain('high-level-design-skill-routing.md');
     expect(skill).not.toContain('delegate-routing.md');
     expect(contract).not.toContain('delegate-routing.md');
     expect(planRoutingTemplate).toContain(
       'Per-project delegate mappings for `/tdk-plan` phase generation.',
     );
+    expect(skill).toContain('.specify/_shared/skills/epic-review-panel.md');
+    for (const literal of ['delegate-routing.md', '--domain epic-review']) expect(panel).toContain(literal);
+  });
+
+  it('parses flags, runs the panel after update or overwrite, and validates output', () => {
+    for (const literal of [
+      '/tdk-epic-hld <epic-id> [--force] [--review | --no-review]', '### Step 0.2 - Parse Flags', 'Unknown flag: <flag>.',
+      '--review runs alone: it cannot be combined with --force, --no-review, or --interview. Run them one at a time.',
+      '### Step 6.7 - Validate Output', 'When the `## Readiness Gate` verdict is FAIL, mark `/tdk-epic-prd {TASK_ID} --interview`',
+    ]) expect(skill).toContain(literal);
+    const order = ['### Step 6 -', '### Step 6.1', '### Step 6.3', '### Step 6.5'].map((heading) => skill.indexOf(heading));
+    expect(order[0]).toBeGreaterThan(0);
+    expect([...order].sort((a, b) => a - b)).toEqual(order);
+    for (const literal of ['no-subagent-tool', 'tier1-not-ready', '[MUST NAME]']) expect(skill).not.toContain(literal);
   });
 
   it('treats missing HLD routing as non-blocking', () => {
@@ -89,5 +105,6 @@ describe('tdk-epic-hld routing contract', () => {
     expect(skill).toContain('Use `AskUserQuestion` with header "Next Step"');
     expect(skill).toContain('/tdk-task-breakdown {TASK_ID}` (Recommended)');
     expect(skill).toContain('/tdk-epic-hld {TASK_ID} --force');
+    expect(skill).toContain('Answer the pending confirmation');
   });
 });

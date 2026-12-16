@@ -4,6 +4,11 @@ All notable changes to this plugin will be documented in this file.
 
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), Semver.
 
+## [3.2.2] - 2026-12-16
+
+### Changed
+- epic-review is an explicit delegate routing domain that registers without a warning and that scaffold never emits
+
 ## [3.2.1] - 2026-11-28
 
 ### Added

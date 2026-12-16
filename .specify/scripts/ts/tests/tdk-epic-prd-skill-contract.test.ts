@@ -11,6 +11,7 @@ const OUTPUT_CONTRACT_PATH = join(SKILL_DIR, 'references/epic-prd-output-contrac
 const QUALITY_GUIDE_PATH = join(SKILL_DIR, 'references/epic-prd-quality-guidelines.md');
 const TEMPLATE_DIR = resolve(import.meta.dir, '../../../templates/epic-prd');
 const SKILLS_GUIDE_PATH = resolve(import.meta.dir, '../../../docs/en/guides/skills-guide.md');
+const VI_SKILLS_GUIDE_PATH = resolve(import.meta.dir, '../../../docs/vi/guides/skills-guide.md');
 const WORKFLOW_MAP_PATH = resolve(import.meta.dir, '../../../docs/en/guides/workflow-map.md');
 const EPIC_GUIDE_PATH = resolve(import.meta.dir, '../../../docs/en/guides/scenarios/00-epic-start-guide.md');
 const VI_EPIC_GUIDE_PATH = resolve(import.meta.dir, '../../../docs/vi/guides/scenarios/00-epic-start-guide.md');
@@ -35,7 +36,7 @@ describe('tdk-epic-prd skill contract', () => {
   it('exists as an epic-only PRD command after discovery', () => {
     expect(existsSync(SKILL_PATH)).toBe(true);
     expect(skill).toContain('name: tdk-epic-prd');
-    expect(skill).toContain('/tdk-epic-prd <epic-id> [--force] [--interview]');
+    expect(skill).toContain('/tdk-epic-prd <epic-id> [--force] [--interview] [--review | --no-review]');
     expect(skill).toContain('EPIC-ONLY');
     expect(skill).toContain('tracker-neutral');
     expect(skill).toContain('not requirement authority');
@@ -92,7 +93,7 @@ describe('tdk-epic-prd skill contract', () => {
 
     const sliceTemplate = readIfExists(join(TEMPLATE_DIR, 'slice-map.md.tpl'));
     expect(sliceTemplate).toContain(
-      'Slice key | Capability | Primary actor | Outcome | Depends on | Suggested child spec title | Priority',
+      '| Slice key | Capability | Primary actor | Outcome | Depends on | Suggested child spec title | Priority | Impact |',
     );
     expect(sliceTemplate).toContain('slug');
     expect(sliceTemplate).not.toContain('FS-001');
@@ -105,6 +106,29 @@ describe('tdk-epic-prd skill contract', () => {
     expect(skill).toContain('PRD_REPLAY_INTERVIEW');
     expect(skill).toContain('No `interview.md`');
     expect(skill).toContain('update only the four epic PRD files');
+  });
+
+  it('wires flags, self-review, impact scan and the shared review panel in step order', () => {
+    expect(skill).toContain('.specify/_shared/skills/epic-review-panel.md');
+    expect(skill).not.toContain('../_shared/epic-review-panel.md');
+    expect(skill).toContain('--review runs alone: it cannot be combined with --force, --no-review, or --interview.');
+    const steps = ['5.1', '5.2', '5.5', '5.7', '6'].map((step) => skill.indexOf(`### Step ${step} - `));
+    expect(steps.every((position) => position > 0)).toBe(true);
+    expect([...steps].sort((a, b) => a - b)).toEqual(steps);
+    const step55 = skill.slice(steps[2], steps[3]);
+    expect(step55.indexOf('## Readiness Gate')).toBeGreaterThan(0);
+    expect(step55.indexOf('## Readiness Gate')).toBeLessThan(step55.indexOf('3-6 artifact-grounded questions'));
+    for (const literal of ['no-subagent-tool', 'tier1-not-ready', '[MUST NAME]']) expect(skill).not.toContain(literal);
+    for (const literal of ['rerun Step 5.2 for the changed slices', 'rerun Step 6 and Step 7']) expect(skill).toContain(literal);
+  });
+
+  it('adds the review log and impact surface to the PRD contract, templates and quality guide', () => {
+    const templates = ['epic-prd.md.tpl', 'slice-map.md.tpl'].map((file) => readIfExists(join(TEMPLATE_DIR, file)));
+    for (const literal of ['## Review Log', '## Impact Surface', 'code-level collisions not checked']) {
+      expect(outputContract).toContain(literal);
+      expect(templates.join('\n')).toContain(literal);
+    }
+    for (const literal of ['## Self-Review', '## Impact Scan', 'promoted_from']) expect(qualityGuide).toContain(literal);
   });
 
   it('updates the epic dashboard and detects legacy nested manifests', () => {
@@ -132,7 +156,10 @@ describe('tdk-epic-prd skill contract', () => {
     const viEpicGuide = readIfExists(VI_EPIC_GUIDE_PATH);
     const docsCombined = `${skillsGuide}\n${workflowMap}\n${epicGuide}\n${viEpicGuide}`;
 
-    expect(skillsGuide).toContain('/tdk-epic-prd <epic-id> [--force] [--interview]');
+    for (const guide of [skillsGuide, readIfExists(VI_SKILLS_GUIDE_PATH)]) {
+      expect(guide).toContain('/tdk-epic-prd <epic-id> [--force] [--interview] [--review | --no-review]');
+      expect(guide).toContain('/tdk-epic-hld <epic-id> [--force] [--review | --no-review]');
+    }
     expect(docsCombined).toContain('epic-prd.md');
     expect(docsCombined).toContain('discovery');
     expect(docsCombined).toContain('/tdk-epic-hld');

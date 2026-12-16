@@ -347,6 +347,7 @@ describe('TDK scaffold unattended auto-mode contracts', () => {
       .filter((line) => /^\s*-\s*[\w-]+:\s*.*[/@]/.test(line));
     expect(activeDelegates).toEqual([]);
     expect(globalBlock).toContain('- test: (default - no delegate)');
+    expect(routeTemplate).toContain('`epic-review`');
   });
 });
 

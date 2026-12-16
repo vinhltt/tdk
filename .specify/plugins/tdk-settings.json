@@ -21,17 +21,11 @@
   "harnesses": {
     "claude": {
       "skillOverrides": {
-        "tdk-specify": "name-only",
-        "tdk-clarify": "name-only",
-        "tdk-plan": "name-only",
         "tdk-consistency-check": "name-only",
-        "tdk-review": "name-only",
         "tdk-archive": "name-only",
-        "tdk-status": "name-only",
         "tdk-validate-task-id": "name-only",
         "tdk-load-project-context": "name-only",
         "tdk-branch-preflight": "name-only",
-        "tdk-scout": "name-only",
         "tdk-discovery": "name-only",
         "tdk-epic-prd": "name-only",
         "tdk-epic-hld": "name-only",
@@ -63,9 +57,12 @@
         "tdk-tracker-sync": "name-only",
         "tdk-test-api-generate-testcase": "name-only",
         "tdk-test-api-gen-code-playwright-ts": "name-only",
-        "tdk-repo-worktree": "name-only",
         "tdk-project-bootstrap": "name-only",
-        "tdk-test-api-plan": "name-only"
+        "tdk-test-api-plan": "name-only",
+        "tdk-test-e2e-a2z": "name-only",
+        "tdk-test-e2e-testcase": "name-only",
+        "tdk-test-e2e-viewpoint": "name-only",
+        "tdk-test-e2e-run": "name-only"
       }
     }
   }

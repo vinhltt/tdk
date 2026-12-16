@@ -60,8 +60,15 @@ Required sections:
 - `## Artifact Map`
 - `## Readiness Gate`
 - `## Next Commands`
+- `## Review Log`
 
 `Readiness Gate` is not ready when Blocking Questions exist.
+
+`## Review Log` is the last section. It holds one session per run of the review
+panel, in the format of `## Review Log` in
+`.specify/_shared/skills/epic-review-panel.md`. `--force` copies the existing log
+forward verbatim before regenerating. An epic PRD written before this section
+existed gains it at its next panel run.
 
 ## prd.md
 
@@ -91,6 +98,7 @@ Required sections:
 
 - `# Epic Slice Map`
 - `## Slice Table`
+- `## Impact Surface`
 - `## Suggested Build Order`
 - `## Child Spec Seeds`
 - `## Slice Rules`
@@ -98,10 +106,29 @@ Required sections:
 `Slice Table` columns:
 
 ```text
-Slice key | Capability | Primary actor | Outcome | Depends on | Suggested child spec title | Priority
+Slice key | Capability | Primary actor | Outcome | Depends on | Suggested child spec title | Priority | Impact
 ```
 
 Slice keys are lowercase slugs, not requirement IDs.
+
+`Impact` names the sub-workspaces, modules, memory domains, and in-flight work
+the slice touches, each with its label, or states what was checked when nothing
+was found. A slice table written before this column existed keeps its shape
+when a run does not regenerate it; its impact goes in `## Impact Surface` by
+slice key.
+
+`Impact Surface` follows the slice table, with columns:
+
+```text
+Source | Item | Label | Note
+```
+
+Each row carries one label: `confirmed`, `candidate`, or `unknown`. A clean
+result states what was checked and in which scope. The section always keeps
+the row `| code | — | unknown | code-level collisions not checked; child /tdk-specify Step 1.5 checks them |`.
+How each source is scanned lives in `epic-prd-quality-guidelines.md`
+`## Impact Scan`. An older slice map gains this section at its next impact scan;
+a replay that changes nothing adds neither section.
 
 ## open-questions.md
 
@@ -128,6 +155,10 @@ are NOT new outputs:
 - Source-trace notes pointing back to discovery sections.
 - Confidence labels for inferred claims.
 - Human-readable child `/tdk-specify` seed text.
+- Impact labels (`confirmed`, `candidate`, `unknown`) in the `Impact` column and
+  `## Impact Surface` of `slice-map.md`.
+- Review panel sessions in `epic-prd.md` `## Review Log`.
+- Settled review findings written into the section their disposition maps to.
 
 These add no requirement IDs, no new files, and no tracker records.
 

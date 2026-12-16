@@ -9,9 +9,15 @@ created: "{{CREATED_AT}}"
 
 ## Slice Table
 
-| Slice key | Capability | Primary actor | Outcome | Depends on | Suggested child spec title | Priority |
-|---|---|---|---|---|---|---|
-| example-slice |  |  |  | none |  | Must |
+| Slice key | Capability | Primary actor | Outcome | Depends on | Suggested child spec title | Priority | Impact |
+|---|---|---|---|---|---|---|---|
+| example-slice |  |  |  | none |  | Must |  |
+
+## Impact Surface
+
+| Source | Item | Label | Note |
+|---|---|---|---|
+| code | — | unknown | code-level collisions not checked; child /tdk-specify Step 1.5 checks them |
 
 ## Suggested Build Order
 

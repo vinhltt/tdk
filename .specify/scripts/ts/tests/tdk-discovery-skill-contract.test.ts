@@ -101,6 +101,12 @@ describe('tdk-discovery skill contract', () => {
     expect(combined).not.toMatch(/\bbacklog\s+(issue|ticket)\s+create\b/i);
   });
 
+  it('self-reviews in two passes and records light impact as candidate notes without agents', () => {
+    expect(reference).toContain('## Self-Review');
+    expect(reference).toContain('Light impact notes labeled `candidate`');
+    expect(skill).toContain('This note does not call any agent');
+  });
+
   const PRODUCT_AUTHORITY_SURFACES = [
     ['SKILL.md', SKILL_PATH, false],
     ['discovery-output-contract.md', REFERENCE_PATH, false],

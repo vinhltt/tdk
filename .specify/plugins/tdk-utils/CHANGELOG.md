@@ -4,6 +4,11 @@ All notable changes to this plugin will be documented in this file.
 
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), Semver.
 
+## [5.0.9] - 2026-12-16
+
+### Changed
+- tdk-red-team-skeptic, tdk-red-team-security and tdk-red-team-reliability review epic PRD and HLD artifacts when the prompt starts with REVIEW_MODE: epic; plan review is unchanged
+
 ## [5.0.8] - 2026-12-04
 
 ### Changed

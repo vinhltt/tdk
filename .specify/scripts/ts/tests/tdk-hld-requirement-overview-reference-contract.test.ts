@@ -89,6 +89,9 @@ describe('tdk-epic-hld parent epic reference contract', () => {
     expect(contract).toContain(
       'Mapping means source reference and decomposition implication, not copied PRD',
     );
+    const gate = ['| Check | Status | Note |', 'Verdict:', '| Slice | Blocking item | Proposal |', '## Review Log'];
+    for (const literal of [...gate, 'Ready for `/tdk-task-breakdown`']) expect(manifestTemplate).toContain(literal);
+    for (const literal of ['## Review Log', 'Verdict:']) expect(contract).toContain(literal);
   });
 
   it('preserves downstream task-breakdown child spec seed authority', () => {

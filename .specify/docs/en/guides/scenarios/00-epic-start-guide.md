@@ -16,7 +16,9 @@ Type these in Claude Code chat, not in a terminal:
 ```text
 /tdk-discovery epic-001 "Broad epic brief"
 /tdk-epic-prd epic-001 --interview
+# Reply when PRD or HLD stops for the impact table or the review panel decision.
 /tdk-epic-hld epic-001
+# Breakdown runs once the HLD Readiness Gate ticks its breakdown box.
 /tdk-task-breakdown epic-001
 
 # Then choose one seed and implement one child.
@@ -44,8 +46,8 @@ Do not use this workflow just to add detail to a small feature. Start at `/tdk-s
 | Step | Command | Main artifact | Gate |
 |---|---|---|---|
 | 1 | `/tdk-discovery` | `discovery.md` + `discovery/` | Problem, personas, and MVP cut are clear enough for product alignment |
-| 2 | `/tdk-epic-prd` | `epic-prd.md` + `epic-prd/` | Blocking questions are empty and `slice-map.md` has no catch-all slice |
-| 3 | `/tdk-epic-hld` | `high-level-design.md` + `high-level-design/` | Parent design boundaries, dependencies, risks, and assumptions are recorded |
+| 2 | `/tdk-epic-prd` | `epic-prd.md` + `epic-prd/` | Blocking questions are empty, `slice-map.md` has no catch-all slice, and no review panel item is pending |
+| 3 | `/tdk-epic-hld` | `high-level-design.md` + `high-level-design/` | Parent design boundaries, dependencies, risks, and assumptions are recorded, and `## Readiness Gate` ticks `Ready for /tdk-task-breakdown` |
 | 4 | `/tdk-task-breakdown` | `tasks-breakdown.md` + `tasks-breakdown/` | Each seed cites a source slice and is independently specifiable |
 | 4a | `/tdk-tracker-sync` (optional) | Tracker issues + `tracker-links.md` | Only with the `tdk-tracker` plugin and a `tracker` declaration; the preview matches what you expect |
 | 5 | Child `/tdk-specify` | child `spec.md` | One child scope owns concrete requirements and success criteria |
@@ -87,15 +89,20 @@ Expected result:
 - `epic-prd.md` exists.
 - `epic-prd/prd.md`, `epic-prd/slice-map.md`, and `epic-prd/open-questions.md` exist.
 - Epic PRD remains product alignment; it does not create child requirements or tracker issues.
+- `slice-map.md` has an `Impact` column and `## Impact Surface`, scanned from docs and config only, never code. When the table names a sub-workspace, module, memory domain, or in-flight work, the command prints it and stops: reply once to confirm it or correct labels. A table with only fixed rows does not stop. If an interview answer changes a slice, the scan reruns for the changed slices.
+- A review panel of read-only agents then reviews the four PRD files. Counsel proposes one disposition per finding, and you settle them in one reply. Some items, such as accepting a change to the slice set, need you to name the item and give a reason. `## Review Log` in `epic-prd.md` records the session. When the panel leaves nothing to decide, the command finishes without stopping.
+- PRD and HLD stop for a reply only after the files are written, validated, and reported, so a run that ends without a reply still leaves a valid set. If the PRD stopped at the impact table, the panel has not run yet: `## Review Log` records that session with every reviewer not checked and the table confirmation pending, and `/tdk-epic-prd epic-001 --review` runs the panel later.
 
 Continue only if:
 
 - Blocking questions are empty.
 - `slice-map.md` does not hide unrelated work inside a catch-all slice.
+- No review panel item is pending.
 
 If not:
 
 - Resolve the blocking questions or re-run the epic PRD interview before HLD.
+- Answer the pending confirmation when the command offers it.
 
 ## Step 3: Add Parent Design Context
 
@@ -109,14 +116,18 @@ Expected result:
 
 - `high-level-design.md` exists.
 - HLD detail files capture slice boundaries, dependencies, data flow, screen flow, decisions, risks, and assumptions.
+- HLD self-reviews its draft, refines the PRD impact by slice, and runs the review panel. The tier sets the panel size: `full` when the epic touches two or more sub-workspaces, a shared contract or schema, a seam outside the epic (another sub-workspace, an epic or spec in flight, or a part another owner or team owns), or security; otherwise `light`, which leaves out the security and reliability reviewers.
+- `## Readiness Gate` in `high-level-design.md` shows the tier, a status for each check, and a verdict. PASS ticks `Ready for /tdk-task-breakdown` at once when the panel leaves nothing to decide. CONCERNS ticks it only after you answer the confirmation. FAIL never ticks it. An item you must name that is still pending in the PRD also keeps the box unticked until you name it.
 
 Continue only if:
 
 - HLD traces back to epic PRD slices without minting `UR-*`, `FR-*`, `SC-*`, or child implementation phases.
+- The `Ready for /tdk-task-breakdown` box is ticked.
 
 If not:
 
-- Fix epic PRD or HLD readiness issues before task breakdown.
+- With `Verdict: FAIL`, run `/tdk-epic-prd epic-001 --interview`. It asks about each blocking row first; then rerun `/tdk-epic-hld epic-001`.
+- With CONCERNS, answer the pending confirmation.
 
 ## Step 4: Generate Child Spec Seeds
 
@@ -132,7 +143,12 @@ Expected result:
 - `tasks-breakdown/task-NNN-*.md` seed files exist.
 - Every seed describes one independently specifiable child feature.
 - Each seed's Suggested Child Spec Command ends with
-  `Seed ref: epic-001#<slice_key>`.
+  `Seed ref: epic-001#<slice_key>`. When the slice has impact data, an
+  `Impact:` line comes right before it.
+- Breakdown reads the HLD verdict first. It stops on `Verdict: FAIL` or an
+  unticked box, and warns with each concern on `Verdict: CONCERNS` or when the
+  panel was skipped. An HLD made before the review panel has no `Verdict:` line:
+  breakdown decides from the box alone and suggests `/tdk-epic-hld epic-001 --review`.
 
 Continue only if:
 
@@ -141,6 +157,29 @@ Continue only if:
 If not:
 
 - Split oversized seeds or fix missing PRD/HLD traceability before child specification.
+
+## Optional: Review An Existing Epic Or Skip The Panel
+
+- `/tdk-epic-prd epic-001 --review` or `/tdk-epic-hld epic-001 --review` runs the
+  review panel on the existing files without regenerating them. On an epic created
+  before the panel existed, it adds the missing sections, such as `## Review Log`
+  or the HLD verdict. A finding an earlier session rejected is not raised again.
+  `--review` runs alone: do not combine it with `--force`, `--no-review`, or `--interview`.
+- `--no-review` skips only the panel; self-review and the impact scan still run.
+  The HLD gate records `Verdict: CONCERNS — no-review (user chọn)` and ticks the
+  breakdown box, unless an earlier session left a blocking row or an item you must
+  name, in the HLD or still pending in the PRD. Breakdown then warns.
+- A rerun keeps the earlier blocking questions of the PRD, `--force` included,
+  the blocking rows of the HLD, and the items you must name at either stage,
+  marked `(carried)`. No run drops one by itself: only you clear it, by naming it
+  with a reason, by answering a PRD question in `--interview`, or by replying to a
+  decision message in which counsel proposes to clear an item you need not name.
+  Naming a slice or scope change to accept it keeps its row until
+  `/tdk-epic-prd epic-001 --interview` makes the change. When a run no longer
+  raises a kept item, it lists the item and asks whether to clear it; silence
+  clears nothing.
+- To add your own architect to the panel, declare an `@agent` for the
+  `epic-review` domain in `delegate-routing.md`.
 
 ## Optional: Sync The Epic To Your Issue Tracker
 
@@ -268,6 +307,8 @@ If not:
 |---|---|---|
 | HLD stops before writing files | Epic PRD has blocking questions or catch-all slices | Update or interview the epic PRD. |
 | Task breakdown stops before writing files | Epic HLD is missing or parent readiness gates fail | Run `/tdk-epic-hld <id>` and resolve readiness issues. |
+| HLD gate shows `Verdict: FAIL` | The review panel found a blocking item for a slice | Run `/tdk-epic-prd <id> --interview`, then rerun `/tdk-epic-hld <id>`. |
+| Task breakdown stops with `Verdict: CONCERNS` | The HLD panel decision is still pending, so the breakdown box is unticked | Answer the pending confirmation, or run `/tdk-epic-hld <id> --review`. |
 | A seed feels too large | The parent slice still contains multiple children | Split the seed before child `/tdk-specify`. |
 | Child plan includes parent-wide work | The child spec scope is too broad | Re-scope the child spec and re-run planning. |
 
