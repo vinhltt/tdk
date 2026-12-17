@@ -52,6 +52,9 @@ describe('tdk-plan --validate one-reply contract', () => {
     expect(tableIndex).toBeGreaterThanOrEqual(0);
     expect(fenceIndex).toBeGreaterThanOrEqual(0);
     expect(tableIndex).toBeLessThan(fenceIndex);
+    // The judge is a shadow of the counsel here: it never edits a recommendation and has no fallback.
+    expect(workflow).toContain('There is no fallback here, because `tdk-counsel` already answered');
+    expect(workflow).toContain('The judge never changes a letter, a source, a `(needs your call)` mark, or the `**Counsel:**` line.');
   });
 
   it('asks every question in one message and reads one reply', () => {

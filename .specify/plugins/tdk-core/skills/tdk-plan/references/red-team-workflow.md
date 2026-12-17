@@ -76,6 +76,13 @@ Print one markdown table to terminal:
 
 Pipe characters in `Rationale` / `Suggested Fix` MUST be escaped to `\|` before the table is printed (S3.F9 scoped — pipe only; ANSI/CRLF strip not required for solo-dev).
 
+**Judge consult.** Under `--no-judge`, skip this consult and print nothing. With no `JUDGE_FLAG == judge`, no request from the user to consult the judge, and no judge declared in the user's personal instructions or in this conversation, skip it too, without loading `tdk-judge`. Whenever this consult is skipped, never mention the judge, its flags, or this check in any message, progress notes included, unless the user asks about the judge. Otherwise activation follows `tdk-judge`, with `JUDGE_FLAG == judge` counting as `--judge`; when it yields no call, skip the consult and print nothing. Follow skill `tdk-judge` with gate `red-team`, in one call for all findings:
+
+- For each finding (in auto mode, only the signalled ones, per tdk-judge), send its title, rationale, and suggested fix, with the smallest passage of the finding's target that its rationale refers to, taken only from `plan.md` and the phase files the orchestrator holds, cited as `file:start-end` relative to the project root, never as the absolute path the `Target` column shows. When no such passage can be located, including when the target is outside those files, send the finding with `excerpt: none`; that finding carries the red-team signal. Never send severity or persona.
+- Print the returned Judge block directly under the adjudication table.
+- When the judge is unavailable, print the unavailable result. Then, only when the runtime has a subagent tool, ask `tdk-counsel` **once** under the fallback contract in `tdk-judge`, and print its fallback block in the same place. When that ask fails, the unavailable result stays alone.
+- Neither block ever changes the adjudication table, a severity, the reply rules below, or a reply you suggest; never cite either block in a suggestion. Keep the printed block for the `## Red Team Review` session.
+
 Then prompt:
 
 ```
@@ -226,7 +233,11 @@ Fail → finding flagged `unfixable_target` in the report; no marker written.
 |---|---|---|---|---|---|
 | 1 | Critical | security | phase-02-auth.md | SQLi in auth.ts | Accepted |
 | 2 | High | skeptic | plan.md | Missing OAuth dep | Rejected |
+
+{#### Judge or fallback block, or the unavailable result, as printed at adjudication; omit when no judge consult ran}
 ```
+
+The Judge or fallback block belongs to the session block, so it travels inside `evidence.plan_block` and the apply log carries it through `finalizing` unchanged. Its headings use `####` here, as `tdk-judge` requires for plan.md. Before the block enters `evidence.plan_block`, apply the strip and pipe-escape rules of Sanitization above, with no length cap, to every cell of its table, and the strip rule alone to a fallback `Note:` line; the log then carries the sanitized bytes, and a `finalizing` resume compares against them. The final report does not carry it.
 
 Re-runs append `### Session N+1 — ...` after the prior block; never overwrite.
 

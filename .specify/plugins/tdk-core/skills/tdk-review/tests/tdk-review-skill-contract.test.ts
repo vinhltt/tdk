@@ -48,7 +48,7 @@ const REPORT_FRONTMATTER = between(REPORT, '## Frontmatter', '## Sections, in or
 const SECTIONS = between(REPORT, '## Sections, in order', '\n## Proposed Fix Phases\n');
 const FIX_PHASES = between(REPORT, '\n## Proposed Fix Phases\n', '\n## Redaction\n');
 
-const USAGE = '"<task-id> [--phase NN] [--quick|--deep] [--specialist] [focus...]"';
+const USAGE = '"<task-id> [--phase NN] [--quick|--deep] [--specialist] [--judge|--no-judge] [focus...]"';
 
 describe('tdk-review skill contract', () => {
   it('is a user-invocable skill whose usage, description and examples name --specialist', () => {
@@ -60,7 +60,7 @@ describe('tdk-review skill contract', () => {
   });
 
   it('rejects conflicting or malformed flags before reading anything, and only notes --specialist under --quick', () => {
-    for (const clause of ['unknown flag', 'repeated flag', '`--quick`', '`--deep`', '`--phase`', '`--specialist`', 'STOP']) {
+    for (const clause of ['unknown flag', 'repeated flag', '`--quick`', '`--deep`', '`--phase`', '`--specialist`', '`--judge`', '`--no-judge`', 'STOP']) {
       expect(STEP1).toContain(clause);
     }
     expect(STEP1).toContain('`--quick --specialist`');
@@ -351,6 +351,11 @@ describe('tdk-review skill contract', () => {
     for (const token of ['Review plan:', 'batch=', 'per wave', '12 tokens']) {
       expect({ token, found: ALL.includes(token) }).toEqual({ token, found: false });
     }
+  });
+
+  it('consults tdk-judge in chat on the critical and high findings only, before the ladder next step', () => {
+    expect(STEP5).toMatch(/tdk-judge[\s\S]*Next: <recommendation\.primary\.command>/);
+    expect(STEP5).toContain('`critical` and `high` findings');
   });
 
   it('ends Step 5 with the opt-in tracker handoff, after the ladder next step and before it stops', () => {

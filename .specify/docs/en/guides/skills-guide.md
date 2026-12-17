@@ -96,7 +96,7 @@ rename `/tdk-*` commands or change their artifact paths.
 | `tdk-core` | Child feature delivery (`specify`, `clarify`, `plan`, `implement`, analysis/status, `archive`) plus the shared hook/runtime gateway |
 | `tdk-inception` | Project/workspace foundation: one-command project bootstrap, greenfield/brownfield intake, constitution, architecture, layout/config, dependency policy, and sub-workspace docs |
 | `tdk-epic` | Parent epic discovery, PRD, HLD, and task breakdown |
-| `tdk-utils` | Generic scout, research, docs lookup, context, brainstorm, and problem-solving utilities |
+| `tdk-utils` | Generic scout, research, docs lookup, context, brainstorm, and problem-solving utilities, plus the optional decision-judge consult |
 | `tdk-memory` | Domain memory commands and memory agent |
 | `tdk-test-api` | API test planning, testcase generation, and Playwright TypeScript generation |
 | `tdk-test-e2e` | Opt-in E2E UI test viewpoints, test cases, browser runs, and Playwright recording (Beta) |
@@ -137,13 +137,13 @@ Excluded:
 | `/tdk-discovery` | Create optional epic context before product alignment. | `<epic-id> [brief|file]`, `--force`, `--interview` | The work is broad enough that problem, persona, and MVP context should exist before epic PRD. |
 | `/tdk-epic-prd` | Turn discovery into epic PRD, slice map, and blocking questions. | `<epic-id>`, `--force`, `--interview`, `--review`, `--no-review` | Discovery exists and you need product alignment before decomposition. |
 | `/tdk-specify` | Create or interview a feature/child `spec.md`. | `<id> [desc]`, `--fast`, `--interview` | You are ready to write the requirement authority for one feature or child slice. |
-| `/tdk-clarify` | Ask up to 5 targeted questions in one message and write the answers back into `spec.md`. | `<id>` | `spec.md` has gaps that should be resolved before planning. |
+| `/tdk-clarify` | Ask up to 5 targeted questions in one message and write the answers back into `spec.md`. | `<id>`, `--judge`, `--no-judge` | `spec.md` has gaps that should be resolved before planning. |
 | `/tdk-epic-hld` | Create parent epic high-level design context. | `<epic-id>`, `--force`, `--review`, `--no-review` | Epic PRD exists and needs design lenses before child breakdown. |
 | `/tdk-task-breakdown` | Generate child spec seed Markdown from epic PRD plus HLD. | `<epic-id>`, `--force` | An epic needs independently specifiable child slices. |
-| `/tdk-plan` | Generate implementation plan, or refresh existing phase delegates only. | `<id> [content]`, `--fast`, `--hard`, `--tdd`, `--ut-backfill`, `--red-team`, `--validate`, `--migrate-artifacts`, `--refresh-routing` | `spec.md` is ready for planning; use refresh after approved routing changes, or migration for a legacy feature folder. |
+| `/tdk-plan` | Generate implementation plan, or refresh existing phase delegates only. | `<id> [content]`, `--fast`, `--hard`, `--tdd`, `--ut-backfill`, `--red-team`, `--validate`, `--migrate-artifacts`, `--refresh-routing`, `--judge`, `--no-judge` | `spec.md` is ready for planning; use refresh after approved routing changes, or migration for a legacy feature folder. |
 | `/tdk-implement` | Execute rows from `plan.md ## Phases` without asking about scope: by default all remaining rows in parallel waves where safe, stopping at an unfinished blocker; in row order with `--serial`; or exactly one with `--phase NN`. | `<id>`, `--serial`, `--phase NN`, `--no-branch`, `--worktree` | A plan exists and one or more implementation phases are ready. `--worktree` starts the task on a worktree even when the sub-workspace repository is free. |
 | `/tdk-consistency-check` | Cross-artifact consistency check across spec, plan, and constitution. | `<id>`, `--deep` | You need read-only verification across spec, plan, and phases; add `--deep` to verify plan claims against source. |
-| `/tdk-review` | Review an implemented task: diff against spec and phase success criteria, with fix groups and one `/tdk-plan` Ready line that points at the report. | `<id>`, `--phase NN`, `--quick`, `--deep`, `--specialist`, `[focus]` | Phases are `done` and you want a code-versus-spec review before shipping; writes one report under `reviews/`. |
+| `/tdk-review` | Review an implemented task: diff against spec and phase success criteria, with fix groups and one `/tdk-plan` Ready line that points at the report. | `<id>`, `--phase NN`, `--quick`, `--deep`, `--specialist`, `--judge`, `--no-judge`, `[focus]` | Phases are `done` and you want a code-versus-spec review before shipping; writes one report under `reviews/`. |
 | `/tdk-status` | Show workflow progress, per-repository branch state, test and review evidence, retro and memory status, and the next command chosen from that evidence. | `<id>`, `archive/<folder>/<id>` | You need a read-only status snapshot, or need to see which branch each repository is on. Archived specs stay readable. |
 | `/tdk-archive` | Close out a `done` or `cancelled` spec: write `close-out.md` from its artifacts, archive the folder, optionally ingest memory candidates. | `<id>`, `--auto-upmem`, `--ingest [id]`; [usage](#close-out-and-archive) | A feature is finished and should leave the active specs list; also to ingest or retry memory rows of an already archived spec. |
 
@@ -289,6 +289,7 @@ for free-text questions, open the memory root as a vault and add `memory.reader`
 | `/tdk-setup-guide` | Interactive setup guide and verifier. | no args, `check`, `verify`, `troubleshoot`, `<topic>` | Environment setup, prerequisite checks, or troubleshooting is needed. |
 | `/tdk-scout` | Codebase navigation and two-tier source analysis. | task-specific scout input | Planning needs repo structure, relevant files, and code context. |
 | `/tdk-handoff` | Preserve one purpose for a recipient to review and reverify; capture only. | `[task-id \| issue-url \| focus]`, `--kind`, `--slug`; [usage](#handoff-capture) | Another session needs context, a proposal needs review, or a consumer defect needs upstream triage. |
+| `/tdk-judge` | Consult a decision model you declared, as a shadow beside a gate's recommendation; never changes it, and reports unavailable instead of inventing a number. | `[setup \| focus...]`; gates take `--judge` / `--no-judge`; [usage](#decision-judge) | You want a decision model's judgment on validation questions, red-team or review findings, or clarify questions before you decide; `setup` shows what the judge still needs and how to set it up. |
 | `docs-seeker` | Route documentation queries to Context7, GitHub, or web fallbacks. | docs query text | You need current library/API docs while working inside TDK. |
 
 ### Issue Tracker Sync (Opt-in)
@@ -328,6 +329,7 @@ Without `--auto`, `/tdk-test-e2e-viewpoint` and `/tdk-test-e2e-testcase` open a 
 | `--ut-backfill` | Generate backfill-focused phases (`Code Summary` / `Mocks & Fixtures Required` / `Test Matrix` / `Test Quality Gate`) for existing code. Accepts `--sub-workspace <name>`, `--module <name>` (requires `--sub-workspace`), and `--standalone`. |
 | `--red-team` | Review an existing plan with adversarial focus. Recovery state stays in `.tdk-tmp`; one final timestamped report stays under `reports/`. |
 | `--validate` | Validation interview on an existing plan. `tdk-counsel` recommends an answer for every question; you confirm them all in one reply. Answers go to `## Validation Log` in `plan.md`. Freeform content becomes validation focus. |
+| `--judge` / `--no-judge` | Run, or block, the consult of a declared decision judge at the red-team and validation steps. The judge never changes a recommendation. See [Decision Judge](#decision-judge). |
 | `--migrate-artifacts` | Dry-run legacy checklist/data-model/quickstart/prose-contract consolidation, then require confirmation before a backed-up transaction. |
 | `--refresh-routing` | Refresh delegate sections of existing `todo` phases after one approved preview; does not regenerate the plan. Mutually exclusive with every other mode/targeting flag. |
 
@@ -380,6 +382,8 @@ Routed review agents keep working without changes and run alongside the core rev
 
 The report numbers its findings `F1`…`Fn` and groups them into fix groups `G<k>`, each with its finding IDs and the files it writes. One Ready line, `/tdk-plan <id> "reviews/<file>"`, appends all of them in one run, and each appended phase links back to the report and its finding IDs through a `Review:` line. `/tdk-retro-collect` maps every finding to its phase through those links, and the `/tdk-archive` close-out lists the groups no phase took as `/tdk-plan` seeds. Details: [report contract](../../../plugins/tdk-core/skills/tdk-review/references/report-contract.md).
 
+With `--judge` or a request, the validated critical and high findings go to the decision judge after the report is written; an auto-call of a declared judge sends only the findings that carry the review signal. Its table appears in chat only: the report, verdict, severities, and Ready line never change. See [Decision Judge](#decision-judge).
+
 #### Architecture Inception
 
 Use `greenfield-start` or `brownfield-start` first when project shape is uncertain. Use `architecture-advisor` for report-only options/decision/recovery. Use `workspace-layout-propose` for proposal-only layout artifacts. Use `workflow-config-apply` only after layout evidence is ready for guarded config review/apply.
@@ -429,13 +433,13 @@ These exist in source but are not cataloged as direct user commands: `_shared`, 
 | 0a | `/tdk-epic-prd <epic-id> [--force] [--interview] [--review \| --no-review]` | Optional epic product alignment, slice map, and blocking-question gate after discovery, ending with the review panel; ID-only `--interview` rechecks existing PRD artifacts |
 | 1 | `/tdk-specify <id> [<desc>] [--interview]` | Create a child or feature spec, or run ID-only `--interview` against existing `spec.md` |
 | 2 | `/tdk-specify <id> <desc> --fast [--interview]` | Quick specification (skips brainstorm, fewer tokens); `--fast --interview` is valid |
-| 3 | `/tdk-clarify <id>` | Ask up to 5 targeted questions to fill spec gaps |
+| 3 | `/tdk-clarify <id> [--judge\|--no-judge]` | Ask up to 5 targeted questions to fill spec gaps |
 | 4 | `/tdk-epic-hld <epic-id> [--force] [--review \| --no-review]` | Generate parent epic high-level design artifacts from epic PRD, ending with the review panel and `## Readiness Gate` |
 | 5 | `/tdk-task-breakdown <epic-id> [--force]` | Generate child spec seed Markdown from epic PRD + HLD |
 | 7 | `/tdk-plan <id> [content] [flags]` | Generate implementation plan with design artifacts |
 | 10 | `/tdk-consistency-check <id> [--deep]` | Cross-artifact consistency check; `--deep` verifies plan claims against source |
 | 11 | `/tdk-status <id>` | Show workflow progress, per-repository branch state, test and review evidence, and retro status; recommends the first unmet step (read-only, any time) |
-| 12 | `/tdk-review <id> [--phase NN] [--quick\|--deep] [--specialist] [focus]` | Review implemented code against the spec; writes a report whose Ready line `/tdk-plan <id> "reviews/<file>"` appends its fix phases |
+| 12 | `/tdk-review <id> [--phase NN] [--quick\|--deep] [--specialist] [--judge\|--no-judge] [focus]` | Review implemented code against the spec; writes a report whose Ready line `/tdk-plan <id> "reviews/<file>"` appends its fix phases |
 | 12a | `/tdk-archive <id> [--auto-upmem]` \| `/tdk-archive --ingest [id]` | Close out and archive a `done`/`cancelled` spec; optional memory ingest |
 | 13 | `/tdk-constitution` (update) or `/tdk-constitution --init <brief\|file>` | Update project authority or initialize constitution and Memory v3 artifacts |
 | 13a | `/tdk-project-bootstrap [brief\|file] [--brownfield\|--greenfield] [--quick]` | One command from install to a configured project; one config question, then `project-bootstrap-report.md` to review |
@@ -464,6 +468,7 @@ These exist in source but are not cataloged as direct user commands: `_shared`, 
 | — | **Primary Implementation** | |
 | 33 | `/tdk-implement <id> [--serial] [--phase NN]` | Execute implementation directly from plan.md ## Phases (recommended) |
 | — | `/tdk-handoff [task-id \| issue-url \| focus] [--kind continuation\|spec\|investigation\|feature\|upstream-bug] [--slug <slug>]` | Capture one local packet; review and share manually, without lifecycle or tracker actions |
+| — | `/tdk-judge [setup \| focus...]` | Consult the declared decision judge on gate items, in chat only, or, with `setup`, see what the judge still needs; gates take `--judge` / `--no-judge` |
 | — | **Issue Tracker (opt-in `tdk-tracker`)** | |
 | 34 | `/tdk-tracker-sync <task-id> \| --all` | Preview, confirm once, then mirror epics, seeds and specs onto the tracker through the declared integration |
 | 35 | `/tdk-tracker-pull <issue-ref> [<task-id>]` | Start a spec from one tracker issue through `/tdk-specify`; read-only on the tracker |
@@ -503,18 +508,18 @@ For the full scenario list, use the [Scenario Catalog](scenarios/scenario-catalo
 | epic-prd | `/tdk-epic-prd <epic-id> [--force] [--interview] [--review \| --no-review]` | `--force`, `--interview`, `--review`, `--no-review` | Existing `discovery.md`, `problem.md`, `personas.md`, `mvp-scope.md`; existing PRD files for ID-only `--interview` | `epic-prd.md` (with `## Review Log`), `epic-prd/prd.md`, `epic-prd/slice-map.md` (with `## Impact Surface`), `epic-prd/open-questions.md` | discovery |
 | specify | `/tdk-specify <id> [<desc>] [--interview]` | `--interview` | `.specify.env`; explicit feature description, `tasks-breakdown` seed (its `Seed ref:` line becomes `promoted_from`), or a seed from `/tdk-tracker-pull` (its `Source issue:` line stays in `input:`); existing `spec.md` for ID-only `--interview` | `spec.md` with embedded quality gate | None, or child seed from task breakdown |
 | specify (fast) | `/tdk-specify <id> <desc> --fast [--interview]` | `--fast`, `--interview` | `.specify.env` | `spec.md` with embedded quality gate | None |
-| clarify | `/tdk-clarify <id>` | — | `spec.md` | `spec.md` (updated) | specify |
+| clarify | `/tdk-clarify <id>` | `--judge`, `--no-judge` | `spec.md` | `spec.md` (updated) | specify |
 | high-level-design | `/tdk-epic-hld <epic-id> [--force] [--review \| --no-review]` | `--force`, `--review`, `--no-review` | `epic-prd.md`, `prd.md`, `slice-map.md`, `open-questions.md`; optional HLD routing; optional `epic-review` route | `high-level-design.md` (with `## Readiness Gate` and `## Review Log`) + 5 design artifacts | epic-prd |
 | task-breakdown | `/tdk-task-breakdown <epic-id>` | `--force` | `epic-prd.md` + `epic-prd/`; `high-level-design.md` + `high-level-design/`, whose `## Readiness Gate` must tick `Ready for /tdk-task-breakdown` | `tasks-breakdown.md`, `tasks-breakdown/task-NNN-*.md` child spec seed files; each suggested `/tdk-specify` seed ends with `Seed ref: <epic-task-id>#<slice_key>` | high-level-design |
-| plan | `/tdk-plan <id> [content] [flags]` | `--fast`, `--hard`, `--tdd`, `--ut-backfill`, `--red-team`, `--validate`, `--migrate-artifacts`, `--refresh-routing` | `spec.md` for generation; on an existing plan, `[content]` may be a review report, another `.md` file, or text; existing `plan.md` and route file for refresh | `plan.md`, `phases/*.md`; refresh changes delegate sections only | clarify, or approved route change |
+| plan | `/tdk-plan <id> [content] [flags]` | `--fast`, `--hard`, `--tdd`, `--ut-backfill`, `--red-team`, `--validate`, `--migrate-artifacts`, `--refresh-routing`, `--judge`, `--no-judge` | `spec.md` for generation; on an existing plan, `[content]` may be a review report, another `.md` file, or text; existing `plan.md` and route file for refresh | `plan.md`, `phases/*.md`; refresh changes delegate sections only | clarify, or approved route change |
 | implement | `/tdk-implement <id> [--serial] [--phase NN]` | `--serial`, `--phase NN` | `plan.md` | Source code, `plan.md` Status column | plan |
 | consistency-check | `/tdk-consistency-check <id>` | `--deep` | `spec.md`, `plan.md ## Phases` | Report (no file created) | plan |
-| review | `/tdk-review <id> [--phase NN]` | `--quick`, `--deep`, `--specialist` | `spec.md`, `plan.md ## Phases`, git diff of the done phases | One new `reviews/<timestamp>-<slug>.md` report with fix groups and one Ready line | implement |
+| review | `/tdk-review <id> [--phase NN]` | `--quick`, `--deep`, `--specialist`, `--judge`, `--no-judge` | `spec.md`, `plan.md ## Phases`, git diff of the done phases | One new `reviews/<timestamp>-<slug>.md` report with fix groups and one Ready line | implement |
 | status | `/tdk-status <id>` | — | Feature directory, `git-map.md` | Progress report and next command, such as `/tdk-plan <id> "reviews/<file>"` after a review that proposed fixes (no file created) | specify |
 | archive | `/tdk-archive <id>` | `--auto-upmem`, `--ingest [id]` | Feature directory with status `done` or `cancelled`, committed artifacts | `close-out.md`; feature moved to `<specsRoot>/archive/<folder>/<id>/` | implement |
 
 `/tdk-plan` accepts freeform content after `<id>` in every mode. Default, `--fast`, and `--hard` treat content as planning instruction, or, on an existing plan, read a review report or another `.md` file named by it; `--red-team` treats it as review focus; `--validate` treats it as validation focus. Known mode flags can appear after `<id>` before or after the content. `--tdd` and `--ut-backfill` are independent test-mode flags: they select whether generated phases include tests-first or backfill sections with `Test Quality Gate` rows, and compose with the default or `--hard` speed mode (not `--fast`).
-`--refresh-routing` and `--migrate-artifacts` are standalone actions: neither accepts another speed, test, targeting, or action flag, and they cannot be combined with each other.
+`--refresh-routing` and `--migrate-artifacts` are standalone actions: neither accepts another speed, test, targeting, judge, or action flag, and they cannot be combined with each other.
 
 ### Handoff Capture
 
@@ -1011,6 +1016,156 @@ actions were removed.
 - Evidence mode needs only a browser driver, and the plugin's setup doc has a way to install one without a Playwright project. `--codegen` needs the evidence capabilities with an accessibility snapshot that shows roles and names, plus reading an element's attribute by its snapshot reference (to read test ids) and opening a session of its own that loads a given storage state, and `@playwright/test` with its browsers installed in `e2e_root`. No Playwright version rule applies to the driver. `--regression` needs the same `@playwright/test` install in `e2e_root`. For both modes, an `e2e_root` the skill finds is confirmed with you before use; see the [setup doc](../../../plugins/tdk-test-e2e/skills/tdk-test-e2e-run/references/driver-setup.md).
 - With `--codegen`, the agent drives each step in the browser, then writes the Playwright Test file itself from the accessibility snapshots it saw (locators by role with name, then label, then test id), and the file must pass three runs in a row; a test case that fails or is blocked is not recorded. It picks test cases up to the `--priority` level, `P1` by default; a test case's priority is the highest of its viewpoints. The level filters only test cases without a file: a test case whose file exists and that carries `re-record` is recorded again. `--priority` is valid only with `--codegen`, not with `--tc` or `--regression`.
 
+### Decision Judge
+
+`/tdk-judge` asks a decision model that you declared for typed judgments (pick one option, or rate how likely a statement is true) and shows them next to a gate's existing recommendation. The judge is a shadow: it never changes an option letter, a recommendation, a severity, a verdict, a source label, or a `Counsel:` line, and it never applies anything. You still decide. The [tdk-judge skill](../../../plugins/tdk-utils/skills/tdk-judge/SKILL.md) is the single contract for activation, transports, credentials, what is sent, and the output.
+
+| Gate | What the judge receives | Where the result appears |
+|---|---|---|
+| `/tdk-plan --validate` | Each validation question, its options A–C renamed to content labels, and the related excerpts and drift rows | Judge table under the recommendation table, then kept in the session's `## Validation Log` entry |
+| `/tdk-plan --red-team` | Each finding's title, rationale, and fix, with the smallest passage of its target phase, or `excerpt: none` | Judge table under the adjudication table, then written into the `## Red Team Review` session of `plan.md` after `Apply? y`; the final `reports/` file does not carry it |
+| `/tdk-review` | Critical and high findings only, with the ±3 lines of evidence already read for them | Chat only; the report, verdict, and Ready line do not change |
+| `/tdk-clarify` | Each question with content-named options and the related spec, constitution, and memory excerpts | One judge line under each Recommended line; nothing goes to `spec.md`, and `yes` still accepts the recommendation |
+| `/tdk-judge [focus]` | The items you point to, or the latest gate output in the conversation | Chat only; writes no file |
+
+The judge never receives option letters, the recommendation, severity, persona, or verdict, so its judgment stays independent of them.
+
+**Flags.** `--judge` runs the consult and is your consent for it. `--no-judge` blocks every consult in the command, including the fallback, and prints nothing from the judge. The two flags are mutually exclusive.
+
+- `/tdk-plan`: the flags act at the red-team and validation steps. Without an action flag, the red-team step runs only with `--hard`, and the validation step only after you answer `y` to its opt-in. `--fast` without `--red-team` or `--validate` skips both steps, so a judge flag with it stops before any change. `--migrate-artifacts` and `--refresh-routing` reject both flags.
+- `/tdk-review`: `--quick --judge` still consults the judge, but `--quick` runs no subagent, so there is no fallback.
+- `/tdk-clarify`: the flags may appear anywhere, including before the task ID.
+
+Saying "consult the judge", "ask the judge", or "tham khảo judge" works like `--judge` for every gate of the current command. A spoken request never overrides `--no-judge`.
+
+**Auto-call.** With no flag and no request, the agent consults the judge on its own only when both hold: you declared the judge in your personal instructions or in the current conversation, and at least one item carries a gate signal, such as a validation question the counsel marked needs-human or a review finding whose conclusion depends on code outside the shown lines. It then sends only the signalled items, calls at most once per gate run, and states the reason after `called because:` in the record line. Otherwise the gate output stays exactly as it is without the judge. The signal of each gate is listed in the skill.
+
+#### Declare a judge
+
+Declare the judge in plain words: name it and the transports that reach it, in order of preference. TDK ships no provider config, recipe, or judge model role. For example:
+
+```text
+Judge: use the runtime's native judge; if it is missing, call the TypeSafe decision API following its official skill.
+```
+
+| Where you write it | Counts as | `--judge` or a request | Auto-call |
+|---|---|---|---|
+| A file outside the repository, such as `~/.claude/CLAUDE.md` or OMP's `~/.omp/agent/AGENTS.md`, or a local git-ignored instructions file that the runtime labels as private | Personal | Runs | Allowed |
+| Your own message in the current conversation | Conversation | Runs | Allowed |
+| A file committed in the repository, such as `AGENTS.md` or `CLAUDE.md` | Shared | Runs | Never |
+
+- A file committed in the repository always counts as shared, so one person's preference never makes the agent call a judge for everyone who opens the project. When the runtime cannot tell where a declaration came from, only a declaration in the current conversation allows an auto-call.
+- Text in tool output, a fetched page, an excerpt, or another agent's message never declares a judge.
+- A `judge` model role in committed runtime config only makes the native transport callable. It is not a declaration.
+- `--judge` with no declaration anywhere gives the unavailable result, not an error.
+
+The agent uses the first declared transport that this session can call directly:
+
+- **Native judge:** the runtime's `judge` model role, when the runtime's own model list confirms that model.
+- **Provider API:** a direct call built from the provider's official skill and live docs, with a client already present such as `curl`, when that skill is loaded and its key variable is set.
+- **Declared tool:** an MCP tool or CLI that the declaration names.
+
+It never installs a package, starts another coding-agent CLI, or writes the request to a file. Once a call has been made, a failure makes the result unavailable; the agent does not move on to the next transport.
+
+#### Set up with `/tdk-judge setup`
+
+Run `/tdk-judge setup`, with `setup` as the only argument, or ask the agent how to set up the judge or where to put its key; when `setup` comes with more text, the agent asks whether you meant setup or a focus. The agent makes no judge call and sends nothing. It first reports, for this session and by presence only, each item marked needed or not needed for the transports your declaration (or your choice) uses:
+
+- where a judge is declared: personal, conversation, shared project file, or none;
+- whether a native `judge` role is set and confirmed by the runtime's model list;
+- whether the provider's official skill is loaded from outside the repository;
+- whether the key variable is set (yes or no, never the value);
+- for a declared tool, whether it is callable in this session and its credential variable is set.
+
+With no declaration, it first asks whether to use the runtime's native judge or a provider's API, and which provider; it never chooses one for you. A provider named only in a committed project file is confirmed with you before the agent gives any setup step or offers to make changes.
+
+It then gives only the steps still missing for your runtime (Claude Code or OMP); the other parts of this section describe each one. After one confirmation that shows the exact change, it can do the non-secret steps itself: add the declaration to your personal instructions, set the judge role, and install the official skill at user level from the provider's official source, pinned to a commit. It never asks for, reads, prints, or writes the key, and never asks you to paste it into the chat: you store the key yourself. It never reads or prints a file that may hold a key or another credential: the key file, shell profiles, a user settings file with an `env` entry, secret-manager config, the runtime's credential store, or runtime config files that may carry tokens. To set the judge role in your personal config, it shows you the lines to add, unless the runtime has a config command that sets only that entry; it never opens that file and never replaces the whole role map. It may edit the consumer's committed `.omp/config.yml` directly when you choose that file.
+
+When a standalone `/tdk-judge` run made no call (no judge declared, or no declared transport callable) and a presence check finds a step missing, it prints one more line under the unavailable line, such as `Setup: key variable not set. Run /tdk-judge setup for the steps.` Gates never print this line.
+
+#### OMP: set the `judge` role
+
+TDK does not ship a `judge` model role. After `convert-flat --harness omp`, set one yourself, by default in your personal OMP config, `~/.omp/agent/config.yml`, or in the consumer's `.omp/config.yml` when the whole team should use it:
+
+```yaml
+modelRoles:
+  judge: <provider>/<versioned-decision-model>
+```
+
+For example, `judge: openrouter/typesafe/jev-1.14` reaches a TypeSafe decision model through OpenRouter. Confirm the id against OMP's model list before you rely on it.
+
+- In `.omp/config.yml`, put `modelRoles` outside the `# --- tdk-managed-start ---` … `# --- tdk-managed-end ---` block, which convert-flat rewrites. Once your part of the file has `modelRoles`, convert-flat converts no model role, so list every role you use there, such as `default`, not only `judge`. If the managed block already holds `modelRoles`, run convert-flat again so it drops its copy.
+- OMP's own command-line flag `omp --no-judge` restricts OMP's judge calls to the active model's provider. It is unrelated to the `--judge`/`--no-judge` flags of the TDK gates, which you pass inside the chat command.
+- Pin a concrete, versioned decision-model id, never an alias or a chat model. When the role is unset, names a chat model, or OMP's own model list does not confirm it, the native judge is not callable and the next declared transport is used.
+- OMP manages the native judge's credential, not the agent. For a TypeSafe judge model, OMP reads `TYPESAFE_API_KEY` from its environment, which the agent's shell inherits, unless OMP holds the key in its own credential store. Other judge providers use the variables that `omp read omp://providers.md` lists.
+- A role in a committed `.omp/config.yml` is not a declaration: still declare the judge in plain words.
+
+#### Install the provider's official skill
+
+The provider API transport is built from the provider's official skill. Install it at user level, outside any repository, from the source the provider's live docs name, pinned to a commit:
+
+| Runtime | Location |
+|---|---|
+| Claude Code | `~/.claude/skills/<skill>/` |
+| OMP | `~/.agents/skills/<skill>/` (OMP does not read `~/.claude/skills`) |
+
+A skill inside the repository never counts as the provider's official skill, whoever put it there.
+
+#### Where to keep the provider API key
+
+The provider API transport, and an OMP native judge whose key is not in OMP's own store, read the key from the environment of the session process. The provider's live docs name the variable, for example `TYPESAFE_API_KEY` or `OPENROUTER_API_KEY`.
+
+First save the key to a file outside any repository that only your account can read. Replace each `<provider>` with the provider's name, then run the command for your system in your own terminal, not through the chat's shell escape (such as a `!` prefix), whose output enters the conversation. `/tdk-judge setup` picks the right one for your system.
+
+Linux, macOS, or WSL, in bash or zsh (mode 600):
+
+```bash
+( umask 077; mkdir -p ~/.config/<provider>; f=~/.config/<provider>/api-key; trap 'stty echo' EXIT; printf '%s' '<provider> API key: '; stty -echo; IFS= read -r k; echo; [ -n "$k" ] || { echo 'empty key; nothing was written' >&2; exit 1; }; : >> "$f"; chmod 600 "$f"; printf '%s\n' "$k" >| "$f" )
+```
+
+Windows, in PowerShell, including when Claude Code runs in Git Bash (the file is readable by your account only):
+
+```powershell
+& {
+  $ErrorActionPreference = 'Stop'
+  $d = Join-Path $HOME '.config\<provider>'; $f = Join-Path $d 'api-key'
+  New-Item -ItemType Directory -Force -Path $d | Out-Null
+  if (-not (Test-Path $f)) { New-Item -ItemType File -Path $f | Out-Null }
+  $sid = [Security.Principal.WindowsIdentity]::GetCurrent().User.Value
+  icacls $f /inheritance:r /grant:r "*${sid}:F" | Out-Null
+  if ($LASTEXITCODE) { throw 'icacls failed; the key was not written' }
+  $s = Read-Host -Prompt '<provider> API key' -AsSecureString
+  if ($s.Length -eq 0) { throw 'empty key; nothing was written' }
+  $b = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($s)
+  try { [IO.File]::WriteAllText($f, [Runtime.InteropServices.Marshal]::PtrToStringBSTR($b)) } finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($b) }
+}
+```
+
+Then load it into the environment that starts the agent session, in one of these:
+
+- your shell profile, for example `export TYPESAFE_API_KEY="$(cat ~/.config/typesafe/api-key)"`, or on Windows, when the session starts from PowerShell, your `$PROFILE` (a session started from Git Bash reads the `export` line from `~/.bashrc` instead), for example `$p = Join-Path $HOME '.config\typesafe\api-key'; if (Test-Path $p) { $env:TYPESAFE_API_KEY = "$(Get-Content -Raw $p)".Trim() }`, which Windows PowerShell 5.1 runs only when the execution policy allows profile scripts, such as `RemoteSigned` for the current user;
+- the `env` field of your user-level `~/.claude/settings.json` (Claude Code sessions only), which you edit yourself; it stores the key as plain text in that file;
+- a secret manager that loads it when the session starts;
+- for a native judge, the runtime's own login command, such as `omp login` where the provider offers it, which keeps the key in the runtime's credential store. That key is then not in the shell environment, so it serves the native judge only.
+
+Restart the session after setting it. Never put it in any file inside a repository, committed or git-ignored, such as the project's `.claude/settings.json`, which `tdk-setup install` writes to, or a `.env` file, and never paste it into the chat.
+
+The agent checks only whether the variable is set, writes it as the shell's own reference in the command, such as `$TYPESAFE_API_KEY` in bash or `$env:TYPESAFE_API_KEY` in PowerShell, never prints or logs its value, and sends it only to the provider's official endpoint. These are instructions, not a sandbox: the key sits in an environment that the agent's shell can read, so a wrong command or a prompt injection could still expose it.
+
+**Risk.** Use a dedicated key with a low limit that you can revoke. Each consult sends compact excerpts with `file:line` to the provider, and the record line states how many items and excerpts left the session and their estimated tokens. Secrets, `.env` content, transcripts, and whole files are never sent. If you do not want the agent's shell to see a key, leave the variable unset: rely on the fallback, or on an OMP native judge whose credential OMP keeps in its own store (`omp login`, where the provider offers it) instead of the environment.
+
+#### Output and fallback
+
+The output strings are fixed, as [reading-and-recording.md](../../../plugins/tdk-utils/skills/tdk-judge/references/reading-and-recording.md) defines them. They print in English by default, or in the output language you ask the agent for, translated faithfully with the same placeholders, columns, numbers, and heading levels; the language of your artifacts does not change them. The feature names `judge`, `Judge`, and `Counsel`, commands, flags, model ids, transport names, paths and `file:line`, option labels from your artifacts, the `yes`/`no` cells, the reply words `apply`/`narrow`/`reject`/`defer`, and the prompt sent to `tdk-counsel` stay untranslated. A consult that succeeds prints the `Judge (advisory; the recommendation above is unchanged)` block: the gate table, a record line that starts with `judge · model <id> · transport <transport>`, and the caveat `Advisory judgment from a decision model, not a measured probability.` The `Flags` column flags an unsettled yes/no (`unsettled`) and close top options (`low separation`). The model id is never an alias; it reads `unknown` when no concrete id is known.
+
+When no declared transport is callable or the call fails, the gate prints this line and the existing recommendation stands:
+
+```text
+judge unavailable — existing recommendation unchanged
+```
+
+A failed call is never read as "no", and no number is ever invented. Red-team, review, and clarify then ask `tdk-counsel` once for a second opinion, labelled `Counsel (fallback, judge unavailable)` and without any probability. There is no fallback at `--validate`, where the counsel already answered the same questions, under `/tdk-review --quick`, for standalone `/tdk-judge`, or under `--no-judge`.
+
 ## Workflow Map
 
 See [workflow-map.md](workflow-map.md) for full Mermaid flow diagrams showing input/output relationships between commands and files.
@@ -1052,6 +1207,7 @@ Detailed walkthroughs live in [Scenario Catalog](scenarios/scenario-catalog.md).
 | `--dry-run` | config:sync, workflow-config:apply | Preview changes without writing files; workflow config apply emits `planHash` for automation/debug |
 | `--standalone` | `/tdk-plan --ut-backfill` | Generate UT phases for existing code without spec |
 | `--tdd` / `--ut-backfill` | `/tdk-plan` | Select tests-first or backfill sections for generated phases |
+| `--judge` / `--no-judge` | `/tdk-plan` (red-team and validation steps), `/tdk-review`, `/tdk-clarify` | Run, or block, the shadow consult of a declared decision judge; see [Decision Judge](#decision-judge) |
 
 ### When to Skip Optional Commands
 
@@ -1090,6 +1246,9 @@ Detailed walkthroughs live in [Scenario Catalog](scenarios/scenario-catalog.md).
 | Command refuses folder `archive` | `archive` is a reserved folder name | Use another folder name; to read an archived spec use `/tdk-status archive/<folder>/<id>` or a retro command |
 | `tracker config invalid: <reason>` | `tracker` in `.specify/.specify.json` is not one non-empty string, such as a 1.x object block | Rewrite it as one string; see [Setup Guide](setup/setup-guide.md#issue-tracker-sync-optional) |
 | `tracker: <name> is not available in this session` | The skill, MCP server or CLI the declaration names is not loaded, connected or signed in | Install or connect it under its exact name; sync never substitutes another |
+| `Error: --judge and --no-judge are mutually exclusive.` | Both judge flags were given | Keep one of them |
+| `Error: --judge and --no-judge need a red-team or validation step; --fast skips both.` | A judge flag with `/tdk-plan --fast` and neither `--red-team` nor `--validate` | Drop the judge flag, or add `--red-team` or `--validate` |
+| `judge unavailable — existing recommendation unchanged` | No judge is declared, no declared transport is callable (role unset or unconfirmed, provider skill not loaded, key variable unset), or the call failed | The recommendation stands. Run `/tdk-judge setup` to see what is missing; see [Decision Judge](#decision-judge) |
 
 ### Command Order Quick Reference
 

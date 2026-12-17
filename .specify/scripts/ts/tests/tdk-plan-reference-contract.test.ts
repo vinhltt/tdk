@@ -483,4 +483,23 @@ describe('tdk-plan reference contract', () => {
     expect(redTeam).not.toContain('Append at end of target phase file');
     expect(redTeam).toContain('A `plan.md` marker goes below its frontmatter');
   });
+
+  it('consults tdk-judge between the counsel and question steps of validate, and under the red-team adjudication table', () => {
+    const [modes, validate, redTeam] = [read(MODES_REFERENCE), read(VALIDATE_WORKFLOW), read(RED_TEAM_WORKFLOW)];
+    const gates = ['tdk-review/SKILL.md', 'tdk-clarify/SKILL.md'].map((p) => read(resolve(PLUGINS_DIR, 'tdk-core/skills', p)));
+    for (const gate of [validate, redTeam, ...gates]) expect(gate).toContain('without loading `tdk-judge`');
+    expect(modes).toContain('[--judge | --no-judge]');
+    expect(modes).toContain('Error: --judge and --no-judge are mutually exclusive.');
+    expect(validate.indexOf('### Judge consult')).toBeGreaterThan(validate.indexOf('## 3. Counsel Consult'));
+    expect(validate.indexOf('### Judge consult')).toBeLessThan(validate.indexOf('## 4. Question Message'));
+    expect(redTeam.indexOf('**Judge consult.**')).toBeGreaterThan(redTeam.indexOf('| # | Sev | Persona |'));
+    expect(redTeam.indexOf('**Judge consult.**')).toBeLessThan(redTeam.indexOf('Reply (free-text):'));
+    expect(validate).toContain('skill `tdk-judge`');
+    expect(redTeam).toContain('skill `tdk-judge`');
+    expect(skill).toContain('never with `--no-judge`');
+    // A judge declared only in a shared project file must never trigger an auto-call.
+    const judge = read(resolve(PLUGINS_DIR, 'tdk-utils/skills/tdk-judge/SKILL.md'));
+    expect(judge).toContain('personal instructions');
+    expect(judge).toContain('A declaration found only in a shared project file allows a run with `--judge` or a request, never an auto-call.');
+  });
 });

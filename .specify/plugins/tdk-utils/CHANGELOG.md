@@ -4,6 +4,15 @@ All notable changes to this plugin will be documented in this file.
 
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), Semver.
 
+## [5.1.0] - 2026-12-16
+
+### Added
+- `tdk-judge` shows the judgment of a decision model you declare beside a gate's recommendation, and never changes the recommendation, severity or verdict
+- `tdk-judge` reaches the judge through the transports you declare in plain words; a declaration found only in a shared project file allows `--judge` runs, never an automatic call
+- `/tdk-judge <focus>` consults the judge on demand in chat and prints an unavailable line instead of inventing a number
+- `/tdk-judge setup` reports what the judge still needs and gives only the missing steps, including where to keep the API key; the agent never asks for, reads, prints, or writes the key
+- Judge output prints in English by default, and in the output language you ask for
+
 ## [5.0.9] - 2026-12-16
 
 ### Changed

@@ -5,15 +5,15 @@ Single source of truth for `/tdk-plan` flag dispatch. SKILL.md only routes; this
 ## Grammar
 
 ```
-/tdk-plan <TASK_ID> [USER_CONTENT...] [--fast | --hard] [--tdd | --ut-backfill] [--sub-workspace <name>] [--module <name>] [--standalone] [--red-team | --validate | --migrate-artifacts | --refresh-routing] [USER_CONTENT...]
+/tdk-plan <TASK_ID> [USER_CONTENT...] [--fast | --hard] [--tdd | --ut-backfill] [--sub-workspace <name>] [--module <name>] [--standalone] [--red-team | --validate | --migrate-artifacts | --refresh-routing] [--judge | --no-judge] [USER_CONTENT...]
 ```
 
 - `<TASK_ID>` — first argument token, mandatory. Regex: `^([a-zA-Z]+/)?([a-zA-Z]+)-([0-9]+)$`.
 - `USER_CONTENT` — optional freeform text after `<TASK_ID>`. Preserve order after removing known flags.
 - Known mode flags may appear anywhere after `<TASK_ID>`.
-- Flags fall into three independent categories: speed (`--fast`, `--hard`), test (`--tdd`, `--ut-backfill`), action (`--red-team`, `--validate`, `--migrate-artifacts`, `--refresh-routing`). Flags within the same category are **mutually exclusive**. Multiple flags from the same category → STOP with error.
+- Flags fall into four independent categories: speed (`--fast`, `--hard`), test (`--tdd`, `--ut-backfill`), action (`--red-team`, `--validate`, `--migrate-artifacts`, `--refresh-routing`), judge (`--judge`, `--no-judge`). Flags within the same category are **mutually exclusive**. Multiple flags from the same category → STOP with error.
 - `--fast` is incompatible with `--tdd` and `--ut-backfill` (fast prunes research/UT work). `--hard` and default (no speed flag) both compose with either test flag.
-- `--migrate-artifacts` and `--refresh-routing` are action-only. Each conflicts with every speed, test, targeting, and other action flag, including one another. Reject conflicts before any mutation. Migration defaults to a mutation-free dry run; refresh requires an existing plan and explicit approval of a selected-phase preview.
+- `--migrate-artifacts` and `--refresh-routing` are action-only. Each conflicts with every speed, test, targeting, judge, and other action flag, including one another. Reject conflicts before any mutation. Migration defaults to a mutation-free dry run; refresh requires an existing plan and explicit approval of a selected-phase preview.
 - Any token beginning with `--` that is not an exact whitelisted mode flag → STOP with error.
 - Backfill targeting flag values are not `USER_CONTENT`; parse and store them in `BACKFILL_TARGET`.
 - No `--auto` flag. No mode auto-detection; Step 0.input classifies the `USER_CONTENT` kind (review report / `.md` file / text). No-flag invocation = default full flow.
@@ -55,6 +55,19 @@ BACKFILL_TARGET = {
 ```
 
 Natural-language sub-workspace/module mentions and CWD auto-detection remain acceptable fallback behavior when these flags are absent, per existing `/tdk-plan` project-context resolution (Step 0.1 `tdk-load-project-context`).
+
+## Judge Flags
+
+`--judge` and `--no-judge` control the optional consult of skill `tdk-judge` at the red-team gate (Step 4.5 / `--red-team`) and the validation gate (Step 4.7 / `--validate`). Store the result as `JUDGE_FLAG`: `judge` | `no-judge` | `none` (no judge flag).
+
+- `--judge` runs the consult at every red-team and validation gate the command reaches. At Step 4.7 it applies only after the user answers `y` to the opt-in; any other answer ends the step and prints nothing from the judge.
+- `--no-judge` blocks every judge consult in the command, including the gate's fallback.
+- With neither flag, the gate first skips the consult silently when there is no request from the user and no judge declared in personal instructions or in this conversation; otherwise `tdk-judge` decides activation (a plain request from the user, or its auto-call criteria); when it yields no call, the gate prints nothing from the judge.
+- Both flags compose with the default speed mode, `--hard`, `--red-team`, `--validate`, and either test flag.
+- `--fast` without `--red-team` or `--validate` skips both gates, so either judge flag with it STOPs at Step 0. With an action flag the action outranks `--fast`, so the judge flag applies to that action.
+- `--migrate-artifacts` and `--refresh-routing` reject both flags with their existing errors.
+
+Activation, transports, the state sent, output strings, and the fallback contract live in `tdk-judge`; this file only parses the flags.
 
 ## USER_CONTENT Routing
 
@@ -109,6 +122,7 @@ validate are skipped in `--fast`; test modes are rejected before dispatch.
 - `test_mode: ut_backfill` — written only on `--ut-backfill`.
 - No test flag → omit `test_mode:` (or leave the reserved default `none` per `plan-output-contract.md`).
 - `--red-team` / `--validate` invocations don't change `test_mode:`.
+- `--judge` / `--no-judge` change no plan frontmatter.
 - `--refresh-routing` changes no plan frontmatter or statuses; it uses the existing plan-level `test_mode` for resolver anchors and backfill test-only semantics.
 
 ## Conflict Handling
@@ -125,13 +139,23 @@ validate are skipped in `--fast`; test modes are rejected before dispatch.
 | `<TASK_ID> <content> --red-team` | dispatch red-team subcommand with `USER_CONTENT` as red-team focus |
 | `<TASK_ID> --validate` | dispatch validate subcommand |
 | `<TASK_ID> --validate <content>` | dispatch validate subcommand with `USER_CONTENT` as validation focus |
+| `<TASK_ID> --red-team --judge` | dispatch red-team subcommand with `JUDGE_FLAG: judge` |
+| `<TASK_ID> --validate --judge` | dispatch validate subcommand with `JUDGE_FLAG: judge` |
+| `<TASK_ID> --hard --judge` | dispatch hard with `JUDGE_FLAG: judge`; the judge runs at Step 4.5 and, after opt-in `y`, at Step 4.7 |
+| `<TASK_ID> --judge` | dispatch default with `JUDGE_FLAG: judge`; the judge runs at Step 4.7 only after opt-in `y` |
+| `<TASK_ID> --validate --no-judge` | dispatch validate subcommand with `JUDGE_FLAG: no-judge`; no judge consult or fallback |
+| `<TASK_ID> --judge --no-judge` | STOP — `Error: --judge and --no-judge are mutually exclusive.` |
+| `<TASK_ID> --fast --judge` | STOP — `Error: --judge and --no-judge need a red-team or validation step; --fast skips both.` |
+| `<TASK_ID> --fast --no-judge` | STOP — `Error: --judge and --no-judge need a red-team or validation step; --fast skips both.` |
 | `<TASK_ID> --migrate-artifacts` | dispatch migration dry-run; ask before apply |
 | `<TASK_ID> --migrate-artifacts --hard` | STOP — `Error: --migrate-artifacts cannot combine with planning or review modes.` |
+| `<TASK_ID> --migrate-artifacts --judge` | STOP — `Error: --migrate-artifacts cannot combine with planning or review modes.` |
 | `<TASK_ID> --refresh-routing` | dispatch existing-plan all-phase scan, selected-phase preview, approval-bound apply; no generation |
 | `<TASK_ID> --refresh-routing --hard` | STOP — `Error: --refresh-routing cannot combine with planning, targeting, or review modes.` |
 | `<TASK_ID> --refresh-routing --tdd` | STOP — `Error: --refresh-routing cannot combine with planning, targeting, or review modes.` |
 | `<TASK_ID> --refresh-routing --standalone` | STOP — `Error: --refresh-routing cannot combine with planning, targeting, or review modes.` |
 | `<TASK_ID> --refresh-routing --red-team` | STOP — `Error: --refresh-routing cannot combine with planning, targeting, or review modes.` |
+| `<TASK_ID> --refresh-routing --no-judge` | STOP — `Error: --refresh-routing cannot combine with planning, targeting, or review modes.` |
 | `<TASK_ID> --migrate-artifacts --refresh-routing` | STOP — `Error: --migrate-artifacts and --refresh-routing are mutually exclusive action flags.` |
 | `<TASK_ID> --fast --hard` | STOP — `Error: --fast and --hard are mutually exclusive.` |
 | `<TASK_ID> --tdd` | dispatch default with `test_mode: tdd` |
@@ -148,11 +172,11 @@ validate are skipped in `--fast`; test modes are rejected before dispatch.
 | `<TASK_ID> --ut-backfill --sub-workspace` | STOP — `Error: --sub-workspace requires a value.` |
 | `<TASK_ID> --ut-backfill --module orders` | STOP — `Error: --module requires --sub-workspace.` |
 | `<TASK_ID> --ut-backfill --sub-workspace api --module` | STOP — `Error: --module requires a value.` |
-| `<TASK_ID> --foo` | STOP — `Error: unknown flag --foo. Allowed: --fast, --hard, --tdd, --ut-backfill, --red-team, --validate, --migrate-artifacts, --refresh-routing.` |
-| `<TASK_ID> --foo=bar` | STOP — `Error: unknown flag --foo=bar. Allowed: --fast, --hard, --tdd, --ut-backfill, --red-team, --validate, --migrate-artifacts, --refresh-routing.` |
-| `<TASK_ID> --phase=02` | STOP — `Error: unknown flag --phase=02. Allowed: --fast, --hard, --tdd, --ut-backfill, --red-team, --validate, --migrate-artifacts, --refresh-routing.` |
-| `<TASK_ID> --fast=true` | STOP — `Error: unknown flag --fast=true. Allowed: --fast, --hard, --tdd, --ut-backfill, --red-team, --validate, --migrate-artifacts, --refresh-routing.` |
-| `<TASK_ID> --fast --foo <content>` | STOP — `Error: unknown flag --foo. Allowed: --fast, --hard, --tdd, --ut-backfill, --red-team, --validate, --migrate-artifacts, --refresh-routing.` |
+| `<TASK_ID> --foo` | STOP — `Error: unknown flag --foo. Allowed: --fast, --hard, --tdd, --ut-backfill, --red-team, --validate, --migrate-artifacts, --refresh-routing, --judge, --no-judge.` |
+| `<TASK_ID> --foo=bar` | STOP — `Error: unknown flag --foo=bar. Allowed: --fast, --hard, --tdd, --ut-backfill, --red-team, --validate, --migrate-artifacts, --refresh-routing, --judge, --no-judge.` |
+| `<TASK_ID> --phase=02` | STOP — `Error: unknown flag --phase=02. Allowed: --fast, --hard, --tdd, --ut-backfill, --red-team, --validate, --migrate-artifacts, --refresh-routing, --judge, --no-judge.` |
+| `<TASK_ID> --fast=true` | STOP — `Error: unknown flag --fast=true. Allowed: --fast, --hard, --tdd, --ut-backfill, --red-team, --validate, --migrate-artifacts, --refresh-routing, --judge, --no-judge.` |
+| `<TASK_ID> --fast --foo <content>` | STOP — `Error: unknown flag --foo. Allowed: --fast, --hard, --tdd, --ut-backfill, --red-team, --validate, --migrate-artifacts, --refresh-routing, --judge, --no-judge.` |
 | `<content> <TASK_ID>` | STOP — `Error: TASK_ID must be the first argument; known mode flags must appear after TASK_ID.` |
 
 ## Banner Output

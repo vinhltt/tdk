@@ -97,7 +97,7 @@ tạo; nó không đổi tên command `/tdk-*` hoặc thay đổi đường dẫ
 | `tdk-core` | Bàn giao child feature (`specify`, `clarify`, `plan`, `implement`, analysis/status, `archive`) cùng cổng hook/runtime dùng chung |
 | `tdk-inception` | Nền tảng project/workspace: bootstrap project bằng một lệnh, greenfield/brownfield intake, constitution, architecture, layout/config, dependency policy, và sub-workspace docs |
 | `tdk-epic` | Discovery, PRD, HLD, và task breakdown ở cấp parent epic |
-| `tdk-utils` | Các tiện ích dùng chung cho scout, research, tra cứu docs, context, brainstorm, và giải quyết vấn đề |
+| `tdk-utils` | Các tiện ích dùng chung cho scout, research, tra cứu docs, context, brainstorm, và giải quyết vấn đề, cùng lượt hỏi decision judge tùy chọn |
 | `tdk-memory` | Các command domain memory và memory agent |
 | `tdk-test-api` | Lập kế hoạch API test, tạo testcase, và sinh mã Playwright TypeScript |
 | `tdk-test-e2e` | Opt-in: viewpoint, test case, chạy trên browser và ghi test Playwright cho E2E UI (Beta) |
@@ -138,13 +138,13 @@ Excluded:
 | `/tdk-discovery` | Tạo optional epic context trước product alignment. | `<epic-id> [brief\|file]`, `--force`, `--interview` | Work đủ rộng để problem, persona, và MVP context nên tồn tại trước epic PRD. |
 | `/tdk-epic-prd` | Biến discovery thành epic PRD, slice map, và blocking questions. | `<epic-id>`, `--force`, `--interview`, `--review`, `--no-review` | Discovery đã tồn tại và bạn cần product alignment trước decomposition. |
 | `/tdk-specify` | Tạo hoặc interview feature/child `spec.md`. | `<id> [desc]`, `--fast`, `--interview` | Bạn sẵn sàng viết requirement authority cho một feature hoặc child slice. |
-| `/tdk-clarify` | Hỏi tối đa 5 targeted questions trong một tin nhắn và ghi answer lại vào `spec.md`. | `<id>` | `spec.md` có gaps cần resolve trước planning. |
+| `/tdk-clarify` | Hỏi tối đa 5 targeted questions trong một tin nhắn và ghi answer lại vào `spec.md`. | `<id>`, `--judge`, `--no-judge` | `spec.md` có gaps cần resolve trước planning. |
 | `/tdk-epic-hld` | Tạo parent epic high-level design context. | `<epic-id>`, `--force`, `--review`, `--no-review` | Epic PRD tồn tại và cần design lenses trước child breakdown. |
 | `/tdk-task-breakdown` | Generate child spec seed Markdown từ epic PRD cộng HLD. | `<epic-id>`, `--force` | Một epic cần các child slices có thể spec độc lập. |
-| `/tdk-plan` | Tạo implementation plan hoặc chỉ làm mới delegate của phase hiện có. | `<id> [content]`, `--fast`, `--hard`, `--tdd`, `--ut-backfill`, `--red-team`, `--validate`, `--migrate-artifacts`, `--refresh-routing` | `spec.md` đã sẵn sàng để lập plan; dùng refresh sau khi duyệt đổi route, hoặc migration cho legacy feature folder. |
+| `/tdk-plan` | Tạo implementation plan hoặc chỉ làm mới delegate của phase hiện có. | `<id> [content]`, `--fast`, `--hard`, `--tdd`, `--ut-backfill`, `--red-team`, `--validate`, `--migrate-artifacts`, `--refresh-routing`, `--judge`, `--no-judge` | `spec.md` đã sẵn sàng để lập plan; dùng refresh sau khi duyệt đổi route, hoặc migration cho legacy feature folder. |
 | `/tdk-implement` | Execute các row từ `plan.md ## Phases` mà không hỏi về phạm vi: mặc định chạy tất cả row còn lại theo wave song song khi an toàn, dừng ở blocker chưa xong; theo thứ tự row với `--serial`; hoặc đúng một phase với `--phase NN`. | `<id>`, `--serial`, `--phase NN`, `--no-branch`, `--worktree` | Plan đã tồn tại và một hoặc nhiều implementation phases đã ready. `--worktree` chạy task trên worktree kể cả khi sub-workspace repository đang rảnh. |
 | `/tdk-consistency-check` | Cross-artifact consistency check trên spec, plan, và constitution. | `<id>`, `--deep` | Bạn cần read-only verification trên spec, plan, và phases; thêm `--deep` để verify claim của plan so với source. |
-| `/tdk-review` | Review một task đã implement: diff so với spec và success criteria của phase, kèm các fix group và một Ready line `/tdk-plan` trỏ về chính report. | `<id>`, `--phase NN`, `--quick`, `--deep`, `--specialist`, `[focus]` | Các phase đã `done` và bạn muốn review code so với spec trước khi ship; ghi một report trong `reviews/`. |
+| `/tdk-review` | Review một task đã implement: diff so với spec và success criteria của phase, kèm các fix group và một Ready line `/tdk-plan` trỏ về chính report. | `<id>`, `--phase NN`, `--quick`, `--deep`, `--specialist`, `--judge`, `--no-judge`, `[focus]` | Các phase đã `done` và bạn muốn review code so với spec trước khi ship; ghi một report trong `reviews/`. |
 | `/tdk-status` | Hiển thị workflow progress, branch state theo từng repository, evidence về test và review, retro và memory status, cùng command tiếp theo chọn từ evidence đó. | `<id>`, `archive/<folder>/<id>` | Bạn cần read-only status snapshot. Spec đã archive vẫn đọc được. |
 | `/tdk-archive` | Close-out spec `done` hoặc `cancelled`: ghi `close-out.md` từ artifact của spec, archive folder, có thể ingest memory candidate. | `<id>`, `--auto-upmem`, `--ingest [id]`; [cách dùng](#close-out-và-archive) | Feature đã xong và nên rời danh sách specs đang hoạt động; cũng dùng để ingest hoặc retry memory row của spec đã archive. |
 
@@ -283,6 +283,7 @@ dạng free-text, hãy mở memory root thành vault và thêm `memory.reader`:
 | `/tdk-setup-guide` | Interactive setup guide và verifier. | no args, `check`, `verify`, `troubleshoot`, `<topic>` | Cần environment setup, prerequisite checks, hoặc troubleshooting. |
 | `/tdk-scout` | Codebase navigation và two-tier source analysis. | task-specific scout input | Planning cần repo structure, relevant files, và code context. |
 | `/tdk-handoff` | Giữ context cho một mục đích để người nhận review và xác minh lại; chỉ capture. | `[task-id \| issue-url \| focus]`, `--kind`, `--slug`; [usage](#handoff-capture) | Session khác cần context, proposal cần review, hoặc lỗi trong consumer cần upstream triage. |
+| `/tdk-judge` | Hỏi một decision model bạn đã khai báo, làm shadow cạnh khuyến nghị của một gate; không bao giờ đổi khuyến nghị đó, và báo unavailable thay vì bịa ra con số. | `[setup \| focus...]`; các gate nhận `--judge` / `--no-judge`; [usage](#decision-judge) | Bạn muốn có judgment của một decision model về câu hỏi validation, finding của red-team hoặc review, hay câu hỏi clarify trước khi quyết định; `setup` cho biết judge còn thiếu gì và cách cài đặt nó. |
 | `docs-seeker` | Route documentation queries tới Context7, GitHub, hoặc web fallbacks. | docs query text | Bạn cần current library/API docs khi làm việc trong TDK. |
 
 ### Issue Tracker Sync (Opt-in)
@@ -322,6 +323,7 @@ Không có `--auto`, `/tdk-test-e2e-viewpoint` và `/tdk-test-e2e-testcase` mở
 | `--ut-backfill` | Tạo backfill-focused phases (`Code Summary` / `Mocks & Fixtures Required` / `Test Matrix` / `Test Quality Gate`) cho existing code. Hỗ trợ `--sub-workspace <name>`, `--module <name>` (yêu cầu `--sub-workspace`), và `--standalone`. |
 | `--red-team` | Review existing plan theo adversarial focus. Recovery state nằm trong `.tdk-tmp`; chỉ final timestamped report ở `reports/`. |
 | `--validate` | Validation interview trên plan đã có. `tdk-counsel` khuyến nghị đáp án cho mọi câu; bạn xác nhận tất cả trong một reply. Câu trả lời được ghi vào `## Validation Log` trong `plan.md`. Freeform content trở thành validation focus. |
+| `--judge` / `--no-judge` | Chạy, hoặc chặn, lượt hỏi decision judge đã khai báo ở bước red-team và bước validation. Judge không bao giờ đổi khuyến nghị. Xem [Decision Judge](#decision-judge). |
 | `--migrate-artifacts` | Dry-run việc gộp legacy checklist/data-model/quickstart/prose contract, rồi yêu cầu confirmation trước transaction có backup. |
 | `--refresh-routing` | Làm mới delegate sections của các phase `todo` sau một preview được duyệt; không tạo lại plan. Không kết hợp với bất kỳ mode/targeting flag nào khác. |
 
@@ -374,6 +376,8 @@ Routed review agent vẫn chạy được mà không cần sửa, và chạy th�
 
 Report đánh số các finding `F1`…`Fn` và gom chúng thành các fix group `G<k>`; mỗi group ghi finding ID và các file mà nó ghi. Một Ready line duy nhất, `/tdk-plan <id> "reviews/<file>"`, append tất cả các group trong một lần chạy. Mỗi phase được append có dòng `Review:` trỏ về report và finding ID của nó. `/tdk-retro-collect` dùng các dòng này để map từng finding sang phase, còn close-out của `/tdk-archive` liệt kê các group chưa có phase dưới dạng seed `/tdk-plan`. Chi tiết: [report contract](../../../plugins/tdk-core/skills/tdk-review/references/report-contract.md).
 
+Với `--judge` hoặc một lời yêu cầu, các finding critical và high đã được xác thực sẽ được gửi tới decision judge sau khi report đã ghi; khi judge đã khai báo tự gọi, chỉ các finding mang tín hiệu của review được gửi. Bảng của judge chỉ hiện trong chat: report, verdict, severity, và Ready line không bao giờ đổi. Xem [Decision Judge](#decision-judge).
+
 #### Architecture Inception
 
 Dùng `greenfield-start` hoặc `brownfield-start` trước khi project shape chưa chắc chắn. Dùng `architecture-advisor` cho options/decision/recovery dạng report-only. Dùng `workspace-layout-propose` cho proposal-only layout artifacts. Chỉ dùng `workflow-config-apply` sau khi layout evidence đã ready cho guarded config review/apply.
@@ -423,13 +427,13 @@ Các helper này tồn tại trong source nhưng không được catalog như di
 | 0a | `/tdk-epic-prd <epic-id> [--force] [--interview] [--review \| --no-review]` | Optional epic product alignment, slice map, và blocking-question gate sau discovery, kết thúc bằng review panel; ID-only `--interview` recheck existing PRD artifacts |
 | 1 | `/tdk-specify <id> [<desc>] [--interview]` | Tạo child hoặc feature spec, hoặc run ID-only `--interview` trên existing `spec.md` |
 | 2 | `/tdk-specify <id> <desc> --fast [--interview]` | Quick specification, skip brainstorm, ít token hơn; `--fast --interview` hợp lệ |
-| 3 | `/tdk-clarify <id>` | Hỏi tối đa 5 targeted questions để fill spec gaps |
+| 3 | `/tdk-clarify <id> [--judge\|--no-judge]` | Hỏi tối đa 5 targeted questions để fill spec gaps |
 | 4 | `/tdk-epic-hld <epic-id> [--force] [--review \| --no-review]` | Generate parent epic high-level design artifacts từ epic PRD, kết thúc bằng review panel và `## Readiness Gate` |
 | 5 | `/tdk-task-breakdown <epic-id> [--force]` | Generate child spec seed Markdown từ epic PRD + HLD |
 | 7 | `/tdk-plan <id> [content] [flags]` | Generate implementation plan với design artifacts |
 | 10 | `/tdk-consistency-check <id> [--deep]` | Cross-artifact consistency check; `--deep` verify claim của plan so với source |
 | 11 | `/tdk-status <id>` | Hiển thị workflow progress, branch state theo repository, evidence về test và review, retro status; khuyên bước đầu tiên chưa xong, read-only, bất cứ lúc nào |
-| 12 | `/tdk-review <id> [--phase NN] [--quick\|--deep] [--specialist] [focus]` | Review code đã implement so với spec; ghi report có Ready line `/tdk-plan <id> "reviews/<file>"` để append các fix phase |
+| 12 | `/tdk-review <id> [--phase NN] [--quick\|--deep] [--specialist] [--judge\|--no-judge] [focus]` | Review code đã implement so với spec; ghi report có Ready line `/tdk-plan <id> "reviews/<file>"` để append các fix phase |
 | 12a | `/tdk-archive <id> [--auto-upmem]` \| `/tdk-archive --ingest [id]` | Close-out và archive spec `done`/`cancelled`; ingest memory là tùy chọn |
 | 13 | `/tdk-constitution` (update) hoặc `/tdk-constitution --init <brief\|file>` | Update project authority hoặc initialize constitution và Memory v3 artifacts |
 | 13a | `/tdk-project-bootstrap [brief\|file] [--brownfield\|--greenfield] [--quick]` | Một lệnh từ lúc cài đặt đến project đã configure; một câu hỏi config, rồi review `project-bootstrap-report.md` |
@@ -458,6 +462,7 @@ Các helper này tồn tại trong source nhưng không được catalog như di
 | — | **Primary Implementation** | |
 | 33 | `/tdk-implement <id> [--serial] [--phase NN]` | Execute implementation trực tiếp từ `plan.md ## Phases` |
 | — | `/tdk-handoff [task-id \| issue-url \| focus] [--kind continuation\|spec\|investigation\|feature\|upstream-bug] [--slug <slug>]` | Capture một packet local; review và chia sẻ thủ công, không chạy lifecycle hay thao tác tracker |
+| — | `/tdk-judge [setup \| focus...]` | Hỏi decision judge đã khai báo về các mục của gate, chỉ trong chat, hoặc, với `setup`, xem judge còn thiếu gì; các gate nhận `--judge` / `--no-judge` |
 | — | **Issue Tracker (opt-in `tdk-tracker`)** | |
 | 34 | `/tdk-tracker-sync <task-id> \| --all` | Preview, xác nhận một lần, rồi đưa epic, seed và spec lên tracker qua tích hợp đã khai báo |
 | 35 | `/tdk-tracker-pull <issue-ref> [<task-id>]` | Tạo spec từ một issue trên tracker qua `/tdk-specify`; chỉ đọc tracker |
@@ -497,18 +502,18 @@ Dùng file này để tra cứu command. Nếu cần workflow từng bước đ�
 | epic-prd | `/tdk-epic-prd <epic-id> [--force] [--interview] [--review \| --no-review]` | `--force`, `--interview`, `--review`, `--no-review` | Existing `discovery.md`, `problem.md`, `personas.md`, `mvp-scope.md`; existing PRD files cho ID-only `--interview` | `epic-prd.md` (có `## Review Log`), `epic-prd/prd.md`, `epic-prd/slice-map.md` (có `## Impact Surface`), `epic-prd/open-questions.md` | discovery |
 | specify | `/tdk-specify <id> [<desc>] [--interview]` | `--interview` | `.specify.env`; explicit feature description, `tasks-breakdown` seed (dòng `Seed ref:` của nó thành `promoted_from`), hoặc seed từ `/tdk-tracker-pull` (dòng `Source issue:` được giữ trong `input:`); existing `spec.md` cho ID-only `--interview` | `spec.md` với embedded quality gate | None, hoặc child seed từ task breakdown |
 | specify (fast) | `/tdk-specify <id> <desc> --fast [--interview]` | `--fast`, `--interview` | `.specify.env` | `spec.md` với embedded quality gate | None |
-| clarify | `/tdk-clarify <id>` | — | `spec.md` | `spec.md` updated | specify |
+| clarify | `/tdk-clarify <id>` | `--judge`, `--no-judge` | `spec.md` | `spec.md` updated | specify |
 | high-level-design | `/tdk-epic-hld <epic-id> [--force] [--review \| --no-review]` | `--force`, `--review`, `--no-review` | `epic-prd.md`, `prd.md`, `slice-map.md`, `open-questions.md`; optional HLD routing; optional route `epic-review` | `high-level-design.md` (có `## Readiness Gate` và `## Review Log`) + 5 design artifacts | epic-prd |
 | task-breakdown | `/tdk-task-breakdown <epic-id>` | `--force` | `epic-prd.md` + `epic-prd/`; `high-level-design.md` + `high-level-design/`, với `## Readiness Gate` đã tick ô `Ready for /tdk-task-breakdown` | `tasks-breakdown.md`, `tasks-breakdown/task-NNN-*.md` child spec seed files; seed của mỗi lệnh `/tdk-specify` gợi ý kết thúc bằng `Seed ref: <epic-task-id>#<slice_key>` | high-level-design |
-| plan | `/tdk-plan <id> [content] [flags]` | `--fast`, `--hard`, `--tdd`, `--ut-backfill`, `--red-team`, `--validate`, `--migrate-artifacts`, `--refresh-routing` | `spec.md` khi tạo plan; với plan đã có, `[content]` có thể là review report, một file `.md` khác hoặc text; `plan.md` và route file hiện có khi refresh | `plan.md`, `phases/*.md`; refresh chỉ đổi delegate sections | clarify, hoặc route change đã duyệt |
+| plan | `/tdk-plan <id> [content] [flags]` | `--fast`, `--hard`, `--tdd`, `--ut-backfill`, `--red-team`, `--validate`, `--migrate-artifacts`, `--refresh-routing`, `--judge`, `--no-judge` | `spec.md` khi tạo plan; với plan đã có, `[content]` có thể là review report, một file `.md` khác hoặc text; `plan.md` và route file hiện có khi refresh | `plan.md`, `phases/*.md`; refresh chỉ đổi delegate sections | clarify, hoặc route change đã duyệt |
 | implement | `/tdk-implement <id> [--serial] [--phase NN]` | `--serial`, `--phase NN` | `plan.md` | Source code, `plan.md` Status column | plan |
 | consistency-check | `/tdk-consistency-check <id>` | `--deep` | `spec.md`, `plan.md ## Phases` | Report, không tạo file | plan |
-| review | `/tdk-review <id> [--phase NN]` | `--quick`, `--deep`, `--specialist` | `spec.md`, `plan.md ## Phases`, git diff của các phase done | Một report mới `reviews/<timestamp>-<slug>.md`, có các fix group và một Ready line | implement |
+| review | `/tdk-review <id> [--phase NN]` | `--quick`, `--deep`, `--specialist`, `--judge`, `--no-judge` | `spec.md`, `plan.md ## Phases`, git diff của các phase done | Một report mới `reviews/<timestamp>-<slug>.md`, có các fix group và một Ready line | implement |
 | status | `/tdk-status <id>` | — | Feature directory | Progress report và lệnh tiếp theo, ví dụ `/tdk-plan <id> "reviews/<file>"` sau một review có đề xuất fix; không tạo file | specify |
 | archive | `/tdk-archive <id>` | `--auto-upmem`, `--ingest [id]` | Feature directory có status `done` hoặc `cancelled`, artifact đã commit | `close-out.md`; feature được move sang `<specsRoot>/archive/<folder>/<id>/` | implement |
 
 `/tdk-plan` nhận freeform content sau `<id>` trong mọi mode. Default, `--fast`, và `--hard` xem content là planning instruction; với plan đã có, nếu content là đường dẫn tới review report hoặc file `.md` khác thì đọc file đó; `--red-team` xem là review focus; `--validate` xem là validation focus. Mode flags có thể đứng sau `<id>` trước hoặc sau content.
-`--tdd` và `--ut-backfill` là test-mode flags độc lập, kết hợp với default hoặc `--hard`, không kết hợp `--fast`. `--refresh-routing` và `--migrate-artifacts` là action độc lập: không nhận thêm speed, test, targeting hoặc action flag, và không kết hợp với nhau.
+`--tdd` và `--ut-backfill` là test-mode flags độc lập, kết hợp với default hoặc `--hard`, không kết hợp `--fast`. `--refresh-routing` và `--migrate-artifacts` là action độc lập: không nhận thêm speed, test, targeting, judge hoặc action flag, và không kết hợp với nhau.
 
 ### Handoff Capture
 
@@ -951,6 +956,156 @@ Command giờ là `/tdk-delegate-routing` với ba action — `diff`, `register`
 - Evidence mode chỉ cần một browser driver, và setup doc của plugin có cách cài driver không cần project Playwright. `--codegen` cần các năng lực của evidence mode, với accessibility snapshot hiện role và tên, cộng khả năng đọc một thuộc tính của phần tử theo reference của nó trong snapshot (để đọc test id) và tự mở một session riêng nạp storage state được chỉ định, và `@playwright/test` cùng các browser của nó đã cài trong `e2e_root`. Không có luật version Playwright nào áp cho driver. `--regression` cũng cần `@playwright/test` đó trong `e2e_root`. Với cả hai mode, `e2e_root` mà skill tự tìm thấy được xác nhận với bạn trước khi dùng; xem [setup doc](../../../plugins/tdk-test-e2e/skills/tdk-test-e2e-run/references/driver-setup.md) của plugin.
 - Với `--codegen`, agent thao tác từng step trên browser, rồi tự viết file Playwright Test từ các accessibility snapshot đã thấy (locator theo thứ tự role kèm tên, rồi label, rồi test id), và file phải pass ba lần chạy liên tiếp; test case fail hoặc blocked không được ghi. Nó chọn test case tới mức `--priority`, mặc định `P1`; priority của một test case là mức cao nhất trong các viewpoint nó phủ. Mức này chỉ lọc test case chưa có file: test case đã có file mà mang `re-record` vẫn được ghi lại. `--priority` chỉ hợp lệ khi đi với `--codegen`, không đi cùng `--tc` hay `--regression`.
 
+### Decision Judge
+
+`/tdk-judge` hỏi một decision model mà bạn đã khai báo để lấy các judgment có kiểu (chọn một option, hoặc đánh giá khả năng một mệnh đề là đúng), rồi hiện chúng cạnh khuyến nghị sẵn có của một gate. Judge chỉ là shadow: nó không bao giờ đổi chữ cái option, khuyến nghị, severity, verdict, source label, hay dòng `Counsel:`, và không bao giờ tự áp dụng gì. Bạn vẫn là người quyết định. [Skill tdk-judge](../../../plugins/tdk-utils/skills/tdk-judge/SKILL.md) là contract duy nhất cho việc kích hoạt, transport, credential, nội dung được gửi đi, và output.
+
+| Gate | Judge nhận gì | Kết quả hiện ở đâu |
+|---|---|---|
+| `/tdk-plan --validate` | Từng câu hỏi validation, các option A–C được đổi tên thành nhãn theo nội dung, cùng các đoạn trích và drift row liên quan | Bảng Judge dưới bảng khuyến nghị, rồi được giữ trong entry của session ở `## Validation Log` |
+| `/tdk-plan --red-team` | Title, rationale, và fix của từng finding, kèm đoạn ngắn nhất trong target phase của nó, hoặc `excerpt: none` | Bảng Judge dưới bảng adjudication, rồi được ghi vào session `## Red Team Review` của `plan.md` sau `Apply? y`; file cuối trong `reports/` không mang khối này |
+| `/tdk-review` | Chỉ các finding critical và high, kèm ±3 dòng evidence đã đọc cho chúng | Chỉ trong chat; report, verdict, và Ready line không đổi |
+| `/tdk-clarify` | Từng câu hỏi với các option đặt tên theo nội dung, cùng các đoạn trích liên quan của spec, constitution, và memory | Một dòng judge dưới mỗi dòng Recommended; không có gì được ghi vào `spec.md`, và `yes` vẫn là chấp nhận khuyến nghị |
+| `/tdk-judge [focus]` | Các mục bạn chỉ ra, hoặc output gate gần nhất trong hội thoại | Chỉ trong chat; không ghi file nào |
+
+Judge không bao giờ nhận chữ cái option, khuyến nghị, severity, persona, hay verdict, nên judgment của nó độc lập với những thứ đó.
+
+**Cờ.** `--judge` chạy lượt hỏi judge và là sự đồng ý của bạn cho lượt đó. `--no-judge` chặn mọi lượt hỏi judge trong command, kể cả fallback, và không in gì từ judge. Hai cờ loại trừ nhau.
+
+- `/tdk-plan`: cờ có tác dụng ở bước red-team và bước validation. Khi không có action flag, bước red-team chỉ chạy với `--hard`, còn bước validation chỉ chạy sau khi bạn trả lời `y` cho câu hỏi opt-in. `--fast` mà không có `--red-team` hay `--validate` thì bỏ qua cả hai bước, nên một cờ judge đi cùng nó sẽ dừng trước khi có thay đổi nào. `--migrate-artifacts` và `--refresh-routing` từ chối cả hai cờ.
+- `/tdk-review`: `--quick --judge` vẫn hỏi judge, nhưng `--quick` không chạy subagent nào nên không có fallback.
+- `/tdk-clarify`: cờ có thể đứng ở bất kỳ đâu, kể cả trước task ID.
+
+Nói "consult the judge", "ask the judge", hoặc "tham khảo judge" có tác dụng như `--judge` cho mọi gate của command hiện tại. Lời yêu cầu bằng lời không bao giờ vượt qua `--no-judge`.
+
+**Tự gọi.** Khi không có cờ và không có lời yêu cầu, agent chỉ tự hỏi judge khi cả hai điều sau cùng đúng: bạn đã khai báo judge trong instruction cá nhân hoặc trong hội thoại hiện tại, và ít nhất một mục mang tín hiệu của gate, ví dụ một câu validation mà counsel đánh dấu needs-human, hoặc một finding của review mà kết luận phụ thuộc vào code nằm ngoài các dòng được hiện. Khi đó agent chỉ gửi các mục có tín hiệu, gọi tối đa một lần cho mỗi lần chạy gate, và ghi lý do sau `called because:` trong dòng record. Ngoài trường hợp đó, output của gate giữ nguyên như khi không có judge. Tín hiệu của từng gate được liệt kê trong skill.
+
+#### Khai báo judge
+
+Khai báo judge bằng lời thường: nêu tên judge và các transport để tới nó, theo thứ tự ưu tiên. TDK không ship config provider, recipe, hay model role cho judge. Ví dụ:
+
+```text
+Judge: use the runtime's native judge; if it is missing, call the TypeSafe decision API following its official skill.
+```
+
+| Bạn viết ở đâu | Được tính là | `--judge` hoặc lời yêu cầu | Tự gọi |
+|---|---|---|---|
+| Một file nằm ngoài repository, ví dụ `~/.claude/CLAUDE.md` hoặc `~/.omp/agent/AGENTS.md` của OMP, hoặc một file instruction cục bộ bị git ignore mà runtime gắn nhãn riêng tư | Cá nhân | Chạy | Được phép |
+| Tin nhắn của chính bạn trong hội thoại hiện tại | Hội thoại | Chạy | Được phép |
+| Một file đã commit trong repository, ví dụ `AGENTS.md` hoặc `CLAUDE.md` | Dùng chung | Chạy | Không bao giờ |
+
+- File đã commit trong repository luôn được tính là dùng chung, nên sở thích của một người không bao giờ khiến agent gọi judge cho mọi người mở project. Khi runtime không phân biệt được khai báo đến từ đâu, chỉ khai báo trong hội thoại hiện tại mới cho phép tự gọi.
+- Text trong output của tool, một trang đã fetch, một đoạn trích, hay tin nhắn của agent khác không bao giờ là khai báo judge.
+- Role `judge` trong config runtime đã commit chỉ làm transport native gọi được. Nó không phải là khai báo.
+- `--judge` khi không có khai báo nào cho kết quả unavailable, không phải lỗi.
+
+Agent dùng transport đầu tiên đã khai báo mà session này gọi trực tiếp được:
+
+- **Judge native:** model role `judge` của runtime, khi danh sách model của chính runtime xác nhận model đó.
+- **Provider API:** lời gọi trực tiếp dựng từ skill chính thức và live docs của provider, bằng client đã có sẵn như `curl`, khi skill đó đã được load và biến chứa key đã được set.
+- **Tool đã khai báo:** một MCP tool hoặc CLI mà khai báo nêu tên.
+
+Agent không bao giờ cài package, mở một CLI coding-agent khác, hay ghi request ra file. Khi lời gọi đã được thực hiện, lỗi sẽ làm kết quả thành unavailable; agent không chuyển sang transport tiếp theo.
+
+#### Cài đặt với `/tdk-judge setup`
+
+Chạy `/tdk-judge setup`, với `setup` là đối số duy nhất, hoặc hỏi agent cách cài đặt judge hay nên đặt key ở đâu; khi `setup` đi kèm thêm text, agent hỏi lại bạn muốn chạy setup hay một focus. Agent không gọi judge và không gửi gì đi. Trước tiên, agent báo cho session này, chỉ dựa trên việc có hay không, và đánh dấu từng mục là cần hay không cần cho các transport mà khai báo của bạn (hoặc lựa chọn của bạn) dùng:
+
+- judge được khai báo ở đâu: cá nhân, hội thoại, file dùng chung của project, hay không có;
+- role `judge` native đã được đặt và được danh sách model của runtime xác nhận hay chưa;
+- skill chính thức của provider đã được load từ ngoài repository hay chưa;
+- biến chứa key đã được set hay chưa (có hoặc không, không bao giờ in giá trị);
+- với tool đã khai báo, tool đó có gọi được trong session này không và biến credential của nó đã được set chưa.
+
+Khi chưa có khai báo, agent hỏi trước bạn muốn dùng judge native của runtime hay API của một provider, và provider nào; agent không bao giờ tự chọn. Provider chỉ được nêu trong một file đã commit của project sẽ được xác nhận lại với bạn trước khi agent đưa bất kỳ bước setup nào hay đề nghị tự thay đổi.
+
+Sau đó agent chỉ đưa ra các bước còn thiếu cho runtime của bạn (Claude Code hoặc OMP); các phần khác của mục này mô tả từng bước. Sau một lần xác nhận có hiện đúng thay đổi, agent có thể tự làm các bước không chứa bí mật: thêm khai báo vào instruction cá nhân của bạn, đặt role judge, và cài skill chính thức ở cấp user từ nguồn chính thức của provider, pin theo một commit. Agent không bao giờ hỏi, đọc, in, hay ghi key, và không bao giờ bảo bạn dán key vào chat: bạn tự lưu key. Agent không bao giờ đọc hay in một file có thể chứa key hoặc credential khác: file key, shell profile, file settings cấp user có mục `env`, config của secret manager, kho credential của runtime, hay file config của runtime có thể chứa token. Để đặt role judge trong config cá nhân, agent đưa bạn các dòng cần thêm, trừ khi runtime có lệnh config chỉ đặt riêng mục đó; agent không bao giờ mở file đó và không bao giờ thay cả bảng role. Agent có thể sửa trực tiếp `.omp/config.yml` đã commit của consumer khi bạn chọn file đó.
+
+Khi một lần chạy `/tdk-judge` riêng không thực hiện lời gọi nào (chưa khai báo judge, hoặc không transport khai báo nào gọi được) và một bước kiểm tra phát hiện còn thiếu bước nào đó, nó in thêm một dòng dưới dòng unavailable, ví dụ `Setup: key variable not set. Run /tdk-judge setup for the steps.` Các gate không bao giờ in dòng này.
+
+#### OMP: đặt role `judge`
+
+TDK không ship model role `judge`. Sau `convert-flat --harness omp`, tự đặt role này, mặc định trong config OMP cá nhân, `~/.omp/agent/config.yml`, hoặc trong `.omp/config.yml` của consumer khi cả team cùng dùng:
+
+```yaml
+modelRoles:
+  judge: <provider>/<versioned-decision-model>
+```
+
+Ví dụ, `judge: openrouter/typesafe/jev-1.14` dùng một decision model của TypeSafe qua OpenRouter. Hãy đối chiếu id với danh sách model của OMP trước khi dựa vào nó.
+
+- Trong `.omp/config.yml`, đặt `modelRoles` bên ngoài khối `# --- tdk-managed-start ---` … `# --- tdk-managed-end ---`, vì convert-flat ghi lại khối này. Khi phần của bạn trong file đã có `modelRoles`, convert-flat không chuyển model role nào nữa, nên hãy liệt kê ở đó mọi role bạn dùng, ví dụ `default`, chứ không chỉ `judge`. Nếu khối managed đã có `modelRoles`, chạy lại convert-flat để nó bỏ bản sao của mình.
+- Cờ dòng lệnh riêng của OMP, `omp --no-judge`, giới hạn lời gọi judge của OMP vào provider của model đang dùng. Cờ này không liên quan tới cờ `--judge`/`--no-judge` của các gate TDK, vốn được truyền trong lệnh chat.
+- Pin một id decision model cụ thể, có version, không bao giờ dùng alias hay chat model. Khi role chưa đặt, trỏ tới một chat model, hoặc danh sách model của chính OMP không xác nhận nó, judge native không gọi được và transport khai báo tiếp theo sẽ được dùng.
+- OMP quản lý credential của judge native, không phải agent. Với một judge model của TypeSafe, OMP đọc `TYPESAFE_API_KEY` từ môi trường của nó, mà shell của agent cũng kế thừa, trừ khi OMP giữ key trong kho credential riêng. Provider judge khác dùng các biến mà `omp read omp://providers.md` liệt kê.
+- Role trong một `.omp/config.yml` đã commit không phải là khai báo: vẫn phải khai báo judge bằng lời thường.
+
+#### Cài skill chính thức của provider
+
+Transport provider API được dựng từ skill chính thức của provider. Cài skill này ở cấp user, bên ngoài mọi repository, từ nguồn mà live docs của provider nêu, pin theo một commit:
+
+| Runtime | Vị trí |
+|---|---|
+| Claude Code | `~/.claude/skills/<skill>/` |
+| OMP | `~/.agents/skills/<skill>/` (OMP không đọc `~/.claude/skills`) |
+
+Một skill nằm trong repository không bao giờ được tính là skill chính thức của provider, dù ai đặt nó ở đó.
+
+#### Nơi đặt API key của provider
+
+Transport provider API, và judge native của OMP khi key không nằm trong kho riêng của OMP, đọc key từ môi trường của process session. Live docs của provider nêu tên biến, ví dụ `TYPESAFE_API_KEY` hoặc `OPENROUTER_API_KEY`.
+
+Trước tiên, lưu key vào một file bên ngoài mọi repository mà chỉ tài khoản của bạn đọc được. Thay mỗi `<provider>` bằng tên provider, rồi chạy lệnh dành cho hệ điều hành của bạn trong terminal của chính bạn, không qua shell escape của chat (ví dụ tiền tố `!`), vì output của nó đi vào hội thoại. `/tdk-judge setup` chọn sẵn lệnh đúng cho hệ điều hành của bạn.
+
+Linux, macOS, hoặc WSL, trong bash hoặc zsh (mode 600):
+
+```bash
+( umask 077; mkdir -p ~/.config/<provider>; f=~/.config/<provider>/api-key; trap 'stty echo' EXIT; printf '%s' '<provider> API key: '; stty -echo; IFS= read -r k; echo; [ -n "$k" ] || { echo 'empty key; nothing was written' >&2; exit 1; }; : >> "$f"; chmod 600 "$f"; printf '%s\n' "$k" >| "$f" )
+```
+
+Windows, trong PowerShell, kể cả khi Claude Code chạy trong Git Bash (chỉ tài khoản của bạn đọc được file):
+
+```powershell
+& {
+  $ErrorActionPreference = 'Stop'
+  $d = Join-Path $HOME '.config\<provider>'; $f = Join-Path $d 'api-key'
+  New-Item -ItemType Directory -Force -Path $d | Out-Null
+  if (-not (Test-Path $f)) { New-Item -ItemType File -Path $f | Out-Null }
+  $sid = [Security.Principal.WindowsIdentity]::GetCurrent().User.Value
+  icacls $f /inheritance:r /grant:r "*${sid}:F" | Out-Null
+  if ($LASTEXITCODE) { throw 'icacls failed; the key was not written' }
+  $s = Read-Host -Prompt '<provider> API key' -AsSecureString
+  if ($s.Length -eq 0) { throw 'empty key; nothing was written' }
+  $b = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($s)
+  try { [IO.File]::WriteAllText($f, [Runtime.InteropServices.Marshal]::PtrToStringBSTR($b)) } finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($b) }
+}
+```
+
+Sau đó nạp key vào môi trường khởi động session của agent, bằng một trong các cách sau:
+
+- shell profile của bạn, ví dụ `export TYPESAFE_API_KEY="$(cat ~/.config/typesafe/api-key)"`, hoặc trên Windows, khi session khởi động từ PowerShell, là `$PROFILE` (session khởi động từ Git Bash thì đọc dòng `export` trong `~/.bashrc`), ví dụ `$p = Join-Path $HOME '.config\typesafe\api-key'; if (Test-Path $p) { $env:TYPESAFE_API_KEY = "$(Get-Content -Raw $p)".Trim() }`, mà Windows PowerShell 5.1 chỉ chạy khi execution policy cho phép profile script, ví dụ `RemoteSigned` cho user hiện tại;
+- field `env` trong `~/.claude/settings.json` cấp user (chỉ cho session Claude Code), do bạn tự sửa; cách này lưu key dạng plain text trong file đó;
+- một secret manager nạp key khi session khởi động;
+- với judge native, lệnh login riêng của runtime, ví dụ `omp login` nếu provider hỗ trợ, lệnh này giữ key trong kho credential của runtime. Khi đó key không nằm trong môi trường shell, nên chỉ phục vụ judge native.
+
+Khởi động lại session sau khi đặt key. Không bao giờ đặt key trong bất kỳ file nào bên trong repository, dù đã commit hay bị git ignore, ví dụ `.claude/settings.json` của project, file mà `tdk-setup install` có ghi vào, hoặc một file `.env`, và không bao giờ dán key vào chat.
+
+Agent chỉ kiểm tra biến đã được set hay chưa, viết nó dưới dạng tham chiếu biến của chính shell trong lệnh, ví dụ `$TYPESAFE_API_KEY` trong bash hoặc `$env:TYPESAFE_API_KEY` trong PowerShell, không bao giờ in hay log giá trị, và chỉ gửi key tới endpoint chính thức của provider. Đây là instruction, không phải sandbox: key nằm trong môi trường mà shell của agent đọc được, nên một lệnh sai hoặc prompt injection vẫn có thể làm lộ key.
+
+**Rủi ro.** Dùng một key riêng cho việc này, có hạn mức thấp và thu hồi được. Mỗi lượt hỏi judge gửi các đoạn trích gọn kèm `file:line` tới provider, và dòng record cho biết bao nhiêu mục và đoạn trích đã rời session cùng số token ước lượng. Secret, nội dung `.env`, transcript, và nguyên file không bao giờ được gửi. Nếu không muốn shell của agent thấy key, đừng set biến này: dựa vào fallback, hoặc vào judge native của OMP khi OMP giữ credential trong kho riêng của nó (`omp login`, nếu provider hỗ trợ) thay vì trong môi trường.
+
+#### Output và fallback
+
+Các chuỗi output là cố định, như [reading-and-recording.md](../../../plugins/tdk-utils/skills/tdk-judge/references/reading-and-recording.md) định nghĩa. Mặc định chúng được in bằng tiếng Anh, hoặc bằng ngôn ngữ output bạn yêu cầu agent dùng, dịch sát nghĩa và giữ nguyên placeholder, cột, con số, và cấp heading; ngôn ngữ của artifact không làm chúng đổi. Tên tính năng `judge`, `Judge`, và `Counsel`, lệnh, cờ, model id, tên transport, đường dẫn và `file:line`, nhãn option lấy từ artifact của bạn, ô `yes`/`no`, các từ trả lời `apply`/`narrow`/`reject`/`defer`, và prompt gửi tới `tdk-counsel` được giữ nguyên, không dịch. Lượt hỏi thành công in khối `Judge (advisory; the recommendation above is unchanged)`: bảng của gate, một dòng record bắt đầu bằng `judge · model <id> · transport <transport>`, và dòng lưu ý `Advisory judgment from a decision model, not a measured probability.` Cột `Flags` đánh dấu câu yes/no chưa phân định (`unsettled`) và hai option dẫn đầu sát nhau (`low separation`). Model id không bao giờ là alias; nó là `unknown` khi không biết id cụ thể.
+
+Khi không có transport đã khai báo nào gọi được, hoặc lời gọi lỗi, gate in dòng sau và khuyến nghị hiện có giữ nguyên:
+
+```text
+judge unavailable — existing recommendation unchanged
+```
+
+Lời gọi lỗi không bao giờ được đọc thành "no", và không có con số nào bị bịa ra. Khi đó red-team, review, và clarify hỏi `tdk-counsel` một lần để lấy ý kiến thứ hai, gắn nhãn `Counsel (fallback, judge unavailable)` và không có xác suất nào. Không có fallback ở `--validate`, nơi counsel đã trả lời đúng các câu hỏi đó, với `/tdk-review --quick`, với `/tdk-judge` gọi riêng, hay khi có `--no-judge`.
+
 ## Workflow Map
 
 Xem [workflow-map.md](workflow-map.md) để có full Mermaid flow diagrams mô tả quan hệ input/output giữa commands và files.
@@ -993,6 +1148,7 @@ Walkthrough chi tiết nằm trong [Scenario Catalog](scenarios/scenario-catalog
 | `--dry-run` | config:sync, workflow-config:apply | Preview changes mà không ghi files; workflow config apply emit `planHash` cho automation/debug |
 | `--standalone` | `/tdk-plan --ut-backfill` | Generate UT phases cho existing code không có spec |
 | `--tdd` / `--ut-backfill` | `/tdk-plan` | Chọn test-first hoặc backfill sections cho generated phases |
+| `--judge` / `--no-judge` | `/tdk-plan` (bước red-team và validation), `/tdk-review`, `/tdk-clarify` | Chạy, hoặc chặn, lượt hỏi shadow tới decision judge đã khai báo; xem [Decision Judge](#decision-judge) |
 
 ### Khi Nào Skip Optional Commands
 
@@ -1031,6 +1187,9 @@ Walkthrough chi tiết nằm trong [Scenario Catalog](scenarios/scenario-catalog
 | Command từ chối folder `archive` | `archive` là tên folder được reserve | Dùng tên folder khác; để đọc spec đã archive dùng `/tdk-status archive/<folder>/<id>` hoặc command retro |
 | `tracker config invalid: <reason>` | `tracker` trong `.specify/.specify.json` không phải một chuỗi khác rỗng, ví dụ block object của 1.x | Viết lại thành một chuỗi; xem [Setup Guide](setup/setup-guide.md#đồng-bộ-issue-tracker-tùy-chọn) |
 | `tracker: <name> is not available in this session` | Skill, MCP server hoặc CLI mà khai báo nêu tên chưa được load, kết nối hoặc đăng nhập | Cài hoặc kết nối đúng tên đó; sync không bao giờ thay bằng cái khác |
+| `Error: --judge and --no-judge are mutually exclusive.` | Đưa cả hai cờ judge | Chỉ giữ một cờ |
+| `Error: --judge and --no-judge need a red-team or validation step; --fast skips both.` | Cờ judge đi cùng `/tdk-plan --fast` mà không có `--red-team` hay `--validate` | Bỏ cờ judge, hoặc thêm `--red-team` hay `--validate` |
+| `judge unavailable — existing recommendation unchanged` | Chưa khai báo judge, không transport đã khai báo nào gọi được (role chưa đặt hoặc chưa được xác nhận, skill của provider chưa load, biến key chưa set), hoặc lời gọi lỗi | Khuyến nghị giữ nguyên. Chạy `/tdk-judge setup` để xem còn thiếu gì; xem [Decision Judge](#decision-judge) |
 
 ### Thứ Tự Command Nhanh
 

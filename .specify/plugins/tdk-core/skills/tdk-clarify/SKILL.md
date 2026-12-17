@@ -2,7 +2,7 @@
 name: tdk-clarify
 description: "Identify underspecified areas in the current feature spec by asking up to 5 highly targeted clarification questions in one message, taking one batched reply, and encoding the answers back into the spec."
 metadata:
-  version: "14.6.4"
+  version: "14.6.8"
 ---
 
 ## ⛔ CRITICAL: Error Handling
@@ -60,8 +60,11 @@ Goal: Detect and reduce ambiguity or missing decision points in the active featu
 
 Note: This clarification workflow is expected to run (and be completed) BEFORE invoking `/tdk-plan`. If the user explicitly states they are skipping clarification (e.g., exploratory spike), you may proceed, but must warn that downstream rework risk increases.
 
+### Judge flags
+Before Step 0, remove every `--judge` and `--no-judge` token from the user input above, wherever it appears, including before the task ID. What remains is `CLARIFY_INPUT`, and every later step reads it instead of the raw input. If both flags were given, STOP with `Error: --judge and --no-judge are mutually exclusive.` Store `JUDGE_FLAG` (`judge`, `no-judge`, or `none`) for Step 4; keep it internal: never echo it, and never mention it or its absence in any message.
+
 ### Step 0 — Validate Task ID
-Invoke `tdk-validate-task-id` with `$ARGUMENTS` and host skill name `/tdk-clarify`.
+Invoke `tdk-validate-task-id` with `CLARIFY_INPUT` and host skill name `/tdk-clarify`.
 If STOP → halt execution.
 Store: `TASK_ID`, `TASK_ID_SOURCE`.
 
@@ -241,9 +244,10 @@ Skip the rest of this step unless the block is `ready`.
    - Show every queued question in one message, written as the visible reply text that ends your turn. The user sees neither internal reasoning nor tool calls. If no valid questions exist at start, immediately report no critical ambiguities.
    - Analyze each question first with embedded brainstorming: evaluate each approach against best practices for the project type, common patterns, risk reduction, and the goals and constraints in the spec. Keep the analysis internal. Step 5 reuses it for the rationale and "Alternatives considered".
    - Compute each recommendation assuming every other question takes its recommendation.
+   - Judge consult: with no `JUDGE_FLAG == judge`, no request from the user to consult the judge, and no judge declared in the user's personal instructions or in this conversation, skip it without loading `tdk-judge`, and never mention the judge, its flags, or this check in any message, progress notes included, unless the user asks about the judge. Otherwise follow the `tdk-judge` skill with gate `clarify`. Its Activation rules decide whether to consult (`JUDGE_FLAG == judge`, a request, or its auto-call rule), and `JUDGE_FLAG == no-judge` blocks every call and fallback. Consult once per run, after the recommendations are computed and before the batch is shown, and finish any fallback before writing the batch. Send each question (in auto mode, only the signalled ones, per tdk-judge) with its options named by content and the related spec, constitution, and memory excerpts; never send option letters, the recommendation, or a question's `(depends on …)` tag. A short-answer question has no options to choose among, so leave it out of the consult; it gets no judge line. When the judge is unavailable, ask `tdk-counsel` once for a second opinion, following the fallback contract in `tdk-judge`. Place the clarify judge line or fallback line, and the lines printed once per batch, exactly as the clarify layout in `tdk-judge` defines them. A judge line is not an option: `yes` still accepts the recommendation, never the judge's choice, and no judge or fallback output is written to `spec.md`.
    - Put `(security)` or `(compliance)` on the question line of every question about the Security & privacy or Compliance / regulatory constraints bullets of Non-Functional Quality Attributes, whichever category raised it. The tag is mandatory for those questions.
    - Put `(depends on Qk = X)` on the question line when a question applies only if Qk gets answer X, and place it after Qk. A dependency noticed after the batch was shown changes neither question: handle both by the normal rules, and add the dependency to `## 9` as `new issue: <why>`, per Step 5.
-   - Show only the question line, its option lines, and one recommendation line for each question.
+   - Show only the question line, its option lines, one recommendation line, and, when the judge or its fallback ran, one judge line for each question sent to the judge, and the lines `tdk-judge` prints once per batch, where its clarify layout puts them.
 
    ```markdown
    **Clarification questions (3).** Reply once:
@@ -436,4 +440,4 @@ Behavior rules:
 - If no questions asked due to full coverage, output a compact coverage summary (all categories Clear) then suggest advancing.
 - If quota reached with unresolved high-impact categories remaining, mark them Deferred in the Step 8 coverage table, with rationale.
 
-Context for prioritization: $ARGUMENTS
+Context for prioritization: `CLARIFY_INPUT`

@@ -4,6 +4,13 @@ All notable changes to this plugin will be documented in this file.
 
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), Semver.
 
+## [14.6.8] - 2026-12-16
+
+### Changed
+- `/tdk-plan --validate`, `/tdk-plan --red-team`, `/tdk-review` and `/tdk-clarify` take `--judge` to always consult `tdk-judge` and `--no-judge` to block it
+- With neither flag, `/tdk-plan`, `/tdk-review` and `/tdk-clarify` consult the judge when you ask, or automatically for signalled items when your personal instructions or the current conversation declare a judge
+- When the judge is unavailable, `/tdk-plan --red-team`, `/tdk-review` and `/tdk-clarify` print a second opinion from `tdk-counsel`, labelled as an LLM opinion, and `tdk-counsel` lists this fallback among its triggers
+
 ## [14.6.7] - 2026-12-16
 
 ### Changed

@@ -47,7 +47,7 @@ Then stop and wait. Read the reply case-insensitively.
 
 ## 2. Session Setup
 
-Write nothing before the user confirms. Sections 2–5 only read files and run read-only commands.
+Write nothing before the user confirms. Sections 2–5 only read files and run read-only commands; the optional judge consult at the end of section 3 also sends excerpts to the judge and writes no file.
 
 1. Use `TASK_ID` and `FEATURE_DIR` from Steps 0–0.1. If `{FEATURE_DIR}/plan.md` does not exist, STOP: `No plan for {TASK_ID}. Run /tdk-plan {TASK_ID} first.`
 2. Load `spec.md`, `plan.md`, and every `phases/phase-NN-*.md`. Record the `sha256sum` of `plan.md` and of every phase file for the pre-write check (`shasum -a 256` when `sha256sum` is missing).
@@ -94,6 +94,15 @@ Read the first table in the answer, ignoring a surrounding code fence, and skip 
 
 On failure, Retry the consult once with a stricter format prompt: resend the same instructions and fence, list only the failed questions under their original `#`, and start with `An earlier answer did not match the required table. Return only the table, one row per listed #.` Questions still without a valid row after the retry get "no recommendation". When the runtime has no subagent tool, skip the consult and mark every question "no recommendation". Do not substitute another agent, and do not invent recommendations in the main session. For the session's **Counsel:** line, `unavailable` means the runtime has no subagent tool, `retried` means a retry ran, and `consulted` means the first answer was valid.
 
+### Judge consult (optional)
+
+Under `--no-judge`, skip this consult and print nothing. With no `JUDGE_FLAG == judge`, no request from the user to consult the judge, and no judge declared in the user's personal instructions or in this conversation, skip it too, without loading `tdk-judge`. Whenever this consult is skipped, never mention the judge, its flags, or this check in any message, progress notes included, unless the user asks about the judge. Otherwise activation follows `tdk-judge`, with `JUDGE_FLAG == judge` counting as `--judge`; when it yields no call, skip the consult and print nothing. Follow skill `tdk-judge` with gate `validate`, in one call for all questions, after the counsel consult above.
+
+- Send what that skill lists for `validate`: each question (in auto mode, only the signalled ones, per tdk-judge), its options A–C renamed to content labels, and the related excerpts and drift rows (ID, type, anchors, and summary only). Never send option letters, option D, the counsel's letter, reason, or needs-human value, or a drift row's severity or suggested action.
+- The judge never changes a letter, a source, a `(needs your call)` mark, or the `**Counsel:**` line. It is shown beside the recommendation and never becomes one.
+- Keep the returned Judge block, or the unavailable result, for the question message. Its rows follow the V order assigned in section 4.
+- When the judge is unavailable, keep only the unavailable result that `tdk-judge` defines. There is no fallback here, because `tdk-counsel` already answered these same questions above.
+
 ## 4. Question Message
 
 Ask every validation question in one message. Order: questions with needs-human `yes` first, then the rest in generation order. Then number them `V1..Vn`. In every table cell, replace line breaks with spaces and escape `|` as `\|`.
@@ -106,6 +115,8 @@ Validation Session {N} — {total} questions. Reply once.
 | V1 | {question} | B — {label} (needs your call) | {reason} (`{file:line}`) |
 | V2 | {question} | A — {label} | {reason} (`{file:line}`) |
 | V3 | {question} | no recommendation | — |
+
+{Judge block or the unavailable result, only when the judge consult ran}
 
 V1: A) {label} · B) {label} · C) {label} · D) Skip
 V2: ...
@@ -209,9 +220,11 @@ Keep every part of `plan.md` not named in items 1–6 byte-for-byte. The new ses
 
 **Answered:** {total} — {a} accepted, {i} implied, {o} override, {s} skip, {u} without counsel
 **Recommendation:** {proceed | revise | spec-update-needed}
+
+{#### Judge block or the unavailable result, only when the judge consult ran}
 ```
 
-Sanitize every cell of both tables like the question message. Answer cell formats:
+Sanitize every cell of both tables, and of the Judge block's table, like the question message. Answer cell formats:
 
 | Source | Answer cell |
 |---|---|

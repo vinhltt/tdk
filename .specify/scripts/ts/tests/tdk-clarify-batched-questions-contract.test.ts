@@ -47,4 +47,11 @@ describe('tdk-clarify batched question contract', () => {
     expect(clarify).toContain('one tool call that overwrites the whole file');
     expect(clarify).toContain('Never use one edit call per section');
   });
+
+  it('reads CLARIFY_INPUT, the input without judge flags, and shows one judge line per question', () => {
+    expect(clarify).toContain('Invoke `tdk-validate-task-id` with `CLARIFY_INPUT`');
+    expect(clarify).toContain('Context for prioritization: `CLARIFY_INPUT`');
+    expect(clarify).not.toContain('Context for prioritization: $ARGUMENTS');
+    expect(clarify).toContain('one judge line for each question');
+  });
 });

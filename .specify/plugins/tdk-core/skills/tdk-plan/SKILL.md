@@ -2,7 +2,7 @@
 name: tdk-plan
 description: "Execute the implementation planning workflow using the plan template to generate design artifacts."
 metadata:
-  version: "14.6.7"
+  version: "14.6.8"
 ---
 
 ## ⛔ CRITICAL: Error Handling
@@ -97,11 +97,11 @@ flowchart TD
 Split `$ARGUMENTS` into `TASK_ID`, `FLAGS`, `BACKFILL_TARGET`, and `USER_CONTENT`.
 
 - `TASK_ID`: first argument token. It must be a valid task ID. Validate only this cleaned token with `tdk-validate-task-id` and host skill name `/tdk-plan`.
-- `FLAGS`: known mode flags `--fast | --hard | --tdd | --ut-backfill | --red-team | --validate | --migrate-artifacts | --refresh-routing`, allowed anywhere after `TASK_ID`. Flags fall into three independent categories: speed (`--fast`, `--hard`), test (`--tdd`, `--ut-backfill`), action (`--red-team`, `--validate`, `--migrate-artifacts`, `--refresh-routing`). When `--ut-backfill` is present, also accept backfill targeting flags `--sub-workspace <name>`, `--module <name>` (requires `--sub-workspace`), and `--standalone`; these targeting flags are unknown-flag STOP errors when `--ut-backfill` is absent.
+- `FLAGS`: known mode flags `--fast | --hard | --tdd | --ut-backfill | --red-team | --validate | --migrate-artifacts | --refresh-routing | --judge | --no-judge`, allowed anywhere after `TASK_ID`. Flags fall into four independent categories: speed (`--fast`, `--hard`), test (`--tdd`, `--ut-backfill`), action (`--red-team`, `--validate`, `--migrate-artifacts`, `--refresh-routing`), judge (`--judge`, `--no-judge`). When `--ut-backfill` is present, also accept backfill targeting flags `--sub-workspace <name>`, `--module <name>` (requires `--sub-workspace`), and `--standalone`; these targeting flags are unknown-flag STOP errors when `--ut-backfill` is absent.
 - `BACKFILL_TARGET`: only populated when `--ut-backfill` is present. Shape: `{ sub_workspace: string | "", module: string | "", standalone: boolean }`. Remove targeting flags and their values from `USER_CONTENT`.
 - `USER_CONTENT`: remaining non-flag text after `TASK_ID`, preserving order. Empty string if no content was supplied. On an existing plan, Step 0.input decides whether it names an input file.
 
-Reject with STOP if the first argument token is missing or invalid, a known mode flag appears before `TASK_ID`, any token beginning with `--` is not an exact whitelisted mode flag, more than one flag from the same category (speed / test / action) is present, `--fast` is combined with `--tdd` or `--ut-backfill`, either `--migrate-artifacts` or `--refresh-routing` is combined with any other speed, test, targeting, or action flag, a backfill targeting flag appears without `--ut-backfill`, `--sub-workspace` or `--module` is missing its value, or `--module` appears without `--sub-workspace`. Unknown flag or category conflict → STOP with explicit error (see `references/modes.md`), before any mutation. If `tdk-validate-task-id` STOPs → halt. Store: `TASK_ID`, `TASK_ID_SOURCE`, `FLAGS`, `BACKFILL_TARGET`, `USER_CONTENT`.
+Reject with STOP if the first argument token is missing or invalid, a known mode flag appears before `TASK_ID`, any token beginning with `--` is not an exact whitelisted mode flag, more than one flag from the same category (speed / test / action / judge) is present, `--fast` is combined with `--tdd` or `--ut-backfill`, `--fast` is combined with `--judge` or `--no-judge` without `--red-team` or `--validate`, either `--migrate-artifacts` or `--refresh-routing` is combined with any other speed, test, targeting, judge, or action flag, a backfill targeting flag appears without `--ut-backfill`, `--sub-workspace` or `--module` is missing its value, or `--module` appears without `--sub-workspace`. Unknown flag or category conflict → STOP with explicit error (see `references/modes.md`), before any mutation. If `tdk-validate-task-id` STOPs → halt. Store: `TASK_ID`, `TASK_ID_SOURCE`, `FLAGS`, `BACKFILL_TARGET`, `USER_CONTENT`, `JUDGE_FLAG` (`judge | no-judge | none`, see **Judge Flags** in `references/modes.md`); keep `JUDGE_FLAG` internal: never echo it, and never mention it or its absence in any message.
 
 ### Script Command Contract
 **Inline.** <!-- script invocation contract -->
@@ -462,11 +462,11 @@ If any plan delegate failed Tier 1 readiness, label the result `NOT RUNNABLE: de
 
 ### Step 4.5 — Red Team Review
 Load: `references/red-team-workflow.md`
-Skip if `MODE in {default, fast}` AND `--red-team` not set. Otherwise spawn the 3 hostile personas (skeptic + security + reliability) in parallel, adjudicate via markdown-table + free-text reply, apply accepted findings as session-prefixed markers, append `## Red Team Review` to `plan.md`. Use `USER_CONTENT` as reviewer focus when non-empty. Bumps `red_team_session: N`.
+Skip if `MODE in {default, fast}` AND `--red-team` not set. Otherwise spawn the 3 hostile personas (skeptic + security + reliability) in parallel, adjudicate via markdown-table + free-text reply, apply accepted findings as session-prefixed markers, append `## Red Team Review` to `plan.md`. Use `USER_CONTENT` as reviewer focus when non-empty. Bumps `red_team_session: N`. Judge consult per the reference, which first skips it silently when no judge can be called; otherwise activation follows `tdk-judge` (`JUDGE_FLAG == judge` counts as `--judge`); never with `--no-judge`.
 
 ### Step 4.7 — Validation Interview
 Load: `references/validate-workflow.md`
-Skip if `MODE == "fast"`. Otherwise ask `Run validation interview? [y/N]` first (`N` ends the step; the `--validate` action never asks it, see Step 1.7). Then check for a legacy `(in-progress)` session from an older TDK version and offer Discard or Cancel in chat. Generate questions via the template framework, biasing toward `USER_CONTENT` as validation focus when non-empty. Consult `tdk-counsel` once for recommended answers, ask every question in one chat message, and read one reply (at most one repair prompt). Then write `## Validation Log` and phase markers once. Bumps `validation_session: N` only when it writes.
+Skip if `MODE == "fast"`. Otherwise ask `Run validation interview? [y/N]` first (`N` ends the step; the `--validate` action never asks it, see Step 1.7). Then check for a legacy `(in-progress)` session from an older TDK version and offer Discard or Cancel in chat. Generate questions via the template framework, biasing toward `USER_CONTENT` as validation focus when non-empty. Consult `tdk-counsel` once for recommended answers, ask every question in one chat message, and read one reply (at most one repair prompt). Then write `## Validation Log` and phase markers once. Bumps `validation_session: N` only when it writes. Judge consult per the reference, which first skips it silently when no judge can be called; otherwise activation follows `tdk-judge` (`JUDGE_FLAG == judge` counts as `--judge`); never with `--no-judge`.
 
 ### Step 4.9 — Tracker Handoff
 **Inline.** <!-- terminal output -->

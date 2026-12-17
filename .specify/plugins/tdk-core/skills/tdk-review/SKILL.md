@@ -1,17 +1,17 @@
 ---
 name: tdk-review
 description: "Review an implemented TDK task: diff against spec and phase success criteria. Standard mode runs one read-only reviewer per sub-workspace (or per part of a very large one) with the spec and quality lenses, plus the routed agents; --deep adds security and reliability; --specialist lets a routed agent that declares the full review contract replace the reviewer; --quick runs inline with no subagents. Writes one new report under <FEATURE_DIR>/reviews/ with fix groups and a /tdk-plan Ready line. Read-only apart from the report and the self-ignored files under reviews/.diff/; never fixes code, edits plans, or runs tests."
-argument-hint: "<task-id> [--phase NN] [--quick|--deep] [--specialist] [focus...]"
+argument-hint: "<task-id> [--phase NN] [--quick|--deep] [--specialist] [--judge|--no-judge] [focus...]"
 compatibility: "Requires a task with plan.md and at least one phase with status done. Run after /tdk-implement. Needs preinstalled Bun, the bundled scripts/*.js helpers, and .specify/scripts/ts for routing resolve."
 user-invocable: true
 license: MIT
 metadata:
-  version: "14.6.5"
+  version: "14.6.8"
   category: "Analysis & Review"
   requires:
     - tdk-implement (phases marked done)
     - tdk-code-reviewer agent (tdk-utils)
-  input_format: "<task-id> [--phase NN] [--quick|--deep] [--specialist] [focus...]"
+  input_format: "<task-id> [--phase NN] [--quick|--deep] [--specialist] [--judge|--no-judge] [focus...]"
   output_format: "Markdown report at <FEATURE_DIR>/reviews/<yyyyMMdd-HHmmss>-<slug>.md; prints path, verdict, the /tdk-plan Ready line, and the /tdk-status next step."
   examples:
     - input: "/tdk-review pref-001"
@@ -51,9 +51,9 @@ Run every command that this skill, its references, or the skills it calls give y
 
 ## Step 1: Parse arguments (before any read)
 
-Accepted: one task ID, optional `--phase NN`, at most one of `--quick` / `--deep`, optional `--specialist`, then free-form focus text.
+Accepted: one task ID, optional `--phase NN`, at most one of `--quick` / `--deep`, optional `--specialist`, at most one of `--judge` / `--no-judge`, then free-form focus text.
 
-STOP before reading anything on: an unknown flag, a repeated flag (`--specialist` included), `--quick` together with `--deep`, `--phase` without a number, or a missing task ID. Show usage. `--quick --specialist` is not an error: ignore `--specialist` and note it in the report and in Step 5.
+STOP before reading anything on: an unknown flag, a repeated flag (`--specialist`, `--judge` and `--no-judge` included), `--quick` together with `--deep`, `--judge` together with `--no-judge`, `--phase` without a number, or a missing task ID. Show usage. `--quick --specialist` is not an error: ignore `--specialist` and note it in the report and in Step 5. `--quick --judge` is not an error either: the judge consult in Step 5 still runs, because it is not a subagent, but `--quick` spawns none, so an unavailable judge gets no `tdk-counsel` fallback and Step 5 prints only the unavailable result. The report never mentions the judge. `--deep` and `--specialist` combine with either judge flag.
 
 ## Step 2: Resolve the task
 
@@ -72,6 +72,8 @@ Follow [references/report-contract.md](references/report-contract.md): frontmatt
 ## Step 5: Report to the user
 
 Print the report path, the verdict, severity counts, any reviewer that was skipped or failed with its reason, any unreviewed slice, spec coverage gap or file coverage gap, the `--specialist` notes when the flag was given, and the Ready line `/tdk-plan <id> "reviews/<file>"`. Build it from the `path` the helper returned; never copy the line from the body. A `blocked` report, or one with no findings, has no Ready line to print. Do not run it.
+
+**Judge (chat only).** With no `--judge`, no request from the user to consult the judge, and no judge declared in the user's personal instructions or in this conversation, skip this step without loading `tdk-judge`, and never mention the judge, its flags, or this check in any message, progress notes included, unless the user asks about the judge. Otherwise follow the `tdk-judge` skill with gate `review`: its Activation rules decide whether to consult (`--judge`, a request, or its auto-call rule), and `--no-judge` blocks every call and fallback. The state is the `critical` and `high` findings (in auto mode, only the signalled ones, per tdk-judge) validated in Step 3, each with the ±3 lines of evidence already read for it ([references/review-orchestration.md](references/review-orchestration.md) §6, rule 6), or with its claim only when it is a `missing` finding (see `tdk-judge`); read nothing new for it. Before sending, check the ±3 lines themselves: when they, or the finding's evidence in the report, hold `[REDACTED` or a value that the report sanitizer's categories ([references/report-contract.md](references/report-contract.md), Redaction) or the redaction rules of `tdk-judge` would remove, send that finding with its claim only, redacted the same way. When the write step reported redactions and you cannot tell which finding they hit, send every finding with its claim only. With no `critical` or `high` finding there is nothing to send: make no call and print no judge output. Print the Judge block that `tdk-judge` returns here, in chat. When it returns the unavailable result, print it here, then, outside `--quick`, ask `tdk-counsel` once for a second opinion and print what the fallback contract in `tdk-judge` defines for that case. The judge and its fallback never change the verdict, a finding, a severity, the Ready line, or the report file, which Step 4 has already written.
 
 Then print the next step. It comes from the `/tdk-status` ladder, never from this skill. Run the read-only collector **after** the Step 4 report write, with the project root from Step 2:
 

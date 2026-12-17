@@ -21,6 +21,8 @@ describe('red-team persistence contract', () => {
     );
     expect(workflow).toContain('Only after both final writes succeed, flip top-level');
     expect(workflow).toContain('`.tdk-tmp/red-team/{timestamp}/reply.txt`');
+    expect(workflow.indexOf('{#### Judge or fallback block')).toBeGreaterThan(workflow.indexOf('### Session {N}'));
+    expect(workflow).toContain('so it travels inside `evidence.plan_block`');
   });
 
   it('keeps one timestamped final report and deferred evidence only when unresolved', () => {
