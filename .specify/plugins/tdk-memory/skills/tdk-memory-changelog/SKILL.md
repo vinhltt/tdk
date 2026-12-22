@@ -2,7 +2,7 @@
 name: tdk-memory-changelog
 description: "Record staged project memory changes in CHANGELOG.md via git diff --staged. Stage the selected memory root first, then run this skill before committing. Supports --memory-root; requires initialized memory."
 metadata: 
-  version: 4.5.1
+  version: 4.5.2
   category: "Analysis & Review"
   requires:
     - tdk-memory-init
@@ -24,12 +24,9 @@ skill.
 Flat installation: without a plugin root, resolve the contract through sibling
 `../tdk-memory-init/references/memory-root-and-asset-contract.md` from this SKILL.md.
 
-## ⛔ CRITICAL: Error Handling
+## Error Handling
 
-**If ANY script or git command errors, you MUST:**
-1. **STOP immediately** — do NOT attempt workarounds
-2. **Report the exact error** to the user
-3. **Wait for user** direction before proceeding
+If a script or git command returns an error, stop, show the user the exact message, and wait for their direction before doing anything else. Do not work around the error.
 
 ```
 If <memoryRoot>/ missing → STOP: "Run /tdk-memory-init first."

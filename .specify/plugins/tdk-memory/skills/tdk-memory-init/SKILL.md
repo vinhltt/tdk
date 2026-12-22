@@ -2,7 +2,7 @@
 name: tdk-memory-init
 description: "Initialize a standalone project memory knowledge base, scaffold domains, and maintain memory-index.md and memory.yaml checksums. Use for 'initialize memory', 'set up project memory', 'create domain structure', or 'tdk-memory-init'. --ensure-templates materializes owned templates without an interview or domain reset. Complete ===TDK-MEMORY-DOMAIN=== blocks add those domains to a new or existing root without prompts."
 metadata: 
-  version: 4.5.1
+  version: 4.5.2
   category: "Context & Memory"
   requires: []
   input_format: "Natural language command with optional flags, or one or more complete ===TDK-MEMORY-DOMAIN=== blocks"

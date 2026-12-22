@@ -123,7 +123,7 @@ When a tool call is blocked by the privacy-block hook, the output contains a JSO
 
 **IMPORTANT:** Always ask the user via `AskUserQuestion` first. Never try to work around the privacy block without explicit user approval.
 
-**IMPORTANT:** When scripts of skills failed, don't stop, try to fix them directly.
+**IMPORTANT:** When a skill's script returns an error, stop, show the user the exact message, and ask how to proceed before doing anything else, unless the skill states its own exception.
 
 ## [IMPORTANT] Consider Modularization
 - If a code file exceeds 200 lines of code, consider modularizing it

@@ -1,16 +1,13 @@
 ---
 name: tdk-implement
-description: "Execute phases from plan.md ## Phases without asking about scope: all remaining phases in parallel waves by default (phases that cannot share a wave run one at a time), stopping at an unfinished blocker; in row order with --serial; or exactly one with --phase NN. Use only when the user explicitly asks to implement a task or phase (for example 'implement sample-001' or 'implement phase 2 of sample-001'), pass a phase the user names as --phase NN, and pass --serial only when the user asks to run the phases one at a time. Do not use when the user only asks what a phase contains or changes, its status, or its dependencies; read the files and answer instead."
+description: "Execute phases from plan.md: all remaining phases in parallel waves by default, stopping at an unfinished blocker; in row order with --serial; or exactly one with --phase NN. Use only when the user explicitly asks to implement a task or phase; pass a phase the user names as --phase NN, and --serial only when asked to run phases one at a time. Do not use when the user only asks what a phase contains, its status, or its dependencies; read the files and answer instead."
 metadata:
-  version: "14.6.6"
+  version: "14.6.9"
 ---
 
-## ⛔ CRITICAL: Error Handling
+## Error Handling
 
-**If ANY script returns an error, you MUST:**
-1. **STOP immediately** - Do NOT attempt workarounds or auto-fixes
-2. **Report the error** - Show the exact error message to the user
-3. **Wait for user** - Ask user how to proceed before taking any action
+If a script returns an error, stop, show the user the exact message, and ask how to proceed before doing anything else. Do not work around the error, guess what the user wants, or continue with partial results.
 
 ---
 
@@ -20,7 +17,7 @@ metadata:
 $ARGUMENTS
 ```
 
-You **MUST** consider the user input before proceeding (if not empty).
+Consider the user input before proceeding (if not empty).
 
 ## Boundary
 
@@ -210,7 +207,7 @@ If the phase contains `## Delegate Agents`, the routed agent is the executor for
 
 #### 7C. Implementation Phase — Auto-continue (no confirmation gate)
 
-If no delegate section applies, execute the phase as generic implementation. You MUST actually implement the code, not just read and summarize the plan.
+If no delegate section applies, execute the phase as generic implementation. A summary of the plan does not complete the phase.
 
 For every normal phase, validate success criteria when present, mark done with
 phase frontmatter first and `plan.md` second, then log completion. For a spike,

@@ -2,7 +2,7 @@
 name: tdk-test-api-plan
 description: "Generate API test plan from endpoints discovered via OpenAPI specs, codebase scouting, or manual input."
 metadata:
-  version: 1.1.1
+  version: 1.2.1
 ---
 
 # /tdk-test-api-plan - API Test Plan Generator
@@ -46,7 +46,7 @@ Creates in `{output_dir}/` (default: `tests/api/`):
 
 ---
 
-## CRITICAL: Error Handling
+## Error Handling
 
 | Error | Action |
 |-------|--------|

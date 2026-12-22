@@ -4,6 +4,11 @@ All notable changes to this plugin will be documented in this file.
 
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), Semver.
 
+## [1.2.1] - 2026-12-22
+
+### Changed
+- The three API test skills use a plain `Error Handling` heading; their error tables are unchanged
+
 ## [1.2.0] - 2026-06-15
 
 ### Added

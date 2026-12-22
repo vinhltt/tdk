@@ -4,7 +4,7 @@ description: "Recommend skills and agents for one selected sub-workspace from ar
 user-invocable: true
 argument-hint: "--sub-workspace <name> [--no-community-search] [--auto]"
 metadata:
-  version: "3.2.0"
+  version: "3.2.3"
   author: "VinhLTT"
   category: scaffold
 ---
@@ -214,6 +214,6 @@ Repeat for every considered domain. Include one row per delegate artifact, inclu
 - Recommendations are not scaffold instructions until the user reviews them and changes frontmatter to `status: approved`.
 - With `--auto`, community search is off and an existing output file is kept. The first write carries `status: approved`, `approval: auto-init`, and `approved_at: <ISO-8601>` instead of `status: draft`, plus `evidence: thin` when the sub-workspace path holds only a manifest or little code, so scaffold may run on it unreviewed.
 - Skills + agents only. Do not recommend hooks, MCP servers, or plugin packaging unless the selected sub-workspace evidence makes that explicitly necessary.
-- Executor contracts follow the **Executor Variant** in `../tdk-scaffold-from-recommendation/references/agent-output-pattern.md`; do not apply it to guide/reviewer agents. Honor `/tdk-implement`'s `Delegate Skill Loading Requirement`: an empty toolset needs no loader; non-empty toolsets require dispatch-keyed static readiness and actual child load receipts. OMP uses `read skill://<name>`; Claude preload and inherited `Skill` are ready only in the exercised G3 cases of the loading contract. Recommendations do not grant runtime readiness.
+- Executor contracts follow the **Executor Variant** in `../tdk-scaffold-from-recommendation/references/agent-output-pattern.md`; do not apply it to guide/reviewer agents. Honor `/tdk-implement`'s `Delegate Skill Loading Requirement`: an empty toolset needs no loader; non-empty toolsets require dispatch-keyed static readiness and actual child load receipts. OMP uses `read skill://<name>`; Claude preload and inherited `Skill` are ready only in the tested cases of the loading contract. Recommendations do not grant runtime readiness.
 - Routing suggestions are reviewable handoff notes for scaffold, derived from Executor Decisions. Route mutation is a separate reviewed `/tdk-delegate-routing` workflow; never create, patch, or register routes during recommendation.
 - Leaving `## Routing Suggestions` empty is supported when no applicable decision has delegates. Any keyword-derived scaffold inference still carries `derived` in proposal `reason` and needs closer review at `diff`; it must not silently override an explicit executor decision.

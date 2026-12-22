@@ -2,21 +2,12 @@
 name: tdk-clarify
 description: "Identify underspecified areas in the current feature spec by asking up to 5 highly targeted clarification questions in one message, taking one batched reply, and encoding the answers back into the spec."
 metadata:
-  version: "14.6.8"
+  version: "14.6.9"
 ---
 
-## ⛔ CRITICAL: Error Handling
+## Error Handling
 
-**If ANY script returns an error, you MUST:**
-1. **STOP immediately** - Do NOT attempt workarounds or auto-fixes
-2. **Report the error** - Show the exact error message to the user
-3. **Wait for user** - Ask user how to proceed before taking any action
-
-**DO NOT:**
-- Try alternative approaches when scripts fail
-- Create branches manually when script validation fails
-- Guess or assume what the user wants after an error
-- Continue with partial results
+If a script returns an error, stop, show the user the exact message, and ask how to proceed before doing anything else. Do not work around the error, guess what the user wants, or continue with partial results. Do not create a branch by hand when script validation fails.
 
 ---
 
@@ -26,7 +17,7 @@ metadata:
 $ARGUMENTS
 ```
 
-You **MUST** consider the user input before proceeding (if not empty).
+Consider the user input before proceeding (if not empty).
 
 ## Skill References
 
@@ -43,16 +34,6 @@ Output goes directly into spec.md via the existing clarify update mechanism.
 2. Evaluate each: Pros, Cons, Best-For context
 3. Apply YAGNI/KISS/DRY lens to recommend one
 4. Keep the analysis internal. Show it as the full analysis table only for `explain N` or when a tagged question is asked again.
-
-### Sequential Thinking (Gap Prioritization)
-
-**Trigger:** After building coverage map in Step 2.
-**Technique:** Prioritize gaps using step-by-step reasoning:
-1. List all Partial/Missing categories
-2. For each, estimate: Impact (1-5) x Uncertainty (1-5)
-3. Rank by composite score descending
-4. Select top 5 for questioning
-5. If tied, prefer: security > data model > functional scope > UX > non-functional
 
 ## Outline
 
@@ -228,17 +209,7 @@ Skip the rest of this step unless the block is `ready`.
     - Ensure category coverage balance: attempt to cover the highest impact unresolved categories first; avoid asking two low-impact questions when a single high-impact area (e.g., security posture) is unresolved.
     - Exclude questions already answered, trivial stylistic preferences, or plan-level execution details (unless blocking correctness).
     - Favor clarifications that reduce downstream rework risk or prevent misaligned acceptance tests.
-    - If more than 5 categories remain unresolved, select the top 5 by (Impact * Uncertainty) heuristic.
-
-   **Sequential Thinking for Prioritization:**
-   Before generating questions, apply structured step-by-step reasoning to prioritize gaps:
-   - Step 1: List all categories with Partial or Missing status from coverage map
-   - Step 2: For each, assign Impact score (1-5): How much would resolving this change implementation?
-   - Step 3: For each, assign Uncertainty score (1-5): How ambiguous is the current spec on this?
-   - Step 4: Calculate Priority = Impact x Uncertainty for each
-   - Step 5: Rank descending. If tied, use tiebreaker order: security > data model > functional scope > UX > non-functional > edge cases > terminology
-   - Step 6: Select top 5 for questioning queue
-   - This reasoning may be done internally (not shown to user) but MUST influence question order.
+    - Rank the gaps by how much an answer would change the implementation and how ambiguous the spec is on it. Keep the top 5, in that order. Break ties in this order: security > data model > functional scope > UX > non-functional > edge cases > terminology.
 
 4. Batched questioning (one message, one reply):
    - Show every queued question in one message, written as the visible reply text that ends your turn. The user sees neither internal reasoning nor tool calls. If no valid questions exist at start, immediately report no critical ambiguities.

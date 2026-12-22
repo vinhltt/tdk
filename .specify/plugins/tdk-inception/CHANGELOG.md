@@ -4,6 +4,11 @@ All notable changes to this plugin will be documented in this file.
 
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), Semver.
 
+## [1.2.2] - 2026-12-22
+
+### Changed
+- `/tdk-constitution` states the stop-on-error rule in plain sentences and still returns the error line to the caller under `--auto`
+
 ## [1.2.1] - 2026-11-28
 
 ### Changed

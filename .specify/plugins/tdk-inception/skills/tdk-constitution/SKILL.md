@@ -2,21 +2,14 @@
 name: tdk-constitution
 description: "Create or update the project constitution and constitution-owned project knowledge artifacts from interactive or provided principle inputs"
 metadata:
-  version: "1.2.0"
+  version: "1.2.2"
 ---
 
-## ⛔ CRITICAL: Error Handling
+## Error Handling
 
-**If ANY script returns an error, you MUST:**
-1. **STOP immediately** - Do NOT attempt workarounds or auto-fixes
-2. **Report the error** - Show the exact error message to the user
-3. **Wait for user** - Ask user how to proceed before taking any action (under `--auto`, return the error line to the caller instead; see Auto mode)
+If a script returns an error, stop, show the user the exact message, and ask how to proceed before doing anything else. Do not work around the error, guess what the user wants, or continue with partial results. Do not create a branch by hand when script validation fails.
 
-**DO NOT:**
-- Try alternative approaches when scripts fail
-- Create branches manually when script validation fails
-- Guess or assume what the user wants after an error
-- Continue with partial results
+Under `--auto`, return the error line to the caller instead of asking; see Auto mode.
 
 ---
 

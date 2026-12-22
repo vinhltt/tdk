@@ -3,7 +3,7 @@ name: tdk-memory-checksum
 description: "Validate project memory integrity against memory.yaml using the shipped Node.js runtime. Detect changed, untracked, missing, index, and template files. Read-only by default; --fix offers explicitly approved repairs, including malformed manifest recovery."
 user-invocable: true
 metadata:
-  version: 4.5.1
+  version: 4.5.2
   category: "Context & Memory"
   requires:
     - tdk-memory-init
@@ -28,9 +28,9 @@ When `resolve` reports `external: true` with a root, forward `--allow-external-r
 to every runtime call. Validation only reads; `--fix` writes to an external root only
 after the contract's once-per-session write consent.
 
-## ⛔ CRITICAL: Error Handling
+## Error Handling
 
-**If validation fails fatally, stop ordinary processing and report the exact error.**
+If validation fails fatally, stop ordinary processing and report the exact error.
 Never interpret partial output as successful validation. Without `--fix`, wait
 for user direction. With `--fix`, follow the dedicated recovery contract; no
 content or checksum changes are authorized merely by providing the flag.

@@ -6,7 +6,7 @@ compatibility: "Requires successful completion of /tdk-plan with a valid plan.md
 user-invocable: true
 license: MIT
 metadata:
-  version: "14.6.1"
+  version: "14.6.9"
   category: "Analysis & Review"
   requires:
     - tdk-plan (for prerequisite plan.md with ## Phases table)
@@ -21,18 +21,9 @@ metadata:
 
 ---
 
-## ⛔ CRITICAL: Error Handling
+## Error Handling
 
-**If ANY script returns an error, you MUST:**
-1. **STOP immediately** - Do NOT attempt workarounds or auto-fixes
-2. **Report the error** - Show the exact error message to the user
-3. **Wait for user** - Ask user how to proceed before taking any action
-
-**DO NOT:**
-- Try alternative approaches when scripts fail
- - Create branches manually when script validation fails
-- Guess or assume what the user wants after an error
-- Continue with partial results
+If a script returns an error, stop, show the user the exact message, and ask how to proceed before doing anything else. Do not work around the error, guess what the user wants, or continue with partial results. Do not create a branch by hand when script validation fails.
 
 ---
 
@@ -92,7 +83,7 @@ Store: `PROJECT_CONTEXT`, `FEATURE_DIR`.
 
 Scan `$ARGUMENTS` for tokens starting with `--`. The only accepted flag is `--deep`.
 
-- Any other `--` token → STOP per the ⛔ CRITICAL Error Handling block above. Report:
+- Any other `--` token → STOP per Error Handling above. Report:
   ```text
   Unknown flag: <flag>. Usage: /tdk-consistency-check {task-id} [--deep]
   ```

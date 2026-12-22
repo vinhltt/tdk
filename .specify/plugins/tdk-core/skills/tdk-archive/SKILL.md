@@ -6,7 +6,7 @@ compatibility: "Requires a spec whose derived status is done or cancelled and a 
 user-invocable: true
 license: MIT
 metadata:
-  version: "14.6.6"
+  version: "14.6.9"
   category: "Lifecycle"
   requires:
     - tdk-validate-task-id, tdk-load-project-context (tdk-utils)
@@ -22,12 +22,9 @@ metadata:
       output: "Ingests open memory rows of every archived close-out"
 ---
 
-## ⛔ CRITICAL: Error Handling
+## Error Handling
 
-If ANY script returns an error, you MUST:
-1. **STOP immediately.** No workaround, no retry, no auto-fix.
-2. **Report the exact error** (stderr and the JSON `error` or `blockers`).
-3. **Wait for the user.**
+If a script returns an error, stop. Show the user the exact error (stderr and the JSON `error` or `blockers`) and wait for their answer. Do not work around it, retry, or fix it yourself.
 
 This rule covers script errors. A `/tdk-memory-update` row error during ingest is a row result, handled by the ingest workflow.
 

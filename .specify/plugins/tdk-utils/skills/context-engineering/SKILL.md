@@ -2,6 +2,8 @@
 name: context-engineering
 description: Check context usage limits, monitor time remaining, optimize token consumption, debug context failures. Use when asking about context percentage, rate limits, usage warnings, context optimization, agent architectures, memory systems.
 user-invocable: false
+metadata:
+  version: 5.1.1
 ---
 
 # Context Engineering
@@ -27,7 +29,6 @@ Context engineering curates the smallest high-signal token set for LLM tasks. Th
 5. **Measure before optimizing** - Know your baseline
 
 **IMPORTANT:**
-- Sacrifice grammar for the sake of concision.
 - Ensure token efficiency while maintaining high quality.
 - Pass these rules to subagents.
 

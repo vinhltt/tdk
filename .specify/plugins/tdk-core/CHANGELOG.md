@@ -4,6 +4,18 @@ All notable changes to this plugin will be documented in this file.
 
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), Semver.
 
+## [14.6.9] - 2026-12-22
+
+### Changed
+- `/tdk-plan`, `/tdk-implement`, `/tdk-clarify`, `/tdk-specify`, `/tdk-review`, `/tdk-archive` and `/tdk-consistency-check` state the stop-on-error rule in plain sentences; each skill keeps its own exceptions
+- `/tdk-plan` writes project-relative paths in plan artifacts
+- `/tdk-clarify` ranks clarification gaps by one rule with one tie-break order
+- The `/tdk-implement` and `/tdk-review` descriptions fit the 512-character listing limit, so `/tdk-implement` shows its "Do not use when" clause
+- The delegate readiness rules name each capability in plain terms instead of internal evidence labels
+- `/tdk-status` prints the name TDK
+- `/tdk-specify` writing principles no longer ask for a blunt tone
+- `tdk-counsel` writes full sentences and states that it has no Write or Edit tool and uses Bash only to read
+
 ## [14.6.8] - 2026-12-16
 
 ### Changed

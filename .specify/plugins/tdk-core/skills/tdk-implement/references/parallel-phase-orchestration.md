@@ -99,7 +99,7 @@ Pick each worker's executor and dispatch parameter per phase, from that phase's 
 The resolved worker binding is a per-phase dispatch parameter, so phases in one wave may use different
 workers. Store it and `delegateReadiness` in the immutable wave admission snapshot from
 `routing-preflight.md`: per agent, include the exact dispatch primitive, resolved definition path/hash,
-ordered skill locators and definition hashes, effective-loader evidence, G1 autoload coverage when proven,
+ordered skill locators and definition hashes, effective-loader evidence, `autoloadSkills` coverage when proven,
 verdict, and failing delegates/reason codes. Admission requires every routed result to be `ready`.
 Immediately before the first status write, re-read the snapshotted agent/skill definitions as well as the
 phase/routing hashes; any changed binding, definition, skill, or dispatch primitive discards and rebuilds

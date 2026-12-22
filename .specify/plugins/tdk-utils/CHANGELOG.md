@@ -4,6 +4,14 @@ All notable changes to this plugin will be documented in this file.
 
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), Semver.
 
+## [5.1.1] - 2026-12-22
+
+### Changed
+- `researcher` and the `research`, `brainstorming` and `context-engineering` skills write full sentences
+- `researcher` preloads only `docs-seeker` and `research`, which both ship with TDK
+- `researcher` has a shorter description and one working-method section
+- `tdk-red-team-security` no longer carries design history in its instructions
+
 ## [5.1.0] - 2026-12-16
 
 ### Added

@@ -2,23 +2,14 @@
 name: tdk-plan
 description: "Execute the implementation planning workflow using the plan template to generate design artifacts."
 metadata:
-  version: "14.6.8"
+  version: "14.6.9"
 ---
 
-## ⛔ CRITICAL: Error Handling
+## Error Handling
 
-**If ANY script returns an error, you MUST:**
-1. **STOP immediately** — Do NOT attempt workarounds or auto-fixes.
-2. **Report the error** — Show the exact error message to the user.
-3. **Wait for user** — Ask user how to proceed before taking any action.
+If a script returns an error, stop, show the user the exact message, and ask how to proceed before doing anything else. Do not work around the error, guess what the user wants, or continue with partial results. Do not create a branch by hand when script validation fails.
 
 Before STOP on a generation setup/write/resolver/post-write-gate error, perform the byte-exact Step 3d rollback. The only bounded retry exception is resolver `stale`: generation rechecks the identical phase set once; refresh discards approval and re-previews once for fresh approval per `delegate-routing-injection.md`. Static delegate-readiness failures are reported as NOT RUNNABLE after valid output is retained, not silently repaired.
-
-**DO NOT:**
-- Try alternative approaches when scripts fail.
-- Create branches manually when script validation fails.
-- Guess or assume what the user wants after an error.
-- Continue with partial results.
 
 ---
 
@@ -28,11 +19,11 @@ Before STOP on a generation setup/write/resolver/post-write-gate error, perform 
 $ARGUMENTS
 ```
 
-You **MUST** consider the user input before proceeding (if not empty).
+Consider the user input before proceeding (if not empty).
 
 ## Core Principles
 
-**YAGNI · KISS · DRY.** Implement only what is required. Prefer simple over clever. Single source of truth. Be honest, brutal, straight to the point, and concise.
+**YAGNI · KISS · DRY.** Implement only what is required. Prefer simple over clever. Single source of truth.
 
 ## Boundary Declaration
 
@@ -497,18 +488,12 @@ This contract applies only to internal `references/*.md` loads. Project-specific
 | `/tdk-plan <ID> --migrate-artifacts` | `references/migrate-artifacts-workflow.md` | Review and explicitly approve legacy artifact migration; skip generation. |
 | `/tdk-plan <ID> --refresh-routing` | `references/delegate-routing-injection.md` | Preview and explicitly approve resolver-only delegate refresh for drifted todo phases; refuse active plans. |
 
-<!-- Phase 01 intentionally created the table with header only (F13 + S2.F1); rows populate as features ship. -->
-
 ## Quality Standards
 
-- Thorough and specific; long-term maintainability over cleverness.
-- Address security and performance concerns up front.
 - Detailed enough for a junior developer to execute.
 - Validate against existing codebase patterns and constitution.
 
 ## Key Rules
 
-- Use absolute paths in plan artifacts.
+- Use project-relative paths in plan artifacts: they are committed and read on other machines.
 - ERROR on gate failures or unresolved clarifications — see `references/gates.md`.
-
-**Remember:** plan quality determines implementation success.

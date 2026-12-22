@@ -2,7 +2,7 @@
 name: tdk-test-api-generate-testcase
 description: "Generate per-endpoint test case files and execution manifest from API test plan."
 metadata:
-  version: 1.1.1
+  version: 1.2.1
 ---
 
 # /tdk-test-api-generate-testcase - API Test Case Generator
@@ -42,7 +42,7 @@ Creates in `{output_dir}/{resource}/`:
 
 ---
 
-## CRITICAL: Error Handling
+## Error Handling
 
 | Error | Action |
 |-------|--------|

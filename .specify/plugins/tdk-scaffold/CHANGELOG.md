@@ -4,6 +4,11 @@ All notable changes to this plugin will be documented in this file.
 
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), Semver.
 
+## [3.2.3] - 2026-12-22
+
+### Changed
+- The two scaffold skills refer to the tested cases of the loading contract by plain name
+
 ## [3.2.2] - 2026-12-16
 
 ### Changed

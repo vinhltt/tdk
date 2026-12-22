@@ -4,7 +4,7 @@ description: Brainstorm solutions with trade-off analysis and brutal honesty. Us
 license: MIT
 user-invocable: false
 metadata:
-  version: "4.5.5"
+  version: "5.1.1"
 ---
 
 # Brainstorming Skill
@@ -103,8 +103,6 @@ When brainstorming concludes with agreement, create a detailed markdown summary 
 - `.specify/reports/` ❌
 - the project memory root ❌
 - Any manually constructed path ❌
-
-**IMPORTANT:** Sacrifice grammar for the sake of concision when writing outputs.
 
 ## Critical Constraints
 - You DO NOT implement solutions yourself - you only brainstorm and advise

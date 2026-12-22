@@ -1,12 +1,12 @@
 ---
 name: tdk-review
-description: "Review an implemented TDK task: diff against spec and phase success criteria. Standard mode runs one read-only reviewer per sub-workspace (or per part of a very large one) with the spec and quality lenses, plus the routed agents; --deep adds security and reliability; --specialist lets a routed agent that declares the full review contract replace the reviewer; --quick runs inline with no subagents. Writes one new report under <FEATURE_DIR>/reviews/ with fix groups and a /tdk-plan Ready line. Read-only apart from the report and the self-ignored files under reviews/.diff/; never fixes code, edits plans, or runs tests."
+description: "Review an implemented TDK task: diff against spec and phase success criteria, with one read-only reviewer per sub-workspace plus the routed agents. --deep adds security and reliability; --specialist lets a routed agent that declares the full review contract replace the reviewer; --quick runs inline with no subagents. Writes one report under <FEATURE_DIR>/reviews/ with fix groups and a /tdk-plan Ready line. Never fixes code, edits plans, or runs tests."
 argument-hint: "<task-id> [--phase NN] [--quick|--deep] [--specialist] [--judge|--no-judge] [focus...]"
 compatibility: "Requires a task with plan.md and at least one phase with status done. Run after /tdk-implement. Needs preinstalled Bun, the bundled scripts/*.js helpers, and .specify/scripts/ts for routing resolve."
 user-invocable: true
 license: MIT
 metadata:
-  version: "14.6.8"
+  version: "14.6.9"
   category: "Analysis & Review"
   requires:
     - tdk-implement (phases marked done)
@@ -24,14 +24,11 @@ metadata:
       output: "Inline review in the main session, focused on the given text"
 ---
 
-## ⛔ CRITICAL: Error Handling
+## Error Handling
 
-If ANY helper returns an error, you MUST:
-1. **STOP immediately.** No workaround, no retry, no auto-fix.
-2. **Report the exact error** (`error` and `message` from the JSON).
-3. **Wait for the user.**
+If a helper returns an error, stop. Show the user the exact error (`error` and `message` from the JSON) and wait for their answer. Do not work around it, retry, or fix it yourself.
 
-A same-second report collision (`collision_exists`) is also a STOP: ask for a different focus or slug. Never retry automatically.
+A same-second report collision (`collision_exists`) also stops the run: ask for a different focus or slug. Never retry automatically.
 
 ## User Input
 
@@ -39,7 +36,7 @@ A same-second report collision (`collision_exists`) is also a STOP: ask for a di
 $ARGUMENTS
 ```
 
-You **MUST** consider the user input before proceeding (if not empty).
+Consider the user input before proceeding (if not empty).
 
 ## Boundaries
 

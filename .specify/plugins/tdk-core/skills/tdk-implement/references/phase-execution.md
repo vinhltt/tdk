@@ -248,9 +248,8 @@ still needs a resolved agent binding, but an empty parsed `## Delegate Skills` t
 check and adds no implicit `read` or `Skill` requirement.
 
 Select rules from the exact subagent-dispatch primitive the controller is about to call:
-OMP `task`; Claude `Agent` or `Task`. Phase-7 G3 retry (Claude CLI, `claude-sonnet-5-5`) emitted
-`tool_use` name `Agent` with `subagent_type` while `init.tools` listed `Task`, so both names select the
-Claude rule set. Different capitalization and any other/unobserved primitive are `unverified`; never infer
+OMP `task`; Claude `Agent` or `Task`. Claude Code can list the tool as `Task` while its `tool_use` name is
+`Agent`, so both names select the Claude rule set. Different capitalization and any other/unobserved primitive are `unverified`; never infer
 a harness from environment, paths, or installation metadata.
 Claude dispatch exposure is not proof of successful Claude preload or inherited-`Skill` behavior.
 
@@ -280,32 +279,30 @@ Apply the capability table only after binding and availability checks pass:
 | Dispatch primitive | Capability evidence for the routed toolset | Tier 1 verdict |
 |---|---|---|
 | `task` / `Agent` / `Task` | Empty toolset; agent binding resolved | `ready` without a loader check |
-| `task` | Proven G5 custom-child URI loading, with effective `read` explicitly listed or inherited by omitted `tools` per G2 | `ready` |
-| `task` | G5 failed, not run, or otherwise unproven | `unverified` even if the main session can read every URI |
-| `task` | G5 proven, but an explicit effective tool list has no `read` | `no-loader`, even with full `autoloadSkills` coverage |
+| `task` | Custom-child `skill://` loading proven, with effective `read` explicitly listed or inherited by omitted `tools` | `ready` |
+| `task` | Custom-child `skill://` loading failed, not run, or otherwise unproven | `unverified` even if the main session can read every URI |
+| `task` | Custom-child `skill://` loading proven, but an explicit effective tool list has no `read` | `no-loader`, even with full `autoloadSkills` coverage |
 | `Agent` / `Task` | Explicit effective `Skill` grant, not denied by `disallowedTools` | `ready` under the existing explicit-tool contract |
-| `Agent` / `Task` | `tools` omitted (inherits the session toolset), `Skill` not denied by `disallowedTools`, no delegate has `disable-model-invocation: true` | `ready` (G3 P7: child called `Skill` and returned the body) |
-| `Agent` / `Task` | Every delegate in the agent's `skills:` preload, none has `disable-model-invocation: true` | `ready` without an effective `Skill` grant (G3 P5: full body loaded, 0 child tool calls) |
-| `Agent` / `Task` | Explicit tools without an effective `Skill` (absent or denied), and a delegate is not fully preloaded: missing from `skills:` or `disable-model-invocation: true` | `no-loader` (P6: a disabled skill is not preloaded; no `Skill` path exists to load it) |
+| `Agent` / `Task` | `tools` omitted (inherits the session toolset), `Skill` not denied by `disallowedTools`, no delegate has `disable-model-invocation: true` | `ready` (the child can call `Skill`) |
+| `Agent` / `Task` | Every delegate in the agent's `skills:` preload, none has `disable-model-invocation: true` | `ready` without an effective `Skill` grant (the full body is preloaded) |
+| `Agent` / `Task` | Explicit tools without an effective `Skill` (absent or denied), and a delegate is not fully preloaded: missing from `skills:` or `disable-model-invocation: true` | `no-loader` (a disabled skill is not preloaded, and no `Skill` path exists to load it) |
 | `Agent` / `Task` | Omitted or wildcard/unknown `tools` and a delegate has `disable-model-invocation: true` | `unverified` (child `Skill` access to a disabled skill was not exercised) |
 | Any other primitive, or unresolved effective-tool semantics | No applicable proven rule | `unverified` |
 
-Evidence boundary: G1, G2, and G5 were exercised on OMP 18.8.5: `skills` conversion preserves
-`autoloadSkills`, omitted `tools` includes `read`, and a custom child actually read `skill://`.
-Record matching `autoloadSkills` coverage as G1 evidence only; it never replaces the G5 + `read` contract.
+Evidence boundary for OMP: custom-child `skill://` loading is proven on OMP 18.8.5. There, `skills`
+conversion preserves `autoloadSkills`, and omitted `tools` includes `read`. Record matching `autoloadSkills`
+coverage as supporting evidence only; it never replaces proven URI loading plus effective `read`.
 Honor explicit tool restrictions; omission is not an empty toolset, and unknown wildcard/restriction
 semantics are not a grant. Do not silently add tools or build a generic capability-analysis subsystem.
 
-G3 was exercised on the Claude CLI (`claude-sonnet-5-5`, dispatch `tool_use` name `Agent`): P5 explicit
-`Read,Edit,Write` plus `skills:` preload returned the full body with no child tool call; P6 a
-`disable-model-invocation: true` skill was **not** preloaded and an unknown `skills:` name was silently
-ignored, so Tier 1 itself must catch missing skills; P7 omitted `tools` with no preload reached the body
-through the child `Skill` tool. These results hold only for the tested settings; effective grants must still
-respect `disallowedTools` and known session restrictions, and cases outside the table stay `unverified`.
+Evidence boundary for Claude: a `disable-model-invocation: true` skill is **not** preloaded, and an unknown
+`skills:` name is silently ignored, so Tier 1 itself must catch missing skills. The Claude rows above are the
+tested cases. Effective grants must still respect `disallowedTools` and known session restrictions, and cases
+outside the table stay `unverified`.
 Never mark preload `ready` from documentation alone, and never accept a partial preload as complete.
 
 Keep the per-agent result as `delegateReadiness`: dispatch primitive, resolved agent path, ordered skill
-locators, effective-loader evidence (and G1 autoload coverage where applicable), verdict, and failing
+locators, effective-loader evidence (and `autoloadSkills` coverage where applicable), verdict, and failing
 delegates/reason codes. In parallel mode this belongs to the immutable admission snapshot. Before dispatch,
 changed agent/skill definitions or a changed dispatch primitive invalidate readiness; recheck before any
 status transition rather than dispatching against stale evidence.
@@ -476,7 +473,7 @@ Backfill phases are test implementation work only. Do not create production sour
 
 ## Generic Implementation Phase - Auto-continue
 
-CRITICAL: You MUST actually implement the code - not just read and summarize the plan.
+Implement the code. A summary of the plan does not complete the phase.
 
 Before generic implementation:
 - Read `./docs/code-standards.md or the project equivalent`.

@@ -21,7 +21,6 @@
 
 **Purpose:** Transform requirements into actionable implementation plans.
 **Boundary:** This skill produces PLANS only. No code implementation.
-**Be honest, brutal, straight to the point, and concise.**
 
 **Workflow:**
 1. Research - Gather context, resolve unknowns (use @workspace, gh, repomix)

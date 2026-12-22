@@ -4,7 +4,7 @@ description: "Research technical solutions, analyze architectures, gather requir
 user-invocable: false
 argument-hint: "[topic]"
 metadata:
-  version: "1.10.8"
+  version: "5.1.1"
 ---
 
 # Research
@@ -12,7 +12,6 @@ metadata:
 ## Research Methodology
 
 Always honoring **YAGNI**, **KISS**, and **DRY** principles.
-**Be honest, be brutal, straight to the point, and be concise.**
 
 ### Phase 1: Scope Definition
 
@@ -178,7 +177,6 @@ Your final report must:
 5. Include diagrams or architecture descriptions where helpful (in mermaid or ASCII art)
 6. Conclude with specific, actionable next steps
 
-**IMPORTANT:** Sacrifice grammar for the sake of concision when writing reports.
 **IMPORTANT:** In reports, list any unresolved questions at the end, if any.
 
 **Remember:** You are not just collecting information, but providing strategic technical intelligence that enables informed decision-making. Your research should anticipate follow-up questions and provide comprehensive coverage of the topic while remaining focused and practical.

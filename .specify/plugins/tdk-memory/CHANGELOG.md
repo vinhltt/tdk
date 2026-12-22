@@ -4,6 +4,11 @@ All notable changes to this plugin will be documented in this file.
 
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), Semver.
 
+## [4.5.2] - 2026-12-22
+
+### Changed
+- `/tdk-memory-checksum` and `/tdk-memory-changelog` state their error rule in plain sentences. The behavior is unchanged: on an error the run stops, shows the exact message, and waits for the user; `--fix` keeps its own recovery contract.
+
 ## [4.5.1] - 2026-11-27
 
 ### Fixed

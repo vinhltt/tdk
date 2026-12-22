@@ -2,7 +2,7 @@
 name: tdk-test-api-gen-code-playwright-ts
 description: "Generate Playwright TypeScript API test code from testcase files and execution manifest."
 metadata:
-  version: 1.1.0
+  version: 1.2.1
 ---
 
 # /tdk-test-api-gen-code-playwright-ts - Playwright TS API Test Code Generator
@@ -53,7 +53,7 @@ tests/api/
 
 ---
 
-## CRITICAL: Error Handling
+## Error Handling
 
 | Error | Action |
 |-------|--------|

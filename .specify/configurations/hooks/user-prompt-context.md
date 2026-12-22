@@ -10,10 +10,9 @@
 
 - Follow YAGNI, KISS, and DRY.
 - Keep changes scoped to the request.
-- Sacrifice grammar for concision when writing reports.
 - In reports, list unresolved questions at the end, if any.
 - Ensure token consumption efficiency while maintaining quality.
-- When skills' scripts fail to execute, fix them and run again until success.
+- When a skill's script returns an error, stop, show the user the exact message, and ask how to proceed before doing anything else, unless the skill states its own exception.
 
 ## Modularization
 

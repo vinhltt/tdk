@@ -6,6 +6,32 @@ will be documented in this file.
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
+## [1.146.1] - 2026-12-22
+
+### Changed
+- **[tdk-core]**
+  - `/tdk-plan`, `/tdk-implement`, `/tdk-clarify`, `/tdk-specify`, `/tdk-review`, `/tdk-archive` and `/tdk-consistency-check` state the stop-on-error rule in plain sentences; each skill keeps its own exceptions
+  - `/tdk-plan` writes project-relative paths in plan artifacts
+  - `/tdk-clarify` ranks clarification gaps by one rule with one tie-break order
+  - The `/tdk-implement` and `/tdk-review` descriptions fit the 512-character listing limit, so `/tdk-implement` shows its "Do not use when" clause
+  - The delegate readiness rules name each capability in plain terms instead of internal evidence labels
+  - `/tdk-status` prints the name TDK
+  - `/tdk-specify` writing principles no longer ask for a blunt tone
+  - `tdk-counsel` writes full sentences and states that it has no Write or Edit tool and uses Bash only to read
+- **[tdk-utils]**
+  - `researcher` and the `research`, `brainstorming` and `context-engineering` skills write full sentences
+  - `researcher` preloads only `docs-seeker` and `research`, which both ship with TDK
+  - `researcher` has a shorter description and one working-method section
+  - `tdk-red-team-security` no longer carries design history in its instructions
+- **[tdk-inception]** `/tdk-constitution` states the stop-on-error rule in plain sentences and still returns the error line to the caller under `--auto`
+- **[tdk-test-api]** The three API test skills use a plain `Error Handling` heading; their error tables are unchanged
+- **[tdk-scaffold]** `/tdk-scaffold-from-recommendation` and `/tdk-sub-workspace-automation-recommend` refer to the tested cases of the loading contract by plain name
+- **[tdk-memory]** Synced `tdk-memory` 4.5.2: `/tdk-memory-checksum` and `/tdk-memory-changelog` state their error rule in plain sentences
+- **[Rules]** `primary-workflow-routing.md` describes the workflow once, at about half its former size
+- **[Configurations]** Agent guidance in `.specify/configurations/hooks/user-prompt-context.md`
+  - The TDK source copy tells agents to stop and ask when a skill's script fails, and no longer asks for clipped grammar
+  - This file is not distributed. If your project has its own copy, remove "Sacrifice grammar for concision when writing reports" and replace "fix them and run again until success" with a stop-and-ask rule
+
 ## [1.146.0] - 2026-12-16
 
 ### Added

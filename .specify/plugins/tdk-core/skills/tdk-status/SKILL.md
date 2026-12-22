@@ -2,7 +2,7 @@
 name: tdk-status
 description: "This skill should be used when the user asks to 'check status', 'tdk-status', 'what's the progress of <task-id>', 'which branch is each repo on', or needs a read-only report of a TDK feature's artifacts, phase progress, and per-repository branch state. Never modifies files."
 metadata:
-  version: "14.6.1"
+  version: "14.6.9"
 ---
 
 # /tdk-status - Track Workflow Progress
@@ -11,7 +11,7 @@ metadata:
 If ANY script returns an error, STOP immediately and report to user. Do NOT attempt workarounds.
 
 ## Purpose
-Display comprehensive status for any ErcSpec feature workflow. **Read-only command - never modifies files.**
+Display comprehensive status for any TDK feature workflow. **Read-only command - never modifies files.**
 
 Source of truth: `plan.md` `## Phases` table. Missing `plan.md` or missing `## Phases` section → clear error.
 
@@ -154,7 +154,7 @@ Using the JSON data, render the following sections:
 ### Header
 ```
 ╔══════════════════════════════════════════════════════╗
-║  ErcSpec Status: Feature {feature_id}               ║
+║  TDK Status: Feature {feature_id}                   ║
 ╚══════════════════════════════════════════════════════╝
 
 Feature: {title}
@@ -196,10 +196,10 @@ Show `actualBranch` as the branch column, or `—` when it is `null`. When `work
 `@ {worktreePath}` so the reader knows which working root the branch was read from. Members of one nested repository
 share one worktree, so several rows can show the same `@ {worktreePath}`.
 
-### ErcSpec Workflow (if `workflows.ercspec` is true)
+### TDK Workflow (if `workflows.ercspec` is true)
 ```
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-📋 ErcSpec Default Workflow
+📋 TDK Default Workflow
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 ```
 - Artifact checklist: ✅/❌ for spec.md, plan.md with `modified` dates

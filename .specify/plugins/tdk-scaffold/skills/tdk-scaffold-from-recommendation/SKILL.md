@@ -4,7 +4,7 @@ description: "Reconcile approved automation recommendations with canonical .clau
 user-invocable: true
 argument-hint: "[<path-to-automation-recommendation.md>] [--dry-run] [--skills-only] [--agents-only] [--task <TASK_ID>] [--auto]"
 metadata:
-  version: "3.2.2"
+  version: "3.2.3"
   author: "VinhLTT"
   category: scaffold
   requires:
@@ -289,7 +289,7 @@ Compute a four-label readiness row **per delegate** from current files/read-only
 
 Unknown is `not checked`, never ready. Kept artifacts never receive an overall ready claim even if route equality holds.
 Without `--task`, include hint `/tdk-plan <TASK_ID> --refresh-routing`; no todo phase using a delegate means `not checked (no eligible phase)`.
-Do not equate any label with dispatch-time skill loading; readiness labels are static, and Claude preload/inherited-`Skill` is `ready` only in the exercised G3 cases of the loading contract.
+Do not equate any label with dispatch-time skill loading; readiness labels are static, and Claude preload/inherited-`Skill` is `ready` only in the tested cases of the loading contract.
 If `--dry-run`, end with `Dry run complete. No files written.`
 
 ## Error UX
