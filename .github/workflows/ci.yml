@@ -15,7 +15,7 @@ permissions:
 # A newer push to the same branch or pull request cancels the run still in progress.
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
-  # A push to main always finishes, so every main commit gets a complete run.
+  # A run on main is never cancelled mid-run; other refs drop the superseded run.
   cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 jobs:
@@ -34,17 +34,7 @@ jobs:
         shell: bash
     steps:
       - name: Check out repository
-        if: ${{ !cancelled() }}
         uses: actions/checkout@v7
-
-      # The tdk-memory subtree guard checks the vendored plugin against the upstream commit it pins.
-      # That commit lives in the public tdk-memory repo, not in this repo's history.
-      - name: Fetch the pinned tdk-memory upstream commit
-        run: |
-          pin=$(sed -n 's/^commit: //p' .specify/plugins/tdk-memory.upstream-pin)
-          repo=$(sed -n 's/^repo: //p' .specify/plugins/tdk-memory.upstream-pin)
-          test -n "$pin" && test -n "$repo"
-          git fetch --no-tags --depth=1 "$repo" "$pin"
 
       - name: Set up Bun from .bun-version
         uses: oven-sh/setup-bun@v2
@@ -74,6 +64,15 @@ jobs:
             (cd "$dir" && bun install --frozen-lockfile)
             echo "::endgroup::"
           done
+
+      # The tdk-memory subtree guard checks the vendored plugin against the upstream commit it pins.
+      # That commit lives in the public tdk-memory repo, not in this repo's history.
+      - name: Fetch the pinned tdk-memory upstream commit
+        run: |
+          pin=$(sed -n 's/^commit: //p' .specify/plugins/tdk-memory.upstream-pin)
+          repo=$(sed -n 's/^repo: //p' .specify/plugins/tdk-memory.upstream-pin)
+          test -n "$pin" && test -n "$repo"
+          git fetch --no-tags --depth=1 "$repo" "$pin"
 
       - name: Test toolkit scripts (.specify/scripts/ts)
         if: ${{ !cancelled() }}
@@ -122,7 +121,7 @@ jobs:
             fi
             if (( ${#node_tests[@]} > 0 )); then
               echo "::group::node --test $dir"
-              (cd "$dir/.." && node --test "${node_tests[@]/#$dir/tests}") || failed+=("node --test $dir")
+              (cd "$dir/.." && node --test "${node_tests[@]/#"$dir"/tests}") || failed+=("node --test $dir")
               echo "::endgroup::"
             fi
           done
