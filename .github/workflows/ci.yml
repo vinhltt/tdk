@@ -1,0 +1,167 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - main
+      - 'feat/**'
+      - 'ci/**'
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# A newer push to the same branch or pull request cancels the run still in progress.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  # A run on main is never cancelled mid-run; other refs drop the superseded run.
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+jobs:
+  linux:
+    name: Test (${{ matrix.os }})
+    # Only Linux runs today. Steps are OS-neutral bash, so adding macOS or Windows means adding
+    # runners to matrix.os (and renaming the job), not rewriting steps.
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+
+      - name: Set up Bun from .bun-version
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version-file: .bun-version
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+
+      - name: Install toolkit scripts dependencies (.specify/scripts/ts)
+        working-directory: .specify/scripts/ts
+        run: bun install --frozen-lockfile
+
+      - name: Install setup CLI dependencies (packages/tdk-setup)
+        working-directory: packages/tdk-setup
+        run: bun install --frozen-lockfile
+
+      # Skill tests import the skill's own scripts, whose npm dependencies live in scripts/ beside a bun.lock.
+      - name: Install skill-local script dependencies
+        run: |
+          shopt -s nullglob
+          for lock in .specify/plugins/*/skills/*/scripts/bun.lock; do
+            dir=$(dirname "$lock")
+            echo "::group::bun install $dir"
+            (cd "$dir" && bun install --frozen-lockfile)
+            echo "::endgroup::"
+          done
+
+      # The tdk-memory subtree guard checks the vendored plugin against the upstream commit it pins.
+      # That commit lives in the public tdk-memory repo, not in this repo's history.
+      - name: Fetch the pinned tdk-memory upstream commit
+        run: |
+          pin=$(sed -n 's/^commit: //p' .specify/plugins/tdk-memory.upstream-pin)
+          repo=$(sed -n 's/^repo: //p' .specify/plugins/tdk-memory.upstream-pin)
+          test -n "$pin" && test -n "$repo"
+          git fetch --no-tags --depth=1 "$repo" "$pin"
+
+      - name: Test toolkit scripts (.specify/scripts/ts)
+        if: ${{ !cancelled() }}
+        working-directory: .specify/scripts/ts
+        # Routing tests spawn the real CLI several times each; shared runners need more than bun's 5 s default.
+        run: bun test --timeout 30000
+
+      - name: Typecheck toolkit scripts (.specify/scripts/ts)
+        if: ${{ !cancelled() }}
+        working-directory: .specify/scripts/ts
+        run: bunx tsc --noEmit
+
+      - name: Test setup CLI (packages/tdk-setup)
+        if: ${{ !cancelled() }}
+        working-directory: packages/tdk-setup
+        run: bun test
+
+      - name: Typecheck setup CLI (packages/tdk-setup)
+        if: ${{ !cancelled() }}
+        working-directory: packages/tdk-setup
+        run: bunx tsc --noEmit
+
+      - name: Test plugin hooks (node --test __tests__)
+        if: ${{ !cancelled() }}
+        run: node --test .specify/plugins/*/__tests__/*.test.cjs
+
+      # Each plugin or skill tests/ directory runs with the runner its files are written for:
+      # *.test.ts with bun test from that directory, *.test.mjs / *.test.cjs with node --test from its parent.
+      # Directories holding only fixtures are skipped. Every directory runs; the step fails if any of them fails.
+      - name: Test plugin and skill suites (tests/)
+        if: ${{ !cancelled() }}
+        run: |
+          shopt -s nullglob globstar
+          failed=()
+          for dir in .specify/plugins/*/tests .specify/plugins/*/skills/*/tests; do
+            bun_tests=("$dir"/**/*.test.ts)
+            node_tests=("$dir"/**/*.test.mjs "$dir"/**/*.test.cjs)
+            if (( ${#bun_tests[@]} == 0 && ${#node_tests[@]} == 0 )); then
+              echo "No test files in $dir (fixtures only); skipped."
+              continue
+            fi
+            if (( ${#bun_tests[@]} > 0 )); then
+              echo "::group::bun test $dir"
+              (cd "$dir" && bun test) || failed+=("bun test $dir")
+              echo "::endgroup::"
+            fi
+            if (( ${#node_tests[@]} > 0 )); then
+              echo "::group::node --test $dir"
+              (cd "$dir/.." && node --test "${node_tests[@]/#"$dir"/tests}") || failed+=("node --test $dir")
+              echo "::endgroup::"
+            fi
+          done
+          if (( ${#failed[@]} > 0 )); then
+            printf '::error::Failed: %s\n' "${failed[@]}"
+            exit 1
+          fi
+
+      - name: Test release tooling (.claude/skills/tdk-bump)
+        if: ${{ !cancelled() }}
+        working-directory: .claude/skills/tdk-bump/scripts
+        run: bun test
+
+      - name: Set up Python
+        if: ${{ !cancelled() }}
+        uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+
+      # Skills that ship Python helpers keep pytest suites in scripts/tests.
+      - name: Test skill Python scripts (pytest)
+        if: ${{ !cancelled() }}
+        run: |
+          shopt -s nullglob
+          dirs=()
+          for dir in .specify/plugins/*/skills/*/scripts/tests; do
+            files=("$dir"/test_*.py)
+            (( ${#files[@]} > 0 )) && dirs+=("$dir")
+          done
+          if (( ${#dirs[@]} == 0 )); then
+            echo "No Python test directories found."
+            exit 0
+          fi
+          python -m pip install --disable-pip-version-check --quiet 'pytest==8.*'
+          PYTHONDONTWRITEBYTECODE=1 python -m pytest -q -p no:cacheprovider --import-mode=importlib "${dirs[@]}"
+
+      - name: Check plugin bundles are up to date
+        if: ${{ !cancelled() }}
+        run: bun .claude/skills/tdk-bump/scripts/build-plugin-bundles.ts --check
+
+      - name: Check release manifest is up to date
+        if: ${{ !cancelled() }}
+        run: bun .claude/skills/tdk-bump/scripts/generate-release-manifest.ts --project-root . --check

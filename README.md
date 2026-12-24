@@ -12,6 +12,13 @@ are coming soon.
 
 ![TDK lifecycle workflow](assets/lifecycle-share-graph.svg)
 
+## Supported platforms
+
+Linux and WSL are supported. [CI](.github/workflows/ci.yml) runs every test suite, typecheck, and
+release check on Linux for pull requests,
+manual runs, and pushes to `main`, `feat/**`, and `ci/**`. Support for Windows (Git Bash) and macOS is
+being added.
+
 ## Install
 
 Run from a TDK source checkout against the consumer project:
