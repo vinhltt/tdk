@@ -293,7 +293,7 @@ Cần plugin `tdk-tracker` và khai báo `tracker` trong `.specify/.specify.json
 | Skill | Summary | Main modes/options | Dùng khi |
 |-------|---------|--------------------|----------|
 | `/tdk-tracker-sync` | Đưa epic, các seed của nó, hoặc một spec lên issue tracker qua tích hợp đã khai báo: tìm issue đã có theo link đã ghi hoặc marker `tdk-ref:`, preview cả batch, xác nhận một lần, rồi tạo, cập nhật và link issue, và ghi từng link vào `tracker-links.md` hoặc `tracker_issue` của spec. | `<task-id>` hoặc `--all` | Một skill vừa in `Tracker: /tdk-tracker-sync <id>`, hoặc bạn muốn tạo issue cho epic và spec đã có. |
-| `/tdk-tracker-pull` | Tạo spec từ một issue trên tracker: đọc issue, dựng seed kết thúc bằng `Source issue: <url>`, xác nhận một lần, chạy `/tdk-specify`, rồi ghi `tracker_issue` vào spec mới. Không bao giờ ghi lên tracker. | `<issue-ref> [<task-id>]` | Công việc bắt đầu từ một issue đã có trên board. |
+| `/tdk-tracker-pull` | Tạo spec từ một issue trên tracker: đọc issue cùng comment, issue cha, epic, các task anh em, item liên kết và file của nó, dựng seed kết thúc bằng `Source issue: <url>`, xác nhận một lần, chạy `/tdk-specify`, ghi `tracker_issue` vào spec mới, rồi lưu ngữ cảnh vào `tracker-snapshot.md` và `tracker-files/` cạnh spec. Pull lại thì báo những gì đã đổi so với snapshot đó. Không bao giờ ghi lên tracker. | `<issue-ref> [<task-id>]` | Công việc bắt đầu từ một issue đã có trên board, hoặc issue bạn từng pull có thể đã thay đổi. |
 
 `/tdk-task-breakdown`, `/tdk-specify`, `/tdk-clarify`, `/tdk-plan`, `/tdk-implement`, `/tdk-review` và `/tdk-archive` kết thúc bằng dòng `Tracker: /tdk-tracker-sync <id>` chỉ khi có khai báo `tracker` và đã cài `tdk-tracker-sync`. Khi khai báo nói rõ là sync tự động (ví dụ "sync automatically"), chúng chạy tiếp sync như một skill riêng; lời lẽ không rõ thì không sync tự động. Các bước của chính các skill này không bao giờ gọi tracker.
 
@@ -465,7 +465,7 @@ Các helper này tồn tại trong source nhưng không được catalog như di
 | — | `/tdk-judge [setup \| focus...]` | Hỏi decision judge đã khai báo về các mục của gate, chỉ trong chat, hoặc, với `setup`, xem judge còn thiếu gì; các gate nhận `--judge` / `--no-judge` |
 | — | **Issue Tracker (opt-in `tdk-tracker`)** | |
 | 34 | `/tdk-tracker-sync <task-id> \| --all` | Preview, xác nhận một lần, rồi đưa epic, seed và spec lên tracker qua tích hợp đã khai báo |
-| 35 | `/tdk-tracker-pull <issue-ref> [<task-id>]` | Tạo spec từ một issue trên tracker qua `/tdk-specify`; chỉ đọc tracker |
+| 35 | `/tdk-tracker-pull <issue-ref> [<task-id>]` | Tạo spec từ một issue trên tracker qua `/tdk-specify` và lưu snapshot ngữ cảnh của issue; pull lại thì báo những gì đã đổi; chỉ đọc tracker |
 | — | **E2E UI Tests (opt-in `tdk-test-e2e`)** | |
 | 36 | `/tdk-test-e2e-viewpoint <id> [--auto]` | Ghi `viewpoints.md`: cần test gì, lấy từ spec của feature đã implement |
 | 37 | `/tdk-test-e2e-testcase <id> [--auto]` | Ghi `testcases.md` từng bước từ các viewpoint `e2e-ui` |
@@ -936,12 +936,15 @@ Command giờ là `/tdk-delegate-routing` với ba action — `diff`, `register`
 | Command | Syntax | Key Flags | Input | Output | Depends On |
 |---------|--------|-----------|-------|--------|------------|
 | tracker-sync | `/tdk-tracker-sync <task-id> \| --all` | None | Khai báo `tracker`, manifest `tasks-breakdown.md`, `spec.md`, `tracker-links.md`, issue đã có tìm theo `tdk-ref:` | Các lần ghi lên tracker sau một lần xác nhận; link trong `tracker-links.md` ở thư mục epic hoặc trong `tracker_issue` ở frontmatter của spec | Plugin `tdk-tracker`, tích hợp mà khai báo nêu tên |
-| tracker-pull | `/tdk-tracker-pull <issue-ref> [<task-id>]` | None | Một issue trên tracker | `spec.md` qua `/tdk-specify`, có `Source issue: <url>` trong `input:` và `tracker_issue` trong frontmatter | Plugin `tdk-tracker`, `tdk-specify` |
+| tracker-pull | `/tdk-tracker-pull <issue-ref> [<task-id>]` | None | Khai báo `tracker`, một issue trên tracker và ngữ cảnh quanh nó, `tracker-snapshot.md` khi pull lại | `spec.md` qua `/tdk-specify`, có `Source issue: <url>` trong `input:` và `tracker_issue` trong frontmatter; `tracker-snapshot.md` và `tracker-files/` trong thư mục task hoặc epic | Plugin `tdk-tracker`, `tdk-specify` |
 
 - Sync không bao giờ tạo issue thứ hai cho một key: nó dùng link đã ghi, nếu không thì adopt issue duy nhất có body hoặc comment chứa đúng dòng `tdk-ref: <key>` (key luôn có folder, ví dụ `feature/sample-epic#alpha`), và báo `duplicate` khi có nhiều issue khớp. Child spec promote từ seed không có issue riêng; nó comment lên issue của seed. Commit `tracker-links.md` và `tracker_issue` cùng công việc: file chưa commit sẽ chặn `/tdk-archive`.
 - `--all` sync mọi epic và spec trong specs root, bỏ qua `archive/`.
-- Pull lại một issue mà một spec đã sở hữu (qua `tracker_issue`, `Source issue:` hoặc dòng `tdk-ref:`) tự tìm ra task đó. Nó không ghi đè gì: nó hiện issue khác gì so với `input:` của spec và, khi có thay đổi, gợi ý `/tdk-specify <id> --interview` hoặc `/tdk-clarify` để bạn tự đưa thay đổi vào. Issue có type hoặc label là `epic` không tạo spec: pull in ra một seed, gợi ý `/tdk-discovery` rồi `/tdk-task-breakdown`, và khi được duyệt thì ghi issue đó làm issue của epic trong `tracker-links.md`.
-- Pull dừng khi gặp pull request, issue đã sync từ một epic hoặc seed, task id là một epic, và task id đã có TDK artifacts (hãy chọn task id khác).
+- Pull lại một issue mà một spec đã sở hữu (qua `tracker_issue`, `Source issue:`, dòng `tdk-ref:` hoặc snapshot của spec) tự tìm ra task đó. Nó không bao giờ sửa spec: nó so issue và ngữ cảnh với `tracker-snapshot.md`, in ra những gì đã đổi, và gợi ý `/tdk-specify <id> --interview` hoặc `/tdk-clarify` để bạn tự đưa thay đổi vào. Sau đó nó hỏi bạn muốn làm mới snapshot hay giữ nguyên; nếu giữ nguyên, lần pull lại sau vẫn hiện các thay đổi này. Spec được pull bằng phiên bản cũ chưa có snapshot: pull so issue với `input:` của spec, liệt kê các quyết định trong comment mà spec chưa có, và đề nghị tạo snapshot.
+- Issue có type hoặc label là `epic` không tạo spec: pull in ra một seed, gợi ý `/tdk-discovery` rồi `/tdk-task-breakdown`, và khi được duyệt thì ghi issue đó làm issue của epic trong `tracker-links.md` và lưu snapshot vào thư mục epic. Pull lại issue này hoạt động giống như với spec, miễn là epic có snapshot của nó.
+- Commit `tracker-snapshot.md` và `tracker-files/` cùng công việc: file chưa commit sẽ chặn `/tdk-archive`.
+- Pull lại một issue có spec đã archive thì chỉ in các thay đổi và không ghi gì; hãy tạo spec mới cho chúng.
+- Pull dừng khi gặp pull request, issue có spec không nằm trong checkout này, issue đã sync từ một seed hoặc từ một epic không có snapshot của issue đó, task id là một epic, và task id đã có TDK artifacts (hãy chọn task id khác).
 
 ### E2E Test Commands
 

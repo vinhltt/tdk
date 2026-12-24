@@ -1,5 +1,5 @@
 {
   "name": "tdk-tracker",
   "description": "Opt-in issue tracker sync for TDK epics, seeds and specs, through the skill, MCP server or CLI the project declares in plain words",
-  "version": "2.0.0"
+  "version": "2.1.0"
 }

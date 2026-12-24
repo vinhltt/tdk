@@ -188,6 +188,21 @@ Các dạng khác: `use skill gh-official:gh-cli`, `use mcp github — repo samp
 - Mọi thao tác ghi được preview và xác nhận một lần cho cả batch, trừ khi khai
   báo yêu cầu sync tự động. Ranh giới quyền thật là scope của token.
 
+### Pull Làm Gì
+
+- Pull đọc issue cùng comment, issue cha, epic, các task anh em (với epic là các
+  task con), issue và pull request liên kết, và file. Link sang nền tảng khác và
+  link tới các trang như wiki chỉ được ghi lại, không bao giờ được mở. Pull không bao giờ ghi lên tracker.
+- Sau một lần xác nhận, pull lưu ngữ cảnh đó vào thư mục task hoặc epic:
+  `tracker-snapshot.md` chứa bản tóm tắt, kể cả của comment, còn `tracker-files/`
+  chứa các file tải về, tối đa 10 MB mỗi file và 50 MB mỗi lần pull. File vượt
+  giới hạn, hoặc có tên như file credential, được liệt kê nhưng không tải về.
+- Commit cả hai cùng công việc: file chưa commit sẽ chặn `/tdk-archive`. Khi đó
+  nội dung tracker và các file tải về nằm lại trong git history của repo, nên hãy
+  kiểm tra ai đọc được repo trước khi pull từ một tracker riêng tư.
+- Pull lại cùng issue để xem những gì đã đổi so với snapshot. Spec không bao giờ
+  bị sửa; bạn chọn làm mới snapshot hay giữ nguyên.
+
 ### Sync Tự Động
 
 `/tdk-task-breakdown`, `/tdk-specify`, `/tdk-clarify`, `/tdk-plan`,

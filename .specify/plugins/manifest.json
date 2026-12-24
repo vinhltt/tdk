@@ -1,7 +1,7 @@
 {
   "algorithm": "sha256",
-  "tdk_version": "1.146.3",
-  "generated_at": "2026-12-24T04:57:58Z",
+  "tdk_version": "1.146.4",
+  "generated_at": "2026-12-24T07:57:31Z",
   "plugins": {
     "tdk-core": {
       "version": "14.6.10",
@@ -555,11 +555,11 @@
       }
     },
     "tdk-tracker": {
-      "version": "2.0.0",
+      "version": "2.1.0",
       "components": {
         "skills": {
           "tdk-tracker-pull": {
-            "version": "2.0.0"
+            "version": "2.1.0"
           },
           "tdk-tracker-sync": {
             "version": "2.0.0"
@@ -571,11 +571,12 @@
       },
       "files": {
         ".claude-plugin/interface.json": "df833c4eb27953e346bc6b4d0685178124632514543416a11d96a8b2f500ca10",
-        ".claude-plugin/plugin.json": "39a4cebe8fb7b21977ba564b6b53b7bcdf6e952330d7e981747114ef55ed5f8e",
-        ".codex-plugin/plugin.json": "39a4cebe8fb7b21977ba564b6b53b7bcdf6e952330d7e981747114ef55ed5f8e",
-        ".cursor-plugin/plugin.json": "39a4cebe8fb7b21977ba564b6b53b7bcdf6e952330d7e981747114ef55ed5f8e",
-        "CHANGELOG.md": "2e968a0496ab890a0f13ceac838299f9a558382fef82e707fe3fecd6982c3df3",
-        "skills/tdk-tracker-pull/SKILL.md": "36780f9d71e1a3a5a201e3f8ea8bbf6f8b3c8f3db62d6dc0acb3d990db4dc00b",
+        ".claude-plugin/plugin.json": "5737fff2f78ef8ac06a5b87d9d19674945784f239d6d8aeae64482b812924b42",
+        ".codex-plugin/plugin.json": "5737fff2f78ef8ac06a5b87d9d19674945784f239d6d8aeae64482b812924b42",
+        ".cursor-plugin/plugin.json": "5737fff2f78ef8ac06a5b87d9d19674945784f239d6d8aeae64482b812924b42",
+        "CHANGELOG.md": "8252ce859ee2dbbf507824270c38710287d3a60b7475702c08ffba504342e4d6",
+        "skills/tdk-tracker-pull/SKILL.md": "e91f183f5c78d76f8381c7a590926d4f0d9ce64e52ce981d6b736a1ef1326990",
+        "skills/tdk-tracker-pull/references/tracker-snapshot-format.md": "525bfeffcef37700b5e0e51b287d1a6ee4333312be328aaf9485ed5d5f97071b",
         "skills/tdk-tracker-sync/SKILL.md": "67b65f3f9167eaf81890430ed7a51944be09b3a95d776d5e83705fa06a749c02"
       }
     },

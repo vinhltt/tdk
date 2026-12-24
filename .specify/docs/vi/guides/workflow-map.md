@@ -406,6 +406,7 @@ Luôn chạy `config:diff` trước `config:sync` để preview changes. Dùng `
 | `high-level-design.md` + `high-level-design/` | `/tdk-epic-hld` | `epic-prd.md` + `epic-prd/`; built-in lenses; optional HLD routing; optional route `epic-review` trong `delegate-routing.md` cho review panel | `/tdk-task-breakdown`, khi `## Readiness Gate` đã tick `Ready for /tdk-task-breakdown` | Parent epic sau PRD |
 | `tasks-breakdown.md` + `tasks-breakdown/` | `/tdk-task-breakdown` | `epic-prd.md` + `epic-prd/`; `high-level-design.md` + `high-level-design/` | Child `/tdk-specify` seeds; lệnh gợi ý của mỗi seed kết thúc bằng `Seed ref: <epic-task-id>#<slice_key>` | Parent epic sau HLD |
 | `tracker-links.md` (thư mục epic); `tracker_issue` trong frontmatter của `spec.md` | `/tdk-tracker-sync`; `/tdk-tracker-pull` ghi `tracker_issue`, hoặc dòng của epic trong `tracker-links.md` (plugin opt-in `tdk-tracker`) | Khai báo `tracker`, manifest `tasks-breakdown.md`, `spec.md`, kết quả lookup trên tracker theo `tdk-ref:` | Các lần sync sau, để tìm issue của từng unit thay vì tạo issue mới; commit trước `/tdk-archive` | Mỗi lần sync tạo, adopt hoặc link issue; mỗi lần pull có ghi |
+| `tracker-snapshot.md` + `tracker-files/` (thư mục task hoặc epic) | `/tdk-tracker-pull` (plugin opt-in `tdk-tracker`) | Khai báo `tracker`, issue cùng comment, issue cha, epic, các task anh em hoặc task con, item liên kết và file của nó | Các lần pull lại sau, để báo những gì đã đổi; commit trước `/tdk-archive` | Lần pull đầu, sau khi xác nhận; pull lại chỉ làm mới khi được duyệt |
 | `<specsRoot>/e2e/<ticket>/viewpoints.md` | `/tdk-test-e2e-viewpoint` (plugin opt-in `tdk-test-e2e`) | `spec.md`, các phase trong `plan.md`, review mới nhất | `/tdk-test-e2e-testcase`; `/tdk-test-e2e-run` (đọc nó, và ghi `base_url`, `e2e_root`); `/tdk-test-e2e-a2z` | Sau khi ít nhất một phase `done`; `approved` sau review, `pending` với `--auto` |
 | `<specsRoot>/e2e/<ticket>/testcases.md` | `/tdk-test-e2e-testcase` | `viewpoints.md`, `spec.md` | `/tdk-test-e2e-run` | Sau viewpoint; làm mới khi spec hoặc viewpoint đổi |
 | `<specsRoot>/e2e/<ticket>/runs/<yyyyMMdd-HHmmss>/report.md` | `/tdk-test-e2e-run` | `testcases.md`, app đang chạy, một browser driver | Người review; các lần run sau so sánh với nó | Mỗi lần run, kèm evidence bên cạnh |
@@ -526,6 +527,8 @@ flowchart TD
 ├── tasks-breakdown.md                  # Optional child spec seed manifest
 ├── tasks-breakdown/                    # Optional child spec seed files sau HLD
 ├── tracker-links.md                    # Link tracker (opt-in, chỉ epic); commit trước archive
+├── tracker-snapshot.md                 # Ngữ cảnh tracker do pull lưu (opt-in, task hoặc epic); commit trước archive
+├── tracker-files/                      # File do pull tải về (opt-in, task hoặc epic); commit trước archive
 ├── plan.md                             # Required implementation plan + optional artifact index
 ├── phases/                             # Required executable phases; owns data model/contracts/runbook prose
 │   └── phase-NN-*.md

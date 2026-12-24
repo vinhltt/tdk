@@ -190,6 +190,21 @@ Other forms: `use skill gh-official:gh-cli`, `use mcp github — repo sample-org
 - Every write is previewed and confirmed once per batch, unless the declaration
   asks to sync automatically. The real permission boundary is your token's scope.
 
+### What Pull Does
+
+- It reads the issue with its comments, parent, epic, sibling tasks (child tasks
+  for an epic), linked issues and pull requests, and files. Links to other
+  platforms and to pages such as a wiki are only recorded, never opened. It never writes to the tracker.
+- After one confirmation it stores that context in the task or epic folder:
+  `tracker-snapshot.md` holds summaries, comments included, and `tracker-files/`
+  holds the downloaded files, at most 10 MB per file and 50 MB per pull. Files
+  over a limit, or named like a credential file, are listed but not downloaded.
+- Commit both with your work: uncommitted files block `/tdk-archive`. Tracker
+  content and downloaded files then stay in your repo's git history, so check who
+  can read the repo before you pull from a private tracker.
+- Pull the same issue again to see what changed since the snapshot. The spec is
+  never edited; you choose whether to refresh the snapshot or keep it.
+
 ### Automatic Sync
 
 `/tdk-task-breakdown`, `/tdk-specify`, `/tdk-clarify`, `/tdk-plan`,

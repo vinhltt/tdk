@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
-  "tdkVersion": "1.146.3",
+  "tdkVersion": "1.146.4",
   "algorithm": "sha256",
-  "generatedAt": "2026-12-24T04:57:58.879Z",
+  "generatedAt": "2026-12-24T07:57:32.022Z",
   "rules": {
     "source": "distribute.json",
     "ship": [
@@ -141,18 +141,18 @@
       "mode": "0644"
     },
     ".specify/docs/en/guides/setup/setup-guide.md": {
-      "sha256": "baf7ea948f3960225ddcea63d004bb7aa5bb97d627a76927b084f1da368af2a4",
-      "size": 13678,
+      "sha256": "89cb64b773e657f4a64707b7f7d1474242a9eb5cc7a5b546458a0f534d8b6865",
+      "size": 14647,
       "mode": "0644"
     },
     ".specify/docs/en/guides/skills-guide.md": {
-      "sha256": "69a3d15683a9ade2ea07a923d1687212ff02ced10d06208df773583e60f43d13",
-      "size": 136220,
+      "sha256": "d75211b5ce957efe0789c923abe442b5e1c63eda9e4f70fdbc034cc728b90d22",
+      "size": 137460,
       "mode": "0644"
     },
     ".specify/docs/en/guides/workflow-map.md": {
-      "sha256": "35643103d6c21b3232aae850fe3d1fdca9c12ce11b1cc187af4485c8c0079579",
-      "size": 35845,
+      "sha256": "2f4db76fa7ffc3c410c6ea794b8a6cd5265c2c149871d0eb0feebd262da437d5",
+      "size": 36467,
       "mode": "0644"
     },
     ".specify/docs/tdk-memory-subtree.md": {
@@ -211,23 +211,23 @@
       "mode": "0644"
     },
     ".specify/docs/vi/guides/setup/setup-guide.md": {
-      "sha256": "98c95d8c6e5a282e13bb0c67f982e559374ae2faf6691b15e41122e14b9a3803",
-      "size": 15157,
+      "sha256": "cfd5ae83886259beddbb1154f69bde40f34f7f4016fc36762c1ffd8b9487f070",
+      "size": 16322,
       "mode": "0644"
     },
     ".specify/docs/vi/guides/skills-guide.md": {
-      "sha256": "5e2d06403a9358800f5383faa3073c2877df03f86dd379d4f6a38e746a417d01",
-      "size": 146853,
+      "sha256": "001ae69f15e6d510fbe5b16dc8b6c9ed1a83a3026d55cecaecbaa40e816cf702",
+      "size": 148282,
       "mode": "0644"
     },
     ".specify/docs/vi/guides/workflow-map.md": {
-      "sha256": "2862754fb164c1936f299b09259e3db6cb2accd34fe040be446ed20169d07706",
-      "size": 36569,
+      "sha256": "ef2274513a02fe1da931b7f893e7eca83b314e3968ea638621c12a29acaa45f6",
+      "size": 37272,
       "mode": "0644"
     },
     ".specify/plugins/manifest.json": {
-      "sha256": "04a6e1154eabf74fd1615050803931dfb13d104051264eab47dfd170883fc13a",
-      "size": 55672,
+      "sha256": "4ce95d3d9c0836e6f19375b84a97befbf261268c3a2267bf5d6502c566b87258",
+      "size": 55813,
       "mode": "0644"
     },
     ".specify/plugins/tdk-core/.claude-plugin/interface.json": {
@@ -1706,28 +1706,33 @@
       "mode": "0644"
     },
     ".specify/plugins/tdk-tracker/.claude-plugin/plugin.json": {
-      "sha256": "39a4cebe8fb7b21977ba564b6b53b7bcdf6e952330d7e981747114ef55ed5f8e",
+      "sha256": "5737fff2f78ef8ac06a5b87d9d19674945784f239d6d8aeae64482b812924b42",
       "size": 201,
       "mode": "0644"
     },
     ".specify/plugins/tdk-tracker/.codex-plugin/plugin.json": {
-      "sha256": "39a4cebe8fb7b21977ba564b6b53b7bcdf6e952330d7e981747114ef55ed5f8e",
+      "sha256": "5737fff2f78ef8ac06a5b87d9d19674945784f239d6d8aeae64482b812924b42",
       "size": 201,
       "mode": "0644"
     },
     ".specify/plugins/tdk-tracker/.cursor-plugin/plugin.json": {
-      "sha256": "39a4cebe8fb7b21977ba564b6b53b7bcdf6e952330d7e981747114ef55ed5f8e",
+      "sha256": "5737fff2f78ef8ac06a5b87d9d19674945784f239d6d8aeae64482b812924b42",
       "size": 201,
       "mode": "0644"
     },
     ".specify/plugins/tdk-tracker/CHANGELOG.md": {
-      "sha256": "2e968a0496ab890a0f13ceac838299f9a558382fef82e707fe3fecd6982c3df3",
-      "size": 4203,
+      "sha256": "8252ce859ee2dbbf507824270c38710287d3a60b7475702c08ffba504342e4d6",
+      "size": 5098,
       "mode": "0644"
     },
     ".specify/plugins/tdk-tracker/skills/tdk-tracker-pull/SKILL.md": {
-      "sha256": "36780f9d71e1a3a5a201e3f8ea8bbf6f8b3c8f3db62d6dc0acb3d990db4dc00b",
-      "size": 4480,
+      "sha256": "e91f183f5c78d76f8381c7a590926d4f0d9ce64e52ce981d6b736a1ef1326990",
+      "size": 11522,
+      "mode": "0644"
+    },
+    ".specify/plugins/tdk-tracker/skills/tdk-tracker-pull/references/tracker-snapshot-format.md": {
+      "sha256": "525bfeffcef37700b5e0e51b287d1a6ee4333312be328aaf9485ed5d5f97071b",
+      "size": 7960,
       "mode": "0644"
     },
     ".specify/plugins/tdk-tracker/skills/tdk-tracker-sync/SKILL.md": {

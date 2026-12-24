@@ -6,6 +6,22 @@ will be documented in this file.
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
+## [1.146.4] - 2026-12-24
+
+### Added
+- **[tdk-tracker]** `/tdk-tracker-pull` reads and keeps the context around an issue
+  - A pull reads comments, the parent, the epic, sibling tasks, linked issues and pull requests, and files
+  - Comment decisions, the boundary with sibling tasks and unsettled questions go into the seed
+  - `tracker-snapshot.md` and `tracker-files/` are stored beside `spec.md`, or in the epic directory; commit them before `/tdk-archive`
+  - Files are downloaded up to 10 MB each and 50 MB per pull; files named like credentials are skipped
+
+### Changed
+- **[tdk-tracker]** A re-pull compares the issue and its context with the snapshot
+  - It reports new, edited and deleted comments, and changes to the issue, parent, epic, sibling tasks, files and links
+  - It asks whether to refresh the snapshot, and still never edits `spec.md` or writes to the tracker
+  - An epic that has a snapshot can be pulled again; a spec from an older version gets an offer to create one
+- **[Docs]** The English and Vietnamese guides describe what a pull reads, stores and reports
+
 ## [1.146.3] - 2026-12-24
 
 ### Changed

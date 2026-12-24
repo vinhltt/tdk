@@ -299,7 +299,7 @@ Requires the `tdk-tracker` plugin and a `tracker` declaration in `.specify/.spec
 | Skill | Summary | Main modes/options | Use when |
 |-------|---------|--------------------|----------|
 | `/tdk-tracker-sync` | Mirror an epic, its seeds, or a spec onto the issue tracker through the declared integration: find existing issues by recorded link or `tdk-ref:` marker, preview the batch, confirm once, then create, update and link issues, and record each link in `tracker-links.md` or the spec's `tracker_issue`. | `<task-id>` or `--all` | A skill printed `Tracker: /tdk-tracker-sync <id>`, or you want issues for existing epics and specs. |
-| `/tdk-tracker-pull` | Start a spec from one tracker issue: read it, build a seed ending with `Source issue: <url>`, confirm once, run `/tdk-specify`, and record `tracker_issue` in the new spec. Never writes to the tracker. | `<issue-ref> [<task-id>]` | Work starts from an issue already on the board. |
+| `/tdk-tracker-pull` | Start a spec from one tracker issue: read it with its comments, parent, epic, sibling tasks, linked items and files, build a seed ending with `Source issue: <url>`, confirm once, run `/tdk-specify`, record `tracker_issue` in the new spec, and store the context in `tracker-snapshot.md` and `tracker-files/` beside it. A re-pull reports what changed since that snapshot. Never writes to the tracker. | `<issue-ref> [<task-id>]` | Work starts from an issue already on the board, or an issue you pulled may have changed. |
 
 `/tdk-task-breakdown`, `/tdk-specify`, `/tdk-clarify`, `/tdk-plan`, `/tdk-implement`, `/tdk-review` and `/tdk-archive` end with `Tracker: /tdk-tracker-sync <id>` only when a `tracker` declaration is present and `tdk-tracker-sync` is installed. When the declaration clearly asks to sync automatically (for example "sync automatically"), they then run the sync as a separate skill; unclear wording means no automatic sync. Their own steps never call a tracker.
 
@@ -471,7 +471,7 @@ These exist in source but are not cataloged as direct user commands: `_shared`, 
 | — | `/tdk-judge [setup \| focus...]` | Consult the declared decision judge on gate items, in chat only, or, with `setup`, see what the judge still needs; gates take `--judge` / `--no-judge` |
 | — | **Issue Tracker (opt-in `tdk-tracker`)** | |
 | 34 | `/tdk-tracker-sync <task-id> \| --all` | Preview, confirm once, then mirror epics, seeds and specs onto the tracker through the declared integration |
-| 35 | `/tdk-tracker-pull <issue-ref> [<task-id>]` | Start a spec from one tracker issue through `/tdk-specify`; read-only on the tracker |
+| 35 | `/tdk-tracker-pull <issue-ref> [<task-id>]` | Start a spec from one tracker issue through `/tdk-specify` and store a snapshot of its context; a re-pull reports what changed; read-only on the tracker |
 | — | **E2E UI Tests (opt-in `tdk-test-e2e`)** | |
 | 36 | `/tdk-test-e2e-viewpoint <id> [--auto]` | Write `viewpoints.md`: what to test, from the spec of an implemented feature |
 | 37 | `/tdk-test-e2e-testcase <id> [--auto]` | Write step-by-step `testcases.md` from the `e2e-ui` viewpoints |
@@ -996,12 +996,15 @@ actions were removed.
 | Command | Syntax | Key Flags | Input | Output | Depends On |
 |---------|--------|-----------|-------|--------|------------|
 | tracker-sync | `/tdk-tracker-sync <task-id> \| --all` | None | `tracker` declaration, `tasks-breakdown.md` manifest, `spec.md`, `tracker-links.md`, existing issues found by `tdk-ref:` | Tracker writes after one confirmation; links in `tracker-links.md` in the epic directory or in `tracker_issue` in the spec frontmatter | `tdk-tracker` plugin, the integration the declaration names |
-| tracker-pull | `/tdk-tracker-pull <issue-ref> [<task-id>]` | None | One tracker issue | `spec.md` through `/tdk-specify`, with `Source issue: <url>` in `input:` and `tracker_issue` in its frontmatter | `tdk-tracker` plugin, `tdk-specify` |
+| tracker-pull | `/tdk-tracker-pull <issue-ref> [<task-id>]` | None | `tracker` declaration, one tracker issue and the context around it, `tracker-snapshot.md` on a re-pull | `spec.md` through `/tdk-specify`, with `Source issue: <url>` in `input:` and `tracker_issue` in its frontmatter; `tracker-snapshot.md` and `tracker-files/` in the task or epic directory | `tdk-tracker` plugin, `tdk-specify` |
 
 - Sync never creates a second issue for a key: it uses the recorded link, else adopts the one issue whose body or a comment holds the exact line `tdk-ref: <key>` (keys always carry the folder, for example `feature/sample-epic#alpha`), and reports `duplicate` when several match. A child spec promoted from a seed gets no issue of its own; it comments on its seed's issue. Commit `tracker-links.md` and `tracker_issue` with your work: uncommitted files block `/tdk-archive`.
 - `--all` syncs every epic and spec under the specs root and skips `archive/`.
-- A re-pull of an issue a spec already owns (through `tracker_issue`, `Source issue:` or a `tdk-ref:` line) finds that task by itself. It overwrites nothing: it shows how the issue differs from the spec's `input:` and, when it changed, suggests `/tdk-specify <id> --interview` or `/tdk-clarify` to fold the change in by hand. An issue whose type or label is `epic` creates no spec: pull prints a seed, points to `/tdk-discovery`, then `/tdk-task-breakdown`, and on approval records the issue as the epic's issue in `tracker-links.md`.
-- Pull stops on a pull request, on an issue synced from an epic or seed, on a task id that is an epic, and on a task id that already has TDK artifacts (pick another task id).
+- A re-pull of an issue a spec already owns (through `tracker_issue`, `Source issue:`, a `tdk-ref:` line or its snapshot) finds that task by itself. It never edits the spec: it compares the issue and its context with `tracker-snapshot.md`, prints what changed, and suggests `/tdk-specify <id> --interview` or `/tdk-clarify` to fold the changes in by hand. It then asks whether to refresh the snapshot or keep it; a kept snapshot shows the same changes on the next re-pull. A spec pulled by an older version has no snapshot: pull compares the issue with the spec's `input:`, lists comment decisions the spec does not reflect, and offers to create one.
+- An issue whose type or label is `epic` creates no spec: pull prints a seed, points to `/tdk-discovery`, then `/tdk-task-breakdown`, and on approval records the issue as the epic's issue in `tracker-links.md` and stores the snapshot in the epic directory. Re-pulling that issue works the same way as for a spec, as long as the epic has its snapshot.
+- Commit `tracker-snapshot.md` and `tracker-files/` with your work: uncommitted files block `/tdk-archive`.
+- Re-pulling an issue whose spec is archived prints the changes and writes nothing; start a new spec for them.
+- Pull stops on a pull request, on an issue whose spec is not in this checkout, on an issue synced from a seed or from an epic without a snapshot of that issue, on a task id that is an epic, and on a task id that already has TDK artifacts (pick another task id).
 
 ### E2E Test Commands
 

@@ -4,6 +4,18 @@ All notable changes to this plugin will be documented in this file.
 
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), Semver.
 
+## [2.1.0] - 2026-12-24
+
+### Added
+- tdk-tracker-pull: read comments, the parent, the epic, sibling tasks, linked items and files, and store them in tracker-snapshot.md and tracker-files/ beside the spec or in the epic directory
+- tdk-tracker-pull: carry comment decisions, the boundary with sibling tasks and unsettled questions into the seed
+- tdk-tracker-pull: add a reference for the snapshot format, the only reference file of the plugin
+
+### Changed
+- tdk-tracker-pull: a re-pull compares with the snapshot and may now write tracker-snapshot.md and tracker-files/, only when the user chooses to refresh; it still never edits spec.md or writes to the tracker
+- tdk-tracker-pull: an epic that has a snapshot can be pulled again, and a spec from version 2.0.0 gets an offer to create one
+- tdk-tracker-pull: a pull takes longer on a large epic, because it reads every comment and child task
+
 ## [2.0.0] - 2026-12-04
 
 ### Changed (breaking)

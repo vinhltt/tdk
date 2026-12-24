@@ -406,6 +406,7 @@ Always run `config:diff` before `config:sync` to preview changes. Use `--dry-run
 | `high-level-design.md` + `high-level-design/` | `/tdk-epic-hld` | `epic-prd.md` + `epic-prd/`; built-in lenses; optional HLD routing; optional `epic-review` route in `delegate-routing.md` for the review panel | `/tdk-task-breakdown`, once `## Readiness Gate` ticks `Ready for /tdk-task-breakdown` | Parent epic after PRD |
 | `tasks-breakdown.md` + `tasks-breakdown/` | `/tdk-task-breakdown` | `epic-prd.md` + `epic-prd/`; `high-level-design.md` + `high-level-design/` | Child `/tdk-specify` seeds; each seed command ends with `Seed ref: <epic-task-id>#<slice_key>` | Parent epic after HLD |
 | `tracker-links.md` (epic directory); `tracker_issue` in `spec.md` frontmatter | `/tdk-tracker-sync`; `/tdk-tracker-pull` writes `tracker_issue`, or an epic's line in `tracker-links.md` (opt-in `tdk-tracker` plugin) | `tracker` declaration, `tasks-breakdown.md` manifest, `spec.md`, tracker lookups by `tdk-ref:` | Later syncs, to find each unit's issue instead of creating a new one; commit before `/tdk-archive` | Each sync that creates, adopts or links an issue; each pull that writes |
+| `tracker-snapshot.md` + `tracker-files/` (task or epic directory) | `/tdk-tracker-pull` (opt-in `tdk-tracker` plugin) | `tracker` declaration, the issue with its comments, parent, epic, sibling or child tasks, linked items and files | Later re-pulls, to report what changed; commit before `/tdk-archive` | First pull after confirmation; a re-pull refreshes it only on approval |
 | `<specsRoot>/e2e/<ticket>/viewpoints.md` | `/tdk-test-e2e-viewpoint` (opt-in `tdk-test-e2e` plugin) | `spec.md`, `plan.md` phases, newest review | `/tdk-test-e2e-testcase`; `/tdk-test-e2e-run` (reads it, and writes `base_url` and `e2e_root`); `/tdk-test-e2e-a2z` | After at least one phase is `done`; `approved` after review, `pending` with `--auto` |
 | `<specsRoot>/e2e/<ticket>/testcases.md` | `/tdk-test-e2e-testcase` | `viewpoints.md`, `spec.md` | `/tdk-test-e2e-run` | After viewpoints; refreshed when the spec or viewpoints change |
 | `<specsRoot>/e2e/<ticket>/runs/<yyyyMMdd-HHmmss>/report.md` | `/tdk-test-e2e-run` | `testcases.md`, the running app, a browser driver | Human review; later runs compare against it | Each run, with its evidence beside it |
@@ -526,6 +527,8 @@ flowchart TD
 ├── tasks-breakdown.md                  # Optional child spec seed manifest
 ├── tasks-breakdown/                    # Optional child spec seed files after HLD
 ├── tracker-links.md                    # Opt-in tracker links (epic only); commit before archive
+├── tracker-snapshot.md                 # Opt-in tracker context from a pull (task or epic); commit before archive
+├── tracker-files/                      # Opt-in files downloaded by a pull (task or epic); commit before archive
 ├── plan.md                             # Required implementation plan + optional artifact index
 ├── phases/                             # Required executable phases; owns data model/contracts/runbook prose
 │   └── phase-NN-*.md
