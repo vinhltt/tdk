@@ -675,7 +675,7 @@ không ép vào specification workflow.
 
 | Command | Syntax | Key Flags | Input | Output | Depends On |
 |---------|--------|-----------|-------|--------|------------|
-| project:bootstrap | `/tdk-project-bootstrap [brief\|file] [--brownfield\|--greenfield] [--quick]` | `--brownfield`, `--greenfield`, `--quick` | Evidence của repository, hoặc brief hay file trong workspace cho greenfield; report, config và memory đã có | Onboarding hoặc inception, architecture, layout còn thiếu, config apply sau gate, memory domain, constitution, artifact sub-workspace, `AGENTS.md` và `CLAUDE.md` ở root; `.specify/configurations/inception/project-bootstrap-report.md` | Đã cài `.specify/`, có `bun` trên `PATH` |
+| project:bootstrap | `/tdk-project-bootstrap [brief\|file] [--brownfield\|--greenfield] [--quick]` | `--brownfield`, `--greenfield`, `--quick` | Evidence của repository, hoặc brief hay file trong workspace cho greenfield; report, config và memory đã có | Onboarding hoặc inception, architecture, layout còn thiếu, config apply sau gate, memory domain, constitution, artifact sub-workspace, `AGENTS.md` ở root; `.specify/configurations/inception/project-bootstrap-report.md` | Đã cài `.specify/`, có `bun` trên `PATH` |
 | greenfield:start | `/tdk-greenfield-start [brief\|file] [--full\|--quick\|--unknown]` | `--full`, `--quick`, `--unknown` | Project brief, optional README/docs | `.specify/configurations/inception/project-inception.md` với readiness, assumptions, unresolved questions, và recommendation confidence | None |
 | brownfield:start | `/tdk-brownfield-start [repo-root] [--full\|--config-only\|--unknown]` | `--full`, `--config-only`, `--unknown` | Existing repo evidence, optional scout output | `.specify/configurations/inception/brownfield-onboarding.md` với observed evidence tách khỏi inferred recommendations | None |
 | architecture:advisor | `/tdk-architecture-advisor [input\|file] [--recover-existing\|--unknown]` | `--recover-existing`, `--unknown` | Inception, onboarding, discovery, spec, scout, README, hoặc bounded repo evidence | `.specify/configurations/architecture/architecture-options.md`, `.specify/configurations/architecture/architecture-decision.md`, hoặc `.specify/configurations/architecture/architecture-recovery.md` | Optional sau start/scout/discovery |
@@ -817,7 +817,7 @@ Bài học từ các spec sau quay lại qua `/tdk-retro-collect <TASK_ID>`:
 
 | Bài học về | Retro target |
 |---|---|
-| Quy tắc hành vi agent áp dụng cho toàn project | T1: `AGENTS.md` khi project không có `CLAUDE.md`, hoặc khi `CLAUDE.md` ở root chỉ import `@AGENTS.md`, đúng như cầu nối mà command này ghi; các trường hợp khác là `CLAUDE.md` đang có |
+| Quy tắc hành vi agent áp dụng cho toàn project | T1: `AGENTS.md` khi project không có `CLAUDE.md`, hoặc khi `CLAUDE.md` ở root chỉ import `@AGENTS.md`; các trường hợp khác là `CLAUDE.md` đang có |
 | Business rule, service, flow hoặc data model của một domain được suy ra | K1, `domains/` dưới memory root; retro chỉ đề xuất khi memory ở trạng thái `ready`, và `/tdk-memory-update` là bên ghi |
 | Mọi thứ bước sub-workspace đã tạo | Bảng retro của sub-workspace bootstrap ở trên |
 

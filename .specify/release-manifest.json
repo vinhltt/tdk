@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
-  "tdkVersion": "1.146.2",
+  "tdkVersion": "1.146.3",
   "algorithm": "sha256",
-  "generatedAt": "2026-12-24T02:49:17.285Z",
+  "generatedAt": "2026-12-24T04:57:58.879Z",
   "rules": {
     "source": "distribute.json",
     "ship": [
@@ -131,8 +131,8 @@
       "mode": "0644"
     },
     ".specify/docs/en/guides/scenarios/11-brownfield-project-bootstrap.md": {
-      "sha256": "478a736d63231eb907d43affc0f2b5b470b08f396c6f2553288899018349e88e",
-      "size": 16332,
+      "sha256": "6da1a4a3ee2133d5035cb5f9b7012e4f0cf7a10eb3e023445908507074a2d810",
+      "size": 16592,
       "mode": "0644"
     },
     ".specify/docs/en/guides/scenarios/scenario-catalog.md": {
@@ -146,8 +146,8 @@
       "mode": "0644"
     },
     ".specify/docs/en/guides/skills-guide.md": {
-      "sha256": "429a05a8b711797209b43be7de6f0c48c3aad31b7d93915cfb03ace611388238",
-      "size": 136276,
+      "sha256": "69a3d15683a9ade2ea07a923d1687212ff02ced10d06208df773583e60f43d13",
+      "size": 136220,
       "mode": "0644"
     },
     ".specify/docs/en/guides/workflow-map.md": {
@@ -201,8 +201,8 @@
       "mode": "0644"
     },
     ".specify/docs/vi/guides/scenarios/11-brownfield-project-bootstrap.md": {
-      "sha256": "69b6d28b62317020496361ec9ebd75c36f8232eb285bf42c3e70390537e7f0f9",
-      "size": 18215,
+      "sha256": "d5de73024d1a6b845239151c31c79192d4a9afa303059fdeffb13b18f2885720",
+      "size": 18509,
       "mode": "0644"
     },
     ".specify/docs/vi/guides/scenarios/scenario-catalog.md": {
@@ -216,8 +216,8 @@
       "mode": "0644"
     },
     ".specify/docs/vi/guides/skills-guide.md": {
-      "sha256": "409e8fc75bd8b1019071c55c0d7f79a0b44c3be6a30e3e8c039cfe06725ed710",
-      "size": 146915,
+      "sha256": "5e2d06403a9358800f5383faa3073c2877df03f86dd379d4f6a38e746a417d01",
+      "size": 146853,
       "mode": "0644"
     },
     ".specify/docs/vi/guides/workflow-map.md": {
@@ -226,7 +226,7 @@
       "mode": "0644"
     },
     ".specify/plugins/manifest.json": {
-      "sha256": "2ce559e1fe2050e19ba44273ba6f3af66f06c555bf7b8c403ae67b83ca78400f",
+      "sha256": "04a6e1154eabf74fd1615050803931dfb13d104051264eab47dfd170883fc13a",
       "size": 55672,
       "mode": "0644"
     },
@@ -686,23 +686,23 @@
       "mode": "0644"
     },
     ".specify/plugins/tdk-inception/.claude-plugin/plugin.json": {
-      "sha256": "a29b6755adbdbb7e4ba38d259885ad244129cc179ac344f172a96b89c8448922",
+      "sha256": "2bfa7ffb3f9b10636e630918c65d1e1b1805f8dfc2b5f7b96f06761c642b99af",
       "size": 240,
       "mode": "0644"
     },
     ".specify/plugins/tdk-inception/.codex-plugin/plugin.json": {
-      "sha256": "a29b6755adbdbb7e4ba38d259885ad244129cc179ac344f172a96b89c8448922",
+      "sha256": "2bfa7ffb3f9b10636e630918c65d1e1b1805f8dfc2b5f7b96f06761c642b99af",
       "size": 240,
       "mode": "0644"
     },
     ".specify/plugins/tdk-inception/.cursor-plugin/plugin.json": {
-      "sha256": "a29b6755adbdbb7e4ba38d259885ad244129cc179ac344f172a96b89c8448922",
+      "sha256": "2bfa7ffb3f9b10636e630918c65d1e1b1805f8dfc2b5f7b96f06761c642b99af",
       "size": 240,
       "mode": "0644"
     },
     ".specify/plugins/tdk-inception/CHANGELOG.md": {
-      "sha256": "58db67111cde807f0184edfe123efba9f26ee9aa3c70b87c90c53e71ed9e7c19",
-      "size": 4283,
+      "sha256": "58e2d5e0a16dd6ecdfae5070c7cee1c17ff5a7bfc4200a3e36e707708c89ef7e",
+      "size": 4556,
       "mode": "0644"
     },
     ".specify/plugins/tdk-inception/agents/tdk-docs-writer.md": {
@@ -861,13 +861,13 @@
       "mode": "0644"
     },
     ".specify/plugins/tdk-inception/skills/tdk-project-bootstrap/SKILL.md": {
-      "sha256": "701eb492236eb75a3feaea2718159b172e461b7e6f64ad1009f80b2895a9ba00",
-      "size": 15073,
+      "sha256": "56f915002f41c3218b87ae967b444d1d9c5acee7f1a9c452ff4d3cc213343c63",
+      "size": 15095,
       "mode": "0644"
     },
     ".specify/plugins/tdk-inception/skills/tdk-project-bootstrap/references/agents-md-contract.md": {
-      "sha256": "f5d9f65f2ff326ae3d6795cd1db725ceb7ec8a2c42f956243d0b476bd010d596",
-      "size": 2513,
+      "sha256": "45eb34d575e6ed2efa9e8969752e99f1434527a3837b6a06ccf0c357cd859127",
+      "size": 2474,
       "mode": "0644"
     },
     ".specify/plugins/tdk-inception/skills/tdk-sub-workspace-docs/SKILL.md": {

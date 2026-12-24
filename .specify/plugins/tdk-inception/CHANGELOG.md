@@ -4,6 +4,12 @@ All notable changes to this plugin will be documented in this file.
 
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), Semver.
 
+## [1.2.3] - 2026-12-24
+
+### Changed
+- `/tdk-project-bootstrap` no longer creates a `CLAUDE.md`; Claude Code 2.1.281 or later reads the root `AGENTS.md` directly
+- The bootstrap report lists an OMP item only when `.omp/AGENTS.md` imports a root file that no longer exists
+
 ## [1.2.2] - 2026-12-22
 
 ### Changed

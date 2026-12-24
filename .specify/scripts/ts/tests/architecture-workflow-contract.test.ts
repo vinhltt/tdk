@@ -200,10 +200,14 @@ describe('one-command project bootstrap entry', () => {
     expect(skill).toContain('Next: fix the listed items, then rerun /tdk-project-bootstrap');
   });
 
-  it('keeps AGENTS.md a project description with a Claude Code bridge', () => {
+  it('keeps AGENTS.md a project description and the only root instruction file it creates', () => {
     expect(agentsContract).toContain('Create only when');
     expect(agentsContract).toContain('150 lines');
-    expect(agentsContract).toContain('@AGENTS.md');
+    // A CLAUDE.md, even a one-line one, makes Claude Code stop reading AGENTS.md directly.
+    expect(agentsContract).toContain('Never create a `CLAUDE.md`');
+    expect(agentsContract).toContain('if none of them has an `@AGENTS.md` line');
+    // OMP reads .omp/AGENTS.md instead of the root file, so a dangling import drops every rule.
+    expect(agentsContract).toContain('imports a root file that does not exist');
     expect(agentsContract).toContain('Never include a TDK marker block (any `<!-- tdk` comment)');
     expect(skill).not.toMatch(/^<!-- tdk/m);
   });

@@ -11,6 +11,7 @@ import type {
   FlatClaudeRecord,
   FlatClaudeSkillFile,
   FlatClaudeSkillRecord,
+  FlatRootInstructionsRecord,
   UnrecognizedEntry,
 } from './flat-claude-types';
 
@@ -293,6 +294,23 @@ function buildCommand(root: string, sourcePath: string): FlatClaudeCommandRecord
   };
 }
 
+/**
+ * AGENTS.md is the source only when it stands alone. Beside a .claude/CLAUDE.md, an import of it in
+ * .omp/AGENTS.md would make OMP skip that file, because OMP loads one context file per directory.
+ */
+function findRootInstructions(consumerRoot: string): FlatRootInstructionsRecord | undefined {
+  const exists = (relativePath: string) => fs.existsSync(path.join(consumerRoot, relativePath));
+  const sourceRelativePath = exists('CLAUDE.md')
+    ? 'CLAUDE.md'
+    : exists('AGENTS.md') && !exists('.claude/CLAUDE.md') ? 'AGENTS.md' : undefined;
+  if (sourceRelativePath === undefined) return undefined;
+  return {
+    kind: 'root-instructions',
+    sourcePath: path.join(consumerRoot, sourceRelativePath),
+    sourceRelativePath,
+  };
+}
+
 export function discoverFlatClaudeInventory(consumerRoot: string): FlatClaudeInventory {
   const claudeRoot = path.join(consumerRoot, '.claude');
   if (!fs.existsSync(claudeRoot)) throw new Error(`No .claude directory found at ${claudeRoot}`);
@@ -367,10 +385,10 @@ export function discoverFlatClaudeInventory(consumerRoot: string): FlatClaudeInv
     }
   }
 
-  const claudeMd = path.join(consumerRoot, 'CLAUDE.md');
-  if (fs.existsSync(claudeMd)) {
-    records.push({ kind: 'claude-md', sourcePath: claudeMd, sourceRelativePath: 'CLAUDE.md' });
-    claimed.add('CLAUDE.md');
+  const rootInstructions = findRootInstructions(consumerRoot);
+  if (rootInstructions) {
+    records.push(rootInstructions);
+    claimed.add(rootInstructions.sourceRelativePath);
   }
 
   const unrecognized: UnrecognizedEntry[] = allFiles

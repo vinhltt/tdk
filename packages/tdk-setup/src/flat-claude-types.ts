@@ -8,7 +8,7 @@ export type FlatClaudeRecord =
   | FlatClaudeCommandRecord
   | FlatClaudeHooksRecord
   | FlatClaudeSettingsRecord
-  | FlatClaudeMdRecord;
+  | FlatRootInstructionsRecord;
 
 export interface FlatClaudeFrontmatterFile {
   sourcePath: string;
@@ -76,10 +76,10 @@ export interface FlatClaudeSettingsParseError {
   message: string;
 }
 
-export interface FlatClaudeMdRecord {
-  kind: 'claude-md';
+export interface FlatRootInstructionsRecord {
+  kind: 'root-instructions';
   sourcePath: string;
-  sourceRelativePath: string;
+  sourceRelativePath: 'CLAUDE.md' | 'AGENTS.md';
 }
 
 export interface UnrecognizedEntry {

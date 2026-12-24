@@ -27,7 +27,7 @@ output:
 -> /tdk-memory-init với các domain được suy ra
 -> /tdk-constitution --init --auto
 -> /tdk-sub-workspace-bootstrap, hoặc /tdk-sub-workspace-docs khi không có tdk-scaffold
--> AGENTS.md ở root và CLAUDE.md làm cầu nối
+-> AGENTS.md ở root
 ```
 
 Chạy command này chính là đồng ý tạo mọi artifact còn thiếu mà nó phụ trách.
@@ -86,7 +86,7 @@ Trả lời câu hỏi config nếu nó xuất hiện, rồi đọc
 | `/tdk-memory-init` | Memory Status Block chưa liệt kê domain nào; bỏ qua khi bảng domain là `unknown` hoặc status là lỗi, khi đó constitution cũng bị bỏ qua | Memory root với các domain được suy ra | Không; memory root nằm ngoài repository có thể thêm một lần xin đồng ý của chính tdk-memory |
 | `/tdk-constitution --init --auto` | Status Block không ghi `constitution: present` | `<memory root>/constitution.md`, `arc42/README.md`, 12 arc42 summary, typed memory file khi có evidence | Không |
 | Sub-workspaces | Config đã apply có `subWorkspaces[]` không rỗng và có ít nhất một path đã tồn tại | Artifact của `/tdk-sub-workspace-bootstrap` và `bootstrap-report.md` của nó, hoặc chỉ docs khi không có `tdk-scaffold` | Không |
-| `AGENTS.md` | Lần chạy không bị halt; `AGENTS.md` chỉ được ghi khi root chưa có | `AGENTS.md`; `CLAUDE.md` chứa `@AGENTS.md` khi đã có `AGENTS.md` và chưa có cả `CLAUDE.md` lẫn `.claude/CLAUDE.md` | Không |
+| `AGENTS.md` | Lần chạy không bị halt; `AGENTS.md` chỉ được ghi khi root chưa có | `AGENTS.md`; không bao giờ tạo `CLAUDE.md` | Không |
 | Report | Mọi lần chạy | `.specify/configurations/inception/project-bootstrap-report.md` | Không |
 
 ## Step-By-Step Gates
@@ -215,20 +215,25 @@ không còn áp dụng. Xử lý lần lượt các mục:
   quan sát được kèm nguồn, và `## Where knowledge lives`. Report đánh dấu `thin`
   khi file không có dòng command nào lẫn dòng sub-workspace nào. Cứ sửa tự do;
   lần chạy lại giữ nguyên file.
-- **Cầu nối `CLAUDE.md`.** Khi đã có `AGENTS.md`, dù vừa tạo hay được giữ
-  nguyên, và chưa có cả `CLAUDE.md` lẫn `.claude/CLAUDE.md`, command tạo `CLAUDE.md` chứa đúng một dòng `@AGENTS.md`, để Claude Code nạp
-  `AGENTS.md`. Nó không bao giờ dùng symlink. File đã có được giữ nguyên; nếu
-  file đó không có dòng `@AGENTS.md`, report gợi ý thêm dòng import đó.
-- **Mục OMP.** Khi có `.omp/` và lần chạy này đã tạo `CLAUDE.md`, report liệt kê
-  lệnh sau để chạy bằng setup CLI của một TDK source checkout:
+- **Không tạo `CLAUDE.md`.** Command không bao giờ tạo file này: Claude Code từ
+  bản 2.1.281 đọc trực tiếp `AGENTS.md` khi repository không có `CLAUDE.md`,
+  `.claude/CLAUDE.md` hay `CLAUDE.local.md`. File đã có được giữ nguyên; nếu
+  không file nào có dòng `@AGENTS.md`, report gợi ý thêm dòng import đó, vì
+  Claude Code đọc file đó thay cho `AGENTS.md`. Với Claude Code cũ hơn, hãy cập
+  nhật, hoặc tự tạo `CLAUDE.md` chứa một dòng `@AGENTS.md`. Cầu nối
+  `CLAUDE.md` từ lần chạy trước vẫn hoạt động; bạn có thể xóa nó, rồi chạy lại
+  lệnh OMP bên dưới nếu dùng OMP.
+- **Mục OMP.** OMP đọc trực tiếp `AGENTS.md` ở root, trừ khi có
+  `.omp/AGENTS.md`. Khi file đó import một file ở root không còn tồn tại, OMP
+  không nạp rule nào của project, và report liệt kê lệnh sau để chạy bằng setup CLI của một TDK source checkout:
 
   ```text
   bun "<resolved-source-cli>" convert-flat "<consumer-root>" --harness omp --parts context --yes
   ```
 
   Khi không có source checkout, hoặc không có `tdk-scaffold`, report in ra điều
-  kiện tiên quyết thay cho lệnh. `.omp/AGENTS.md` chỉ được tạo khi root có
-  `CLAUDE.md` và part `context` được chọn.
+  kiện tiên quyết thay cho lệnh. Part `context` import `CLAUDE.md` ở root, hoặc
+  `AGENTS.md` ở root khi không có cả `CLAUDE.md` lẫn `.claude/CLAUDE.md`.
 - **Sub-workspaces.** Khi có `tdk-scaffold`, report link tới section
   `## Needs your review` của
   `.specify/configurations/automation-recommendations/bootstrap-report.md`. Path
@@ -246,7 +251,7 @@ file phía sau: muốn tạo lại một file, hãy xóa nó và mọi file sau 
 
 Command không có bước commit. Xem `git status` rồi commit các file nó đã tạo:
 `.specify/.specify.json` được tạo hoặc apply, các report dưới
-`.specify/configurations/`, `AGENTS.md`, `CLAUDE.md`, các file memory nằm trong
+`.specify/configurations/`, `AGENTS.md`, các file memory nằm trong
 repository, và mọi thứ bước sub-workspace đã ghi.
 
 ```bash

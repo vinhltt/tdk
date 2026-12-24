@@ -27,7 +27,7 @@ output already exists:
 -> /tdk-memory-init with inferred domains
 -> /tdk-constitution --init --auto
 -> /tdk-sub-workspace-bootstrap, or /tdk-sub-workspace-docs without tdk-scaffold
--> root AGENTS.md and CLAUDE.md bridge
+-> root AGENTS.md
 ```
 
 Running the command is the consent to create every missing artifact it covers.
@@ -86,7 +86,7 @@ Answer the config question if it appears, then read
 | `/tdk-memory-init` | The memory Status Block lists no domains; skipped when the domain table is `unknown` or the status is an error, which also skips the constitution | Memory root with the inferred domains | No; a memory root outside the repository may add tdk-memory's own one-time consent |
 | `/tdk-constitution --init --auto` | The Status Block does not say `constitution: present` | `<memory root>/constitution.md`, `arc42/README.md`, the 12 arc42 summaries, typed memory files when evidence exists | No |
 | Sub-workspaces | The applied config has a non-empty `subWorkspaces[]` and at least one of their paths exists | `/tdk-sub-workspace-bootstrap` artifacts and its `bootstrap-report.md`, or docs only without `tdk-scaffold` | No |
-| `AGENTS.md` | The run did not halt; `AGENTS.md` is written only when the root has none | `AGENTS.md`; `CLAUDE.md` containing `@AGENTS.md` when `AGENTS.md` exists and neither `CLAUDE.md` nor `.claude/CLAUDE.md` does | No |
+| `AGENTS.md` | The run did not halt; `AGENTS.md` is written only when the root has none | `AGENTS.md`; never a `CLAUDE.md` | No |
 | Report | Every run | `.specify/configurations/inception/project-bootstrap-report.md` | No |
 
 ## Step-By-Step Gates
@@ -216,21 +216,26 @@ longer applies. Work through the items:
   observed conventions with their source, and `## Where knowledge lives`. The
   report marks it `thin` when it has neither a command line nor a sub-workspace
   row. Edit it freely; a rerun keeps it.
-- **`CLAUDE.md` bridge.** When `AGENTS.md` exists, created or kept, and neither
-  `CLAUDE.md` nor `.claude/CLAUDE.md` exists, the command creates `CLAUDE.md` with exactly one line, `@AGENTS.md`,
-  so Claude Code loads `AGENTS.md`. It never uses a symlink. An existing file is
-  left unchanged; if it has no `@AGENTS.md` line, the report suggests adding
-  that import line.
-- **OMP item.** When `.omp/` exists and this run created `CLAUDE.md`, the report
-  lists this command to run with the setup CLI of a TDK source checkout:
+- **No `CLAUDE.md`.** The command never creates one: Claude Code 2.1.281 or
+  later reads `AGENTS.md` directly when the repository has no `CLAUDE.md`,
+  `.claude/CLAUDE.md`, or `CLAUDE.local.md`. An existing file is left unchanged;
+  if none of them has an `@AGENTS.md` line, the report suggests adding that
+  import line, because Claude Code reads that file instead of `AGENTS.md`. On an
+  older Claude Code, update it, or create a `CLAUDE.md` with the one line
+  `@AGENTS.md` yourself. A `CLAUDE.md` bridge from an earlier run still works;
+  you can delete it, then rerun the OMP command below if you use OMP.
+- **OMP item.** OMP reads the root `AGENTS.md` directly, unless
+  `.omp/AGENTS.md` exists. When that file imports a root file that no longer
+  exists, OMP loads no project rules, and the report lists this command to run with the setup CLI of a TDK source checkout:
 
   ```text
   bun "<resolved-source-cli>" convert-flat "<consumer-root>" --harness omp --parts context --yes
   ```
 
   Without a source checkout, or without `tdk-scaffold`, the report prints the
-  prerequisite instead. `.omp/AGENTS.md` is generated only when the root has
-  `CLAUDE.md` and the `context` part is selected.
+  prerequisite instead. The `context` part imports the root `CLAUDE.md`, or the
+  root `AGENTS.md` when there is neither a `CLAUDE.md` nor a
+  `.claude/CLAUDE.md`.
 - **Sub-workspaces.** With `tdk-scaffold`, the report links the
   `## Needs your review` section of
   `.specify/configurations/automation-recommendations/bootstrap-report.md`. A
@@ -249,7 +254,7 @@ a file, delete it and every later file in its chain (onboarding, then
 
 The command has no commit step. Review `git status` and commit the files it
 created: the seeded or applied `.specify/.specify.json`, the reports under
-`.specify/configurations/`, `AGENTS.md`, `CLAUDE.md`, memory files inside the
+`.specify/configurations/`, `AGENTS.md`, memory files inside the
 repository, and whatever the sub-workspace step wrote.
 
 ```bash

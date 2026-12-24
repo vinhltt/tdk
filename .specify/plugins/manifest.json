@@ -1,7 +1,7 @@
 {
   "algorithm": "sha256",
-  "tdk_version": "1.146.2",
-  "generated_at": "2026-12-24T02:49:17Z",
+  "tdk_version": "1.146.3",
+  "generated_at": "2026-12-24T04:57:58Z",
   "plugins": {
     "tdk-core": {
       "version": "14.6.10",
@@ -162,7 +162,7 @@
       }
     },
     "tdk-inception": {
-      "version": "1.2.2",
+      "version": "1.2.3",
       "components": {
         "skills": {
           "tdk-architecture-advisor": {
@@ -193,7 +193,7 @@
             "version": "1.0.0"
           },
           "tdk-project-bootstrap": {
-            "version": "1.2.0"
+            "version": "1.2.3"
           },
           "tdk-sub-workspace-docs": {
             "version": "1.1.4"
@@ -224,10 +224,10 @@
       },
       "files": {
         ".claude-plugin/interface.json": "95e780662b7ca1aea2f3687fa8908bec3374a51ac61739a0f0144b929d6bda80",
-        ".claude-plugin/plugin.json": "a29b6755adbdbb7e4ba38d259885ad244129cc179ac344f172a96b89c8448922",
-        ".codex-plugin/plugin.json": "a29b6755adbdbb7e4ba38d259885ad244129cc179ac344f172a96b89c8448922",
-        ".cursor-plugin/plugin.json": "a29b6755adbdbb7e4ba38d259885ad244129cc179ac344f172a96b89c8448922",
-        "CHANGELOG.md": "58db67111cde807f0184edfe123efba9f26ee9aa3c70b87c90c53e71ed9e7c19",
+        ".claude-plugin/plugin.json": "2bfa7ffb3f9b10636e630918c65d1e1b1805f8dfc2b5f7b96f06761c642b99af",
+        ".codex-plugin/plugin.json": "2bfa7ffb3f9b10636e630918c65d1e1b1805f8dfc2b5f7b96f06761c642b99af",
+        ".cursor-plugin/plugin.json": "2bfa7ffb3f9b10636e630918c65d1e1b1805f8dfc2b5f7b96f06761c642b99af",
+        "CHANGELOG.md": "58e2d5e0a16dd6ecdfae5070c7cee1c17ff5a7bfc4200a3e36e707708c89ef7e",
         "agents/tdk-docs-writer.md": "47596cb6cb2a5b3fb289da9327cc301f4d780a03622b69bb8ec61907a51231a9",
         "skills/tdk-architecture-advisor/SKILL.md": "6057e7f5c7d5bb2df6bd338e52c07b674f3bc0ac5101eb005294975b0ff6a4f5",
         "skills/tdk-architecture-advisor/references/architecture-advisor-output-contract.md": "eb81b0b19e5c3c3d3958f29c91e78d39fe83043b5003fd7b27c2a0ef9792da13",
@@ -259,8 +259,8 @@
         "skills/tdk-greenfield-start/references/workflow-unknown.md": "09843c29cb8b3f2a8ce7c86d38bbc03f4e45d33329a0ea49fe4668340208f2ff",
         "skills/tdk-greenfield-start/templates/project-inception.md.tpl": "499d59ff03a33d8fe23c7c51243eecf0838b97ed66181a62d35240f7e1c8707e",
         "skills/tdk-module-boundary-policy/SKILL.md": "8b50cb567f7efd772c853228664f1dc95532d7b4ebaf413f4851993bb8ad2a3a",
-        "skills/tdk-project-bootstrap/SKILL.md": "701eb492236eb75a3feaea2718159b172e461b7e6f64ad1009f80b2895a9ba00",
-        "skills/tdk-project-bootstrap/references/agents-md-contract.md": "f5d9f65f2ff326ae3d6795cd1db725ceb7ec8a2c42f956243d0b476bd010d596",
+        "skills/tdk-project-bootstrap/SKILL.md": "56f915002f41c3218b87ae967b444d1d9c5acee7f1a9c452ff4d3cc213343c63",
+        "skills/tdk-project-bootstrap/references/agents-md-contract.md": "45eb34d575e6ed2efa9e8969752e99f1434527a3837b6a06ccf0c357cd859127",
         "skills/tdk-sub-workspace-docs/SKILL.md": "a1e70900a82640acfb60f67367e7d58c5fdd3ff0d85645b4e0601e6393634d0d",
         "skills/tdk-sub-workspace-docs/evals/evals.json": "fd69ea0d9d6e46c80d3191bfe324aab41ea0966a2d34e4ac0eb722b33856383b",
         "skills/tdk-sub-workspace-init/SKILL.md": "fc34aed49385eb1308d1bddc3e4b9f51978f925646d3cf36f7788ca47d7f7d8a",

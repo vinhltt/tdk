@@ -4,15 +4,15 @@ import * as path from 'node:path';
 import { sha256Buffer, sha256File } from '../src/checksum';
 import { emitOmpContextFile } from '../src/omp-context-emitter';
 import { makeConsumer } from './fixtures';
-import type { FlatClaudeMdRecord } from '../src/flat-claude-types';
+import type { FlatRootInstructionsRecord } from '../src/flat-claude-types';
 
 describe('OMP context emitter', () => {
   test('emits a native AGENTS.md that imports the root CLAUDE.md', () => {
     const consumer = makeConsumer('tdk-omp-context-');
     const sourcePath = path.join(consumer.root, 'CLAUDE.md');
     fs.writeFileSync(sourcePath, '# Project instructions\n', 'utf-8');
-    const record: FlatClaudeMdRecord = {
-      kind: 'claude-md',
+    const record: FlatRootInstructionsRecord = {
+      kind: 'root-instructions',
       sourcePath,
       sourceRelativePath: 'CLAUDE.md',
     };

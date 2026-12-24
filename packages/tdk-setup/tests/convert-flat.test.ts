@@ -1017,6 +1017,65 @@ describe('harness convert-flat', () => {
     expect(loadHarnessManifest(consumer.root, 'omp').convertedParts).toEqual(['context']);
   });
 
+  test('imports the root AGENTS.md when the project has no CLAUDE.md', () => {
+    const consumer = makeConsumer('tdk-convert-flat-omp-context-agents-only-');
+    const sourcePath = writeFile(consumer.root, 'AGENTS.md', '# Project instructions\n');
+
+    const applied = runConvertFlat(consumer.root, ['--parts', 'context', '--yes'], 'omp');
+
+    expect(applied.exitCode).toBe(0);
+    expect(applied.stdout.toString()).toContain('Mapped root AGENTS.md to .omp/AGENTS.md');
+    expect(fs.readFileSync(path.join(consumer.root, '.omp/AGENTS.md'), 'utf-8')).toBe('@../AGENTS.md\n');
+    expect(fs.readFileSync(sourcePath, 'utf-8')).toBe('# Project instructions\n');
+    expect(fs.existsSync(path.join(consumer.root, 'CLAUDE.md'))).toBe(false);
+    expect(loadHarnessManifest(consumer.root, 'omp').managedFiles).toContainEqual(expect.objectContaining({
+      sourceRelativePath: 'AGENTS.md',
+      targetRelativePath: '.omp/AGENTS.md',
+      part: 'context',
+    }));
+  });
+
+  test.each([
+    ['the installed import', undefined],
+    ['an import already repointed by hand', '@../AGENTS.md\n'],
+  ])('moves the OMP context to AGENTS.md after CLAUDE.md is deleted, from %s', (_label, handEdit) => {
+    const consumer = makeConsumer('tdk-convert-flat-omp-context-switch-');
+    const claudePath = writeFile(consumer.root, 'CLAUDE.md', '# Project instructions\n');
+    const targetPath = path.join(consumer.root, '.omp/AGENTS.md');
+    expect(runConvertFlat(consumer.root, ['--parts', 'context', '--yes'], 'omp').exitCode).toBe(0);
+    writeFile(consumer.root, 'AGENTS.md', '# Project instructions\n');
+    fs.rmSync(claudePath);
+    if (handEdit !== undefined) fs.writeFileSync(targetPath, handEdit, 'utf-8');
+    expect(runConvertFlat(consumer.root, ['--check'], 'omp').exitCode).toBe(1);
+
+    const switched = runConvertFlat(consumer.root, ['--parts', 'context', '--yes'], 'omp');
+
+    expect(switched.stderr.toString()).toBe('');
+    expect(switched.exitCode).toBe(0);
+    expect(fs.readFileSync(targetPath, 'utf-8')).toBe('@../AGENTS.md\n');
+    expect(runConvertFlat(consumer.root, ['--check'], 'omp').exitCode).toBe(0);
+  });
+
+  test('keeps importing CLAUDE.md when the project also has an AGENTS.md', () => {
+    const consumer = makeConsumer('tdk-convert-flat-omp-context-both-');
+    writeFile(consumer.root, 'AGENTS.md', '# Shared instructions\n');
+    writeFile(consumer.root, 'CLAUDE.md', '@AGENTS.md\n');
+
+    expect(runConvertFlat(consumer.root, ['--parts', 'context', '--yes'], 'omp').exitCode).toBe(0);
+
+    expect(fs.readFileSync(path.join(consumer.root, '.omp/AGENTS.md'), 'utf-8')).toBe('@../CLAUDE.md\n');
+  });
+
+  test('does not let AGENTS.md hide a .claude/CLAUDE.md from OMP', () => {
+    const consumer = makeConsumer('tdk-convert-flat-omp-context-dot-claude-');
+    writeFile(consumer.root, 'AGENTS.md', '# Shared instructions\n');
+    writeFile(consumer.root, '.claude/CLAUDE.md', '# Claude instructions\n');
+
+    expect(runConvertFlat(consumer.root, ['--parts', 'context', '--yes'], 'omp').exitCode).toBe(0);
+
+    expect(fs.existsSync(path.join(consumer.root, '.omp/AGENTS.md'))).toBe(false);
+  });
+
   test('does not overwrite an unowned OMP context file', () => {
     const consumer = makeConsumer('tdk-convert-flat-omp-context-collision-');
     writeFile(consumer.root, 'CLAUDE.md', '# Source instructions\n');

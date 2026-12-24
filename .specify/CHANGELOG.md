@@ -6,6 +6,17 @@ will be documented in this file.
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
+## [1.146.3] - 2026-12-24
+
+### Changed
+- **[tdk-inception]** Projects can keep `AGENTS.md` as the only root instruction file
+  - `/tdk-project-bootstrap` no longer creates a `CLAUDE.md`; Claude Code 2.1.281 or later reads the root `AGENTS.md` directly
+  - With an older Claude Code, update it, or create a `CLAUDE.md` with the one line `@AGENTS.md` yourself
+  - The bootstrap report lists an OMP item only when `.omp/AGENTS.md` imports a root file that no longer exists
+- **[Setup]** `convert-flat --harness omp --parts context` imports the root `AGENTS.md` when the project has neither a `CLAUDE.md` nor a `.claude/CLAUDE.md`
+  - After you delete a root `CLAUDE.md`, rerun this command: OMP loads no project rules while `.omp/AGENTS.md` still imports the deleted file
+- **[Docs]** The English and Vietnamese guides describe the `AGENTS.md`-only layout for Claude Code and OMP
+
 ## [1.146.2] - 2026-12-24
 
 ### Changed

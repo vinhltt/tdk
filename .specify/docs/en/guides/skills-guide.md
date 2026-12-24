@@ -683,7 +683,7 @@ specification workflow.
 
 | Command | Syntax | Key Flags | Input | Output | Depends On |
 |---------|--------|-----------|-------|--------|------------|
-| project:bootstrap | `/tdk-project-bootstrap [brief\|file] [--brownfield\|--greenfield] [--quick]` | `--brownfield`, `--greenfield`, `--quick` | Repository evidence, or a brief or workspace file for greenfield; existing reports, config, and memory | Missing onboarding or inception, architecture, layout, config apply after the gate, memory domains, constitution, sub-workspace artifacts, root `AGENTS.md` and `CLAUDE.md`; `.specify/configurations/inception/project-bootstrap-report.md` | `.specify/` installed, `bun` on `PATH` |
+| project:bootstrap | `/tdk-project-bootstrap [brief\|file] [--brownfield\|--greenfield] [--quick]` | `--brownfield`, `--greenfield`, `--quick` | Repository evidence, or a brief or workspace file for greenfield; existing reports, config, and memory | Missing onboarding or inception, architecture, layout, config apply after the gate, memory domains, constitution, sub-workspace artifacts, root `AGENTS.md`; `.specify/configurations/inception/project-bootstrap-report.md` | `.specify/` installed, `bun` on `PATH` |
 | greenfield:start | `/tdk-greenfield-start [brief\|file] [--full\|--quick\|--unknown]` | `--full`, `--quick`, `--unknown` | Project brief, optional README/docs | `.specify/configurations/inception/project-inception.md` with readiness, assumptions, unresolved questions, and recommendation confidence | None |
 | brownfield:start | `/tdk-brownfield-start [repo-root] [--full\|--config-only\|--unknown]` | `--full`, `--config-only`, `--unknown` | Existing repo evidence, optional scout output | `.specify/configurations/inception/brownfield-onboarding.md` with observed evidence separated from inferred recommendations | None |
 | architecture:advisor | `/tdk-architecture-advisor [input\|file] [--recover-existing\|--unknown]` | `--recover-existing`, `--unknown` | Inception, onboarding, discovery, spec, scout, README, or bounded repo evidence | `.specify/configurations/architecture/architecture-options.md`, `.specify/configurations/architecture/architecture-decision.md`, or `.specify/configurations/architecture/architecture-recovery.md` | Optional after start/scout/discovery |
@@ -875,7 +875,7 @@ Lessons from later specs flow back through `/tdk-retro-collect <TASK_ID>`:
 
 | Lesson about | Retro target |
 |---|---|
-| A project-wide agent behavior rule | T1: `AGENTS.md` when the project has no `CLAUDE.md` or the root `CLAUDE.md` only imports `@AGENTS.md`, as the bridge this command writes does; otherwise the existing `CLAUDE.md` |
+| A project-wide agent behavior rule | T1: `AGENTS.md` when the project has no `CLAUDE.md` or the root `CLAUDE.md` only imports `@AGENTS.md`; otherwise the existing `CLAUDE.md` |
 | A business rule, service, flow, or data model of an inferred domain | K1, `domains/` under the memory root; retro proposes it only when memory is `ready`, and `/tdk-memory-update` owns the write |
 | Anything the sub-workspace step created | The sub-workspace bootstrap retro table above |
 

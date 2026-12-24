@@ -12,7 +12,7 @@ import type {
   FlatClaudeAgentRecord,
   FlatClaudeInventory,
   FlatClaudeHooksRecord,
-  FlatClaudeMdRecord,
+  FlatRootInstructionsRecord,
   FlatClaudeRuleRecord,
   FlatClaudeSkillRecord,
   FlatClaudeSettingsRecord,
@@ -80,7 +80,7 @@ export function buildOmpWritePlan(input: BuildOmpWritePlanInput): OmpWritePlan {
   }
   if (input.selectedParts.includes('context')) {
     const context = input.inventory.records.find(
-      (record): record is FlatClaudeMdRecord => record.kind === 'claude-md',
+      (record): record is FlatRootInstructionsRecord => record.kind === 'root-instructions',
     );
     const emitted = emitOmpContextFile(context);
     files.push(...emitted.files);

@@ -20,23 +20,18 @@ Only facts about this project, each traceable to a source the run already read:
 Never include a TDK marker block (any `<!-- tdk` comment), TDK workflow rules, absolute paths, secrets, or content from secret-like files.
 Keep it to 150 lines at most. When it has neither a command line nor a sub-workspace row, mark the result `thin` in the report.
 
-## Claude Code bridge
+## Claude Code
 
-Only when `AGENTS.md` exists after the step above and neither `CLAUDE.md` nor `.claude/CLAUDE.md` exists, create `CLAUDE.md` containing exactly one line:
+Never create a `CLAUDE.md`. Claude Code 2.1.281 or later reads `AGENTS.md` directly when the repository has no `CLAUDE.md`, `.claude/CLAUDE.md`, or `CLAUDE.local.md`.
 
-```text
-@AGENTS.md
-```
-
-Do not use a symlink. When either file exists, leave it unchanged; if it has no `@AGENTS.md` line, suggest adding that import line in the report: Claude Code reads `CLAUDE.md`, and the import makes it load `AGENTS.md`.
+When one of those files exists, Claude Code reads it instead of `AGENTS.md`. Leave it unchanged; if none of them has an `@AGENTS.md` line, suggest adding that import line in the report, and name the file.
 
 ## OMP
 
-When `.omp/` exists and this run created `CLAUDE.md`, add an OMP item to `Needs your review`, and never ask about it:
+OMP reads the root `AGENTS.md` directly, unless `.omp/AGENTS.md` exists: it then reads only that file. When `.omp/AGENTS.md` imports a root file that does not exist, OMP loads no project rules, so add an OMP item to `Needs your review`, and never ask about it:
 
 ```text
 bun "<resolved-source-cli>" convert-flat "<consumer-root>" --harness omp --parts context --yes
 ```
 
 Resolve `<resolved-source-cli>` from a TDK source checkout as `/tdk-scaffold-from-recommendation` § Routing handoff describes. When none is found, or `tdk-scaffold` is not installed, print the prerequisite line instead: a TDK source checkout is needed to run that command.
-`.omp/AGENTS.md` is generated only when the root has `CLAUDE.md` and the `context` part is selected, and a first non-interactive run needs `--parts`.

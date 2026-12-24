@@ -308,9 +308,12 @@ write, and disables only the Claude user/project skill sources. Because OMP merg
 `.claude/settings.json` after `.omp/config.yml`, top-level `skills` or `disabledProviders` settings
 block skill takeover rather than producing an ineffective toggle.
 
-OMP context conversion writes `.omp/AGENTS.md` as the exact `@../CLAUDE.md` import, keeping the root
-`CLAUDE.md` authoritative instead of copying it. A missing root file produces a Layer 1 report note
-without a target, and an existing unowned `.omp/AGENTS.md` remains a collision unless `--force` is used.
+OMP context conversion writes `.omp/AGENTS.md` as an import of the root instruction file, keeping that
+file authoritative instead of copying it: `@../CLAUDE.md` when the root has a `CLAUDE.md`, or
+`@../AGENTS.md` when it has an `AGENTS.md` and neither `CLAUDE.md` nor `.claude/CLAUDE.md`. After you
+delete or add a root `CLAUDE.md`, rerun the conversion: OMP reads `.omp/AGENTS.md` instead of the root
+file, so an import of a deleted file loads no rules. Without a source, the report has a Layer 1 note and
+no target is written, and an existing unowned `.omp/AGENTS.md` remains a collision unless `--force` is used.
 
 ### OMP drift gate
 

@@ -4,7 +4,7 @@ description: "This skill should be used when the user asks to \"bootstrap the pr
 user-invocable: true
 argument-hint: "[brief|file] [--brownfield|--greenfield] [--quick]"
 metadata:
-  version: "1.2.0"
+  version: "1.2.3"
   author: "VinhLTT"
   category: architecture-workflow
   requires:
@@ -149,7 +149,7 @@ Follow `references/agents-md-contract.md`.
 
 ## 8. Report
 
-1. `## Needs your review`, first: the gate decision; confidence and unresolved questions of the recovery or inception; inferred domains and how to correct them (edit the domain overview under the status block's `memory_path`, or rerun `/tdk-memory-update`); blocks moved out of the memory call; README conflicts; pending templates; the `AGENTS.md` and `CLAUDE.md` outcome; OMP items; each failed or halted step with its fix. An item leaves when the user deletes it or a rerun finds it no longer applies.
+1. `## Needs your review`, first: the gate decision; confidence and unresolved questions of the recovery or inception; inferred domains and how to correct them (edit the domain overview under the status block's `memory_path`, or rerun `/tdk-memory-update`); blocks moved out of the memory call; README conflicts; pending templates; the `AGENTS.md` outcome and any `CLAUDE.md` import suggestion; OMP items; each failed or halted step with its fix. An item leaves when the user deletes it or a rerun finds it no longer applies.
 2. The mode, then one line per step: outcome, paths, and an ISO-8601 timestamp.
 
 Write every path in the report workspace-relative, except a memory root outside the repository; in copied error lines, replace the workspace root with `.`.
