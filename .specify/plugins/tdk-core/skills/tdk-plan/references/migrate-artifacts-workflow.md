@@ -14,7 +14,7 @@ action and never runs during create, rewrite, append, red-team, or validation.
 Run first, without mutation:
 
 ```bash
-(cd "$PROJECT_DIR/.specify/scripts/ts" && bun src/commands/util/migrate-plan-artifacts.ts "$FEATURE_DIR" --json)
+(cd "$PROJECT_DIR" && node "<tdk-script:commands/util/migrate-plan-artifacts.js>" "$FEATURE_DIR" --json)
 ```
 
 Show every operation's source, kind, owner phase, target section, link files,
@@ -31,7 +31,7 @@ Ask one explicit confirmation after the user can review the full dry-run
 manifest. Only an affirmative answer may run:
 
 ```bash
-(cd "$PROJECT_DIR/.specify/scripts/ts" && bun src/commands/util/migrate-plan-artifacts.ts "$FEATURE_DIR" --apply --yes --json)
+(cd "$PROJECT_DIR" && node "<tdk-script:commands/util/migrate-plan-artifacts.js>" "$FEATURE_DIR" --apply --yes --json)
 ```
 
 The utility writes manifest and backups before touching plan artifacts, stages

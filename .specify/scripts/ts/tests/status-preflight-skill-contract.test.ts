@@ -92,7 +92,7 @@ describe('status preflight skill contract', () => {
 
   it('tdk-status documents the shared JSON contract', () => {
     expect(statusSkill).toContain('## Shared JSON Contract');
-    expect(statusSkill).toContain('src/commands/feature/status.ts <feature-id>');
+    expect(statusSkill).toContain('(cd "$PROJECT_DIR" && node "${CLAUDE_PLUGIN_ROOT}/scripts/commands/feature/status.js" <feature-id>)');
     expect(statusSkill).toContain('Use structured JSON fields');
     expect(statusSkill).toContain('phases.rows[].phase_status');
   });

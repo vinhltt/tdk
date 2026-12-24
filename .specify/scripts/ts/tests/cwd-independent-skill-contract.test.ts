@@ -108,6 +108,26 @@ function expectAgentProvidedProjectRoot(skillText: string): void {
   expect(skillText).toContain('Ask the user for the project root');
 }
 
+function expectPluginProjectRoot(skillText: string): void {
+  expectNoShellRootDiscovery(skillText);
+  expect(skillText).toContain('PROJECT_DIR="${1}"');
+  expect(skillText).toContain('[ -z "$PROJECT_DIR" ] || [ ! -f "$PROJECT_DIR/.specify/.specify.json" ]');
+  expect(skillText).not.toContain('$PROJECT_DIR/.specify/scripts/ts');
+  expect(skillText).toContain('Invalid project root: $PROJECT_DIR');
+  expect(skillText).toContain(AGENT_PROJECT_ROOT_ARG);
+  expect(skillText).toContain('Ask the user for the project root');
+}
+
+// SKILL.md names the bundled script through ${CLAUDE_PLUGIN_ROOT}; references use the
+// <tdk-script:REL> placeholder that SKILL.md maps. Both run from the project root.
+function expectSkillPluginCommand(skillText: string, rel: string, args: string): void {
+  expect(skillText).toContain(`(cd "$PROJECT_DIR" && node "\${CLAUDE_PLUGIN_ROOT}/scripts/${rel}" ${args})`);
+}
+
+function expectReferencePluginCommand(referenceText: string, rel: string, args: string): void {
+  expect(referenceText).toContain(`(cd "$PROJECT_DIR" && node "<tdk-script:${rel}>" ${args})`);
+}
+
 function expectSafeScriptCommand(skillText: string, command: string): void {
   expect(skillText).toContain(`(cd "$PROJECT_DIR/.specify/scripts/ts" && bun ${command})`);
 }
@@ -158,39 +178,51 @@ describe('cwd-independent skill command contract', () => {
   });
 
   it('helper skills use the same portable script command contract', () => {
-    for (const skillText of [statusSkill, loadProjectContextSkill]) {
-      expectAgentProvidedProjectRoot(skillText);
-    }
+    expectPluginProjectRoot(loadProjectContextSkill);
+    expectPluginProjectRoot(statusSkill);
 
-    expectSafeScriptCommand(statusSkill, 'src/commands/feature/status.ts <feature-id>');
-    expectSafeScriptCommand(loadProjectContextSkill, 'src/commands/detect-config.ts');
+    expectSkillPluginCommand(statusSkill, 'commands/feature/status.js', '<feature-id>');
+    expect(loadProjectContextSkill).toContain(
+      '(cd "$PROJECT_DIR" && node "${CLAUDE_PLUGIN_ROOT}/scripts/commands/detect-config.js")',
+    );
   });
 
   it('tdk-plan uses the same portable script command contract', () => {
     const allPlanText = `${planSkill}\n${planReferenceText}`;
 
-    expectAgentProvidedProjectRoot(planSkill);
+    expectPluginProjectRoot(planSkill);
     expectNoShellRootDiscovery(planReferenceText);
-    expectSafeScriptCommand(
+    expectSkillPluginCommand(
       planSkill,
-      'src/commands/util/scan-cross-plan-deps.ts --current <TASK_ID> --json',
+      'commands/util/scan-cross-plan-deps.js',
+      '--current <TASK_ID> --json',
     );
-    expectSafeScriptCommand(planSkill, 'src/commands/util/setup-plan.ts {task_id} --json');
-    expectSafeScriptCommand(planReferenceText, 'src/commands/util/setup-plan.ts {task_id} --force --json');
-    expectSafeScriptCommand(planReferenceText, 'src/commands/util/plan-prose-validator.ts <plan-md-path> --json');
-    expectSafeScriptCommand(planReferenceText, 'src/commands/util/plan-status-validator.ts <plan-md-path> --json');
-    expect(planReferenceText).toContain(
-      '(cd "$PROJECT_DIR/.specify/scripts/ts" && bun src/commands/util/spec-plan-drift.ts',
+    expectSkillPluginCommand(
+      planSkill,
+      'commands/util/setup-plan.js',
+      '{task_id} --json --template "${CLAUDE_SKILL_DIR}/references/templates/plan-template.md.tpl"',
     );
-    expectSafeScriptCommand(
+    expectReferencePluginCommand(
       planReferenceText,
-      'src/commands/util/update-phase-frontmatter-status.ts "{phasePath}" {status}',
+      'commands/util/setup-plan.js',
+      '{task_id} --force --json --template "<tdk-template:plan-template.md.tpl>"',
     );
-    expectSafeScriptCommand(
+    expectReferencePluginCommand(planReferenceText, 'commands/util/plan-prose-validator.js', '<plan-md-path> --json');
+    expectReferencePluginCommand(planReferenceText, 'commands/util/plan-status-validator.js', '<plan-md-path> --json');
+    expect(planReferenceText).toContain('(cd "$PROJECT_DIR" && node "<tdk-script:commands/util/spec-plan-drift.js>" \\');
+    expectReferencePluginCommand(
       planReferenceText,
-      'src/commands/util/update-phase-status.ts "{FEATURE_DIR}/plan.md" {phaseNumber} {status}',
+      'commands/util/update-phase-frontmatter-status.js',
+      '"{phasePath}" {status}',
+    );
+    expectReferencePluginCommand(
+      planReferenceText,
+      'commands/util/update-phase-status.js',
+      '"{FEATURE_DIR}/plan.md" {phaseNumber} {status}',
     );
     expectNoFragilePlanCommand(allPlanText);
+    expect(allPlanText).not.toContain('.specify/scripts/ts');
+    expect(allPlanText).not.toContain('bun src/');
   });
 
   it('retro skills use the same portable script command contract', () => {

@@ -15,7 +15,7 @@ describe('tdk-plan artifact migration contract', () => {
 
   it('requires dry-run review, explicit confirmation, and recoverable transactions', () => {
     const workflow = read('plugins/tdk-core/skills/tdk-plan/references/migrate-artifacts-workflow.md');
-    expect(workflow).toContain('migrate-plan-artifacts.ts "$FEATURE_DIR" --json');
+    expect(workflow).toContain('(cd "$PROJECT_DIR" && node "<tdk-script:commands/util/migrate-plan-artifacts.js>" "$FEATURE_DIR" --json)');
     expect(workflow).toContain('--apply --yes --json');
     expect(workflow).toContain('--resume <manifest> --yes --json');
     expect(workflow).toContain('--rollback <manifest> --json');

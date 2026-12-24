@@ -4,9 +4,10 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 
 const CLI = resolve(import.meta.dir, '../src/commands/util/setup-plan.ts');
+const PLAN_TEMPLATE = resolve(import.meta.dir, '../../../templates/plan-template.md.tpl');
 
 async function runCli(taskId: string, repo: string): Promise<{ stderr: string; exitCode: number }> {
-  const proc = Bun.spawn(['bun', CLI, taskId], {
+  const proc = Bun.spawn(['bun', CLI, taskId, '--template', PLAN_TEMPLATE], {
     cwd: repo,
     stdout: 'pipe',
     stderr: 'pipe',

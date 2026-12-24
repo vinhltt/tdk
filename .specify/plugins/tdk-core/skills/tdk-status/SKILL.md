@@ -2,7 +2,7 @@
 name: tdk-status
 description: "This skill should be used when the user asks to 'check status', 'tdk-status', 'what's the progress of <task-id>', 'which branch is each repo on', or needs a read-only report of a TDK feature's artifacts, phase progress, and per-repository branch state. Never modifies files."
 metadata:
-  version: "14.6.9"
+  version: "14.7.0"
 ---
 
 # /tdk-status - Track Workflow Progress
@@ -24,11 +24,11 @@ Consumers should call the collector directly:
 ```bash
 bash -lc '
 PROJECT_DIR="${1}"
-if [ -z "$PROJECT_DIR" ] || [ ! -d "$PROJECT_DIR/.specify/scripts/ts" ]; then
+if [ -z "$PROJECT_DIR" ] || [ ! -f "$PROJECT_DIR/.specify/.specify.json" ]; then
   echo "Invalid project root: $PROJECT_DIR" >&2
   exit 1
 fi
-(cd "$PROJECT_DIR/.specify/scripts/ts" && bun src/commands/feature/status.ts <feature-id>)
+(cd "$PROJECT_DIR" && node "${CLAUDE_PLUGIN_ROOT}/scripts/commands/feature/status.js" <feature-id>)
 ' -- "<agent-resolved-project-root>"
 ```
 
@@ -133,11 +133,11 @@ Parse `$ARGUMENTS` for feature ID:
 ```bash
 bash -lc '
 PROJECT_DIR="${1}"
-if [ -z "$PROJECT_DIR" ] || [ ! -d "$PROJECT_DIR/.specify/scripts/ts" ]; then
+if [ -z "$PROJECT_DIR" ] || [ ! -f "$PROJECT_DIR/.specify/.specify.json" ]; then
   echo "Invalid project root: $PROJECT_DIR" >&2
   exit 1
 fi
-(cd "$PROJECT_DIR/.specify/scripts/ts" && bun src/commands/feature/status.ts <feature-id>)
+(cd "$PROJECT_DIR" && node "${CLAUDE_PLUGIN_ROOT}/scripts/commands/feature/status.js" <feature-id>)
 ' -- "<agent-resolved-project-root>"
 ```
 
@@ -292,7 +292,7 @@ After the Recommendation, add this section only when something material is worth
 If `warnings[]` is non-empty, show each with ⚠️ icon:
 - `stale` (>7 days): "May need refresh"
 - `outdated` (>14 days): "Consider updating"
-- `status_mismatch`: show `message`, then the repair line `warnings[].fix`
+- `status_mismatch`: show `message`, then the repair line `warnings[].fix`. "The update-phase-status script" in that line is `(cd "$PROJECT_DIR" && node "${CLAUDE_PLUGIN_ROOT}/scripts/commands/util/update-phase-status.js" --reconcile-root "<plan path>")`
 - `status_fallback`: show `message`
 
 ### Git Status

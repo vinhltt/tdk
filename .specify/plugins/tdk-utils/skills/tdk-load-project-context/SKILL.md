@@ -8,7 +8,7 @@ description: "Load project configuration and resolve feature directory from vali
   NOT user-invocable."
 user-invocable: false
 metadata:
-  version: "5.0.8"
+  version: "5.2.0"
   category: "Configuration"
   input_format: "Validated TASK_ID, require_feature_dir flag (default true), require_prefix_validation flag (default true)"
   output_format: "PROJECT_CONTEXT object, FEATURE_DIR path, TRACKER_CONFIG and TRACKER_CONFIG_ERROR"
@@ -24,11 +24,11 @@ Execute from repo root:
 ```bash
 bash -lc '
 PROJECT_DIR="${1}"
-if [ -z "$PROJECT_DIR" ] || [ ! -d "$PROJECT_DIR/.specify/scripts/ts" ]; then
+if [ -z "$PROJECT_DIR" ] || [ ! -f "$PROJECT_DIR/.specify/.specify.json" ]; then
   echo "Invalid project root: $PROJECT_DIR" >&2
   exit 1
 fi
-(cd "$PROJECT_DIR/.specify/scripts/ts" && bun src/commands/detect-config.ts)
+(cd "$PROJECT_DIR" && node "${CLAUDE_PLUGIN_ROOT}/scripts/commands/detect-config.js")
 ' -- "<agent-resolved-project-root>"
 ```
 

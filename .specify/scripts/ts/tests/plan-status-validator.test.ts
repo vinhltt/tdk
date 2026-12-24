@@ -118,6 +118,6 @@ describe('plan-status-validator lifecycle drift', () => {
     const { exitCode, stderr } = await runCli([plan]);
     expect(exitCode).toBe(0);
     expect(stderr).toContain('warning: lifecycle mismatch');
-    expect(stderr).toContain(`--reconcile-root "${plan}")`);
+    expect(stderr).toContain(`run the update-phase-status script with --reconcile-root "${plan}"`);
   });
 });

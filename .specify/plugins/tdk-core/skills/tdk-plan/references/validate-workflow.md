@@ -55,7 +55,7 @@ Write nothing before the user confirms. Sections 2–5 only read files and run r
 4. If `USER_CONTENT` is non-empty, store it as validation focus and bias generated questions toward that focus. The focus narrows priority; severe drift still takes precedence.
 5. Run deterministic spec-plan drift preflight and keep the rows in memory:
    ```bash
-   (cd "$PROJECT_DIR/.specify/scripts/ts" && bun src/commands/util/spec-plan-drift.ts \
+   (cd "$PROJECT_DIR" && node "<tdk-script:commands/util/spec-plan-drift.js>" \
      --spec "{FEATURE_DIR}/spec.md" \
      --plan "{FEATURE_DIR}/plan.md" \
      --phases-root "{FEATURE_DIR}/phases" \

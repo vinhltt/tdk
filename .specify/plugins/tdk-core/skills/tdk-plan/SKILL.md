@@ -2,7 +2,7 @@
 name: tdk-plan
 description: "Execute the implementation planning workflow using the plan template to generate design artifacts."
 metadata:
-  version: "14.6.9"
+  version: "14.7.0"
 ---
 
 ## Error Handling
@@ -96,20 +96,44 @@ Reject with STOP if the first argument token is missing or invalid, a known mode
 
 ### Script Command Contract
 **Inline.** <!-- script invocation contract -->
-Before any direct Bun script command in this skill or its references, resolve the project root at the agent layer using the active coding harness/session context. Ask the user for the project root if you cannot identify it confidently.
+Before any script command in this skill or its references, resolve the project root at the agent layer using the active coding harness/session context. Ask the user for the project root if you cannot identify it confidently.
 
 ```bash
 bash -lc '
 PROJECT_DIR="${1}"
-if [ -z "$PROJECT_DIR" ] || [ ! -d "$PROJECT_DIR/.specify/scripts/ts" ]; then
+if [ -z "$PROJECT_DIR" ] || [ ! -f "$PROJECT_DIR/.specify/.specify.json" ]; then
   echo "Invalid project root: $PROJECT_DIR" >&2
   exit 1
 fi
-(cd "$PROJECT_DIR/.specify/scripts/ts" && bun src/commands/...)
+(cd "$PROJECT_DIR" && node "<tdk-script:REL>" ARGS)
 ' -- "<agent-resolved-project-root>"
 ```
 
-Replace `<agent-resolved-project-root>` with the actual absolute project root; do not pass the placeholder literally. Invoke scripts from the resolved root with `(cd "$PROJECT_DIR/.specify/scripts/ts" && bun src/commands/...)`. If the Bun command exits non-zero, follow the critical error handling rule above.
+Replace `<agent-resolved-project-root>` with the actual absolute project root; do not pass the placeholder literally. Invoke scripts from the resolved root with `(cd "$PROJECT_DIR" && node "<tdk-script:REL>" ARGS)`, taking the path from **Scripts and templates** below. If a script exits non-zero, follow the critical error handling rule above.
+
+### Scripts and templates
+**Inline.** <!-- path map for references -->
+In `references/*.md`, `<tdk-script:REL>` and `<tdk-template:NAME>` mean the path in this table; substitute it before running a command. Run every script from the project root (`cd "$PROJECT_DIR"`) with Node 22 or newer, never from the script directory.
+
+| Placeholder | Path |
+|---|---|
+| `<tdk-script:index.js>` | `${CLAUDE_PLUGIN_ROOT}/scripts/index.js` |
+| `<tdk-script:commands/feature/status.js>` | `${CLAUDE_PLUGIN_ROOT}/scripts/commands/feature/status.js` |
+| `<tdk-script:commands/feature/archive.js>` | `${CLAUDE_PLUGIN_ROOT}/scripts/commands/feature/archive.js` |
+| `<tdk-script:commands/util/setup-plan.js>` | `${CLAUDE_PLUGIN_ROOT}/scripts/commands/util/setup-plan.js` |
+| `<tdk-script:commands/util/validate-specification-quality-gate.js>` | `${CLAUDE_PLUGIN_ROOT}/scripts/commands/util/validate-specification-quality-gate.js` |
+| `<tdk-script:commands/util/scan-cross-plan-deps.js>` | `${CLAUDE_PLUGIN_ROOT}/scripts/commands/util/scan-cross-plan-deps.js` |
+| `<tdk-script:commands/util/memory-gate.js>` | `${CLAUDE_PLUGIN_ROOT}/scripts/commands/util/memory-gate.js` |
+| `<tdk-script:commands/util/check-phase-write-disjointness.js>` | `${CLAUDE_PLUGIN_ROOT}/scripts/commands/util/check-phase-write-disjointness.js` |
+| `<tdk-script:commands/util/migrate-plan-artifacts.js>` | `${CLAUDE_PLUGIN_ROOT}/scripts/commands/util/migrate-plan-artifacts.js` |
+| `<tdk-script:commands/util/plan-prose-validator.js>` | `${CLAUDE_PLUGIN_ROOT}/scripts/commands/util/plan-prose-validator.js` |
+| `<tdk-script:commands/util/plan-status-validator.js>` | `${CLAUDE_PLUGIN_ROOT}/scripts/commands/util/plan-status-validator.js` |
+| `<tdk-script:commands/util/spec-plan-drift.js>` | `${CLAUDE_PLUGIN_ROOT}/scripts/commands/util/spec-plan-drift.js` |
+| `<tdk-script:commands/util/update-phase-frontmatter-status.js>` | `${CLAUDE_PLUGIN_ROOT}/scripts/commands/util/update-phase-frontmatter-status.js` |
+| `<tdk-script:commands/util/update-phase-status.js>` | `${CLAUDE_PLUGIN_ROOT}/scripts/commands/util/update-phase-status.js` |
+| `<tdk-script:commands/util/validate-phase-file.js>` | `${CLAUDE_PLUGIN_ROOT}/scripts/commands/util/validate-phase-file.js` |
+| `<tdk-template:plan-template.md.tpl>` | `${CLAUDE_SKILL_DIR}/references/templates/plan-template.md.tpl` |
+| `<tdk-template:delegate-routing-template.tpl>` | `${CLAUDE_SKILL_DIR}/references/templates/delegate-routing-template.tpl` |
 
 ### Step 0.1 — Load Project Context
 **Inline.** <!-- script invocation -->
@@ -161,7 +185,7 @@ Skip if `--fast`, spec.md `$ARGUMENTS` <20 words, "just plan / quick / already d
 
 ### Step 0.deps — Cross-Plan Dependencies Scan
 Load: `references/cross-plan-deps.md`
-Skip if `--fast` in `FLAGS` (Step 1.7 hasn't resolved `MODE` yet at this point in the flow). Otherwise invoke `(cd "$PROJECT_DIR/.specify/scripts/ts" && bun src/commands/util/scan-cross-plan-deps.ts --current <TASK_ID> --json)`, parse findings, optionally auto-fix D1 bidirectional gaps via AskUserQuestion + dirty-tree gate (Validation S3 D12). Advisory only — never STOPs plan creation.
+Skip if `--fast` in `FLAGS` (Step 1.7 hasn't resolved `MODE` yet at this point in the flow). Otherwise invoke `(cd "$PROJECT_DIR" && node "${CLAUDE_PLUGIN_ROOT}/scripts/commands/util/scan-cross-plan-deps.js" --current <TASK_ID> --json)`, parse findings, optionally auto-fix D1 bidirectional gaps via AskUserQuestion + dirty-tree gate (Validation S3 D12). Advisory only — never STOPs plan creation.
 
 ### Step 0.9 — Specification Quality Gate Preflight
 
@@ -172,7 +196,7 @@ before `setup-plan.ts` so a blocked spec cannot leave a new `plan.md` template.
 Run:
 
 ```bash
-(cd "$PROJECT_DIR/.specify/scripts/ts" && bun src/commands/util/validate-specification-quality-gate.ts "{featureSpec}" --legacy-checklist "{featureDir}/checklists/requirements.md" --json)
+(cd "$PROJECT_DIR" && node "${CLAUDE_PLUGIN_ROOT}/scripts/commands/util/validate-specification-quality-gate.js" "{featureSpec}" --legacy-checklist "{featureDir}/checklists/requirements.md" --json)
 ```
 
 An embedded `pass` gate is accepted. `warn` is accepted only with no blocking
@@ -184,7 +208,7 @@ fallback are missing.
 ### Step 1 — Setup
 **Inline.** <!-- safety-critical script invocation -->
 Before this invocation's first generation mutation, capture raw byte snapshots and existence of `plan.md`, sibling `spec.md` (generation finalize rewrites its lifecycle `status`), and every existing phase file that may be replaced/deleted, plus an inventory of pre-existing files in the feature directory. Capture before `setup-plan.ts` creates a new plan and before any rewrite `--force`; keep these snapshots through Step 3d. If capture fails, STOP before writing. Review-only actions do not enter this generation transaction. A setup failure uses the same rollback.
-Run `(cd "$PROJECT_DIR/.specify/scripts/ts" && bun src/commands/util/setup-plan.ts {task_id} --json)`. Parse JSON for `taskId`, `featureSpec`, `implPlan`, `featureDir`, `hasGit`, **`planExists`**.
+Run `(cd "$PROJECT_DIR" && node "${CLAUDE_PLUGIN_ROOT}/scripts/commands/util/setup-plan.js" {task_id} --json --template "${CLAUDE_SKILL_DIR}/references/templates/plan-template.md.tpl")`. Parse JSON for `taskId`, `featureSpec`, `implPlan`, `featureDir`, `hasGit`, **`planExists`**.
 
 ### Step 1.5 — Handle Existing Plan
 Load: `references/handle-existing-plan.md`

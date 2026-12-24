@@ -10,6 +10,7 @@ import {
   mergeFeaturesFlagToml,
 } from './lib/harness-transform';
 import { sha256Buffer, sha256File } from './checksum';
+import { isPluginScriptBundlePath, rewriteBundleText } from './bundle-prefix-rewrite';
 import { codexPackageRoot } from './codex-package-root';
 import { mergeCodexHooksJson } from './codex-hooks-merge';
 import { rewriteCodexGeneratedText, rewriteCodexSlugPrefix, rewriteHyphenPrefix } from './codex-slug-prefix-rewrite';
@@ -19,6 +20,7 @@ import {
   codexHookFileTarget,
   codexHooksJsonTarget,
   codexLibTarget,
+  codexScriptTarget,
   codexSkillTarget,
   isCodexInternalSkillEntrypoint,
 } from './codex-target-mapper';
@@ -71,7 +73,7 @@ function readJson<T>(filePath: string): T {
 
 /**
  * Validate an artifact path from the codex manifest (official layout).
- * Allowed: .codex-plugin/plugin.json | skills/... | hooks/...cjs | hooks/codex-hooks.json | lib/...cjs
+ * Allowed: .codex-plugin/plugin.json | skills/... | hooks/...cjs | hooks/codex-hooks.json | lib/...cjs | scripts/...
  * Rejected: agents/, config.toml (install-only), old .codex-plugin/skills/... etc.
  */
 function validateCodexInstallArtifactPath(relativePath: string): void {
@@ -88,7 +90,8 @@ function validateCodexInstallArtifactPath(relativePath: string): void {
     relativePath === 'hooks/codex-hooks.json' ||
     /^skills\/.+/.test(relativePath) ||
     /^hooks\/.+\.cjs$/.test(relativePath) ||
-    /^lib\/.+\.cjs$/.test(relativePath);
+    /^lib\/.+\.cjs$/.test(relativePath) ||
+    /^scripts\/.+/.test(relativePath);
   if (!allowed) throw new Error(`Unexpected codex artifact shape: ${relativePath}`);
 }
 
@@ -123,6 +126,11 @@ function isPrefixRewriteTextArtifact(relativePath: string): boolean {
 
 function installContent(content: Buffer, relativePath: string, prefixSettings: { sourcePrefix: string; targetPrefix: string }): Buffer {
   if (prefixSettings.sourcePrefix === prefixSettings.targetPrefix) return content;
+  // Generated script bundles follow the branding rule of the .specify source they replace.
+  if (isPluginScriptBundlePath(relativePath)) {
+    return Buffer.from(rewriteBundleText(content.toString('utf-8'), prefixSettings), 'utf-8');
+  }
+  if (relativePath.startsWith('scripts/')) return content;
   if (!isPrefixRewriteTextArtifact(relativePath)) return content;
   return Buffer.from(rewriteCodexGeneratedText(content.toString('utf-8'), prefixSettings), 'utf-8');
 }
@@ -174,6 +182,8 @@ function readArtifacts(input: BuildCodexInstallPlanInput): { artifacts: CodexIns
         targetRelativePath = codexHookFileTarget(relativePath.slice('hooks/'.length));
       } else if (relativePath.startsWith('lib/')) {
         targetRelativePath = codexLibTarget(relativePath.slice('lib/'.length));
+      } else if (relativePath.startsWith('scripts/')) {
+        targetRelativePath = codexScriptTarget(rewriteHyphenPrefix(plugin, prefixSettings), relativePath.slice('scripts/'.length));
       } else {
         throw new Error(`Unexpected Codex artifact path: ${relativePath}`);
       }

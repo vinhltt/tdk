@@ -139,6 +139,7 @@ export function discoverCodexConvertPlugins(consumerRoot: string, selectedPlugin
         files: hookFiles,
       },
       lib: manifestFiles.filter((file) => file.startsWith('lib/')).map((file) => readFile(plugin.root, file)),
+      scripts: manifestFiles.filter((file) => file.startsWith('scripts/')).map((file) => readFile(plugin.root, file)),
       warnings: [
         ...inventory.warnings,
         ...(interfaceSource ? [] : [`${plugin.name}: missing .claude-plugin/interface.json; converter will seed one`]),
@@ -160,7 +161,7 @@ export function listCodexConvertArtifactPaths(plugin: CodexConvertPlugin): strin
       if (!isCodexInternalSkillEntrypoint(skill.name, skillRelativePath)) paths.add(file.sourceRelativePath);
     }
   }
-  for (const file of [...plugin.hooks.files, ...plugin.lib]) paths.add(file.sourceRelativePath);
+  for (const file of [...plugin.hooks.files, ...plugin.lib, ...plugin.scripts]) paths.add(file.sourceRelativePath);
   if (plugin.hooks.commands.length > 0) {
     paths.add('hooks/codex-hooks.json');
     paths.add('hooks/<generated-wrapper>.cjs');

@@ -6,8 +6,9 @@ const CORE = resolve(import.meta.dir, '../../../plugins/tdk-core/skills');
 const read = (path: string): string => readFileSync(resolve(CORE, path), 'utf-8');
 
 const GATE_COMMAND = 'bun src/commands/util/validate-specification-quality-gate.ts';
+const PLAN_GATE_COMMAND = 'node "${CLAUDE_PLUGIN_ROOT}/scripts/commands/util/validate-specification-quality-gate.js"';
 const RECONCILE_COMMAND =
-  '(cd "$PROJECT_DIR/.specify/scripts/ts" && bun src/commands/util/update-phase-status.ts --reconcile-root "$FEATURE_DIR/plan.md")';
+  '(cd "$PROJECT_DIR" && node "<tdk-script:commands/util/update-phase-status.js>" --reconcile-root "$FEATURE_DIR/plan.md")';
 
 // Pre-plan spec status is prompt-owned and follows the same gate verdict tdk-plan
 // accepts, so `ready` always means plannable. Post-plan values are script-derived.
@@ -28,7 +29,7 @@ describe('pre-plan spec lifecycle transitions', () => {
   });
 
   it('tdk-plan step 0.9 still uses the same gate command', () => {
-    expect(read('tdk-plan/SKILL.md')).toContain(`${GATE_COMMAND} "{featureSpec}" --legacy-checklist "{featureDir}/checklists/requirements.md" --json`);
+    expect(read('tdk-plan/SKILL.md')).toContain(`(cd "$PROJECT_DIR" && ${PLAN_GATE_COMMAND} "{featureSpec}" --legacy-checklist "{featureDir}/checklists/requirements.md" --json`);
   });
 });
 

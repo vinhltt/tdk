@@ -6,6 +6,27 @@ will be documented in this file.
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
+## [1.146.5] - 2026-12-24
+
+### Added
+- **[tdk-core]** The plugin ships prebuilt script bundles under `scripts/` and the `/tdk-plan` templates under `skills/tdk-plan/references/templates/`
+  - `/tdk-plan` and `/tdk-status` run their scripts with `node "${CLAUDE_PLUGIN_ROOT}/scripts/..."` from the project root, so they no longer need `.specify/scripts/ts`
+  - The bundled scripts need Node 22 or newer
+- **[tdk-utils]** `/tdk-load-project-context` runs config detection from the plugin's prebuilt `scripts/commands/detect-config.js`
+- **[Claude Skills]** `tdk-bump` builds the plugin script bundles with `build-plugin-bundles.ts`; its `--check` fails when the committed bundles or template copies are out of date
+
+### Changed
+- **[tdk-core]**
+  - The hook gateway does nothing outside a TDK project; it finds the project from the working directory or the hook payload's `cwd`, and reads `hooks.disabled` from that project
+  - `/tdk-plan` and `/tdk-status` accept a project root that holds `.specify/.specify.json`
+  - `/tdk-status` repair hints for a status mismatch no longer depend on how TDK was installed
+- **[tdk-utils]** `/tdk-load-project-context` accepts a project root that holds `.specify/.specify.json`
+- **[Scripts]** `setup-plan` takes `--template <path>` for projects without a `.specify/templates/plan-template.md.tpl` override, and fails before writing anything when neither exists
+- **[Setup]**
+  - Codex installs carry the plugin script bundles under `.codex/scripts/<plugin>/`, and skill references to `CLAUDE_PLUGIN_ROOT` and `CLAUDE_SKILL_DIR` point at the installed paths
+  - `--prefix` rewrites the script bundles the same way `distribute.sh` rewrites `.specify/scripts/ts`, so payload file names such as `tdk-settings.json` keep their names
+- **[Claude Skills]** `tdk-bump` stops a release unless the plugin bundles match their sources, ignores bundle chunks under `scripts/chunks/` when inferring the bump level, and needs `plugins-toolkit` 1.4.1 or newer
+
 ## [1.146.4] - 2026-12-24
 
 ### Added

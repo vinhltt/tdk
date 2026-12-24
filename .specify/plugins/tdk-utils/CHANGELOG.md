@@ -4,6 +4,14 @@ All notable changes to this plugin will be documented in this file.
 
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), Semver.
 
+## [5.2.0] - 2026-12-24
+
+### Added
+- `/tdk-load-project-context` runs config detection from the plugin's prebuilt `scripts/commands/detect-config.js`
+
+### Changed
+- `/tdk-load-project-context` accepts a project root that holds `.specify/.specify.json`
+
 ## [5.1.1] - 2026-12-22
 
 ### Changed

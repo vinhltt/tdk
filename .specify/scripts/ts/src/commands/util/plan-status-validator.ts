@@ -72,7 +72,7 @@ if (jsonFlag) {
   if (lifecycle.mismatch) {
     process.stderr.write(
       `warning: lifecycle mismatch: plan status '${lifecycle.plan ?? '-'}', spec status '${lifecycle.spec ?? '-'}', `
-      + `derived '${lifecycle.derived}'; fix: (cd .specify/scripts/ts && bun src/commands/util/update-phase-status.ts --reconcile-root "${filePath}")\n`,
+      + `derived '${lifecycle.derived}'; fix: run the update-phase-status script with --reconcile-root "${filePath}"\n`,
     );
   }
 }

@@ -1,6 +1,6 @@
 import { parsePhasesTable } from './phases-table-parser';
 import { readPhaseFrontmatter, readParallelSafety } from './phase-frontmatter-reader';
-import { resolvePhaseAccess } from './check-phase-write-disjointness';
+import { resolvePhaseAccess } from './check-phase-write-disjointness-core';
 
 export type PhaseType = 'normal' | 'spike';
 

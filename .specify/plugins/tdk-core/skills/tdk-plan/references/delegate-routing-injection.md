@@ -18,7 +18,7 @@ Load project routing at Step 0.1b, then use the shared `routing phase-delegates`
    Do not read routes out of the legacy file and do not rename it automatically.
 6. Then, for generation runs only (`--red-team` / `--validate` never reach Step 0.1b), **AskUserQuestion**:
    - Question: "No delegate-routing file found. Do you have custom skills or agents to assign per sub-workspace?"
-   - Option A: "Yes, I want to create one" → show template path (`.specify/templates/plan/delegate-routing-template.tpl`) + instructions: copy to `{docs.path}/custom-workflow/delegate-routing.md`, add your `/skill` and `@agent` delegates, then re-run `/tdk-plan`. **STOP** — do not proceed with plan generation until file exists.
+   - Option A: "Yes, I want to create one" → show the template path (the consumer override `.specify/templates/plan/delegate-routing-template.tpl` when it exists, else `<tdk-template:delegate-routing-template.tpl>`) + instructions: copy it to `{docs.path}/custom-workflow/delegate-routing.md`, add your `/skill` and `@agent` delegates, then re-run `/tdk-plan`. **STOP** — do not proceed with plan generation until file exists.
    - Option B: "No, skip delegate routing" → set `SKILL_ROUTING = empty`, proceed without injection.
 
 **Never auto-create the routing file.** User must consciously opt in.
@@ -149,7 +149,7 @@ Draft all invocation-new, rewritten, or appended phase bodies **without** delega
 2. Run a selected-phase check:
 
    ```bash
-   (cd "$PROJECT_DIR/.specify/scripts/ts" && bun src/index.ts routing phase-delegates check --project-root "$PROJECT_DIR" --plan "$FEATURE_DIR/plan.md" --phase <N> [--phase <M> ...])
+   (cd "$PROJECT_DIR" && node "<tdk-script:index.js>" routing phase-delegates check --project-root "$PROJECT_DIR" --plan "$FEATURE_DIR/plan.md" --phase <N> [--phase <M> ...])
    ```
 
    Replace the selector notation with the actual repeated arguments for `S`. The resolver reads current route/config/plan/phase bytes itself; do not re-read `SKILL_ROUTING` to compute delegates or skip the check merely because the Step 0.1b map was empty.
@@ -157,7 +157,7 @@ Draft all invocation-new, rewritten, or appended phase bodies **without** delega
 4. For present routing, apply the checked injection using the **identical normalized S**:
 
    ```bash
-   (cd "$PROJECT_DIR/.specify/scripts/ts" && bun src/index.ts routing phase-delegates apply --project-root "$PROJECT_DIR" --plan "$FEATURE_DIR/plan.md" --snapshot <snapshotDigest> --allow-in-progress-plan --phase <N> [--phase <M> ...])
+   (cd "$PROJECT_DIR" && node "<tdk-script:index.js>" routing phase-delegates apply --project-root "$PROJECT_DIR" --plan "$FEATURE_DIR/plan.md" --snapshot <snapshotDigest> --allow-in-progress-plan --phase <N> [--phase <M> ...])
    ```
 
    Use only the digest from that selected check. Generation owns these selected provisional `todo` drafts; `--allow-in-progress-plan` permits an append when an older phase is already `in_progress`, never modification of that older phase or any existing `blocked` phase. The resolver remains strictly todo-only. A `stale` result permits exactly one fresh check and apply with the same S and new digest, while preserving the drafts' final-status intent. A second `stale` or any other resolver failure rolls back and STOPs, including a failure after partial apply.
@@ -165,7 +165,7 @@ Draft all invocation-new, rewritten, or appended phase bodies **without** delega
    After status finalization, run the root reconcile exactly once, before the post-write gates, even when no status write ran:
 
    ```bash
-   (cd "$PROJECT_DIR/.specify/scripts/ts" && bun src/commands/util/update-phase-status.ts --reconcile-root "$FEATURE_DIR/plan.md")
+   (cd "$PROJECT_DIR" && node "<tdk-script:commands/util/update-phase-status.js>" --reconcile-root "$FEATURE_DIR/plan.md")
    ```
 
    It derives the plan root lifecycle status from the final rows and mirrors it into `spec.md` (a fresh plan, including a spike plan with `blocked` dependents, ends `planned`; an append to a `done` plan ends `in_progress`). A non-zero exit uses the same rollback, including `spec.md`.
@@ -196,17 +196,17 @@ For OMP remediation, resolve the actual TDK source-checkout CLI before printing 
 Use only for `/tdk-plan <TASK_ID> --refresh-routing`, immediately after project context. Reject every speed, test, targeting, red-team, validate, and migrate flag combination in Step 0 before mutation. Skip Step 0.1b's opt-in prompt and every generation/review step; this action never enters the generation transaction.
 
 1. Read the existing `"$FEATURE_DIR/plan.md"` without setup. If absent, STOP with `No plan to refresh.` Do not create a plan.
-2. Run `routing phase-delegates check` with `--project-root "$PROJECT_DIR" --plan "$FEATURE_DIR/plan.md"` and **no phase selectors** as an eligibility/drift scan, using the same Bun invocation contract as above. Errors, including `unreadable` or `status_mismatch`, STOP without writes. `present-empty` may propose deletion of both stale sections; never skip it as opt-out.
+2. Run `routing phase-delegates check` with `--project-root "$PROJECT_DIR" --plan "$FEATURE_DIR/plan.md"` and **no phase selectors** as an eligibility/drift scan, using the same script invocation contract as above. Errors, including `unreadable` or `status_mismatch`, STOP without writes. `present-empty` may propose deletion of both stale sections; never skip it as opt-out.
 3. Use the plan-table statuses returned by the scan. If any phase is `in_progress`, refuse with `Refresh refused: phase NN is in_progress. Finish or recover it with /tdk-implement first.` List the active phases and STOP with zero writes. Otherwise, `missing` emits an opt-out notice and ends with no changes. For present routing, collect S from exactly the drifted `todo` phases, and summarize every excluded `in_progress | done | skipped | blocked | cancelled` phase with its status. If S is empty, report no changes and do not call apply.
 4. Run a fresh `check --phase N [--phase M ...]` for **exactly S**, even though the all-phase scan already has a digest. Present that selected check's final expected/actual groups, anchors, and `snapshotDigest`, together with the excluded-phase summary. The preliminary all-phase digest must never authorize subset apply.
 5. Ask one **AskUserQuestion**: `Apply refresh to N todo phases?` Only an affirmative answer authorizes:
 
    ```bash
-   (cd "$PROJECT_DIR/.specify/scripts/ts" && bun src/index.ts routing phase-delegates apply --project-root "$PROJECT_DIR" --plan "$FEATURE_DIR/plan.md" --snapshot <selected-check-digest> --phase <N> [--phase <M> ...])
+   (cd "$PROJECT_DIR" && node "<tdk-script:index.js>" routing phase-delegates apply --project-root "$PROJECT_DIR" --plan "$FEATURE_DIR/plan.md" --snapshot <selected-check-digest> --phase <N> [--phase <M> ...])
    ```
 
    Pass the **identical normalized S** from the approved selected check. Never pass `--allow-in-progress-plan` for this action. A decline/cancel ends with no writes.
 6. On `stale`, discard the approval, repeat the all-phase eligibility scan and selected-phase final check once, re-preview, and ask for fresh approval. If refreshed eligibility changes S, use that new S consistently for its check and apply. Never apply the stale diff; a second `stale` STOPs. An active phase or any other error in the retry still refuses without writes.
-7. For each phase in `changedPhases`, run `(cd "$PROJECT_DIR/.specify/scripts/ts" && bun src/commands/util/validate-phase-file.ts "<phasePath>" --plan "$FEATURE_DIR/plan.md" --phase-number <N> --json)` using the resolver's exact phase path/number. Report the changed phases and any validator diagnostics. Do not run Step 3d's generation gates on untouched content or claim readiness from routing equality.
+7. For each phase in `changedPhases`, run `(cd "$PROJECT_DIR" && node "<tdk-script:commands/util/validate-phase-file.js>" "<phasePath>" --plan "$FEATURE_DIR/plan.md" --phase-number <N> --json)` using the resolver's exact phase path/number. Report the changed phases and any validator diagnostics. Do not run Step 3d's generation gates on untouched content or claim readiness from routing equality.
 
 Only resolver-selected delegate sections may change. Preserve `plan.md`, spec, requirements, success criteria, related files, dependencies, parallel metadata, statuses, and every excluded phase byte-for-byte. Never refresh old phases incidentally during append; point users to this explicit action instead.

@@ -7,6 +7,7 @@ import { buildHookMerge } from './hook-merge';
 import { settingsPathFor } from './install-settings';
 import { planLegacyHooksJsonInspection } from './legacy-hooks-json-cleanup';
 import { manifestPathFor } from './manifest-store';
+import { isPluginScriptBundlePath, rewriteBundleText } from './bundle-prefix-rewrite';
 import { buildPrefixRewriteMap, transformFileContent, transformTargetRelativePath } from './prefix-transform';
 import { buildRuntimeAssetMap, transformRuntimeAssetContent } from './runtime-asset-transform';
 import { assertSafeClaudeTargetRelativePath, normalizeTargetRelativePath, posixTargetPath } from './target-relative-path';
@@ -138,11 +139,11 @@ export function buildClaudeInstallPlan(input: BuildPlanInput): InstallPlan {
   const runtimeAssetMap = buildRuntimeAssetMap(verifiedFiles);
   const selectedPluginFiles: TransformedPluginFile[] = verifiedFiles.map((file) => {
     const runtimeContent = transformRuntimeAssetContent(file, file.sourceContent, runtimeAssetMap);
-    const content = transformFileContent(
-      file.sourcePath,
-      runtimeContent,
-      rewrite.textFiles ? transformSettings : { sourcePrefix: transformSettings.sourcePrefix, targetPrefix: transformSettings.sourcePrefix },
-    );
+    const textSettings = rewrite.textFiles ? transformSettings : { sourcePrefix: transformSettings.sourcePrefix, targetPrefix: transformSettings.sourcePrefix };
+    // Generated script bundles are branded like the .specify source they replace; skills, agents and hooks use the blanket rewrite.
+    const content = isPluginScriptBundlePath(file.sourceRelativePath)
+      ? Buffer.from(rewriteBundleText(runtimeContent.toString('utf-8'), textSettings), 'utf-8')
+      : transformFileContent(file.sourcePath, runtimeContent, textSettings);
     if (sha256File(file.sourcePath) !== file.sourceChecksum) {
       throw new Error(`Source changed while planning: ${file.sourceRelativePath}`);
     }

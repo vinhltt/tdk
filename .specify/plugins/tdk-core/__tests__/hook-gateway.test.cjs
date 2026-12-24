@@ -69,6 +69,70 @@ describe('hook-gateway', () => {
     assert.equal(result.stdout.trim(), '');
   });
 
+  describe('outside a TDK project', () => {
+    const destructive = { tool_name: 'Bash', tool_input: { command: 'rm -rf /' } };
+    const payloads = {
+      'dev-context-injector': { prompt: 'work on SAMPLE-1' },
+      'path-rule-injector': { tool_name: 'Read', tool_input: { file_path: '/x/app.ts' } },
+      'destructive-command-block': destructive,
+    };
+
+    for (const [hook, payload] of Object.entries(payloads)) {
+      it(`stays silent and writes no logs for ${hook}`, () => {
+        tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'hook-gateway-no-specify-'));
+        const result = runGateway(hook, payload);
+        assert.equal(result.status, 0);
+        assert.equal(result.stdout, '');
+        assert.equal(result.stderr, '');
+        assert.equal(fs.existsSync(path.join(tmpDir, '.claude', 'hooks', '.logs')), false);
+      });
+    }
+  });
+
+  describe('project detection without CLAUDE_PROJECT_DIR', () => {
+    const destructive = { tool_name: 'Bash', tool_input: { command: 'rm -rf /' } };
+
+    it('uses the payload cwd when the process cwd is outside the project', () => {
+      setupWorkspace();
+      const outside = fs.mkdtempSync(path.join(os.tmpdir(), 'hook-gateway-outside-'));
+      try {
+        const result = runGateway('destructive-command-block', { ...destructive, cwd: tmpDir }, { cwd: outside, env: { CLAUDE_PROJECT_DIR: '' } });
+        assert.equal(result.status, 2);
+        assert.match(result.stderr, /BLOCKED/);
+      } finally {
+        fs.rmSync(outside, { recursive: true, force: true });
+      }
+    });
+
+    it('treats a project with only .specify.yaml as a TDK project', () => {
+      tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'hook-gateway-yaml-'));
+      fs.mkdirSync(path.join(tmpDir, '.specify'));
+      fs.writeFileSync(path.join(tmpDir, '.specify', '.specify.yaml'), 'version: "1.0"\n');
+      const result = runGateway('destructive-command-block', destructive, { env: { CLAUDE_PROJECT_DIR: '' } });
+      assert.equal(result.status, 2);
+      assert.match(result.stderr, /BLOCKED/);
+    });
+
+    it('applies hooks.disabled from the project found through the payload cwd', () => {
+      setupWorkspace({ hooks: { disabled: ['destructive-command-block'] } });
+      const outside = fs.mkdtempSync(path.join(os.tmpdir(), 'hook-gateway-outside-'));
+      try {
+        const result = runGateway('destructive-command-block', { ...destructive, cwd: tmpDir }, { cwd: outside, env: { CLAUDE_PROJECT_DIR: '' } });
+        assert.equal(result.status, 0);
+        assert.equal(result.stdout + result.stderr, '');
+      } finally {
+        fs.rmSync(outside, { recursive: true, force: true });
+      }
+    });
+
+    it('stays silent for malformed stdin outside a project', () => {
+      tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'hook-gateway-no-specify-'));
+      const result = runGateway('destructive-command-block', 'not json', { env: { CLAUDE_PROJECT_DIR: '' } });
+      assert.equal(result.status, 0);
+      assert.equal(result.stdout + result.stderr, '');
+    });
+  });
+
   it('exits 0 when nonexistent hook name', () => {
     setupWorkspace();
     const result = runGateway('nonexistent-hook');

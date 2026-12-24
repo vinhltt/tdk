@@ -29,6 +29,7 @@ import {
 const PROBE = resolve(import.meta.dir, 'fixtures/resolve-probe.ts');
 const PROBE_TWICE = resolve(import.meta.dir, 'fixtures/resolve-probe-twice.ts');
 const SETUP_PLAN = resolve(import.meta.dir, '../src/commands/util/setup-plan.ts');
+const PLAN_TEMPLATE = resolve(import.meta.dir, '../../../templates/plan-template.md.tpl');
 const STATUS = resolve(import.meta.dir, '../src/commands/feature/status.ts');
 
 afterAll(cleanupPolyrepoFixtures);
@@ -68,7 +69,7 @@ function probe(cwd: string, env: string | null, extra: Record<string, string> = 
  * exactly the failure the phase exists to remove.
  */
 function setupPlanDir(cwd: string, env: string | null, taskId: string): string {
-  const out = execFileSync('bun', [SETUP_PLAN, taskId, '--json'], {
+  const out = execFileSync('bun', [SETUP_PLAN, taskId, '--json', '--template', PLAN_TEMPLATE], {
     cwd, env: probeEnv(env), encoding: 'utf-8', stdio: ['ignore', 'pipe', 'pipe'],
   });
   return realpathSync.native(JSON.parse(out)['featureDir'] as string);

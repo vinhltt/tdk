@@ -22,6 +22,10 @@ const SPECIFY_ROOT = resolve(import.meta.dir, '../../..');
 const SCANNED_EXTENSIONS = new Set(['.md', '.cjs', '.js', '.ts', '.tpl']);
 const EXCLUDED_DIR_NAMES = new Set(['node_modules', 'tests', '__tests__']);
 const EXCLUDED_FILE_NAMES = new Set(['CHANGELOG.md']);
+// Generated from .specify/scripts/ts/src by the bundle build; chunk names carry content hashes,
+// so the whole plugin-root scripts/ directory is skipped by path prefix instead of being listed file by file.
+// Skill-level scripts/ directories are hand-written and stay scanned.
+const GENERATED_DIR_PREFIXES = ['plugins/tdk-core/scripts/', 'plugins/tdk-utils/scripts/'];
 // tdk-memory owns the memory contract; it is the only plugin allowed to name the root.
 const EXCLUDED_PLUGIN = 'tdk-memory';
 
@@ -153,7 +157,7 @@ function collectScannedFiles(): string[] {
   }
   const templatesRoot = join(SPECIFY_ROOT, 'templates');
   if (existsSync(templatesRoot)) walk(templatesRoot, files);
-  return files;
+  return files.filter((f) => !GENERATED_DIR_PREFIXES.some((prefix) => relative(SPECIFY_ROOT, f).startsWith(prefix)));
 }
 
 function formatViolation(v: Violation): string {

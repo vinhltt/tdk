@@ -15,13 +15,35 @@ try {
   const fs = require('fs');
   const path = require('path');
   const { createHookTimer, logHookCrash } = require('../lib/hook-logger.cjs');
-  const { loadSpeckitConfig, resolveHookConfigRoot } = require('../lib/speckit-config-reader.cjs');
+  const { loadSpeckitConfig, resolveTrustedProjectRoot } = require('../lib/speckit-config-reader.cjs');
+
+  // Walks up from `dir` to the nearest directory holding .specify/.specify.json or legacy .specify/.specify.yaml.
+  const findProjectRootAbove = (dir) => {
+    for (let current = dir; ; current = path.dirname(current)) {
+      if (['.specify.json', '.specify.yaml'].some((name) => fs.existsSync(path.join(current, '.specify', name)))) return current;
+      if (path.dirname(current) === current) return null;
+    }
+  };
 
   const hookName = process.argv[2];
   if (!hookName) { process.exit(0); }
 
+  // Stdin can only be read once: read it before the guard, because the payload's cwd is also a search start
+  // (Codex spawns the gateway without cwd or CLAUDE_PROJECT_DIR). Empty/malformed stdin stays fail-open.
+  let stdinData = '';
+  try { stdinData = fs.readFileSync(0, 'utf-8'); } catch (_) { /* empty payload */ }
+  let payloadCwd;
+  try { payloadCwd = JSON.parse(stdinData).cwd; } catch (_) { /* malformed payload */ }
+
+  // Outside a TDK project (e.g. the plugin is installed from a marketplace and the session is in an
+  // unrelated repo) stay silent: no logger, nothing printed or blocked.
+  const searchStarts = [process.cwd(), payloadCwd].filter((dir) => typeof dir === 'string' && path.isAbsolute(dir));
+  // The project found here also selects the config, so hooks.disabled applies when only the payload cwd is inside it.
+  const projectRoot = resolveTrustedProjectRoot() || searchStarts.map(findProjectRootAbove).find(Boolean);
+  if (!projectRoot) { process.exit(0); }
+
   const timer = createHookTimer('hook-gateway', { event: 'gateway', hook: hookName });
-  const config = loadSpeckitConfig(resolveHookConfigRoot());
+  const config = loadSpeckitConfig(projectRoot);
   // Non-array disabled values (e.g. true, "string") → treat as empty (fail-open)
   const disabled = Array.isArray(config.hooks?.disabled) ? config.hooks.disabled : [];
 
@@ -30,8 +52,6 @@ try {
     process.exit(0);
   }
 
-  // Read stdin once, pass to hook — avoids double-read since stdin is consumed on first read
-  const stdinData = fs.readFileSync(0, 'utf-8');
   const hookModule = require(path.join(__dirname, hookName + '.cjs'));
   const exitCode = hookModule.main(stdinData);
   timer.end({ status: 'ok', note: 'delegated', hook: hookName });

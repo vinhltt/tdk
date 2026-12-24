@@ -150,8 +150,8 @@ Phase numbers are non-negative integers. Zero-padded forms normalize numerically
 
 Update phase status with:
 
-1. `(cd "$PROJECT_DIR/.specify/scripts/ts" && bun src/commands/util/update-phase-frontmatter-status.ts "{phasePath}" {status})`
-2. `(cd "$PROJECT_DIR/.specify/scripts/ts" && bun src/commands/util/update-phase-status.ts "{FEATURE_DIR}/plan.md" {phaseNumber} {status})`
+1. `(cd "$PROJECT_DIR" && node "<tdk-script:commands/util/update-phase-frontmatter-status.js>" "{phasePath}" {status})`
+2. `(cd "$PROJECT_DIR" && node "<tdk-script:commands/util/update-phase-status.js>" "{FEATURE_DIR}/plan.md" {phaseNumber} {status})`
 
 The second command also recomputes the plan root `status` from the `## Phases`
 rows and, when that value changes, mirrors it into sibling `spec.md`. It refuses
@@ -177,7 +177,7 @@ Once a plan exists the root value is script-derived from the phase rows
 New plans start at `planned`; a legacy root `todo` reads as `planned`. Manual
 root edits are overwritten by the next status write — to cancel or hold a whole
 plan, set every row to `cancelled` or `blocked`. `archived` is written only by
-`bun src/commands/feature/archive.ts <feature-id>` and is never recomputed.
+`(cd "$PROJECT_DIR" && node "<tdk-script:commands/feature/archive.js>" <feature-id>)` and is never recomputed.
 
 ## Phase File Conventions
 
@@ -366,17 +366,17 @@ red-team, or validation interview:
 
 Portable cwd-independent exemplars for the first two validators:
 
-- `(cd "$PROJECT_DIR/.specify/scripts/ts" && bun src/commands/util/plan-prose-validator.ts <plan-md-path> --json)`
-- `(cd "$PROJECT_DIR/.specify/scripts/ts" && bun src/commands/util/plan-status-validator.ts <plan-md-path> --json)`
+- `(cd "$PROJECT_DIR" && node "<tdk-script:commands/util/plan-prose-validator.js>" <plan-md-path> --json)`
+- `(cd "$PROJECT_DIR" && node "<tdk-script:commands/util/plan-status-validator.js>" <plan-md-path> --json)`
 
 For the frozen Step 3d execution order, use the concrete generated plan path
 variables below:
 
-1. `(cd "$PROJECT_DIR/.specify/scripts/ts" && bun src/commands/util/plan-prose-validator.ts "$FEATURE_DIR/plan.md" --json)`
-2. `(cd "$PROJECT_DIR/.specify/scripts/ts" && bun src/commands/util/plan-status-validator.ts "$FEATURE_DIR/plan.md" --json)`
+1. `(cd "$PROJECT_DIR" && node "<tdk-script:commands/util/plan-prose-validator.js>" "$FEATURE_DIR/plan.md" --json)`
+2. `(cd "$PROJECT_DIR" && node "<tdk-script:commands/util/plan-status-validator.js>" "$FEATURE_DIR/plan.md" --json)`
 3. In ascending phase number, for every new/touched phase, resolve and validate
    its complete `auto` access set (including phases not currently ready):
-   `(cd "$PROJECT_DIR/.specify/scripts/ts" && bun src/commands/util/validate-phase-file.ts "$PHASE_PATH" --phase-number "$PHASE_NUMBER" --plan "$FEATURE_DIR/plan.md" --mode parallel --project-root "$PROJECT_DIR" --json)`
+   `(cd "$PROJECT_DIR" && node "<tdk-script:commands/util/validate-phase-file.js>" "$PHASE_PATH" --phase-number "$PHASE_NUMBER" --plan "$FEATURE_DIR/plan.md" --mode parallel --project-root "$PROJECT_DIR" --json)`
 4. Validate write disjointness across every `parallel_safe: auto` phase in the
    plan that is not `done`, `skipped` or `cancelled`, including phases no wave
    could start yet. A finished phase never enters a wave, and its `Create:` or
@@ -396,7 +396,7 @@ variables below:
    uses to actually schedule work. The deliberate consequence is that two paths differing only by
    case are not flagged at plan time; that check belongs to the real execution
    host:
-   `(cd "$PROJECT_DIR/.specify/scripts/ts" && printf '%s' "$ACCESS_SETS_JSON" | bun src/commands/util/check-phase-write-disjointness.ts --project-root "$PROJECT_DIR" --validate-only)`
+   `(cd "$PROJECT_DIR" && printf '%s' "$ACCESS_SETS_JSON" | node "<tdk-script:commands/util/check-phase-write-disjointness.js>" --project-root "$PROJECT_DIR" --validate-only)`
 
    Output is `{"safe":[...],"conflicts":[...],"rejected":[...]}`. Exit `0` passes
    the gate with or without conflicts: a conflicting pair only keeps those phases

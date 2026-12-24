@@ -124,7 +124,7 @@ export function statusMismatchWarnings(args: {
   // /tdk-clarify only rewrites draft/ready, so a post-plan value left without a plan needs a hand edit.
   const prePlanStored = stored.spec !== null && ['draft', 'ready'].includes(normalizeLifecycleStatus(stored.spec, 'spec').status);
   const fix = hasPlan
-    ? `(cd .specify/scripts/ts && bun src/commands/util/update-phase-status.ts --reconcile-root "${planPath}")`
+    ? `run the update-phase-status script with --reconcile-root "${planPath}"`
     : prePlanStored ? `re-run /tdk-clarify ${featureId}` : `set spec.md status: to ${derived}`;
   const candidates: Array<{ file: 'spec.md' | 'plan.md'; raw: string | null; source: 'plan' | 'spec' }> = [
     { file: 'spec.md', raw: stored.spec, source: 'spec' },

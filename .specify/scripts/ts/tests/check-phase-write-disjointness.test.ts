@@ -6,17 +6,19 @@ import { dirname, join } from 'node:path';
 import {
   canonicalizeAccessPath,
   checkGitIgnoredWrite,
-  checkPhaseWriteDisjointness,
   extractPhaseAccess,
   findFixedDenyReason,
   findNearestExistingAncestor,
-  parseMountInfo,
-  probeProjectCaseSensitivity,
-  resolveProjectFilesystemCapability,
   resolvePhaseAccess,
   ROOT_SHARED_WRITE_DENY_NAMES,
   ROOT_SHARED_WRITE_DENY_PATTERNS,
   walkProjectPath,
+} from '../src/commands/util/check-phase-write-disjointness-core';
+import {
+  checkPhaseWriteDisjointness,
+  parseMountInfo,
+  probeProjectCaseSensitivity,
+  resolveProjectFilesystemCapability,
   type CaseProbeResult,
   type DisjointnessHostDeps,
   type FilesystemCapabilityResult,

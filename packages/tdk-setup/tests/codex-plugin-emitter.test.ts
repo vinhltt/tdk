@@ -25,6 +25,7 @@ function makePlugin(overrides: Partial<CodexConvertPlugin> = {}): CodexConvertPl
     skills: [],
     hooks: { commands: [], files: [] },
     lib: [],
+    scripts: [],
     warnings: [],
     ...overrides,
   };

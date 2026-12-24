@@ -40,6 +40,8 @@ export interface CodexConvertPlugin {
     files: CodexConvertFile[];
   };
   lib: CodexConvertFile[];
+  /** Plugin-root `scripts/**` bundles that skills call at run time. */
+  scripts: CodexConvertFile[];
   warnings: string[];
 }
 

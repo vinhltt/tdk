@@ -1,7 +1,7 @@
 // CLI: setup-plan — ensure feature directory exists and copy plan template
 // Replaces: bash/setup-plan.sh
 
-import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync, realpathSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync, realpathSync } from 'node:fs';
 import { join, resolve, dirname, basename } from 'node:path';
 import { Command } from 'commander';
 import { parseDocument, stringify } from 'yaml';
@@ -32,6 +32,10 @@ function physicalDestination(path: string): string {
   }
   return join(realpathSync.native(existing), ...pending);
 }
+
+const isFile = (path: string): boolean => {
+  try { return statSync(path).isFile(); } catch { return false; }
+};
 
 function preserveMemoryGate(original: string, template: string): string {
   const frontmatter = /^(?:\uFEFF)?---\r?\n([\s\S]*?)\r?\n---(?:\r?\n|$)/.exec(original);
@@ -69,7 +73,8 @@ const program = new Command()
   .argument('<task-id>', 'Task ID (e.g., pref-001, feature/aa-123)')
   .option('--json', 'Output results in JSON format', false)
   .option('--force', 'Replace plan content while preserving memory gate and constraints', false)
-  .action((taskId: string, opts: { json: boolean; force: boolean }) => {
+  .option('--template <path>', 'Plan template used when the project has no .specify/templates/plan-template.md.tpl override')
+  .action((taskId: string, opts: { json: boolean; force: boolean; template?: string }) => {
     const repoRoot = getRepoRoot();
     const env = loadFeatureEnv(findConfigFile(repoRoot));
 
@@ -136,34 +141,43 @@ const program = new Command()
       process.exit(1);
     }
 
+    const planExists = existsSync(implPlan);
+
+    // Resolve the template before any write, and only when a copy will happen: a project override wins,
+    // then --template (both must be regular files); with neither there is nothing to copy, and creating
+    // an empty plan.md would hide that.
+    let templateFile: string | undefined;
+    if (!planExists || opts.force) {
+      const overrideTemplate = join(repoRoot, env.specsRoot, 'templates', 'plan-template.md.tpl');
+      templateFile = [overrideTemplate, opts.template ? resolve(opts.template) : undefined]
+        .find((candidate) => candidate !== undefined && isFile(candidate));
+      if (templateFile === undefined) {
+        process.stderr.write(
+          `ERROR: plan template not found — no project override file at '${overrideTemplate}' and no regular-file --template <path>.\n`,
+        );
+        process.exit(1);
+      }
+    }
+
     // Ensure feature directory exists
     mkdirSync(featureDir, { recursive: true });
 
-    // Detect if plan already exists
-    const planExists = existsSync(implPlan);
-
-    // Copy plan template (guarded by planExists and force flag)
-    const templateFile = join(repoRoot, env.specsRoot, 'templates', 'plan-template.md.tpl');
-    if (existsSync(templateFile)) {
-      if (!planExists || opts.force) {
-        const original = planExists ? readFileSync(implPlan, 'utf8') : undefined;
-        const template = readFileSync(templateFile, 'utf8');
-        const replacement = original === undefined ? template : preserveMemoryGate(original, template);
-        const temporary = `${implPlan}.${process.pid}.${Date.now()}.tmp`;
-        try {
-          writeFileSync(temporary, replacement, { flag: 'wx' });
-          if (original === undefined ? existsSync(implPlan) : readFileSync(implPlan, 'utf8') !== original) throw new Error('Plan changed concurrently; refusing replacement');
-          renameSync(temporary, implPlan);
-        } finally {
-          rmSync(temporary, { force: true });
-        }
-        if (!opts.json) console.log(`Copied plan template to ${implPlan}`);
-      } else {
-        if (!opts.json) console.log(`Plan already exists at ${implPlan} — skipping copy (use --force to overwrite)`);
+    // Copy plan template (only when a template was resolved: plan missing, or --force)
+    if (templateFile !== undefined) {
+      const original = planExists ? readFileSync(implPlan, 'utf8') : undefined;
+      const template = readFileSync(templateFile, 'utf8');
+      const replacement = original === undefined ? template : preserveMemoryGate(original, template);
+      const temporary = `${implPlan}.${process.pid}.${Date.now()}.tmp`;
+      try {
+        writeFileSync(temporary, replacement, { flag: 'wx' });
+        if (original === undefined ? existsSync(implPlan) : readFileSync(implPlan, 'utf8') !== original) throw new Error('Plan changed concurrently; refusing replacement');
+        renameSync(temporary, implPlan);
+      } finally {
+        rmSync(temporary, { force: true });
       }
+      if (!opts.json) console.log(`Copied plan template to ${implPlan}`);
     } else {
-      if (!opts.json) console.log(`Warning: Plan template not found at ${templateFile}`);
-      if (!planExists) writeFileSync(implPlan, '', 'utf-8');
+      if (!opts.json) console.log(`Plan already exists at ${implPlan} — skipping copy (use --force to overwrite)`);
     }
 
     if (opts.json) {

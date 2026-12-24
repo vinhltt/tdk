@@ -159,7 +159,7 @@ describe('statusMismatchWarnings', () => {
     // plan root `todo` is a legacy alias of `planned`, still different from `done`; spec `Draft` is `draft`
     expect(warnings.map(w => w.file)).toEqual(['spec.md', 'plan.md']);
     for (const warning of warnings) {
-      expect(warning.fix).toBe('(cd .specify/scripts/ts && bun src/commands/util/update-phase-status.ts --reconcile-root "/x/plan.md")');
+      expect(warning.fix).toBe('run the update-phase-status script with --reconcile-root "/x/plan.md"');
     }
   });
 
@@ -233,8 +233,8 @@ describe('status collector lifecycle output', () => {
       .filter((w: Record<string, unknown>) => w['level'] === 'status_mismatch')
       .map((w: Record<string, unknown>) => w['fix']);
     expect(fixes).toEqual([
-      `(cd .specify/scripts/ts && bun src/commands/util/update-phase-status.ts --reconcile-root "${join(dir, 'plan.md')}")`,
-      `(cd .specify/scripts/ts && bun src/commands/util/update-phase-status.ts --reconcile-root "${join(dir, 'plan.md')}")`,
+      `run the update-phase-status script with --reconcile-root "${join(dir, 'plan.md')}"`,
+      `run the update-phase-status script with --reconcile-root "${join(dir, 'plan.md')}"`,
     ]);
   });
 

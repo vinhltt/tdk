@@ -88,10 +88,10 @@ describe('tdk-plan parallel safety contract', () => {
 
   it('C-C4 runs the frozen validation sequence before guardian and reporting', () => {
     const commands = [
-      'plan-prose-validator.ts "$FEATURE_DIR/plan.md" --json',
-      'plan-status-validator.ts "$FEATURE_DIR/plan.md" --json',
-      'validate-phase-file.ts "$PHASE_PATH" --phase-number "$PHASE_NUMBER" --plan "$FEATURE_DIR/plan.md" --mode parallel --project-root "$PROJECT_DIR" --json',
-      'check-phase-write-disjointness.ts --project-root "$PROJECT_DIR" --validate-only',
+      'plan-prose-validator.js>" "$FEATURE_DIR/plan.md" --json',
+      'plan-status-validator.js>" "$FEATURE_DIR/plan.md" --json',
+      'validate-phase-file.js>" "$PHASE_PATH" --phase-number "$PHASE_NUMBER" --plan "$FEATURE_DIR/plan.md" --mode parallel --project-root "$PROJECT_DIR" --json',
+      'check-phase-write-disjointness.js>" --project-root "$PROJECT_DIR" --validate-only',
     ];
     let previous = -1;
     for (const command of commands) {

@@ -146,7 +146,7 @@ describe('tdk-plan reference contract', () => {
     const workflow = read(VALIDATE_WORKFLOW);
 
     expect(workflow).toContain('Load `spec.md`, `plan.md`, and every `phases/phase-NN-*.md`');
-    expect(workflow).toContain('spec-plan-drift.ts');
+    expect(workflow).toContain('(cd "$PROJECT_DIR" && node "<tdk-script:commands/util/spec-plan-drift.js>" \\');
     expect(workflow).toContain('--spec "{FEATURE_DIR}/spec.md"');
     expect(workflow).toContain('#### Spec-Plan Drift Preflight');
     expect(workflow).not.toContain('Load plan.md + every `phase-*.md`');
@@ -272,7 +272,7 @@ describe('tdk-plan reference contract', () => {
     expect(outputContract).toContain('gate 4 checks every unfinished `auto` phase in the plan');
     expect(skill).toMatch(/disjointness gate validates every\s+unfinished `parallel_safe: auto` phase/);
     expect(outputContract).toContain(
-      'printf \'%s\' "$ACCESS_SETS_JSON" | bun src/commands/util/check-phase-write-disjointness.ts --project-root "$PROJECT_DIR" --validate-only',
+      '(cd "$PROJECT_DIR" && printf \'%s\' "$ACCESS_SETS_JSON" | node "<tdk-script:commands/util/check-phase-write-disjointness.js>" --project-root "$PROJECT_DIR" --validate-only)',
     );
     expect(outputContract).not.toContain('resolve-parallel-phase-wave.ts');
   });
@@ -345,7 +345,7 @@ describe('tdk-plan reference contract', () => {
     expect(preload).toContain('memory_root: <root of the Status Block>');
 
     // Guardian reports are verified against the block's root, from the project root that ran `--status`.
-    expect(gates).toMatch(/\(cd "<agent-resolved-project-root>" && bun [^\n]*memory-gate\.ts" report "<report-file>" "<root of the Status Block>"/);
+    expect(gates).toContain('(cd "$PROJECT_DIR" && node "<tdk-script:commands/util/memory-gate.js>" report "<report-file>" "<root of the Status Block>" "<agent-exit-code>")');
     expect(gates).not.toContain('custom-root support');
     expect(gates).toContain('Constitution check: not checked (memory unavailable)');
 

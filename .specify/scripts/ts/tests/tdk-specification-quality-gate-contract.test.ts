@@ -52,7 +52,7 @@ describe('specification quality gate skill contract', () => {
     const plan = read(PLAN);
 
     expect(plan).toContain('### Step 0.9 — Specification Quality Gate Preflight');
-    expect(plan).toContain('validate-specification-quality-gate.ts');
+    expect(plan).toContain('node "${CLAUDE_PLUGIN_ROOT}/scripts/commands/util/validate-specification-quality-gate.js"');
     expect(plan).toContain('--legacy-checklist');
     expect(plan).toContain('STOP on');
     expect(plan.indexOf('Step 0.9 — Specification Quality Gate Preflight')).toBeLessThan(

@@ -25,6 +25,10 @@ export function codexLibTarget(libRelativePath: string): string {
   return posixTargetPath('.codex', 'lib', libRelativePath);
 }
 
+export function codexScriptTarget(plugin: string, scriptRelativePath: string): string {
+  return posixTargetPath('.codex', 'scripts', plugin, scriptRelativePath);
+}
+
 export function isCodexInternalSkillName(name: string): boolean {
   return name.startsWith('_');
 }

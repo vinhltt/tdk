@@ -4,6 +4,18 @@ All notable changes to this plugin will be documented in this file.
 
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), Semver.
 
+## [14.7.0] - 2026-12-24
+
+### Added
+- The plugin ships prebuilt script bundles under `scripts/` and the `/tdk-plan` templates under `skills/tdk-plan/references/templates/`
+- `/tdk-plan` and `/tdk-status` run their scripts with `node "${CLAUDE_PLUGIN_ROOT}/scripts/..."` from the project root, so they no longer need `.specify/scripts/ts`
+- The bundled scripts need Node 22 or newer
+
+### Changed
+- The hook gateway does nothing outside a TDK project; it finds the project from the working directory or the hook payload's `cwd`, and reads `hooks.disabled` from that project
+- `/tdk-plan` and `/tdk-status` accept a project root that holds `.specify/.specify.json`
+- `/tdk-status` repair hints for a status mismatch no longer depend on how TDK was installed
+
 ## [14.6.10] - 2026-12-24
 
 ### Changed

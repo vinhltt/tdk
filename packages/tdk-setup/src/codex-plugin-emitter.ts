@@ -10,6 +10,7 @@ import {
 } from './lib/harness-transform';
 import { sha256Buffer } from './checksum';
 import { parseSafeHookGatewayCommand } from './codex-hook-command-parser';
+import { buildCodexRuntimeAssetMap, resolveCodexSkillFile } from './codex-runtime-assets';
 import { isCodexInternalSkillEntrypoint } from './codex-target-mapper';
 import type { CodexConvertPlugin, CodexPluginArtifact } from './codex-convert-ir';
 
@@ -56,7 +57,8 @@ export function assertSafeCodexPluginArtifactPath(relativePath: string): string 
     /^skills\/.+/.test(relativePath) ||
     relativePath === 'hooks/codex-hooks.json' ||
     /^hooks\/.+\.cjs$/.test(relativePath) ||
-    /^lib\/.+\.cjs$/.test(relativePath);
+    /^lib\/.+\.cjs$/.test(relativePath) ||
+    /^scripts\/.+/.test(relativePath);
   if (!allowed) throw new Error(`Unexpected codex artifact shape: ${relativePath}`);
   return relativePath;
 }
@@ -108,11 +110,12 @@ export async function buildCodexPluginArtifacts(plugin: CodexConvertPlugin): Pro
   const capabilities = await detectCodexCapabilities();
 
   // Skills: official layout — no .codex-plugin/ prefix
+  const runtimeAssets = buildCodexRuntimeAssetMap(plugin);
   for (const skill of plugin.skills) {
     for (const file of skill.files) {
       const skillRelativePath = file.sourceRelativePath.split('/').slice(2).join('/');
       if (isCodexInternalSkillEntrypoint(skill.name, skillRelativePath)) continue;
-      artifacts.push(artifact(file.sourcePath, file.sourceRelativePath, file.sourceRelativePath, file.content));
+      artifacts.push(artifact(file.sourcePath, file.sourceRelativePath, file.sourceRelativePath, resolveCodexSkillFile(plugin, skill.name, file, runtimeAssets)));
     }
   }
 
@@ -135,7 +138,7 @@ export async function buildCodexPluginArtifacts(plugin: CodexConvertPlugin): Pro
   }
 
   // Hooks/lib files: official layout — no .codex-plugin/ prefix
-  for (const file of [...plugin.hooks.files, ...plugin.lib]) {
+  for (const file of [...plugin.hooks.files, ...plugin.lib, ...plugin.scripts]) {
     artifacts.push(artifact(file.sourcePath, file.sourceRelativePath, file.sourceRelativePath, file.content));
   }
 

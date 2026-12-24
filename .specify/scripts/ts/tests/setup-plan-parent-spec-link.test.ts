@@ -6,6 +6,7 @@ import { parse } from 'yaml';
 import { implementationGate } from '../src/commands/util/memory-gate';
 
 const CLI = resolve(import.meta.dir, '../src/commands/util/setup-plan.ts');
+const PLAN_TEMPLATE = resolve(import.meta.dir, '../../../templates/plan-template.md.tpl');
 
 // Helper: spawn CLI with CLAUDE_PROJECT_DIR pointed at a temp repo root
 async function runCli(
@@ -13,7 +14,7 @@ async function runCli(
   tmpDir: string,
   args: string[] = [],
 ): Promise<{ stdout: string; stderr: string; exitCode: number }> {
-  const proc = Bun.spawn(['bun', CLI, taskId, ...args], {
+  const proc = Bun.spawn(['bun', CLI, taskId, '--template', PLAN_TEMPLATE, ...args], {
     stdout: 'pipe',
     stderr: 'pipe',
     env: { ...process.env, CLAUDE_PROJECT_DIR: tmpDir },

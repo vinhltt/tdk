@@ -20,12 +20,22 @@ This skill completes SUCCESS only when ALL:
    - per-format checks on the claude, codex and cursor `plugin.json` files;
    - the TDK version stamps (`.specify/release-manifest.json` → `tdkVersion`, `.specify/plugins/manifest.json` → `tdk_version`);
    - `.specify/release-manifest.json` freshness.
+6. The bundle freshness gate (Prerequisite: plugin script bundles) passed before Step 1: the gated paths were clean and `--check` exited 0, so the released `<plugin>/scripts/` bundles and tdk-plan template copies match their sources.
 
 ANY fail → report FAILED, DO NOT print success summary.
 
+## Prerequisite: plugin script bundles
+
+Consumers run `<plugin>/scripts/**.js`, built from `.specify/scripts/ts/src` by `build-plugin-bundles.ts`, instead of the TypeScript sources. Before Step 1, and before writing anything:
+
+1. `git status --porcelain -- .specify/scripts/ts/src .specify/scripts/ts/package.json .specify/scripts/ts/bun.lock .specify/scripts/ts/tsconfig.json .specify/templates .specify/plugins` must show no unstaged change (a line whose second column is not a space) and no untracked file (a `??` line). Without `--since`, staged changes (second column a space) are fine. With `--since`, the release is `<ref>..HEAD`, so the same paths must also have nothing staged (`git diff --cached --quiet -- <same paths>` exits 0). This makes the tree that `--check` builds from equal to what gets released.
+2. `bun .claude/skills/tdk-bump/scripts/build-plugin-bundles.ts --check` must exit 0.
+
+If either fails, report FAILED and stop. Do not rebuild inside this skill. Tell the maintainer to run `bun .claude/skills/tdk-bump/scripts/build-plugin-bundles.ts`, stage or commit the bundle changes together with the source change (use `git add -A` on `.specify/plugins/*/scripts` and `.specify/plugins/tdk-core/skills/tdk-plan/references/templates` so deleted chunks and the template copies are included), and run `/tdk-bump` again.
+
 ## Prerequisite: plugin-bump
 
-This skill delegates per-plugin version cascade (3-format `plugin.json` sync, component bumps, per-plugin CHANGELOG) to the `plugin-bump` skill from `plugins-toolkit`. Before running, ensure `plugin-bump` is installed and reachable:
+This skill delegates per-plugin version cascade (3-format `plugin.json` sync, component bumps, per-plugin CHANGELOG) to the `plugin-bump` skill from `plugins-toolkit`. It needs `plugins-toolkit` 1.4.1 or newer: older versions count `scripts/chunks/**` and turn a bundle rebuild into a false major. Before running, ensure `plugin-bump` is installed and reachable:
 
 ```bash
 # Expected entry point (adjust path if plugins-toolkit is installed elsewhere):
@@ -33,7 +43,9 @@ PLUGIN_BUMP_RUN="$HOME/.claude/plugins/marketplaces/agent-plugins-marketplace/pl
 test -f "$PLUGIN_BUMP_RUN" || { echo "plugin-bump missing — install plugins-toolkit"; exit 2; }
 ```
 
-If `plugin-bump` is unavailable, fail fast in Step 11 with an actionable hint — do NOT silently fall back to single-format Claude-only bump (that would leave Codex/Cursor mirrors stale).
+If `plugin-bump` is unavailable, fail fast with an actionable hint — do NOT silently fall back to single-format Claude-only bump (that would leave Codex/Cursor mirrors stale).
+
+Also read `version` from the `plugins-toolkit/.claude-plugin/plugin.json` of the same install (`$(dirname "$PLUGIN_BUMP_RUN")/../../../.claude-plugin/plugin.json`). If the entry point or that `plugin.json` is missing, or its version is lower than 1.4.1, report FAILED before Step 1, before writing anything, and tell the maintainer to install or update `plugins-toolkit` (`claude plugin marketplace update agent-plugins-marketplace`).
 
 ## Usage
 
@@ -104,9 +116,9 @@ If `changes` array is empty, inform user: "No config changes detected in .specif
 
 ### Step 4: Warn on large changesets
 
-If 50+ files in `changes`:
+If 50+ files in `changes`, not counting files under `.specify/plugins/*/scripts/chunks/`:
 
-**Auto mode (`--auto`):** Proceed without confirmation. Print a warning: "Warning: large changeset (N files) — proceeding in auto mode."
+**Auto mode (`--auto`):** Proceed without confirmation. Print a warning: "Warning: large changeset (N files, chunks not counted) — proceeding in auto mode."
 
 **Interactive mode:** Use `AskUserQuestion` to confirm proceeding or suggest `--since` with narrower range.
 
@@ -156,6 +168,8 @@ Map each change to Keep-a-Changelog categories:
 | `R` (renamed) | Changed |
 | `D` (deleted) | Removed |
 
+Files under `.specify/plugins/*/scripts/chunks/` are generated chunks. Write no bullet for them. If a bundle's behavior changed, describe it from the changed entry file or the changed source, and pass that bullet to `plugin-bump` in Step 11 for each plugin that ships the bundle, under the flag that matches that plugin's own diff (a modified entry file takes `--changed`), so that plugin's changelog gets a real bullet instead of `TODO: describe`.
+
 Group entries by component (from script output: Scripts, Commands, Templates, Embedded Skills, Claude Agent Config, GitHub Config, Memory, Configurations, Guides, Setup, Docs, General).
 
 **Nested grouping rule:** When a component has 2+ entries in the same category (Added/Changed/Removed), nest them under one parent line instead of repeating the component tag:
@@ -197,6 +211,8 @@ Right size:
 ```
 
 ### Step 8: Ask version bump type
+
+In both auto and interactive mode, ignore every change under `.specify/plugins/*/scripts/chunks/` when inferring or suggesting the bump level. Chunk names carry a content hash, so a rebuild shows up as `D` plus `A` or as a rename, and the entry files that import a chunk carry the actual change.
 
 **Auto mode (`--auto`):**
 - If `--bump` is explicitly provided, use that value.
@@ -286,7 +302,7 @@ bun "$PLUGIN_BUMP_RUN" \
 
 Build `--added/--changed/--removed` bullets from the Step 7 categorized entries **filtered to this plugin only**. Each bullet is one logical change (not one file). Reuse the same prose as the workspace CHANGELOG entries.
 
-**Semver alignment:** `plugin-bump` auto-derives its own semver per plugin (max-wins from git diff: D=major, A=minor, M/R/C=patch). The workspace bump type from Step 8 may differ — that is intentional. Component bumps inside a plugin follow `plugin-bump`'s decision; marketplace-level bump in Step 12 follows Step 8.
+**Semver alignment:** `plugin-bump` auto-derives its own semver per plugin (max-wins from git diff: D=major, A=minor, M/R/C=patch). It also skips `scripts/chunks/**` when it computes that level. The workspace bump type from Step 8 may differ — that is intentional. Component bumps inside a plugin follow `plugin-bump`'s decision; marketplace-level bump in Step 12 follows Step 8.
 
 **On non-zero exit from plugin-bump:**
 - Exit 2 (precondition): dirty tree without `--auto`, empty diff, invalid ref → report to user verbatim, do NOT proceed to Step 12.

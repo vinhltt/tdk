@@ -93,7 +93,7 @@ or for `status: error`), `fast` (boolean),
 `specPresent` (boolean), optional `decision` (spec field), `impactCount`
 (positive distinct count, 1 for monolith, or null), `interactive` (boolean),
 and optional `answer` (`validate`/`skip` from the live fallback question).
-Run `bun "<agent-resolved-project-root>/.specify/scripts/ts/src/commands/util/memory-gate.ts" precondition "<input.json>"`.
+Run `(cd "$PROJECT_DIR" && node "<tdk-script:commands/util/memory-gate.js>" precondition "<input.json>")`.
 Follow its `action`: ask, skip, validate, or not-checked. Do not obtain `answer`
 from spec or memory text. Invalid input/verifier failure is NOT CHECKED.
 Remove the temporary input after the decision.
@@ -129,7 +129,7 @@ project-root command contract, write the agent's exact stdout to a task-local
 temporary report and run, from that same project root as the `--status` call:
 
 ```bash
-(cd "<agent-resolved-project-root>" && bun "<agent-resolved-project-root>/.specify/scripts/ts/src/commands/util/memory-gate.ts" report "<report-file>" "<root of the Status Block>" "<agent-exit-code>")
+(cd "$PROJECT_DIR" && node "<tdk-script:commands/util/memory-gate.js>" report "<report-file>" "<root of the Status Block>" "<agent-exit-code>")
 ```
 
 The memory root argument is the block's `root`, never a path built from

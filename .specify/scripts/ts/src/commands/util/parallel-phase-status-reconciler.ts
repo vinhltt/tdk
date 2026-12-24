@@ -112,7 +112,7 @@ export function transitionParallelPhaseStatuses(input: TransitionInput): Transit
     throw new Error('status verification failed');
   }
   if (spec) {
-    const fix = `run (cd .specify/scripts/ts && bun src/commands/util/update-phase-status.ts --reconcile-root "${input.planPath}")`;
+    const fix = `run the update-phase-status script with --reconcile-root "${input.planPath}"`;
     try { durableAtomicWriteFileSync(spec.path, spec.after); } catch (error) {
       throw new Error(`spec status write failed (${error instanceof Error ? error.message : String(error)}); ${fix}`);
     }
