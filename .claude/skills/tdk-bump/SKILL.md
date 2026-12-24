@@ -2,7 +2,7 @@
 name: tdk-bump
 description: "Generate Keep-a-Changelog entries for .specify/, .claude/, .github/ config changes. Use when updating commands, scripts, templates, or governance files."
 metadata:
-  version: "1.5.1"
+  version: "1.5.2"
 ---
 
 # tdk-bump
@@ -30,6 +30,8 @@ Consumers run `<plugin>/scripts/**.js`, built from `.specify/scripts/ts/src` by 
 
 1. `git status --porcelain -- .specify/scripts/ts/src .specify/scripts/ts/package.json .specify/scripts/ts/bun.lock .specify/scripts/ts/tsconfig.json .specify/templates .specify/plugins` must show no unstaged change (a line whose second column is not a space) and no untracked file (a `??` line). Without `--since`, staged changes (second column a space) are fine. With `--since`, the release is `<ref>..HEAD`, so the same paths must also have nothing staged (`git diff --cached --quiet -- <same paths>` exits 0). This makes the tree that `--check` builds from equal to what gets released.
 2. `bun .claude/skills/tdk-bump/scripts/build-plugin-bundles.ts --check` must exit 0.
+
+Build and check the bundles with the Bun version pinned in `.bun-version`; CI installs that same version. Another Bun version emits different bundle bytes, so `--check` fails in CI even when it passes locally. When the pin changes, rebuild the bundles with the new version in the same change.
 
 If either fails, report FAILED and stop. Do not rebuild inside this skill. Tell the maintainer to run `bun .claude/skills/tdk-bump/scripts/build-plugin-bundles.ts`, stage or commit the bundle changes together with the source change (use `git add -A` on `.specify/plugins/*/scripts` and `.specify/plugins/tdk-core/skills/tdk-plan/references/templates` so deleted chunks and the template copies are included), and run `/tdk-bump` again.
 

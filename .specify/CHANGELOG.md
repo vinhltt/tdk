@@ -6,6 +6,16 @@ will be documented in this file.
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
+## [1.146.7] - 2026-12-24
+
+### Added
+- **[GitHub Config]** `.github/workflows/ci.yml` runs every test suite, both typechecks, the bundle check and the release manifest check on Linux for pushes to `main` and `feat/**`, pull requests and manual runs
+- **[General]** `README.md` lists the supported platforms: Linux and WSL, checked by CI
+
+### Changed
+- **[General]** `.bun-version` pins Bun 1.4.5, the version the plugin bundles are built with
+- **[Claude Skills]** `tdk-bump` builds and checks the plugin bundles with the Bun version in `.bun-version`
+
 ## [1.146.6] - 2026-12-24
 
 ### Changed
