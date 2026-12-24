@@ -6,6 +6,16 @@ will be documented in this file.
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
+## [1.146.2] - 2026-12-24
+
+### Changed
+- **[tdk-core]** Hooks use the project config when the session is in a sub-workspace
+  - `dev-context-injector` reports the right project, main branch, active workspace and workspace rules from any folder of the project
+  - `path-rule-injector` loads the path rules of the project root from any folder of the project
+  - `hooks.disabled` in `.specify/.specify.json` also applies when the session is in a sub-workspace
+- **[tdk-retro]** Retro proposes a project-wide rule for `AGENTS.md` when the project has no `CLAUDE.md`, and never creates a `CLAUDE.md` for it
+- **[Docs]** The English and Vietnamese skills guides describe which instruction file receives a project-wide retro rule
+
 ## [1.146.1] - 2026-12-22
 
 ### Changed

@@ -20,13 +20,13 @@ function setupWorkspace(specifyJson = {}) {
   fs.writeFileSync(path.join(specifyDir, '.specify.json'), JSON.stringify(config));
 }
 
-function runGateway(hookName, stdinPayload = '{}', env = {}) {
+function runGateway(hookName, stdinPayload = '{}', { cwd = tmpDir, env = {} } = {}) {
   const args = hookName ? [gatewayPath, hookName] : [gatewayPath];
   return spawnSync(process.execPath, args, {
-    cwd: tmpDir,
+    cwd,
     input: typeof stdinPayload === 'string' ? stdinPayload : JSON.stringify(stdinPayload),
     encoding: 'utf-8',
-    env: { ...process.env, ...env }
+    env: { ...process.env, CLAUDE_PROJECT_DIR: tmpDir, ...env }
   });
 }
 
@@ -47,6 +47,24 @@ describe('hook-gateway', () => {
   it('exits 0 when hook is in disabled list', () => {
     setupWorkspace({ hooks: { disabled: ['path-rule-injector'] } });
     const result = runGateway('path-rule-injector');
+    assert.equal(result.status, 0);
+    assert.equal(result.stdout.trim(), '');
+  });
+
+  it('honors the disabled list when the session is in a sub-workspace', () => {
+    setupWorkspace({ hooks: { disabled: ['dev-context-injector'] } });
+    const subWorkspace = path.join(tmpDir, 'backend');
+    fs.mkdirSync(subWorkspace);
+    const result = runGateway('dev-context-injector', { prompt: 'test' }, { cwd: subWorkspace });
+    assert.equal(result.status, 0);
+    assert.equal(result.stdout.trim(), '');
+  });
+
+  it('uses the config in the current directory when the project root has none', () => {
+    setupWorkspace({ hooks: { disabled: ['dev-context-injector'] } });
+    const rootWithoutConfig = path.join(tmpDir, 'empty-root');
+    fs.mkdirSync(rootWithoutConfig);
+    const result = runGateway('dev-context-injector', { prompt: 'test' }, { env: { CLAUDE_PROJECT_DIR: rootWithoutConfig } });
     assert.equal(result.status, 0);
     assert.equal(result.stdout.trim(), '');
   });

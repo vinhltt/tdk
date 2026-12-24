@@ -57,6 +57,16 @@ describe('agent routing rules', () => {
     ]);
   });
 
+  it('sends a project-wide rule to the instruction file the project already uses', () => {
+    expectAll(section(routing, '## Technical Targets'), [
+      '| T1 | `AGENTS.md` when the project has no `CLAUDE.md` or the root `CLAUDE.md` only imports `@AGENTS.md`; otherwise the existing `CLAUDE.md` |',
+    ]);
+    expectAll(section(routing, '## Selection Rules'), [
+      'For T1, `.claude/CLAUDE.md` also counts as a `CLAUDE.md`',
+      'Never create a `CLAUDE.md` for a T1 entry',
+    ]);
+  });
+
   it('keeps the technical target table at T1 through T6', () => {
     const technical = section(routing, '## Technical Targets');
     const ids = technical.split('\n').filter((line) => /^\| T\d+ \|/.test(line)).map((line) => line.split('|')[1]?.trim());

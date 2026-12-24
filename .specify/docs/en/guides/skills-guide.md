@@ -875,7 +875,7 @@ Lessons from later specs flow back through `/tdk-retro-collect <TASK_ID>`:
 
 | Lesson about | Retro target |
 |---|---|
-| A project-wide agent behavior rule | T1: `CLAUDE.md`, or `AGENTS.md` when the root `CLAUDE.md` only imports `@AGENTS.md`, as the bridge this command writes does |
+| A project-wide agent behavior rule | T1: `AGENTS.md` when the project has no `CLAUDE.md` or the root `CLAUDE.md` only imports `@AGENTS.md`, as the bridge this command writes does; otherwise the existing `CLAUDE.md` |
 | A business rule, service, flow, or data model of an inferred domain | K1, `domains/` under the memory root; retro proposes it only when memory is `ready`, and `/tdk-memory-update` owns the write |
 | Anything the sub-workspace step created | The sub-workspace bootstrap retro table above |
 

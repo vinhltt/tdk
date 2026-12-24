@@ -817,7 +817,7 @@ Bài học từ các spec sau quay lại qua `/tdk-retro-collect <TASK_ID>`:
 
 | Bài học về | Retro target |
 |---|---|
-| Quy tắc hành vi agent áp dụng cho toàn project | T1: `CLAUDE.md`, hoặc `AGENTS.md` khi `CLAUDE.md` ở root chỉ import `@AGENTS.md`, đúng như cầu nối mà command này ghi |
+| Quy tắc hành vi agent áp dụng cho toàn project | T1: `AGENTS.md` khi project không có `CLAUDE.md`, hoặc khi `CLAUDE.md` ở root chỉ import `@AGENTS.md`, đúng như cầu nối mà command này ghi; các trường hợp khác là `CLAUDE.md` đang có |
 | Business rule, service, flow hoặc data model của một domain được suy ra | K1, `domains/` dưới memory root; retro chỉ đề xuất khi memory ở trạng thái `ready`, và `/tdk-memory-update` là bên ghi |
 | Mọi thứ bước sub-workspace đã tạo | Bảng retro của sub-workspace bootstrap ở trên |
 

@@ -27,12 +27,12 @@ function setupWorkspace(rules = [], specifyJson = {}) {
   }
 }
 
-function runHook(payload, env = {}) {
+function runHook(payload, env = {}, cwd = tmpDir) {
   return spawnSync(process.execPath, [hookPath], {
-    cwd: tmpDir,
+    cwd,
     input: JSON.stringify(payload),
     encoding: 'utf-8',
-    env: { ...process.env, ...env }
+    env: { ...process.env, CLAUDE_PROJECT_DIR: tmpDir, ...env }
   });
 }
 
@@ -75,6 +75,22 @@ describe('path-matched rule injection', () => {
     assert.equal(output.hookSpecificOutput.permissionDecision, 'allow');
     assert.ok(output.hookSpecificOutput.additionalContext.includes('<!-- rule: ts-rules.md -->'));
     assert.ok(output.hookSpecificOutput.additionalContext.includes('Use strict TypeScript'));
+  });
+});
+
+describe('session in a sub-workspace', () => {
+  it('injects the rules of the project root', () => {
+    setupWorkspace([{
+      file: 'backend-rules.md',
+      frontmatter: 'paths:\n  - "backend/**/*.ts"',
+      body: '- Backend rule'
+    }]);
+    const subWorkspace = path.join(tmpDir, 'backend');
+    fs.mkdirSync(subWorkspace);
+
+    const result = runHook(makePayload('Read', 'backend/app.ts'), {}, subWorkspace);
+    assert.equal(result.status, 0);
+    assert.ok(parseOutput(result.stdout)?.hookSpecificOutput.additionalContext.includes('Backend rule'));
   });
 });
 

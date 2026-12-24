@@ -8,38 +8,17 @@
 
 try {
   const fs = require('fs');
-  const path = require('path');
   const { loadPayloadHarness } = require('../lib/harness-payload.cjs');
   const { logHook, createHookTimer, logHookCrash } = require('../lib/hook-logger.cjs');
   const { buildSpeckitContext, wasRecentlyInjected, getGitBranch } = require('../lib/context-builder.cjs');
-  const { loadSpeckitConfig } = require('../lib/speckit-config-reader.cjs');
+  const {
+    loadSpeckitConfig,
+    resolveTrustedProjectRoot,
+    resolveHookConfigRoot
+  } = require('../lib/speckit-config-reader.cjs');
   const { resolveSessionTickets } = require('../lib/session-ticket-resolver.cjs');
   const { recordSession } = require('../lib/session-tracker.cjs');
   const { buildSessionProvenance } = require('../lib/session-provenance.cjs');
-  /**
-   * Resolve the project root that owns configuration and specs.
-   * `CLAUDE_PROJECT_DIR` wins; only an absent variable falls back to the
-   * project root this process was launched from. `payload.cwd` is an activity
-   * location and never selects configuration.
-   * @returns {string|null} Canonical project root, or null when untrustworthy.
-   */
-  function resolveTrustedProjectRoot() {
-    const explicit = process.env.CLAUDE_PROJECT_DIR;
-    const candidate = typeof explicit === 'string' && explicit.trim().length > 0
-      ? explicit.trim()
-      : process.cwd();
-
-    if (!path.isAbsolute(candidate)) return null;
-
-    try {
-      const canonical = fs.realpathSync.native(candidate);
-      if (!fs.statSync(canonical).isDirectory()) return null;
-      if (!fs.statSync(path.join(canonical, '.specify', '.specify.json')).isFile()) return null;
-      return canonical;
-    } catch (_) {
-      return null;
-    }
-  }
 
   function logTracking(fields) {
     try {
@@ -177,7 +156,7 @@ try {
         timer.end({ status: 'skip', note: 'recently-injected', message: 'Skipped: context already injected in recent session' });
         return 0;
       }
-      const { content } = buildSpeckitContext({ cwd: process.cwd() });
+      const { content } = buildSpeckitContext({ cwd: process.cwd(), projectRoot: resolveHookConfigRoot() });
       console.log(content);
       timer.end({ status: 'ok', note: 'context-injected', message: 'Speckit context built and injected successfully', content: content });
       return 0;

@@ -15,13 +15,13 @@ try {
   const fs = require('fs');
   const path = require('path');
   const { createHookTimer, logHookCrash } = require('../lib/hook-logger.cjs');
-  const { loadSpeckitConfig } = require('../lib/speckit-config-reader.cjs');
+  const { loadSpeckitConfig, resolveHookConfigRoot } = require('../lib/speckit-config-reader.cjs');
 
   const hookName = process.argv[2];
   if (!hookName) { process.exit(0); }
 
   const timer = createHookTimer('hook-gateway', { event: 'gateway', hook: hookName });
-  const config = loadSpeckitConfig(process.cwd());
+  const config = loadSpeckitConfig(resolveHookConfigRoot());
   // Non-array disabled values (e.g. true, "string") → treat as empty (fail-open)
   const disabled = Array.isArray(config.hooks?.disabled) ? config.hooks.disabled : [];
 

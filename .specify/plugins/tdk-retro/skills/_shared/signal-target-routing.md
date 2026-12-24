@@ -6,7 +6,7 @@ Use this table to classify feedback signals into update targets.
 
 | ID | Target | Use When |
 |---|---|---|
-| T1 | `CLAUDE.md`, or `AGENTS.md` when the root `CLAUDE.md` only imports `@AGENTS.md` | Agent behavior rule applies across the project. |
+| T1 | `AGENTS.md` when the project has no `CLAUDE.md` or the root `CLAUDE.md` only imports `@AGENTS.md`; otherwise the existing `CLAUDE.md` | Agent behavior rule applies across the project. |
 | T2 | `.claude/rules/*.md` | Workspace rule needs refinement. |
 | T3 | `.specify/configurations/**/*.md` | TDK configuration or hook guidance is stale. |
 | T4 | Consumer test skill resolved by `consumer-skill-discovery.md` (`.claude/skills/<name>/SKILL.md`) | Test convention or implementation rule belongs to the consumer project. |
@@ -38,6 +38,7 @@ Use this table to classify feedback signals into update targets.
 ## Selection Rules
 
 - Prefer the narrowest target that will prevent recurrence.
+- For T1, `.claude/CLAUDE.md` also counts as a `CLAUDE.md`. Never create a `CLAUDE.md` for a T1 entry: Claude Code would read the new file instead of `AGENTS.md`, and every rule in `AGENTS.md` would stop loading.
 - Prefer consumer-owned test skills for consumer-specific test conventions.
 - A test convention with no T4 candidate gets no entry: never move it to T6 on a test-like skill or on a phase delegate outside the test route, because that bypasses the route. The test-like warning, when it applies, is the outcome.
 - Never target `.claude/agents/*.md`, `.omp/**`, or `.specify/plugins/**`. An agent changes only through its recommendation and `/tdk-scaffold-from-recommendation`, because scaffold owns the agent contract. A `manual:` blocked entry below may name the agent file as `target_path`; apply never edits it.

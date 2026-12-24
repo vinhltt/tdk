@@ -4,6 +4,11 @@ All notable changes to this plugin will be documented in this file.
 
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), Semver.
 
+## [1.5.3] - 2026-12-24
+
+### Changed
+- Retro proposes a project-wide rule for `AGENTS.md` when the project has no `CLAUDE.md`, and never creates a `CLAUDE.md` for it
+
 ## [1.5.2] - 2026-11-28
 
 ### Changed

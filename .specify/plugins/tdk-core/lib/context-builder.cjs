@@ -190,8 +190,8 @@ function buildNamingSection(config) {
   ];
 }
 
-function buildSpeckitContext({ cwd = process.cwd(), staticEnv } = {}) {
-  const config = loadSpeckitConfig(cwd);
+function buildSpeckitContext({ cwd = process.cwd(), projectRoot = cwd, staticEnv } = {}) {
+  const config = loadSpeckitConfig(projectRoot);
   const activeWorkspace = detectActiveWorkspace(cwd, config.subWorkspaces);
 
   const lines = [

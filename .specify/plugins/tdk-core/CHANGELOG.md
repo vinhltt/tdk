@@ -4,6 +4,13 @@ All notable changes to this plugin will be documented in this file.
 
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), Semver.
 
+## [14.6.10] - 2026-12-24
+
+### Changed
+- `dev-context-injector` reports the right project, main branch, active workspace and workspace rules from any folder of the project
+- `path-rule-injector` loads the path rules of the project root from any folder of the project
+- `hooks.disabled` in `.specify/.specify.json` also applies when the session is in a sub-workspace
+
 ## [14.6.9] - 2026-12-22
 
 ### Changed

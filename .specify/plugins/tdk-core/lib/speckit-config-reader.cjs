@@ -83,6 +83,40 @@ function loadSpeckitConfig(startDir = process.cwd(), { strict = false } = {}) {
   }
 }
 
+/**
+ * Resolve the project root that owns configuration and specs.
+ * `CLAUDE_PROJECT_DIR` wins; only an absent variable falls back to the
+ * project root this process was launched from. `payload.cwd` is an activity
+ * location and never selects configuration.
+ * @returns {string|null} Canonical project root, or null when untrustworthy.
+ */
+function resolveTrustedProjectRoot() {
+  const explicit = process.env.CLAUDE_PROJECT_DIR;
+  const candidate = typeof explicit === 'string' && explicit.trim().length > 0
+    ? explicit.trim()
+    : process.cwd();
+
+  if (!path.isAbsolute(candidate)) return null;
+
+  try {
+    const canonical = fs.realpathSync.native(candidate);
+    if (!fs.statSync(canonical).isDirectory()) return null;
+    if (!fs.statSync(path.join(canonical, '.specify', '.specify.json')).isFile()) return null;
+    return canonical;
+  } catch (_) {
+    return null;
+  }
+}
+
+/**
+ * Returns the directory whose config a hook must use. The harness runs hooks in the session's
+ * current directory, which can be a sub-workspace without its own `.specify/`.
+ * @returns {string} Trusted project root, or cwd when there is none.
+ */
+function resolveHookConfigRoot() {
+  return resolveTrustedProjectRoot() || process.cwd();
+}
+
 function normalizeSlashes(value) {
   return String(value || '').replace(/\\/g, '/');
 }
@@ -190,6 +224,8 @@ module.exports = {
   findSpecifyConfig,
   findSpecifyRoot: findSpecifyConfig,  // deprecated alias
   loadSpeckitConfig,
+  resolveTrustedProjectRoot,
+  resolveHookConfigRoot,
   detectActiveWorkspace,
   getSpecsPath,
   getConfigurationsPath,

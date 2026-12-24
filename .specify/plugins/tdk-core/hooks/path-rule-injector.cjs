@@ -13,7 +13,7 @@ try {
   const { createHookTimer, logHookCrash } = require('../lib/hook-logger.cjs');
   const { loadRules } = require('../lib/rule-loader.cjs');
   const { matchFileAgainstGlobs } = require('../lib/rule-matcher.cjs');
-  const { loadSpeckitConfig } = require('../lib/speckit-config-reader.cjs');
+  const { loadSpeckitConfig, resolveHookConfigRoot } = require('../lib/speckit-config-reader.cjs');
   const { loadPayloadHarness } = require('../lib/harness-payload.cjs');
 
   const LOCK_RETRIES = 5;
@@ -123,7 +123,7 @@ try {
         return 0;
       }
 
-      const config = loadSpeckitConfig(process.cwd());
+      const config = loadSpeckitConfig(resolveHookConfigRoot());
       const rulesPath = config.rules?.path || '.specify/rules';
       const rulesDir = path.join(config.__workspaceRoot, rulesPath);
 

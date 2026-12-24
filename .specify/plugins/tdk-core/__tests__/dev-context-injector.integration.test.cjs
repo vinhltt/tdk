@@ -43,6 +43,7 @@ function initializeGitRepository(cwd, branch) {
 }
 
 function makeWorkspace(t, {
+  name = 'session-ticket-fixture',
   ticketIds = ['mrr-2836'],
   rootBranch = null,
   subWorkspaces = []
@@ -54,7 +55,7 @@ function makeWorkspace(t, {
   fs.mkdirSync(path.join(specifyDir, 'specs'), { recursive: true });
   fs.writeFileSync(path.join(specifyDir, '.specify.json'), JSON.stringify({
     version: '1.0',
-    name: 'session-ticket-fixture',
+    name,
     subWorkspaces,
     git: {
       mainBranch: 'main',
@@ -139,28 +140,43 @@ test('hook can be required without MODULE_NOT_FOUND', () => {
   assert.equal(typeof main, 'function');
 });
 
-test('standalone execution injects expected sections in commondragon root', () => {
-  const result = runHook(projectRoot, { prompt: 'test', transcript_path: '' });
+function makeSampleProject(t) {
+  const root = makeWorkspace(t, {
+    name: 'sample',
+    subWorkspaces: [
+      { name: 'backend', path: 'backend' },
+      { name: 'frontend', path: 'frontend' }
+    ]
+  });
+  // spawnSync reports a null status when its cwd does not exist.
+  for (const folder of ['backend', 'frontend']) fs.mkdirSync(path.join(root, folder));
+  return root;
+}
+
+test('standalone execution injects expected sections in the project root', (t) => {
+  const root = makeSampleProject(t);
+  const result = runHook(root, { prompt: 'test', transcript_path: '' }, { logRoot: root });
 
   assert.equal(result.status, 0);
   assert.match(result.stdout, /## Session/);
   assert.match(result.stdout, /## Workspace/);
-  assert.match(result.stdout, /commondragon/);
+  assert.match(result.stdout, /Project: sample /);
+  assert.match(result.stdout, /Active workspace: root/);
   assert.match(result.stdout, /## Paths/);
   assert.match(result.stdout, /\.specify\/specs\//);
 });
 
-test('workspace detection shows backend when running under backend path', () => {
-  const backendPath = path.resolve(projectRoot, 'backend');
-  const result = runHook(backendPath, { prompt: 'test', transcript_path: '' });
+test('workspace detection shows backend when running under backend path', (t) => {
+  const root = makeSampleProject(t);
+  const result = runHook(path.join(root, 'backend'), { prompt: 'test', transcript_path: '' }, { logRoot: root });
 
   assert.equal(result.status, 0);
   assert.match(result.stdout, /Active workspace: backend/);
 });
 
-test('workspace detection shows frontend when running under frontend path', () => {
-  const frontendPath = path.resolve(projectRoot, 'frontend');
-  const result = runHook(frontendPath, { prompt: 'test', transcript_path: '' });
+test('workspace detection shows frontend when running under frontend path', (t) => {
+  const root = makeSampleProject(t);
+  const result = runHook(path.join(root, 'frontend'), { prompt: 'test', transcript_path: '' }, { logRoot: root });
 
   assert.equal(result.status, 0);
   assert.match(result.stdout, /Active workspace: frontend/);
