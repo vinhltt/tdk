@@ -11,6 +11,7 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 ### Added
 - **[GitHub Config]** `.github/workflows/ci.yml` runs every test suite, both typechecks, the bundle check and the release manifest check on Linux for pushes to `main` and `feat/**`, pull requests and manual runs
 - **[General]** `README.md` lists the supported platforms: Linux and WSL, checked by CI
+- **[GitHub Config]** Dependabot checks the GitHub Actions used by the workflows every week
 
 ### Changed
 - **[General]** `.bun-version` pins Bun 1.4.5, the version the plugin bundles are built with
