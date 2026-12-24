@@ -250,6 +250,16 @@ describe('archive blockers', () => {
     expect(blockers[1]).toContain('/tdk-plan sample-1 --red-team');
   });
 
+  it('finds an upper-case feature folder and blocks an archived copy whose name differs only by case', () => {
+    const root = makeRepo();
+    addFeature(root, 'SAMPLE-1');
+    mkdirSync(join(root, '.specify/archive/feature/Sample-1'), { recursive: true });
+    if (existsSync(join(root, '.specify/archive/feature/sample-1'))) return; // case-insensitive filesystem
+    const { blockers } = checkArchiveFeature(input(root, { git: cleanGit }));
+    expect(blockers.some((b) => b.includes('feature dir not found'))).toBe(false);
+    expect(blockers.some((b) => b.includes('archive target already exists') && b.includes('Sample-1'))).toBe(true);
+  });
+
   it('reports the existing hard errors as blockers too', () => {
     const root = makeRepo();
     addFeature(root, 'sample-1', planMd('', 'planned', ['todo']), specMd('planned'));

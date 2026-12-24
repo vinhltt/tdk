@@ -1,7 +1,8 @@
 // Feature ID parsing with path traversal protection
 // Replaces: parse_feature_id() from common-env.sh
 
-import { resolve, relative } from 'node:path';
+import { readdirSync, statSync, type Dirent } from 'node:fs';
+import { join, resolve, relative } from 'node:path';
 
 export interface FeatureIdResult {
   folder: string;
@@ -44,7 +45,7 @@ export function parseFeatureId(
     }
   }
 
-  const featureDir = resolve(repoRoot, specsRoot, folder, ticket);
+  const featureDir = resolveDirIgnoreCase(resolve(repoRoot, specsRoot), folder, ticket);
 
   // Verify resolved path stays within repo
   const rel = relative(resolve(repoRoot), featureDir);
@@ -53,4 +54,51 @@ export function parseFeatureId(
   }
 
   return { folder, ticket, featureDir, branchName: `${folder}/${ticket}` };
+}
+
+
+/**
+ * Task ids arrive lowercased, but a spec folder keeps the case it was created with. Walk `segments`
+ * below `base` and, at each level, take the directory that exists on disk under that name ignoring
+ * case. An exact-case match wins. A segment with no match keeps the name it was given, so a path that
+ * does not exist yet is the one to create, in the case the caller passed.
+ * @throws when several directories differ from a segment only by case and none matches exactly.
+ */
+export function resolveDirIgnoreCase(base: string, ...segments: string[]): string {
+  let dir = base;
+  for (const segment of segments) {
+    dir = resolve(dir, matchDirName(dir, segment));
+  }
+  return dir;
+}
+
+function matchDirName(parent: string, name: string): string {
+  // A segment with a separator (`archive/<folder>/<ticket>` passed as one ticket) is resolved as written.
+  if (name.includes('/') || name.includes('\\')) return name;
+  const wanted = name.toLowerCase();
+  let matches: string[];
+  try {
+    // Filter by name first: only candidates are stat'ed, never unrelated sibling links.
+    matches = readdirSync(parent, { withFileTypes: true })
+      .filter(e => e.name.toLowerCase() === wanted && isDirEntry(parent, e))
+      .map(e => e.name);
+  } catch {
+    return name;
+  }
+  if (matches.includes(name)) return name;
+  if (matches.length > 1) {
+    throw new Error(`Ambiguous feature folder '${name}' in ${parent}: ${matches.join(', ')} differ only by case. Rename or merge them.`);
+  }
+  return matches[0] ?? name;
+}
+
+/** A directory, or a symlink that points at one. */
+function isDirEntry(parent: string, entry: Dirent): boolean {
+  if (entry.isDirectory()) return true;
+  if (!entry.isSymbolicLink()) return false;
+  try {
+    return statSync(join(parent, entry.name)).isDirectory();
+  } catch {
+    return false; // dangling, looping or unreadable link
+  }
 }

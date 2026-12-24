@@ -1,8 +1,8 @@
 import { describe, it, expect, beforeEach, afterEach } from 'bun:test';
 import { tmpdir } from 'node:os';
-import { mkdtempSync, rmSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { parseFeatureId } from '../../src/utils/index';
+import { parseFeatureId, resolveDirIgnoreCase } from '../../src/utils/index';
 
 describe('feature.test.ts', () => {
   let tempDir: string;
@@ -97,5 +97,60 @@ describe('feature.test.ts', () => {
     const result = parseFeatureId('test/aa-001', tempDir, '.specify', 'feature');
     // Should not escape tempDir
     expect(result.featureDir.startsWith(tempDir)).toBe(true);
+  });
+
+  // --- folder case: ids are lowercase, folders on disk may not be ---
+
+  it('finds an existing upper-case ticket folder for a lowercase id', () => {
+    mkdirSync(join(tempDir, '.specify', 'feature', 'SAMPLE-1'), { recursive: true });
+    const result = parseFeatureId('sample-1', tempDir, '.specify', 'feature');
+    expect(result.featureDir).toBe(join(tempDir, '.specify', 'feature', 'SAMPLE-1'));
+    expect(result.branchName).toBe('feature/sample-1');
+  });
+
+  it('finds an existing folder segment whatever its case', () => {
+    mkdirSync(join(tempDir, '.specify', 'Hotfix', 'Sample-2'), { recursive: true });
+    const result = parseFeatureId('hotfix/sample-2', tempDir, '.specify', 'feature');
+    expect(result.featureDir).toBe(join(tempDir, '.specify', 'Hotfix', 'Sample-2'));
+  });
+
+  it('keeps the lowercase path when no folder exists, so a new folder is created lowercase', () => {
+    mkdirSync(join(tempDir, '.specify', 'feature'), { recursive: true });
+    const result = parseFeatureId('sample-3', tempDir, '.specify', 'feature');
+    expect(result.featureDir).toBe(join(tempDir, '.specify', 'feature', 'sample-3'));
+  });
+
+  it('treats a symlinked ticket folder like a directory, exact name first', () => {
+    const base = join(tempDir, '.specify', 'feature');
+    const real = join(tempDir, 'elsewhere');
+    mkdirSync(real, { recursive: true });
+    mkdirSync(base, { recursive: true });
+    symlinkSync(real, join(base, 'SAMPLE-6'));
+    expect(resolveDirIgnoreCase(base, 'sample-6')).toBe(join(base, 'SAMPLE-6'));
+    if (existsSync(join(base, 'sample-6'))) return; // case-insensitive filesystem
+    symlinkSync(real, join(base, 'sample-7'));
+    mkdirSync(join(base, 'SAMPLE-7'));
+    expect(resolveDirIgnoreCase(base, 'sample-7')).toBe(join(base, 'sample-7'));
+  });
+
+  it('ignores looping links and same-named files when matching a folder', () => {
+    const base = join(tempDir, '.specify', 'feature');
+    mkdirSync(join(base, 'SAMPLE-8'), { recursive: true });
+    symlinkSync(join(base, 'loop'), join(base, 'loop'));
+    expect(resolveDirIgnoreCase(base, 'sample-8')).toBe(join(base, 'SAMPLE-8'));
+    if (existsSync(join(base, 'sample-8'))) return; // case-insensitive filesystem
+    writeFileSync(join(base, 'sample-8'), 'not a folder');
+    expect(resolveDirIgnoreCase(base, 'sample-8')).toBe(join(base, 'SAMPLE-8'));
+  });
+
+  it('prefers an exact-case folder and rejects folders that differ only by case', () => {
+    const base = join(tempDir, '.specify', 'feature');
+    mkdirSync(join(base, 'SAMPLE-4'), { recursive: true });
+    if (existsSync(join(base, 'sample-4'))) return; // case-insensitive filesystem: one folder only
+    mkdirSync(join(base, 'sample-4'));
+    expect(resolveDirIgnoreCase(base, 'sample-4')).toBe(join(base, 'sample-4'));
+    mkdirSync(join(base, 'Sample-5'));
+    mkdirSync(join(base, 'SAMPLE-5'));
+    expect(() => resolveDirIgnoreCase(base, 'sample-5')).toThrow('differ only by case');
   });
 });

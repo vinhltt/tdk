@@ -16,7 +16,7 @@ import {
 } from "../../chunks/archive-t5qksaf6.js";
 import {
   writeAgentJson
-} from "../../chunks/archive-h6609yaf.js";
+} from "../../chunks/archive-05jj43x3.js";
 import"../../chunks/archive-qebgmd4t.js";
 
 // .specify/scripts/ts/src/commands/util/artifact-migration-planner.ts

@@ -11,14 +11,14 @@ import {
 } from "../../chunks/archive-2k52a43r.js";
 import {
   ARCHIVE_DIR
-} from "../../chunks/archive-b8rc1ds2.js";
+} from "../../chunks/archive-0qe8qk73.js";
 import {
   extractFrontmatter
 } from "../../chunks/archive-5c0e0018.js";
 import {
   parseFeatureId,
   writeAgentJson
-} from "../../chunks/archive-h6609yaf.js";
+} from "../../chunks/archive-05jj43x3.js";
 import {
   isWithin,
   loadFeatureEnv,
@@ -91,7 +91,14 @@ var program = new Command().name("setup-plan").description("Ensure feature direc
   const repoRoot = getRepoRoot();
   const env = loadFeatureEnv(findConfigFile(repoRoot));
   const id = taskId.toLowerCase();
-  const parsedId = parseFeatureId(id, repoRoot, env.specsRoot, env.defaultFolder);
+  let parsedId;
+  try {
+    parsedId = parseFeatureId(id, repoRoot, env.specsRoot, env.defaultFolder);
+  } catch (err) {
+    process.stderr.write(`ERROR: ${err instanceof Error ? err.message : String(err)}
+`);
+    process.exit(1);
+  }
   if (parsedId.folder === ARCHIVE_DIR) {
     process.stderr.write(`ERROR: Folder '${ARCHIVE_DIR}' is reserved for archived specs and cannot be planned: ${taskId}. ` + `--allow-archived is for read-only consumers of archived specs (retro skills, /tdk-archive) and does not apply to setup-plan.
 `);

@@ -6,6 +6,17 @@ will be documented in this file.
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
+## [1.146.6] - 2026-12-24
+
+### Changed
+- **[tdk-core]**
+  - `/tdk-status`, `/tdk-plan` and `/tdk-archive` find a spec folder whatever its case on disk, so `/tdk-status SAMPLE-1` finds `feature/SAMPLE-1/`; new folders stay lowercase
+  - `/tdk-specify` reuses an existing folder whose name differs only by case instead of creating a lowercase twin
+  - Session hooks record sessions in a task folder created in upper case, and skip a ticket whose folders differ only by case
+  - Folders that differ only by case stop `/tdk-status` and `/tdk-plan` with an error naming them, and block `/tdk-archive`
+- **[tdk-utils]** `tdk-validate-task-id` states that scripts find an existing spec folder whatever its case, while new folders use the lowercase id
+- **[Scripts]** `parseFeatureId` resolves an existing spec folder ignoring case, and `setup-plan` and `ut backfill` report folders that differ only by case as an error instead of a stack trace
+
 ## [1.146.5] - 2026-12-24
 
 ### Added

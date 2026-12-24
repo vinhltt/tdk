@@ -4,6 +4,14 @@ All notable changes to this plugin will be documented in this file.
 
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), Semver.
 
+## [14.7.1] - 2026-12-24
+
+### Changed
+- `/tdk-status`, `/tdk-plan` and `/tdk-archive` find a spec folder whatever its case on disk, so `/tdk-status SAMPLE-1` finds `feature/SAMPLE-1/`; new folders stay lowercase
+- `/tdk-specify` reuses an existing folder whose name differs only by case instead of creating a lowercase twin
+- Session hooks record sessions in a task folder created in upper case, and skip a ticket whose folders differ only by case
+- Folders that differ only by case stop `/tdk-status` and `/tdk-plan` with an error naming them, and block `/tdk-archive`
+
 ## [14.7.0] - 2026-12-24
 
 ### Added

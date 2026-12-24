@@ -4,6 +4,11 @@ All notable changes to this plugin will be documented in this file.
 
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), Semver.
 
+## [5.2.1] - 2026-12-24
+
+### Changed
+- `tdk-validate-task-id` states that scripts find an existing spec folder whatever its case, while new folders use the lowercase id
+
 ## [5.2.0] - 2026-12-24
 
 ### Added

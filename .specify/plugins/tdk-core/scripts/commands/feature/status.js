@@ -13,7 +13,7 @@ import {
 import"../../chunks/archive-3b8e74a8.js";
 import {
   ARCHIVE_DIR
-} from "../../chunks/archive-b8rc1ds2.js";
+} from "../../chunks/archive-0qe8qk73.js";
 import {
   readOptionalFile,
   readStoredStatuses,
@@ -25,12 +25,13 @@ import {
   extractFrontmatter
 } from "../../chunks/archive-5c0e0018.js";
 import {
+  resolveDirIgnoreCase,
   isValidBranchRef,
   readGitMap,
   probeSubWorkspaces,
   formatAgentJson,
   writeAgentJson
-} from "../../chunks/archive-h6609yaf.js";
+} from "../../chunks/archive-05jj43x3.js";
 import {
   loadFeatureEnv,
   getRepoRoot
@@ -537,18 +538,26 @@ function resolveFeatureLocation(id, repoRoot, env) {
   if (folder === ARCHIVE_DIR && ticket.includes("/")) {
     const inner = ticket.slice(0, ticket.indexOf("/"));
     const innerTicket = ticket.slice(ticket.indexOf("/") + 1);
-    return { folder: inner, ticket: innerTicket, featureDir: join3(archiveRoot, inner, innerTicket), archived: true };
+    return { folder: inner, ticket: innerTicket, featureDir: resolveDirIgnoreCase(archiveRoot, inner, innerTicket), archived: true };
   }
-  const featureDir = join3(repoRoot, env.specsRoot, folder, ticket);
-  const archivedDir = join3(archiveRoot, env.defaultFolder, ticket);
-  if (!id.includes("/") && !existsSync3(featureDir) && existsSync3(archivedDir)) {
-    return { folder, ticket, featureDir: archivedDir, archived: true };
+  const featureDir = resolveDirIgnoreCase(join3(repoRoot, env.specsRoot), folder, ticket);
+  if (!id.includes("/") && !existsSync3(featureDir)) {
+    const archivedDir = resolveDirIgnoreCase(archiveRoot, env.defaultFolder, ticket);
+    if (existsSync3(archivedDir))
+      return { folder, ticket, featureDir: archivedDir, archived: true };
   }
   return { folder, ticket, featureDir, archived: false };
 }
 function detailFeature(featureId, repoRoot, env) {
   const id = featureId.toLowerCase();
-  const { folder, ticket, featureDir, archived } = resolveFeatureLocation(id, repoRoot, env);
+  let location;
+  try {
+    location = resolveFeatureLocation(id, repoRoot, env);
+  } catch (err) {
+    process.stdout.write(formatAgentJson({ error: err instanceof Error ? err.message : String(err), featureId: id }));
+    process.exit(1);
+  }
+  const { folder, ticket, featureDir, archived } = location;
   const taskId = archived ? `${folder}/${ticket}` : id;
   const featuresDir = join3(repoRoot, env.specsRoot, env.defaultFolder);
   if (!existsSync3(featureDir)) {

@@ -18,7 +18,13 @@ export function createImplCommand(): Command {
     const env = loadFeatureEnv(findConfigFile(repoRoot));
     featureId = featureId.toLowerCase();
 
-    const feature = parseFeatureId(featureId, repoRoot, env.specsRoot, env.defaultFolder);
+    let feature: ReturnType<typeof parseFeatureId>;
+    try {
+      feature = parseFeatureId(featureId, repoRoot, env.specsRoot, env.defaultFolder);
+    } catch (err) {
+      process.stdout.write(formatAgentJson({ error: err instanceof Error ? err.message : String(err), featureId }));
+      process.exit(1);
+    }
     const config = detectConfig({ configAnchor: repoRoot, cwd: process.cwd(), subWorkspace: opts.subWorkspace, module: opts.module });
 
     const cliError = handleCliError(config, opts);

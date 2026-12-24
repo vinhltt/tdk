@@ -19,7 +19,7 @@ import {
 import {
   ARCHIVE_DIR,
   collectIncomingReferences
-} from "../../chunks/archive-b8rc1ds2.js";
+} from "../../chunks/archive-0qe8qk73.js";
 import {
   findPendingArtifactMigration
 } from "../../chunks/archive-1n5yd25t.js";
@@ -34,11 +34,12 @@ import {
 } from "../../chunks/archive-5c0e0018.js";
 import {
   parseFeatureId,
+  resolveDirIgnoreCase,
   readGitMap,
   rowStateOf,
   formatAgentJson,
   writeAgentJson
-} from "../../chunks/archive-h6609yaf.js";
+} from "../../chunks/archive-05jj43x3.js";
 import {
   loadFeatureEnv,
   getRepoRoot
@@ -251,6 +252,13 @@ function collectArchivePreconditions(input) {
     return out;
   }
   const target = resolve(repoRoot, specsRoot, ARCHIVE_DIR, folder, ticket);
+  try {
+    const existing = resolveDirIgnoreCase(resolve(repoRoot, specsRoot, ARCHIVE_DIR), folder, ticket);
+    if (existing !== target && existsSync(existing))
+      out.blockers.push(`archive target already exists: ${existing}`);
+  } catch (err) {
+    out.blockers.push(errorMessage(err));
+  }
   out.from = toPosix(relative(repoRoot, featureDir));
   out.to = toPosix(relative(repoRoot, target));
   const facts = collectLifecycleBlockers(input, ticket, featureDir, target, out);

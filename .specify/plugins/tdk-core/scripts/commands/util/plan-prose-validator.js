@@ -4,7 +4,7 @@ import {
 } from "../../chunks/archive-1tx9m5kt.js";
 import {
   writeAgentJson
-} from "../../chunks/archive-h6609yaf.js";
+} from "../../chunks/archive-05jj43x3.js";
 import"../../chunks/archive-qebgmd4t.js";
 
 // .specify/scripts/ts/src/commands/util/plan-prose-validator.ts

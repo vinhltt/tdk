@@ -6,7 +6,7 @@ import { existsSync, readdirSync, realpathSync, statSync } from 'node:fs';
 import { isAbsolute, relative, resolve } from 'node:path';
 import { Command } from 'commander';
 import {
-  loadFeatureEnv, getRepoRoot, getFeaturePaths, parseFeatureId, writeAgentJson, findConfigFile,
+  loadFeatureEnv, getRepoRoot, getFeaturePaths, parseFeatureId, resolveDirIgnoreCase, writeAgentJson, findConfigFile,
 } from '../../utils/index';
 import { isWithin } from '../../utils/path-within';
 import { ARCHIVE_DIR } from '../feature/archive-incoming-references';
@@ -66,11 +66,11 @@ function resolveArchivedId(input: string, env: PrerequisiteResolveEnv): Prerequi
     // The user named the archive: `archive/<folder>/<ticket>`. Look nowhere else.
     const inner = parseFeatureId(parsed.ticket, repoRoot, specsRoot, defaultFolder);
     if (isArchiveFolder(inner.folder)) return { error: `Invalid feature ID: '${input}' (nested archive folder)` };
-    const featureDir = resolve(repoRoot, specsRoot, ARCHIVE_DIR, inner.folder, inner.ticket);
+    const featureDir = resolveDirIgnoreCase(resolve(repoRoot, specsRoot, ARCHIVE_DIR), inner.folder, inner.ticket);
     if (!isDirectory(featureDir)) return { error: `Archived feature not found: ${featureDir}` };
     return { featureDir, taskId: `${inner.folder}/${inner.ticket}`, archived: true };
   }
-  const archiveDir = resolve(repoRoot, specsRoot, ARCHIVE_DIR, parsed.folder, parsed.ticket);
+  const archiveDir = resolveDirIgnoreCase(resolve(repoRoot, specsRoot, ARCHIVE_DIR), parsed.folder, parsed.ticket);
   const hasArchive = isDirectory(archiveDir);
   const hasActive = isDirectory(parsed.featureDir);
   if (hasArchive && hasActive) {

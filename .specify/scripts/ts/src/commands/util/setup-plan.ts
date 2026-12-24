@@ -82,7 +82,13 @@ const program = new Command()
     // `<root>/.specify/../../elsewhere`. The same guard already protected `parent_spec` below;
     // the task being created was the one path that skipped it.
     const id = taskId.toLowerCase();
-    const parsedId = parseFeatureId(id, repoRoot, env.specsRoot, env.defaultFolder);
+    let parsedId: ReturnType<typeof parseFeatureId>;
+    try {
+      parsedId = parseFeatureId(id, repoRoot, env.specsRoot, env.defaultFolder);
+    } catch (err) {
+      process.stderr.write(`ERROR: ${err instanceof Error ? err.message : String(err)}\n`);
+      process.exit(1);
+    }
     // `archive` holds closed-out specs; planning there would write into a frozen record.
     // Only read-only consumers (retro skills, /tdk-archive) may address it, via check-prerequisites --allow-archived.
     if (parsedId.folder === ARCHIVE_DIR) {

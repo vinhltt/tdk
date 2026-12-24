@@ -18,7 +18,10 @@ Determine paths from PROJECT_CONTEXT:
 - `SPECS_ROOT` = project's `.specify` root
 - `FOLDER` = parsed from TASK_ID (prefix folder or defaultFolder)
 - `TICKET_ID` = parsed ticket identifier (e.g. `tdk-001`)
-- `FEATURE_DIR` = `$SPECS_ROOT/$FOLDER/$TICKET_ID`
+- `FEATURE_DIR` = `$SPECS_ROOT/$FOLDER/$TICKET_ID`. When no directory has that exact name but one
+  directory in `$SPECS_ROOT/$FOLDER` matches `$TICKET_ID` ignoring case, use that existing directory
+  instead. When several match only ignoring case, STOP and ask the user to rename or merge them. A
+  directory this skill creates always uses the lowercase `$TICKET_ID`.
 - `SPEC_FILE` = `$FEATURE_DIR/spec.md`
 
 If `FOLDER` == `archive`, STOP before any read or write (no `mkdir`, no duplicate-spec check):

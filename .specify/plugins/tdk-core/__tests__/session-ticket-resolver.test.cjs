@@ -10,7 +10,8 @@ const {
   extractTicketFromBranch
 } = require('../lib/context-builder.cjs');
 const {
-  resolveSessionTickets
+  resolveSessionTickets,
+  taskFolderCandidates
 } = require('../lib/session-ticket-resolver.cjs');
 
 function makeFixture(t) {
@@ -145,6 +146,65 @@ test('a mentioned ticket without a spec folder is skipped and blocks branch fall
   assert.deepEqual(
     resolve(fixture, { payload: { prompt: 'inspect cd-999 only' } }),
     { associations: [], skipped: [{ ticketId: 'cd-999', reason: 'no-task-folder' }], reason: null }
+  );
+});
+
+test('a task folder created in upper case matches its lowercase ticket id', (t) => {
+  const fixture = makeFixture(t);
+  addTaskFolder(fixture.specsDir, 'CD-010');
+  const location = { workspaceRoot: fixture.workspaceRoot, specsRoot: '.specify', defaultFolder: 'specs' };
+
+  assert.deepEqual(resolve(fixture, { payload: { prompt: 'continue cd-010' } }), recorded(['cd-010']));
+  assert.equal(taskFolderCandidates(location, 'cd-010').active, path.join(fixture.specsDir, 'CD-010'));
+  assert.equal(taskFolderCandidates(location, 'cd-011').active, path.join(fixture.specsDir, 'cd-011'));
+});
+
+test('active folders that differ only by case leave the ticket without a folder, even when archived', (t) => {
+  const fixture = makeFixture(t);
+  addTaskFolder(fixture.specsDir, 'CD-020');
+  if (fs.existsSync(path.join(fixture.specsDir, 'cd-020'))) return; // case-insensitive filesystem
+  addTaskFolder(fixture.specsDir, 'Cd-020');
+  fs.mkdirSync(path.join(path.dirname(fixture.specsDir), 'archive', 'specs', 'cd-020'), { recursive: true });
+
+  assert.deepEqual(
+    resolve(fixture, { payload: { prompt: 'continue cd-020' } }),
+    { associations: [], skipped: [{ ticketId: 'cd-020', reason: 'no-task-folder' }], reason: null }
+  );
+});
+
+test('a symlinked task folder matches its ticket id ignoring case', (t) => {
+  const fixture = makeFixture(t);
+  const real = path.join(fixture.fixtureRoot, 'elsewhere');
+  fs.mkdirSync(real, { recursive: true });
+  fs.symlinkSync(real, path.join(fixture.specsDir, 'CD-030'));
+  const location = { workspaceRoot: fixture.workspaceRoot, specsRoot: '.specify', defaultFolder: 'specs' };
+
+  assert.equal(taskFolderCandidates(location, 'cd-030').active, path.join(fixture.specsDir, 'CD-030'));
+  assert.deepEqual(resolve(fixture, { payload: { prompt: 'continue cd-030' } }), recorded(['cd-030']));
+});
+
+test('a file named like the ticket does not hide its upper-case task folder', (t) => {
+  const fixture = makeFixture(t);
+  addTaskFolder(fixture.specsDir, 'CD-050');
+  if (fs.existsSync(path.join(fixture.specsDir, 'cd-050'))) return; // case-insensitive filesystem
+  fs.writeFileSync(path.join(fixture.specsDir, 'cd-050'), 'not a folder');
+  const location = { workspaceRoot: fixture.workspaceRoot, specsRoot: '.specify', defaultFolder: 'specs' };
+
+  assert.equal(taskFolderCandidates(location, 'cd-050').active, path.join(fixture.specsDir, 'CD-050'));
+});
+
+test('archived folders that differ only by case are not used as a fallback', (t) => {
+  const fixture = makeFixture(t);
+  const archivedDir = path.join(path.dirname(fixture.specsDir), 'archive', 'specs');
+  fs.mkdirSync(path.join(archivedDir, 'CD-040'), { recursive: true });
+  if (fs.existsSync(path.join(archivedDir, 'cd-040'))) return; // case-insensitive filesystem
+  fs.mkdirSync(path.join(archivedDir, 'Cd-040'));
+  const location = { workspaceRoot: fixture.workspaceRoot, specsRoot: '.specify', defaultFolder: 'specs' };
+
+  assert.equal(taskFolderCandidates(location, 'cd-040').archived, null);
+  assert.deepEqual(
+    resolve(fixture, { payload: { prompt: 'continue cd-040' } }),
+    { associations: [], skipped: [{ ticketId: 'cd-040', reason: 'no-task-folder' }], reason: null }
   );
 });
 

@@ -18,6 +18,7 @@ import {
 } from './feature-lifecycle-status';
 import { deriveRetroStatus } from './feature-retro-status';
 import { ARCHIVE_DIR } from './archive-incoming-references';
+import { resolveDirIgnoreCase } from '../../utils/feature';
 import {
   collectReviewSummary, collectTestEvidence, readMemoryStatus, type TestMode,
 } from './next-action-evidence';
@@ -322,20 +323,28 @@ function resolveFeatureLocation(id: string, repoRoot: string, env: FeatureEnv): 
   if (folder === ARCHIVE_DIR && ticket.includes('/')) {
     const inner = ticket.slice(0, ticket.indexOf('/'));
     const innerTicket = ticket.slice(ticket.indexOf('/') + 1);
-    return { folder: inner, ticket: innerTicket, featureDir: join(archiveRoot, inner, innerTicket), archived: true };
+    return { folder: inner, ticket: innerTicket, featureDir: resolveDirIgnoreCase(archiveRoot, inner, innerTicket), archived: true };
   }
 
-  const featureDir = join(repoRoot, env.specsRoot, folder, ticket);
-  const archivedDir = join(archiveRoot, env.defaultFolder, ticket);
-  if (!id.includes('/') && !existsSync(featureDir) && existsSync(archivedDir)) {
-    return { folder, ticket, featureDir: archivedDir, archived: true };
+  const featureDir = resolveDirIgnoreCase(join(repoRoot, env.specsRoot), folder, ticket);
+  // The archive is only a fallback: an archived copy never decides the lookup of an active feature.
+  if (!id.includes('/') && !existsSync(featureDir)) {
+    const archivedDir = resolveDirIgnoreCase(archiveRoot, env.defaultFolder, ticket);
+    if (existsSync(archivedDir)) return { folder, ticket, featureDir: archivedDir, archived: true };
   }
   return { folder, ticket, featureDir, archived: false };
 }
 
 function detailFeature(featureId: string, repoRoot: string, env: FeatureEnv): void {
   const id = featureId.toLowerCase();
-  const { folder, ticket, featureDir, archived } = resolveFeatureLocation(id, repoRoot, env);
+  let location: ReturnType<typeof resolveFeatureLocation>;
+  try {
+    location = resolveFeatureLocation(id, repoRoot, env);
+  } catch (err) {
+    process.stdout.write(formatAgentJson({ error: err instanceof Error ? err.message : String(err), featureId: id }));
+    process.exit(1);
+  }
+  const { folder, ticket, featureDir, archived } = location;
   // Recommendations never carry the archive path: `archive/<folder>/<ticket>` is not a valid task id.
   const taskId = archived ? `${folder}/${ticket}` : id;
   const featuresDir = join(repoRoot, env.specsRoot, env.defaultFolder);

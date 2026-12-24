@@ -35,7 +35,7 @@ import {
   formatAgentJson,
   writeAgentJson,
   writeStderrLine
-} from "./chunks/archive-h6609yaf.js";
+} from "./chunks/archive-05jj43x3.js";
 import {
   loadFeatureEnv,
   readTestApiConfig,
@@ -1345,7 +1345,13 @@ function createAutoCommand() {
     const repoRoot = getRepoRoot();
     const env = loadFeatureEnv(findConfigFile(repoRoot));
     featureId = featureId.toLowerCase();
-    const feature = parseFeatureId(featureId, repoRoot, env.specsRoot, env.defaultFolder);
+    let feature;
+    try {
+      feature = parseFeatureId(featureId, repoRoot, env.specsRoot, env.defaultFolder);
+    } catch (err) {
+      process.stdout.write(formatAgentJson({ error: err instanceof Error ? err.message : String(err), featureId }));
+      process.exit(1);
+    }
     const config = detectConfig({ configAnchor: repoRoot, cwd: process.cwd(), subWorkspace: opts.subWorkspace, module: opts.module });
     const cliError = handleCliError(config, opts);
     if (cliError) {
@@ -1395,7 +1401,13 @@ function createImplCommand() {
     const repoRoot = getRepoRoot();
     const env = loadFeatureEnv(findConfigFile(repoRoot));
     featureId = featureId.toLowerCase();
-    const feature = parseFeatureId(featureId, repoRoot, env.specsRoot, env.defaultFolder);
+    let feature;
+    try {
+      feature = parseFeatureId(featureId, repoRoot, env.specsRoot, env.defaultFolder);
+    } catch (err) {
+      process.stdout.write(formatAgentJson({ error: err instanceof Error ? err.message : String(err), featureId }));
+      process.exit(1);
+    }
     const config = detectConfig({ configAnchor: repoRoot, cwd: process.cwd(), subWorkspace: opts.subWorkspace, module: opts.module });
     const cliError = handleCliError(config, opts);
     if (cliError) {

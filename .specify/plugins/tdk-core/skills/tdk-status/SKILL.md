@@ -2,7 +2,7 @@
 name: tdk-status
 description: "This skill should be used when the user asks to 'check status', 'tdk-status', 'what's the progress of <task-id>', 'which branch is each repo on', or needs a read-only report of a TDK feature's artifacts, phase progress, and per-repository branch state. Never modifies files."
 metadata:
-  version: "14.7.0"
+  version: "14.7.1"
 ---
 
 # /tdk-status - Track Workflow Progress
@@ -121,7 +121,7 @@ The collector reads `plan.md` `## Phases`; appended phase files are visible only
 Parse `$ARGUMENTS` for feature ID:
 
 **If provided** (e.g., `mrr-1823`, `hotfix/aa-2`):
-- Convert to lowercase, proceed to Step 2
+- Convert to lowercase, proceed to Step 2. The collector finds the feature folder whatever its case on disk
 
 **If missing**:
 - Search conversation for previous `/tdk-*` command with task_id

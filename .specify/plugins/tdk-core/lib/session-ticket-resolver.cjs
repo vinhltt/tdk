@@ -135,7 +135,11 @@ function isPlainRelativeFolder(folder) {
 }
 
 /**
- * Candidate directories of a ticket. Pure path math: nothing is read or created.
+ * Candidate directories of a ticket. Nothing is created. Ticket ids are canonical lowercase, but a
+ * task folder keeps the case it was created with, so each parent is listed once to find the folder
+ * whose name matches the ticket ignoring case. An exact match wins; a missing match keeps the ticket
+ * as given. Several active folders that differ only by case leave the ticket without a folder: the
+ * archive is not consulted for it.
  *
  * - `active`   = `<specs.root>/<defaultFolder>/<ticket>`
  * - `archived` = `<specs.root>/archive/<defaultFolder>/<ticket>` (the archive CLI layout), or `null`
@@ -148,15 +152,51 @@ function isPlainRelativeFolder(folder) {
  * @returns {{active: string, archived: string|null}}
  */
 function taskFolderCandidates({ workspaceRoot, specsRoot, defaultFolder }, ticketId) {
-  const active = path.resolve(workspaceRoot, specsRoot, defaultFolder, ticketId);
-  if (!isPlainRelativeFolder(defaultFolder)) return { active, archived: null };
+  const activeParent = path.resolve(workspaceRoot, specsRoot, defaultFolder);
+  const activeMatch = matchFolderCase(activeParent, ticketId);
+  const active = path.resolve(activeParent, activeMatch.name);
+  // Active folders that differ only by case: the ticket has no usable folder, and no archive stands in for it.
+  if (activeMatch.ambiguous || !isPlainRelativeFolder(defaultFolder)) return { active, archived: null };
 
   const archiveRoot = path.resolve(workspaceRoot, specsRoot, ARCHIVE_DIR);
-  const archived = path.resolve(archiveRoot, defaultFolder, ticketId);
+  const archivedParent = path.resolve(archiveRoot, defaultFolder);
+  const archivedMatch = matchFolderCase(archivedParent, ticketId);
+  if (archivedMatch.ambiguous) return { active, archived: null };
+  const archived = path.resolve(archivedParent, archivedMatch.name);
   const relative = path.relative(archiveRoot, archived);
   const contained = relative !== '' && relative !== '..'
     && !relative.startsWith(`..${path.sep}`) && !path.isAbsolute(relative);
   return { active, archived: contained ? archived : null };
+}
+
+/**
+ * Name of the directory under `parent` that matches `name` ignoring case, else `name`.
+ * `ambiguous` is true when several directories differ from `name` only by case.
+ * @returns {{name: string, ambiguous: boolean}}
+ */
+function matchFolderCase(parent, name) {
+  const wanted = name.toLowerCase();
+  let matches;
+  try {
+    // Filter by name first: only candidates are stat'ed, never unrelated sibling links.
+    matches = fs.readdirSync(parent, { withFileTypes: true })
+      .filter(entry => entry.name.toLowerCase() === wanted
+        && (entry.isDirectory() || (entry.isSymbolicLink() && isDirectoryPath(path.join(parent, entry.name)))))
+      .map(entry => entry.name);
+  } catch (_) {
+    return { name, ambiguous: false };
+  }
+  if (matches.includes(name)) return { name, ambiguous: false };
+  if (matches.length > 1) return { name, ambiguous: true };
+  return { name: matches[0] ?? name, ambiguous: false };
+}
+
+function isDirectoryPath(target) {
+  try {
+    return fs.statSync(target).isDirectory();
+  } catch (_) {
+    return false;
+  }
 }
 
 /** @returns {null|'no-task-folder'|'task-folder-error'} */

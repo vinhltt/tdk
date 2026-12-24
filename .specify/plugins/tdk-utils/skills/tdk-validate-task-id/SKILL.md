@@ -7,7 +7,7 @@ description: "Validate and normalize task ID from $ARGUMENTS or conversation con
   NOT user-invocable."
 user-invocable: false
 metadata:
-  version: "4.5.0"
+  version: "5.2.1"
   category: "Validation"
   input_format: "$ARGUMENTS, host skill name, allow_infer_from_context flag"
   output_format: "TASK_ID (validated, lowercase), TASK_ID_SOURCE (arg|inferred|confirmed)"
@@ -25,7 +25,7 @@ Parse `$ARGUMENTS` and resolve a valid task ID. Return `TASK_ID` and `TASK_ID_SO
 ### 2. Check if task_id provided
 
 **If first argument matches `[folder/]prefix-number`:**
-- Convert to lowercase.
+- Convert to lowercase. An existing spec folder may still use upper case; the scripts find it ignoring case, and any new folder uses this lowercase id.
 - Set `TASK_ID` = normalized value, `TASK_ID_SOURCE` = `arg`.
 - → Done. Return to host skill.
 

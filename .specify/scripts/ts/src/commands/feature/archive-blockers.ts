@@ -5,7 +5,7 @@
 
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join, relative, resolve } from 'node:path';
-import { parseFeatureId } from '../../utils/feature';
+import { parseFeatureId, resolveDirIgnoreCase } from '../../utils/feature';
 import { runGit } from '../../utils/git-env';
 import { readGitMap, rowStateOf } from '../../utils/git-map';
 import { findPendingArtifactMigration } from '../util/artifact-migration-transaction';
@@ -228,6 +228,13 @@ export function collectArchivePreconditions(input: ArchiveInput): ArchivePrecond
     return out;
   }
   const target = resolve(repoRoot, specsRoot, ARCHIVE_DIR, folder, ticket);
+  // An archived copy whose name differs only by case is the same feature: refuse to archive beside it.
+  try {
+    const existing = resolveDirIgnoreCase(resolve(repoRoot, specsRoot, ARCHIVE_DIR), folder, ticket);
+    if (existing !== target && existsSync(existing)) out.blockers.push(`archive target already exists: ${existing}`);
+  } catch (err) {
+    out.blockers.push(errorMessage(err));
+  }
   out.from = toPosix(relative(repoRoot, featureDir));
   out.to = toPosix(relative(repoRoot, target));
 

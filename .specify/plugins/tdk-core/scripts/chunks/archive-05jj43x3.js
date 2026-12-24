@@ -8,7 +8,8 @@ import {
   isWithin
 } from "./archive-qebgmd4t.js";
 // .specify/scripts/ts/src/utils/feature.ts
-import { resolve, relative } from "node:path";
+import { readdirSync, statSync } from "node:fs";
+import { join, resolve, relative } from "node:path";
 function parseFeatureId(featureId, repoRoot, specsRoot, defaultFolder) {
   if (!featureId) {
     throw new Error("Feature ID is required");
@@ -28,16 +29,51 @@ function parseFeatureId(featureId, repoRoot, specsRoot, defaultFolder) {
       throw new Error(`Invalid feature ID component: '${component}' (path traversal detected)`);
     }
   }
-  const featureDir = resolve(repoRoot, specsRoot, folder, ticket);
+  const featureDir = resolveDirIgnoreCase(resolve(repoRoot, specsRoot), folder, ticket);
   const rel = relative(resolve(repoRoot), featureDir);
   if (rel.startsWith("..")) {
     throw new Error(`Feature dir escapes repo root: '${featureDir}'`);
   }
   return { folder, ticket, featureDir, branchName: `${folder}/${ticket}` };
 }
+function resolveDirIgnoreCase(base, ...segments) {
+  let dir = base;
+  for (const segment of segments) {
+    dir = resolve(dir, matchDirName(dir, segment));
+  }
+  return dir;
+}
+function matchDirName(parent, name) {
+  if (name.includes("/") || name.includes("\\"))
+    return name;
+  const wanted = name.toLowerCase();
+  let matches;
+  try {
+    matches = readdirSync(parent, { withFileTypes: true }).filter((e) => e.name.toLowerCase() === wanted && isDirEntry(parent, e)).map((e) => e.name);
+  } catch {
+    return name;
+  }
+  if (matches.includes(name))
+    return name;
+  if (matches.length > 1) {
+    throw new Error(`Ambiguous feature folder '${name}' in ${parent}: ${matches.join(", ")} differ only by case. Rename or merge them.`);
+  }
+  return matches[0] ?? name;
+}
+function isDirEntry(parent, entry) {
+  if (entry.isDirectory())
+    return true;
+  if (!entry.isSymbolicLink())
+    return false;
+  try {
+    return statSync(join(parent, entry.name)).isDirectory();
+  } catch {
+    return false;
+  }
+}
 // .specify/scripts/ts/src/utils/git-map.ts
 import { existsSync, readFileSync, realpathSync } from "node:fs";
-import { join, isAbsolute, relative as relative2 } from "node:path";
+import { join as join2, isAbsolute, relative as relative2 } from "node:path";
 var FRONTMATTER_RE = /^---\s*\n([\s\S]*?)\n---\s*(?:\n|$)/;
 var BRANCH_ALLOWLIST = /^[A-Za-z0-9._/-]+$/;
 function isValidBranchRef(value) {
@@ -110,7 +146,7 @@ function readBaseCommits(value) {
   return out;
 }
 function readGitMap(featureDir) {
-  const file = join(featureDir, "git-map.md");
+  const file = join2(featureDir, "git-map.md");
   if (!existsSync(file))
     return null;
   let content;
@@ -297,7 +333,7 @@ function innerWorktreeRoot(workspaceRoot, subWorkspaces, top, subRoot, worktreeR
   const realTop = realpathSync(top);
   const hasOwnSub = subWorkspaces.some((sub) => {
     try {
-      return realpathSync(join(workspaceRoot, sub.path)) === realTop;
+      return realpathSync(join2(workspaceRoot, sub.path)) === realTop;
     } catch {
       return false;
     }
@@ -323,7 +359,7 @@ function innerWorktreeRoot(workspaceRoot, subWorkspaces, top, subRoot, worktreeR
 }
 function commonDirOf(root) {
   const reported = runGit(["-C", root, "rev-parse", "--git-common-dir"]);
-  return realpathSync(isAbsolute(reported) ? reported : join(root, reported));
+  return realpathSync(isAbsolute(reported) ? reported : join2(root, reported));
 }
 function probeSubWorkspaces(workspaceRoot, subWorkspaces, gitMap, effectiveMilestones = Object.create(null)) {
   if (subWorkspaces.length === 0)
@@ -334,8 +370,8 @@ function probeSubWorkspaces(workspaceRoot, subWorkspaces, gitMap, effectiveMiles
     const row = rowsByName.get(sub.name);
     const worktreePath = row?.worktreePath ?? null;
     const expectedBranch = row?.branch ?? null;
-    const repositoryRoot = join(workspaceRoot, sub.path);
-    const recordedWorktree = worktreePath === null ? null : join(workspaceRoot, worktreePath);
+    const repositoryRoot = join2(workspaceRoot, sub.path);
+    const recordedWorktree = worktreePath === null ? null : join2(workspaceRoot, worktreePath);
     const worktreeMissing = recordedWorktree !== null && !existsSync(recordedWorktree);
     const workingRoot = worktreeMissing || recordedWorktree === null ? repositoryRoot : recordedWorktree;
     const probe = probeBranch(workspaceRoot, subWorkspaces, repositoryRoot, workingRoot);
@@ -420,4 +456,4 @@ function writeStderrLine(message) {
   process.stderr.write(`${message}
 `);
 }
-export { parseFeatureId, isValidBranchRef, readGitMap, rowStateOf, probeSubWorkspaces, formatAgentJson, writeAgentJson, writeStderrLine };
+export { parseFeatureId, resolveDirIgnoreCase, isValidBranchRef, readGitMap, rowStateOf, probeSubWorkspaces, formatAgentJson, writeAgentJson, writeStderrLine };
