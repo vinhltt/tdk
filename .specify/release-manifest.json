@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
-  "tdkVersion": "1.146.6",
+  "tdkVersion": "1.146.7",
   "algorithm": "sha256",
-  "generatedAt": "2026-12-24T14:33:02.107Z",
+  "generatedAt": "2026-12-24T16:01:15.943Z",
   "rules": {
     "source": "distribute.json",
     "ship": [
@@ -226,7 +226,7 @@
       "mode": "0644"
     },
     ".specify/plugins/manifest.json": {
-      "sha256": "8c3c76a34fc3f39a234aac776e457dce1b90066fa556350b127bd8847766727a",
+      "sha256": "7ca425fb1a1791445e29c719df7d53626984af7ecb6f21c95805e51067e831cf",
       "size": 59870,
       "mode": "0644"
     },
