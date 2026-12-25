@@ -54,7 +54,8 @@ describe('Guardian report boundary', () => {
     await symlink(root, alias);
     const cited = join(alias, 'data-model/account.md');
     expect((await validateGuardianReport(await report('valid-block', cited), 0, alias)).state).toBe('block-impl');
-    expect((await validateGuardianReport(await report('valid-block', join(root, 'data-model/account.md')), 0, alias)).state).toBe('block-impl');
+    const canonical = join(await realpath(root), 'data-model/account.md');
+    expect((await validateGuardianReport(await report('valid-block', canonical), 0, alias)).state).toBe('block-impl');
   });
 
   it('rejects claimed evidence when the exact note is nonbinding or the anchor is absent', async () => {
