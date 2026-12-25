@@ -1,4 +1,6 @@
 import { afterEach, describe, expect, it } from 'bun:test';
+import { dlopen, FFIType } from 'bun:ffi';
+import { spawnSync } from 'node:child_process';
 import { chmodSync, cpSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, realpathSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
@@ -9,11 +11,67 @@ const roots: string[] = [];
 afterEach(() => { for (const root of roots.splice(0)) rmSync(root, { recursive: true, force: true }); });
 
 function project(): { root: string; feature: string } {
-  const root = realpathSync(mkdtempSync(join(tmpdir(), 'review-report-')));
+  const root = realpathSync.native(mkdtempSync(join(tmpdir(), 'review-report-')));
   roots.push(root);
   const feature = join(root, 'specs', 'task-1');
   mkdirSync(feature, { recursive: true });
   return { root, feature };
+}
+
+/**
+ * Runs `body` while `dir` refuses new entries: mode 0o500 on POSIX; on Windows, where mode bits do not stop writes, a
+ * deny ACE for Everyone on adding files and subdirectories. The directory is writable again afterwards either way.
+ */
+function whileUnwritable(dir: string, body: () => void): void {
+  if (process.platform !== 'win32') {
+    chmodSync(dir, 0o500);
+    try { body(); } finally { chmodSync(dir, 0o700); }
+    return;
+  }
+  const icacls = (...args: string[]): void => {
+    const run = spawnSync('icacls', [dir, ...args], { encoding: 'utf-8' });
+    if (run.status !== 0) throw new Error(`icacls ${args.join(' ')} failed: ${run.stderr || run.stdout}`);
+  };
+  icacls('/deny', '*S-1-1-0:(WD,AD)');
+  try { withoutBackupPrivileges(body); } finally { icacls('/remove:d', '*S-1-1-0'); }
+}
+
+/**
+ * Runs `body` with the backup and restore privileges disabled in this process. An elevated Windows runner holds them
+ * enabled, and with them an open that asks for backup semantics, as Bun's `openSync` does on Windows, ignores a deny
+ * ACE. Exactly the privileges this call changed are restored afterwards.
+ */
+function withoutBackupPrivileges(body: () => void): void {
+  const advapi = dlopen('advapi32.dll', {
+    OpenProcessToken: { args: [FFIType.i64, FFIType.u32, FFIType.ptr], returns: FFIType.i32 },
+    LookupPrivilegeValueW: { args: [FFIType.ptr, FFIType.ptr, FFIType.ptr], returns: FFIType.i32 },
+    AdjustTokenPrivileges: { args: [FFIType.u64, FFIType.i32, FFIType.ptr, FFIType.u32, FFIType.ptr, FFIType.ptr], returns: FFIType.i32 },
+  });
+  const kernel = dlopen('kernel32.dll', { CloseHandle: { args: [FFIType.u64], returns: FFIType.i32 } });
+  try {
+    const handle = new BigUint64Array(1);
+    // -1 is the current-process pseudo handle; 0x28 is TOKEN_ADJUST_PRIVILEGES | TOKEN_QUERY.
+    if (!advapi.symbols.OpenProcessToken(-1, 0x28, handle)) throw new Error('OpenProcessToken failed');
+    const token = handle[0]!;
+    try {
+      // TOKEN_PRIVILEGES: a count, then one { LUID low, LUID high, attributes } triple per privilege; attributes 0 disables.
+      const names = ['SeBackupPrivilege', 'SeRestorePrivilege'];
+      const disable = new DataView(new ArrayBuffer(4 + 12 * names.length));
+      disable.setUint32(0, names.length, true);
+      names.forEach((name, index) => {
+        const luid = new Uint32Array(2);
+        if (!advapi.symbols.LookupPrivilegeValueW(null, Buffer.from(`${name}\0`, 'utf16le'), luid)) throw new Error(`LookupPrivilegeValueW ${name} failed`);
+        disable.setUint32(4 + 12 * index, luid[0]!, true);
+        disable.setUint32(8 + 12 * index, luid[1]!, true);
+        disable.setUint32(12 + 12 * index, 0, true);
+      });
+      const previous = new Uint8Array(disable.byteLength);
+      if (!advapi.symbols.AdjustTokenPrivileges(token, 0, new Uint8Array(disable.buffer), previous.byteLength, previous, new Uint32Array(1))) {
+        throw new Error('AdjustTokenPrivileges failed');
+      }
+      try { body(); } finally { advapi.symbols.AdjustTokenPrivileges(token, 0, previous, 0, null, null); }
+    } finally { kernel.symbols.CloseHandle(token); }
+  } finally { advapi.close(); kernel.close(); }
 }
 
 const NOW = new Date(2026, 9, 11, 9, 5, 7);
@@ -67,7 +125,7 @@ describe('review-write-report', () => {
 
   it('refuses a reviews/ that is a symlink out of the feature dir, and a feature dir outside the project root', () => {
     const { root, feature } = project();
-    const elsewhere = realpathSync(mkdtempSync(join(tmpdir(), 'review-elsewhere-')));
+    const elsewhere = realpathSync.native(mkdtempSync(join(tmpdir(), 'review-elsewhere-')));
     roots.push(elsewhere);
     symlinkSync(elsewhere, join(feature, 'reviews'));
     expect(writeReviewReport(root, feature, 'x', 'x', NOW)).toEqual({ ok: false, error: 'unsafe_output_path' });
@@ -90,11 +148,10 @@ describe('review-write-report', () => {
   it.skipIf(process.getuid?.() === 0)('reports write_failed, with nothing left behind, when reviews/ is not writable', () => {
     const { root, feature } = project();
     mkdirSync(join(feature, 'reviews'));
-    chmodSync(join(feature, 'reviews'), 0o500);
-    try {
+    whileUnwritable(join(feature, 'reviews'), () => {
       expect(writeReviewReport(root, feature, 'x', 'x', NOW)).toEqual({ ok: false, error: 'write_failed' });
       expect(readdirSync(join(feature, 'reviews'))).toEqual([]);
-    } finally { chmodSync(join(feature, 'reviews'), 0o700); }
+    });
   });
 });
 
@@ -189,7 +246,7 @@ describe('review-write-report bundle', () => {
 
   /** The whole skill dir copied outside any project, so nothing under a consumer `.specify/scripts/ts` can be imported. */
   function isolatedBundle(): string {
-    const dir = realpathSync(mkdtempSync(join(tmpdir(), 'review-skill-')));
+    const dir = realpathSync.native(mkdtempSync(join(tmpdir(), 'review-skill-')));
     roots.push(dir);
     // Only what ships: scripts/ without node_modules. tests/ and anything else stays behind.
     cpSync(resolve(BUNDLE, '..'), join(dir, 'tdk-review', 'scripts'), { recursive: true, filter: (src) => !src.includes('node_modules') });

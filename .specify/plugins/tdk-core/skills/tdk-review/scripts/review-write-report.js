@@ -381,10 +381,10 @@ function sanitizeReviewText(value) {
   }
   pieces.push(text.slice(copiedUntil));
   text = pieces.join("");
-  text = text.replace(new RegExp(URL_SOURCE, "gi"), (match2, offset, source) => {
-    const { url, trailer } = splitUrlTrailer(match2, source[offset - 1] === "'");
+  text = text.replace(new RegExp(URL_SOURCE, "gi"), (match, offset, source) => {
+    const { url, trailer } = splitUrlTrailer(match, source[offset - 1] === "'");
     const category = urlCategory(url);
-    return category ? redact(category) + trailer : match2;
+    return category ? redact(category) + trailer : match;
   });
   text = text.replace(new RegExp(`${URL_SOURCE}|${MARKER_SOURCE}|(?<!\\w)(?:${TOKEN_SOURCE})(?![\\w-])`, "gi"), (token) => {
     const category = tokenCategory(token);
@@ -445,7 +445,7 @@ function ensureRealDirectory(path, container) {
       mkdirSync(path);
       info = lstatSync2(path);
     }
-    return info.isDirectory() && !info.isSymbolicLink() && isWithin(container, realpathSync(path));
+    return info.isDirectory() && !info.isSymbolicLink() && isWithin(container, realpathSync.native(path));
   } catch {
     return false;
   }
@@ -453,8 +453,8 @@ function ensureRealDirectory(path, container) {
 function prepareReviewsDir(projectRoot, featureDir) {
   let canonicalFeature;
   try {
-    canonicalFeature = realpathSync(featureDir);
-    if (!isWithin(realpathSync(projectRoot), canonicalFeature))
+    canonicalFeature = realpathSync.native(featureDir);
+    if (!isWithin(realpathSync.native(projectRoot), canonicalFeature))
       return { ok: false, reason: "feature_outside_project" };
   } catch {
     return { ok: false, reason: "feature_outside_project" };
@@ -518,6 +518,6 @@ if (import.meta.main) {
   }
 }
 export {
-  writeReviewReport,
-  fillReportFileName
+  fillReportFileName,
+  writeReviewReport
 };
