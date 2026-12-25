@@ -13,7 +13,7 @@ try {
   const { createHookTimer, logHookCrash } = require('../lib/hook-logger.cjs');
   const { loadRules } = require('../lib/rule-loader.cjs');
   const { matchFileAgainstGlobs } = require('../lib/rule-matcher.cjs');
-  const { loadSpeckitConfig, resolveHookConfigRoot } = require('../lib/speckit-config-reader.cjs');
+  const { loadSpeckitConfig, resolveHookConfigRoot, canonicalizePath } = require('../lib/speckit-config-reader.cjs');
   const { loadPayloadHarness } = require('../lib/harness-payload.cjs');
 
   const LOCK_RETRIES = 5;
@@ -41,6 +41,25 @@ try {
     let rel = path.relative(workspaceRoot, absPath).replace(/\\/g, '/');
     if (rel.startsWith('./')) rel = rel.slice(2);
     return rel;
+  }
+
+  function escapesRoot(rel) {
+    return rel === '..' || rel.startsWith('../') || path.isAbsolute(rel) || /^[A-Za-z]:/.test(rel);
+  }
+
+  /**
+   * Workspace-relative path of a tool file. The workspace root is canonical (realpath), while the
+   * harness can name the same file through a symlinked directory or, on Windows, an 8.3 short name;
+   * a path that escapes the root as given is retried in its canonical form.
+   * @param {string} absPath - File path from the tool input.
+   * @param {string} workspaceRoot - Canonical workspace root.
+   * @returns {string} Relative path with forward slashes (may still escape the root).
+   */
+  function workspaceRelativePath(absPath, workspaceRoot) {
+    const rel = makeRelative(absPath, workspaceRoot);
+    if (!escapesRoot(rel)) return rel;
+    const canonicalRel = makeRelative(canonicalizePath(absPath), workspaceRoot);
+    return escapesRoot(canonicalRel) ? rel : canonicalRel;
   }
 
   function sessionHash(id) {
@@ -133,7 +152,7 @@ try {
       if (rules.length === 0) { timer.end({ status: 'skip', note: 'no-rules' }); return 0; }
 
       const absFilePath = extractFilePath(toolInput);
-      const relFilePath = absFilePath ? makeRelative(absFilePath, config.__workspaceRoot) : null;
+      const relFilePath = absFilePath ? workspaceRelativePath(absFilePath, config.__workspaceRoot) : null;
       const sessionId = payload.sessionId ?? '';
 
       const parts = [];
@@ -176,7 +195,7 @@ try {
     }
   }
 
-  module.exports = { main, extractFilePath, makeRelative, formatRuleContent, checkAlwaysApplyDedup };
+  module.exports = { main, extractFilePath, makeRelative, workspaceRelativePath, formatRuleContent, checkAlwaysApplyDedup };
 
   if (require.main === module) {
     process.exit(main());

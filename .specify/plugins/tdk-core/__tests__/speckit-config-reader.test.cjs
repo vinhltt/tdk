@@ -11,8 +11,14 @@ const {
   getSpecsPath,
   getConfigurationsPath,
   getMemoryPath,
-  getSubWorkspaceRulesPath
+  getSubWorkspaceRulesPath,
+  canonicalizePath
 } = require('../lib/speckit-config-reader.cjs');
+
+// A real project root is a native absolute path. On Windows that carries a drive letter, and
+// path.resolve gives a drive-less "/project" the current drive, so fixtures name the drive too.
+const DRIVE = path.resolve('/').replace(/\\/g, '/').replace(/\/$/, '');
+const PROJECT = `${DRIVE}/project`;
 
 function makeTempJsonRoot(configOverrides = {}) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'speckit-test-'));
@@ -108,32 +114,61 @@ test('detectActiveWorkspace returns null at root', () => {
 
 // Test 9: path helpers still resolve correctly
 test('path helpers resolve expected speckit paths', () => {
-  const cwd = '/project';
+  const cwd = PROJECT;
   const config = {
     specs: { root: '.specify', defaultFolder: 'specs' },
     docs: { path: '.specify/configurations' }
   };
-  assert.equal(getSpecsPath(config, cwd).replace(/\\/g, '/'), '/project/.specify/specs');
-  assert.equal(getConfigurationsPath(config, cwd).replace(/\\/g, '/'), '/project/.specify/configurations');
-  assert.equal(getMemoryPath(config, cwd).replace(/\\/g, '/'), '/project/.specify/memory');
+  assert.equal(getSpecsPath(config, cwd).replace(/\\/g, '/'), `${PROJECT}/.specify/specs`);
+  assert.equal(getConfigurationsPath(config, cwd).replace(/\\/g, '/'), `${PROJECT}/.specify/configurations`);
+  assert.equal(getMemoryPath(config, cwd).replace(/\\/g, '/'), `${PROJECT}/.specify/memory`);
 });
 
 test('getMemoryPath follows memory.path and ignores specs.root', () => {
-  const cwd = '/project';
+  const cwd = PROJECT;
   const specs = { root: 'custom-root', defaultFolder: 'specs' };
   const norm = (value) => value.replace(/\\/g, '/');
-  assert.equal(norm(getMemoryPath({ specs }, cwd)), '/project/.specify/memory');
-  assert.equal(norm(getMemoryPath({ specs, memory: { path: 'docs/brain' } }, cwd)), '/project/docs/brain');
-  assert.equal(norm(getMemoryPath({ specs, memory: { path: '../shared-memory', allowExternal: true } }, cwd)), '/shared-memory');
-  assert.equal(norm(getMemoryPath({ specs, memory: { path: '/mnt/memory' } }, cwd)), '/mnt/memory');
+  assert.equal(norm(getMemoryPath({ specs }, cwd)), `${PROJECT}/.specify/memory`);
+  assert.equal(norm(getMemoryPath({ specs, memory: { path: 'docs/brain' } }, cwd)), `${PROJECT}/docs/brain`);
+  assert.equal(norm(getMemoryPath({ specs, memory: { path: '../shared-memory', allowExternal: true } }, cwd)), `${DRIVE}/shared-memory`);
+  assert.equal(norm(getMemoryPath({ specs, memory: { path: '/mnt/memory' } }, cwd)), `${DRIVE}/mnt/memory`);
 });
 
 test('getMemoryPath falls back to the default for unusable memory.path', () => {
-  const cwd = '/project';
+  const cwd = PROJECT;
   const specs = { root: '.specify', defaultFolder: 'specs' };
   for (const memory of [{ path: '' }, { path: '  ' }, { path: 42 }, { path: 'a\nb' }, { path: 'a\\b' }, { path: 'a\u0085b' }, { path: 'docs/$(x)' }, 'docs', null]) {
-    assert.equal(getMemoryPath({ specs, memory }, cwd).replace(/\\/g, '/'), '/project/.specify/memory');
+    assert.equal(getMemoryPath({ specs, memory }, cwd).replace(/\\/g, '/'), `${PROJECT}/.specify/memory`);
   }
+});
+
+// Directory links: a junction needs no privilege on Windows; the type is ignored elsewhere.
+function makeDirectoryAlias(t) {
+  const real = fs.mkdtempSync(path.join(os.tmpdir(), 'speckit-canonical-'));
+  const alias = `${real}-alias`;
+  fs.symlinkSync(real, alias, 'junction');
+  t.after(() => {
+    fs.rmSync(alias, { recursive: true, force: true });
+    fs.rmSync(real, { recursive: true, force: true });
+  });
+  return { real: fs.realpathSync.native(real), alias };
+}
+
+test('canonicalizePath resolves an existing path through a directory link', (t) => {
+  const { real, alias } = makeDirectoryAlias(t);
+  fs.mkdirSync(path.join(real, 'src'));
+  assert.equal(canonicalizePath(path.join(alias, 'src')), path.join(real, 'src'));
+});
+
+test('canonicalizePath keeps the missing tail of a path that does not exist yet', (t) => {
+  const { real, alias } = makeDirectoryAlias(t);
+  assert.equal(canonicalizePath(path.join(alias, 'src', 'new-file.ts')), path.join(real, 'src', 'new-file.ts'));
+});
+
+test('canonicalizePath leaves relative and non-string input unchanged', () => {
+  assert.equal(canonicalizePath('src/app.ts'), 'src/app.ts');
+  assert.equal(canonicalizePath(null), null);
+  assert.equal(canonicalizePath(undefined), undefined);
 });
 
 test('loadSpeckitConfig keeps memory.path so getMemoryPath can read it', () => {

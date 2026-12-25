@@ -250,6 +250,32 @@ test('T17/T23 a multi-ticket prompt probes git once and leaks neither the prompt
   assert.deepEqual(sessionIds(root, 'cd-001'), ['single-probe-session']);
 });
 
+test('an activity path named through a link to the trusted root is still probed and located', (t) => {
+  const root = makeWorkspace(t, { ticketIds: ['mrr-2836'] });
+  // The trusted root is canonicalized; the harness can report the session directory through a
+  // directory link or, on Windows, an 8.3 short name. A junction needs no privilege there.
+  const alias = `${root}-alias`;
+  fs.symlinkSync(root, alias, 'junction');
+  t.after(() => fs.rmSync(alias, { recursive: true, force: true }));
+  let branchCalls = 0;
+
+  const result = captureMain({
+    session_id: 'linked-root-session',
+    transcript_path: '',
+    cwd: alias,
+    hook_event_name: 'UserPromptSubmit',
+    prompt: 'status of mrr-2836'
+  }, {
+    getGitBranch: () => { branchCalls += 1; return 'main'; }
+  }, { projectRoot: alias, cwd: alias });
+
+  assert.equal(result.status, 0);
+  assert.equal(branchCalls, 1);
+  const [record] = sessionRecords(root, 'mrr-2836');
+  assert.equal(record.cwd, '.');
+  assert.equal(record.branch, 'main');
+});
+
 test('repeated mentions and repeated events never duplicate a session line', (t) => {
   const root = makeWorkspace(t, { ticketIds: ['mrr-2836'] });
   const transcript = makeTranscript(t, root);
