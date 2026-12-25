@@ -9,7 +9,7 @@ Fill the first two lines from Step 1 and the entry at hand, then run the block. 
 ```bash
 FEATURE_DIR='{FEATURE_DIR}'; TASK_ID='{TASK_ID}'; ARCHIVED='{ARCHIVED}'
 TARGET_PATH='{target_path, technical only}'; DOMAIN='{domain, memory only}'; KEYWORD='{keyword, propose only}'; PRIOR_ID='{entry id, propose only}'
-FEATURE_DIR="${FEATURE_DIR//\\//}"
+FEATURE_DIR=${FEATURE_DIR//$'\134'//}
 SPECS_ROOT="${FEATURE_DIR%/"$TASK_ID"}"
 [ "$ARCHIVED" = "true" ] && SPECS_ROOT="${SPECS_ROOT%/archive}"
 self=0; active=0; archived=0; deltas=0; entries=0

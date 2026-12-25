@@ -160,6 +160,8 @@ describe('prior learning lookup block', () => {
     expect(deltaLines(out)).toEqual([]);
   });
 
+  // The block spells the backslash as $'\134': Git Bash started from a native process collapses a
+  // literal \\ in its command line to one backslash, so a pattern written that way never matches there.
   it('accepts a FEATURE_DIR written with backslash separators, as check-prerequisites prints it on Windows', () => {
     const root = historyLayout();
     const backslashed = printed(join(root, CURRENT)).replace(/\//g, '\\');
