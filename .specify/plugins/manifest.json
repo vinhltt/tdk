@@ -1,7 +1,7 @@
 {
   "algorithm": "sha256",
   "tdk_version": "1.146.7",
-  "generated_at": "2026-12-25T04:16:06Z",
+  "generated_at": "2026-12-25T04:21:13Z",
   "plugins": {
     "tdk-core": {
       "version": "14.7.1",
@@ -354,7 +354,7 @@
         ".codex-plugin/plugin.json": "cfab5ed5fd4eb66dc6046d48aa41564cc46627ee83be6dca72dcc193be6d89d0",
         ".cursor-plugin/plugin.json": "cfab5ed5fd4eb66dc6046d48aa41564cc46627ee83be6dca72dcc193be6d89d0",
         ".gitignore": "14567ef9a3ede22540eba90110f351cc338ad2a05b506f5da1d265cda25be5c9",
-        "CHANGELOG.md": "c7413840e7280a6e5f85b94c57db9f5b5f6512c892f7f0cd3c499fa82ff3c1b3",
+        "CHANGELOG.md": "466a7e885174342beb55fdfaad9d296f8b3da96cf19e6b3d917d85f37dfb3c0a",
         "LICENSE": "4537167969bc06e8bfe5a9da25f32de98551bf9f20e797f34b23b7325dcbaf0f",
         "README.md": "c903beafd063b3614be7de6155465f057ed3bde8b6ca884dcb3c0204b85d0c94",
         "agents/tdk-memory-agent.md": "49128c74abd7532d8b71efc507ca2097babdd13fc9eebfff17ee99f78e0ba101",
@@ -363,8 +363,8 @@
         "skills/tdk-memory-checksum/SKILL.md": "17996dcd61ca2d5a76fabe83c3e6ba14a7580f1350c83c9c181775a62f4e2817",
         "skills/tdk-memory-checksum/scripts/RUNTIME-LICENSE.txt": "8d6c916d6d599ee1c90d9df35c32f1e460558ad5bec797929eb5872b6a2790b5",
         "skills/tdk-memory-checksum/scripts/bun.lock": "0dcf8b1f7e59bc66328f2aba397ae50be6b3c7e58f92baef384326c472f00c54",
-        "skills/tdk-memory-checksum/scripts/memory-manifest.cjs": "f104ccc0163fa20bd399dad4d622325c24cd0730184d5e95d44d2718c0eb2458",
-        "skills/tdk-memory-checksum/scripts/memory-manifest.ts": "4869fb332d7cfb6cdd20f632df10148b5be4d7c50b1806f295e2c5348d40e2a0",
+        "skills/tdk-memory-checksum/scripts/memory-manifest.cjs": "79804ab0d90f7d2526066ea896189027e4a8d4d1068728ab9289a3226ba1deca",
+        "skills/tdk-memory-checksum/scripts/memory-manifest.ts": "aa252ed95bbf0ca5f43a2dac33941ad487eb974927f0fed54cbb158dac5781b6",
         "skills/tdk-memory-checksum/scripts/memory-query-ranking.ts": "1c4712de66617e804741ac9bedcec431bf019c539f83dcc271fd2009c50095dd",
         "skills/tdk-memory-checksum/scripts/package.json": "19e6d3a9eb91640c725d294ba61fe315d7fef0d4a60a6591fdc83af500e26154",
         "skills/tdk-memory-init/SKILL.md": "35f2c32b1499c933e2dc07ad18225632933e24c254c333dc4b11e440a62806ac",

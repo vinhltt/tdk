@@ -15,7 +15,7 @@ import {
 } from 'node:fs';
 import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
-import { dirname, join, relative, resolve } from 'node:path';
+import { dirname, join, parse, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, test } from 'node:test';
 
@@ -844,6 +844,15 @@ function resolveStatus(workspace, args = []) {
   return status;
 }
 
+// POSIX has one filesystem root, which holds every workspace; Windows has one per drive.
+function otherFilesystemRoots(workspace) {
+  if (process.platform !== 'win32') return [];
+  const own = parse(canonical(workspace)).root.toUpperCase();
+  return [...'ABCDEFGHIJKLMNOPQRSTUVWXYZ']
+    .map((letter) => `${letter}:\\`)
+    .filter((root) => root !== own && existsSync(root));
+}
+
 function git(cwd, args) {
   const result = spawnSync(
     'git',
@@ -1305,6 +1314,17 @@ describe('tdk memory manifest runtime resolve', () => {
 
       status = resolveStatus(workspace, ['--memory-root', '/', '--allow-external-root']);
       assert.equal(status.error, 'containment');
+
+      // Every other filesystem root is refused too, although it does not hold the
+      // workspace: on Windows, the root of each other drive.
+      for (const root of otherFilesystemRoots(workspace)) {
+        for (const args of [['--memory-root', root, '--allow-external-root'], ['--memory-root', root]]) {
+          status = resolveStatus(workspace, args);
+          assert.equal(status.status, 'error', root);
+          assert.equal(status.error, 'containment', root);
+          assert.equal(status.root, null, root);
+        }
+      }
 
       writeConfig(workspace, { path: '.' });
       assert.equal(resolveStatus(workspace).error, 'containment');

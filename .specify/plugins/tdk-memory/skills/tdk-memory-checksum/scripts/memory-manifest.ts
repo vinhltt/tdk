@@ -1090,8 +1090,13 @@ async function resolveStatus(explicitRoot: string | undefined, allowFlag: boolea
   }
   const lexicallyInside = await isLexicallyInWorkspace(workspaceRoot, lexicalRoot);
   const external = !(lexicallyInside && isContained(workspaceRoot, canonicalRoot));
-  // A root equal to, or above, the workspace (including the filesystem root) is never a memory root.
-  if (isContained(canonicalRoot, workspaceRoot)) return failure("containment", { external });
+  // A root equal to, or above, the workspace is never a memory root, and neither is any
+  // filesystem root: one is its own parent. On Windows a root on another drive, such as
+  // D:\ for a workspace on C:, does not contain the workspace, so only the second test
+  // refuses it.
+  if (isContained(canonicalRoot, workspaceRoot) || dirname(canonicalRoot) === canonicalRoot) {
+    return failure("containment", { external });
+  }
 
   // External roots need the per-invocation flag, or `allowExternal: true` for the
   // root that `memory.path` itself names (never for an unrelated explicit root).

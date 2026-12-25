@@ -8178,8 +8178,9 @@ async function resolveStatus(explicitRoot, allowFlag) {
   }
   const lexicallyInside = await isLexicallyInWorkspace(workspaceRoot, lexicalRoot);
   const external = !(lexicallyInside && isContained(workspaceRoot, canonicalRoot));
-  if (isContained(canonicalRoot, workspaceRoot))
+  if (isContained(canonicalRoot, workspaceRoot) || import_node_path.dirname(canonicalRoot) === canonicalRoot) {
     return failure("containment", { external });
+  }
   if (external && !allowFlag) {
     let permittedByConfig = false;
     if (config.allowExternal && configuredPath !== undefined) {
