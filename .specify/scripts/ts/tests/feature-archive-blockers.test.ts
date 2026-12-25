@@ -80,8 +80,11 @@ function treeHash(dir: string): string {
 }
 
 function initGit(root: string): void {
+  // No auto maintenance: `git commit` can start it detached, and its lock files would then appear
+  // and vanish under the tree that the write-nothing checks hash.
   const git = (...args: string[]) => Bun.spawnSync(
-    ['git', '-c', 'user.name=t', '-c', 'user.email=t@example.com', ...args], { cwd: root },
+    ['git', '-c', 'user.name=t', '-c', 'user.email=t@example.com', '-c', 'maintenance.auto=false', '-c', 'gc.auto=0', ...args],
+    { cwd: root },
   );
   git('init', '-q');
   git('add', '-A');

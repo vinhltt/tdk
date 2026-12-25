@@ -3,6 +3,7 @@ import { cpSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, stat
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { writeFixtureMarketplace } from "./fixture-marketplace";
+import { describeMaintainerTooling } from './maintainer-tooling-platform';
 
 const ROOT = resolve(import.meta.dir, "../../../..");
 const TOOLING = ".claude/skills/tdk-bump/scripts";
@@ -110,7 +111,7 @@ function snapshot(dir: string): Record<string, string> {
   return files;
 }
 
-describe("distribute TDK version line", () => {
+describeMaintainerTooling("distribute TDK version line", () => {
   test("fresh target without a release manifest shows unknown and the source version in Summary and Result", () => {
     const f = fixture();
     try {

@@ -7460,30 +7460,20 @@ async function discoverWorkspaceRoot() {
     candidate = parent;
   }
 }
-async function workspaceSpellings(workspaceRoot) {
-  let candidate = import_node_path.resolve(process.cwd());
-  while (true) {
-    const hasGit = await lstatOptional(import_node_path.join(candidate, ".git"));
-    const hasSpecify = await lstatOptional(import_node_path.join(candidate, ".specify"));
-    if (hasGit !== undefined || hasSpecify !== undefined)
-      break;
-    const parent = import_node_path.dirname(candidate);
-    if (parent === candidate)
-      return [workspaceRoot];
-    candidate = parent;
-  }
-  if (candidate === workspaceRoot)
-    return [workspaceRoot];
-  try {
-    return await import_node_fs.promises.realpath(candidate) === workspaceRoot ? [workspaceRoot, candidate] : [workspaceRoot];
-  } catch {
-    return [workspaceRoot];
-  }
-}
 async function isLexicallyInWorkspace(workspaceRoot, lexicalPath) {
   if (isContained(workspaceRoot, lexicalPath))
     return true;
-  return (await workspaceSpellings(workspaceRoot)).some((spelling) => isContained(spelling, lexicalPath));
+  let candidate = lexicalPath;
+  while (true) {
+    try {
+      if (await import_node_fs.promises.realpath(candidate) === workspaceRoot)
+        return true;
+    } catch {}
+    const parent = import_node_path.dirname(candidate);
+    if (parent === candidate)
+      return false;
+    candidate = parent;
+  }
 }
 async function resolveMemoryRoot(memoryRootArgument, allowExternalRoot) {
   const workspaceRoot = await discoverWorkspaceRoot();

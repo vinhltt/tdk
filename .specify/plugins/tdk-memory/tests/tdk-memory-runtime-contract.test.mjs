@@ -353,6 +353,35 @@ describe('tdk memory manifest runtime contract', () => {
     });
   });
 
+  test('accepts a workspace spelled through a link to it and keeps every other link contained', () => {
+    withWorkspace((workspace) => {
+      const memoryRoot = makeMemoryRoot(workspace);
+      writeRelative(memoryRoot, 'inside.bin', 'inside');
+      // macOS spells its temporary directory through the /var link to /private/var.
+      const alias = join(dirname(workspace), 'workspace-alias');
+      symlinkSync(workspace, alias);
+
+      const throughAlias = runRuntime(workspace, ['hash', join(alias, 'memory'), 'inside.bin']);
+      assert.equal(throughAlias.status, 0, throughAlias.stderr);
+      assert.equal(throughAlias.stdout.trim(), sha256('inside'));
+
+      // A link from outside to a directory below the workspace is not a spelling of it.
+      const outside = makeMemoryRoot(dirname(workspace), 'outside');
+      symlinkSync(memoryRoot, join(outside, 'memory-link'));
+      const intoWorkspace = runRuntime(workspace, ['hash', join(outside, 'memory-link'), 'inside.bin']);
+      expectFatal(intoWorkspace);
+      assert.match(intoWorkspace.stderr, /memory root path escapes containment/);
+
+      // A link inside the workspace that leads out stays refused through the alias too.
+      const externalRoot = makeMemoryRoot(dirname(workspace), 'external-memory');
+      writeRelative(externalRoot, 'outside.bin', 'outside');
+      symlinkSync(externalRoot, join(workspace, 'root-link'));
+      const outOfWorkspace = runRuntime(workspace, ['hash', join(alias, 'root-link'), 'outside.bin']);
+      expectFatal(outOfWorkspace);
+      assert.match(outOfWorkspace.stderr, /memory root symlink escapes containment/);
+    });
+  });
+
   test('does not silently omit unreadable inventory entries', () => {
     withWorkspace((workspace) => {
       const memoryRoot = makeMemoryRoot(workspace);
@@ -1080,6 +1109,34 @@ describe('tdk memory manifest runtime resolve', () => {
       assert.equal(status.status, 'ready');
       assert.equal(status.external, true);
       assert.equal(status.root, canonical(external));
+    });
+  });
+
+  test('reports a root spelled through a link to the workspace as internal', () => {
+    withWorkspace((workspace) => {
+      const root = makeMemoryRoot(workspace);
+      seedMemory(root);
+      const alias = join(dirname(workspace), 'workspace-alias');
+      symlinkSync(workspace, alias);
+
+      let status = resolveStatus(workspace, ['--memory-root', join(alias, 'memory')]);
+      assert.equal(status.status, 'ready');
+      assert.equal(status.external, false);
+      assert.equal(status.root, canonical(root));
+
+      writeConfig(workspace, { path: join(alias, 'memory').replaceAll('\\', '/') });
+      status = resolveStatus(workspace);
+      assert.equal(status.status, 'ready');
+      assert.equal(status.external, false);
+      assert.equal(status.root, canonical(root));
+
+      // A link from outside to the memory root is still an external root.
+      const outside = makeMemoryRoot(dirname(workspace), 'outside');
+      symlinkSync(root, join(outside, 'memory-link'));
+      status = resolveStatus(workspace, ['--memory-root', join(outside, 'memory-link')]);
+      assert.equal(status.status, 'error');
+      assert.equal(status.error, 'external-not-allowed');
+      assert.equal(status.external, true);
     });
   });
 

@@ -108,7 +108,8 @@ function hookContext(
       .toEqual({ message: 'context delivered' });
     const observed = JSON.parse(fs.readFileSync(path.join(consumer.root, 'observed.json'), 'utf8'));
     expect(observed.argv).toEqual(['', 'a&b', 'literal $HOME', '$(touch shell-sentinel)', 'Tiếng Việt']);
-    expect(observed.cwd).toBe(consumer.root);
+    // A child's process.cwd() is the kernel's real path (/private/var/... for a macOS temp root).
+    expect(observed.cwd).toBe(fs.realpathSync(consumer.root));
     expect(observed.payload.prompt).toBe(prompt);
     expect(fs.existsSync(path.join(consumer.root, 'shell-sentinel'))).toBe(false);
     expect(fs.existsSync(path.join(consumer.root, 'prompt-sentinel'))).toBe(false);
@@ -212,7 +213,9 @@ describe('Claude hook bridge', () => {
 
     expect(bridge.registeredEvent).toBe('tool_call');
     expect(result).toEqual({ block: true, reason: 'blocked by source hook' });
-    expect(probe.cwd).toBe(consumer.root);
+    // The hook sees the project root as given in its env and payload; only process.cwd() is the
+    // kernel's real path (/private/var/... for a macOS temp root).
+    expect(probe.cwd).toBe(fs.realpathSync(consumer.root));
     expect(probe.env).toEqual({ project: consumer.root, session: 'omp-session-5', harness: 'omp' });
     expect(probe.payload).toEqual(expect.objectContaining({
       session_id: 'omp-session-5',

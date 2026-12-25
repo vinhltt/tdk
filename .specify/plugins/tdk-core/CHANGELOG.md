@@ -4,6 +4,11 @@ All notable changes to this plugin will be documented in this file.
 
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), Semver.
 
+## [14.7.3] - 2026-12-25
+
+### Changed
+- `/tdk-plan` Step 3e enforces its fetch deadline with a watchdog when GNU `timeout --kill-after` is missing, as on a stock macOS
+
 ## [14.7.2] - 2026-12-25
 
 ### Changed

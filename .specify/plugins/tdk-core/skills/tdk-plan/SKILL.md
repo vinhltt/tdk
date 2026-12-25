@@ -2,7 +2,7 @@
 name: tdk-plan
 description: "Execute the implementation planning workflow using the plan template to generate design artifacts."
 metadata:
-  version: "14.7.0"
+  version: "14.7.3"
 ---
 
 ## Error Handling
@@ -288,27 +288,58 @@ appearing for the first time at implement time. Runs after Step 3d, because it r
    AFFECTED_MILESTONES=(...)  # same order: the group's shared milestone; empty when none is confirmed or members disagree
    FETCH_TMP=$(mktemp -d)
 
-   # `timeout` is absent from a stock macOS. Resolve it once, then prove it can actually enforce a
-   # deadline: plain `timeout` only sends SIGTERM, and a transport that blocks the signal — SSH, a
-   # credential helper, an unreaped child — survives it and hangs this step forever. So
-   # `--kill-after` is required, and a `timeout` without it counts as no timeout at all.
+   # Every fetch runs under a hard deadline: SIGTERM at FETCH_DEADLINE, then SIGKILL 5 s later,
+   # because a transport that blocks SIGTERM — SSH, a credential helper, an unreaped child — would
+   # otherwise survive it and hang this step forever. GNU `timeout` (`gtimeout` from Homebrew)
+   # is preferred, but only with `--kill-after`; one without it counts as no `timeout` at all.
+   # Stock macOS ships no `timeout`, so without one a watchdog enforces the same deadline on the
+   # fetch's whole process group. The fetch is skipped only when neither can run.
    #
-   # This block must not run under `set -e`: `return 99` has to reach `echo "$?"` below.
+   # Portable to bash 3.2 (macOS), Linux and Git Bash. This block must not run under `set -e`:
+   # `return 99` has to reach `echo "$?"` below.
    TIMEOUT_BIN=$(command -v timeout || command -v gtimeout || true)
-   FETCH_DEADLINE=10          # seconds; kill-after adds 5 to cover SIGTERM-ignoring processes
+   FETCH_DEADLINE=10          # seconds; the SIGKILL grace adds 5 for SIGTERM-ignoring processes
 
    # Capability probe, exactly once.
    if [ -n "$TIMEOUT_BIN" ] && ! "$TIMEOUT_BIN" --kill-after=1 1 true >/dev/null 2>&1; then
      TIMEOUT_BIN=""           # present but cannot enforce a deadline — treat as absent
    fi
+   SLEEP_BIN=$(command -v sleep || true)
 
    # Sentinel 99, not 127: `timeout 1 <nonexistent-command>` already exits 127 while `timeout`
    # itself is perfectly available, so 127 would misattribute an exec failure to a missing binary.
    RUN_FETCH() {
-     if [ -z "$TIMEOUT_BIN" ]; then
+     if [ -n "$TIMEOUT_BIN" ]; then
+       "$TIMEOUT_BIN" --kill-after=5 "$FETCH_DEADLINE" "$@"
+       return
+     fi
+     if [ -z "$SLEEP_BIN" ]; then
        return 99              # no enforceable deadline available: skip the network entirely
      fi
-     "$TIMEOUT_BIN" --kill-after=5 "$FETCH_DEADLINE" "$@"
+     # Watchdog. `set -m` starts the fetch in its own process group, so the signals reach the
+     # transport it spawned as well; a shell that cannot do that still signals the fetch itself.
+     # The watchdog gets its own group too: a signal to the caller's group must not kill the
+     # deadline while the fetch, in its separate group, survives.
+     local fetch_pid watchdog_pid fetch_rc had_monitor=""
+     case "$-" in *m*) had_monitor=1 ;; esac
+     set -m
+     "$@" </dev/null &
+     fetch_pid=$!
+     (
+       nap=""
+       trap '[ -n "$nap" ] && kill "$nap" 2>/dev/null; exit 0' TERM
+       "$SLEEP_BIN" "$FETCH_DEADLINE" & nap=$!; wait "$nap"
+       kill -TERM -- "-$fetch_pid" 2>/dev/null || kill -TERM "$fetch_pid" 2>/dev/null
+       "$SLEEP_BIN" 5 & nap=$!; wait "$nap"
+       kill -KILL -- "-$fetch_pid" 2>/dev/null || kill -KILL "$fetch_pid" 2>/dev/null
+     ) </dev/null >/dev/null 2>&1 &
+     watchdog_pid=$!
+     [ -n "$had_monitor" ] || set +m
+     wait "$fetch_pid"
+     fetch_rc=$?
+     kill -TERM -- "-$watchdog_pid" 2>/dev/null || kill -TERM "$watchdog_pid" 2>/dev/null
+     wait "$watchdog_pid" 2>/dev/null
+     return "$fetch_rc"
    }
 
    IDX=0
@@ -400,8 +431,8 @@ appearing for the first time at implement time. Runs after Step 3d, because it r
    | `rc` = 98 and that local branch does not resolve | `refs/heads/{featureEnv.mainBranch}` | `no remote and local mainBranch is unresolved; requires confirmation` |
    | `rc` = 0 and `<remote>/HEAD` resolves | the resolved value, for example `refs/remotes/origin/develop` | — |
    | `rc` = 0 but `<remote>/HEAD` is unset | `refs/remotes/<remote>/{featureEnv.mainBranch}` | `<remote>/HEAD unset; seeded from mainBranch` |
-   | `rc` = 99 | `refs/remotes/<remote>/{featureEnv.mainBranch}` | `no enforceable fetch deadline (timeout unavailable or --kill-after unsupported); skipped fetch, seeded from mainBranch` |
-   | `rc` ≠ 0 otherwise, including the deadline firing | `refs/remotes/<remote>/{featureEnv.mainBranch}` | `fetch failed: <short reason>; seeded from mainBranch` |
+   | `rc` = 99 | `refs/remotes/<remote>/{featureEnv.mainBranch}` | `no enforceable fetch deadline (no timeout with --kill-after and no sleep for a watchdog); skipped fetch, seeded from mainBranch` |
+   | `rc` ≠ 0 otherwise, including the deadline firing (124 or 137 from `timeout`, 143 or 137 from the watchdog) | `refs/remotes/<remote>/{featureEnv.mainBranch}` | `fetch failed: <short reason>; seeded from mainBranch` |
 
    A repository whose milestone is already confirmed uses tier 1 or tier 2. Tier 1 fetches the remote named
    by the milestone's upstream; tier 2 performs no fetch. A no-remote repository with no confirmed milestone
@@ -410,7 +441,8 @@ appearing for the first time at implement time. Runs after Step 3d, because it r
    locally nor remotely is also a question for the user — it never silently falls back to the default branch.
 
    Each repository with a remote is fetched at most once, and every such fetch is bounded by
-   `FETCH_DEADLINE` + `--kill-after` (10s + 5s here); the repositories run in parallel, so the whole
+   `FETCH_DEADLINE` plus the 5 s SIGKILL grace (10s + 5s here), whether `timeout` or the watchdog enforces
+   it; the repositories run in parallel, so the whole
    step is bounded by that same budget rather than by the number of repositories. A no-remote repository
    runs no fetch.
 

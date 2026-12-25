@@ -14,12 +14,12 @@ are coming soon.
 
 ## Supported platforms
 
-Linux and WSL are supported, and so is Windows with Git Bash for everything a consumer project runs:
-the toolkit scripts, `.specify/setup.sh`, plugin hooks and bundles, and `tdk-setup`.
-[CI](.github/workflows/ci.yml) runs every test suite, typecheck, and release check on Linux and
-Windows for pull requests, manual runs, and pushes to `main`, `feat/**`, and `ci/**`. Maintainer
-tooling (`bootstrap.sh`, `distribute.sh`, `tdk-bump`, docs sync) runs on Linux and WSL only, and
-its tests are skipped elsewhere. macOS support is being added.
+Linux and WSL, macOS, and Windows with Git Bash are supported for everything a consumer project
+runs: the toolkit scripts, `.specify/setup.sh`, plugin hooks and bundles, and `tdk-setup`.
+[CI](.github/workflows/ci.yml) runs every test suite, typecheck, and release check on Linux, macOS,
+and Windows for pull requests, manual runs, and pushes to `main`, `feat/**`, and `ci/**`.
+Maintainer tooling (`bootstrap.sh`, `distribute.sh`, `tdk-bump`, docs sync) runs on Linux and WSL
+only, and its tests are skipped elsewhere.
 
 ## Install
 
