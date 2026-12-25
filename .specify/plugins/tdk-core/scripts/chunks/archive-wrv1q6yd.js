@@ -6,7 +6,7 @@ import {
 // .specify/scripts/ts/src/commands/util/check-phase-write-disjointness-core.ts
 import { spawnSync } from "node:child_process";
 import { lstatSync, realpathSync } from "node:fs";
-import { dirname, join, relative as pathRelative } from "node:path";
+import { join, posix, relative as pathRelative, sep } from "node:path";
 var DRIVE_LETTER_RE = /^[A-Za-z]:/;
 var UNC_RE = /^\/\/[^/]/;
 function canonicalizeAccessPath(realProjectRoot, rawPath) {
@@ -76,9 +76,9 @@ function findNearestExistingAncestor(projectRoot, relativePath) {
   return current;
 }
 function checkGitIgnoredWrite(projectRoot, gitRelativePath) {
-  const absolutePath = join(projectRoot, gitRelativePath);
-  const cwd = findNearestExistingAncestor(projectRoot, pathRelative(projectRoot, dirname(absolutePath)));
-  const result = spawnSync("git", ["check-ignore", "-q", "--", pathRelative(cwd, absolutePath)], { cwd, stdio: "pipe" });
+  const cwd = findNearestExistingAncestor(projectRoot, posix.dirname(gitRelativePath));
+  const pathspec = pathRelative(cwd, join(projectRoot, gitRelativePath)).split(sep).join("/");
+  const result = spawnSync("git", ["check-ignore", "-q", "--", pathspec], { cwd, stdio: "pipe" });
   if (result.error)
     return "error";
   if (result.status === 0)

@@ -9,7 +9,7 @@ import {
   findNearestExistingAncestor,
   checkWriteAuthorization,
   validateOneAccessPath
-} from "../../chunks/archive-vpbsn3y7.js";
+} from "../../chunks/archive-wrv1q6yd.js";
 import"../../chunks/archive-yeyth31e.js";
 import {
   formatAgentJson,
