@@ -4,11 +4,12 @@ History is the set of `learning-delta.md` files of all specs, active and archive
 
 ## Search
 
-Fill the first two lines from Step 1 and the entry at hand, then run the block. Change nothing else in it. `SPECS_ROOT` is the folder that holds the `{folder}/{ticket}` directories (for example `.specify`), and `"$SPECS_ROOT"/*/*/` visits each of them; a folder without `spec.md` or `plan.md` is skipped, so the walk needs no narrowing. Reassigning `SPECS_ROOT` or narrowing a glob hides specs and makes the counts wrong. Leave a value empty when it does not apply. Values go inside single quotes; if a value contains `'` or a line break, leave it empty and report that value as not searched. Fill `TARGET_PATH` with the bare `target_path`: no backticks, no leading `./`. Any other form matches nothing and looks like empty history.
+Fill the first two lines from Step 1 and the entry at hand, then run the block. Change nothing else in it. `SPECS_ROOT` is the folder that holds the `{folder}/{ticket}` directories (for example `.specify`), and `"$SPECS_ROOT"/*/*/` visits each of them; a folder without `spec.md` or `plan.md` is skipped, so the walk needs no narrowing. Reassigning `SPECS_ROOT` or narrowing a glob hides specs and makes the counts wrong. Leave a value empty when it does not apply. Values go inside single quotes; if a value contains `'` or a line break, leave it empty and report that value as not searched. Fill `TARGET_PATH` with the bare `target_path`: no backticks, no leading `./`. Any other form matches nothing and looks like empty history. A Windows `FEATURE_DIR` is used as Step 1 printed it: the block turns its `\` separators into `/`, so every path it prints uses `/`.
 
 ```bash
 FEATURE_DIR='{FEATURE_DIR}'; TASK_ID='{TASK_ID}'; ARCHIVED='{ARCHIVED}'
 TARGET_PATH='{target_path, technical only}'; DOMAIN='{domain, memory only}'; KEYWORD='{keyword, propose only}'; PRIOR_ID='{entry id, propose only}'
+FEATURE_DIR=${FEATURE_DIR//$'\134'//}
 SPECS_ROOT="${FEATURE_DIR%/"$TASK_ID"}"
 [ "$ARCHIVED" = "true" ] && SPECS_ROOT="${SPECS_ROOT%/archive}"
 self=0; active=0; archived=0; deltas=0; entries=0

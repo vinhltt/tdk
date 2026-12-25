@@ -23,7 +23,8 @@ const { getSubWorkspaceRulesPath } = require(READER_PATH) as {
   ) => string | null;
 };
 
-const WORKSPACE_ROOT = '/project';
+// A real workspace root is a native absolute path; on Windows it carries a drive letter.
+const WORKSPACE_ROOT = resolve('/project');
 const DOCS_PATH = '.specify/configurations';
 
 function posix(value: string): string {
@@ -56,6 +57,6 @@ describe('sub-workspace docs dir parity between the CLI and the hook runtime', (
 
   it('keys the directory by name, not by path', () => {
     const nested = subWorkspaceDocsDir(WORKSPACE_ROOT, DOCS_PATH, 'web');
-    expect(posix(nested)).toBe('/project/.specify/configurations/sub-workspaces/web');
+    expect(posix(nested)).toBe(`${posix(WORKSPACE_ROOT)}/.specify/configurations/sub-workspaces/web`);
   });
 });

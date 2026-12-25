@@ -6,6 +6,29 @@ will be documented in this file.
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
+## [1.146.8] - 2026-12-25
+
+### Added
+- **[GitHub Config]** CI runs every test suite, both typechecks, the bundle check and the release manifest check on `windows-latest` under Git Bash as well as on Linux
+
+### Changed
+- **[tdk-core]**
+  - `/tdk-status` reports `location` as a repo-relative path with `/` separators on every OS
+  - `path-rule-injector` and `dev-context-injector` match file paths and session folders that name the project root by a short (8.3) or symlinked path
+  - `/tdk-review` scope and its reviews folder guard resolve short-named Windows roots, so sub-workspace repositories and changed files are found
+  - The memory gate accepts Guardian evidence under a short-named or symlinked memory root and refuses every filesystem root, including the root of another drive
+  - The plan-time write-disjointness check reads the git-ignore state of a new file nested in a submodule on Windows
+- **[tdk-retro]** The prior learning lookup turns `\` separators in a Windows `FEATURE_DIR` into `/`, so its history counts and paths work on Windows
+- **[tdk-utils]** `tdk-handoff` export accepts a configured host whose path Windows spells in short (8.3) form
+- **[tdk-memory]** Synced tdk-memory 4.5.3: memory commands accept the short and long Windows spellings of the workspace and refuse a filesystem root on another drive
+- **[Scripts]**
+  - The repo root, sub-workspace repositories and the setup venv interpreter resolve to native paths on Windows instead of git's `C:/...` output or mixed separators
+  - Tests run on Windows: maintainer-tooling suites are skipped off Linux with the reason printed, and consumer tests use Windows-valid fixtures and real unreadable or unwritable paths
+- **[Setup]** Codex flat-install hook wrappers run node directly on Windows instead of a POSIX `cd && node` command through cmd.exe
+- **[General]**
+  - `README.md` states that Windows with Git Bash is supported for consumer-run code, while maintainer tooling stays Linux and WSL only
+  - `.gitattributes` checks text files out with LF line endings, so release manifest checksums match on Windows
+
 ## [1.146.7] - 2026-12-24
 
 ### Added

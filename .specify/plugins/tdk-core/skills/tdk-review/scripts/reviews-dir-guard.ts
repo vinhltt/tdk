@@ -19,7 +19,7 @@ export function ensureRealDirectory(path: string, container: string): boolean {
       mkdirSync(path);
       info = lstatSync(path);
     }
-    return info.isDirectory() && !info.isSymbolicLink() && isWithin(container, realpathSync(path));
+    return info.isDirectory() && !info.isSymbolicLink() && isWithin(container, realpathSync.native(path));
   } catch { return false; }
 }
 
@@ -27,8 +27,8 @@ export function ensureRealDirectory(path: string, container: string): boolean {
 export function prepareReviewsDir(projectRoot: string, featureDir: string): ReviewsDirResult {
   let canonicalFeature: string;
   try {
-    canonicalFeature = realpathSync(featureDir);
-    if (!isWithin(realpathSync(projectRoot), canonicalFeature)) return { ok: false, reason: 'feature_outside_project' };
+    canonicalFeature = realpathSync.native(featureDir);
+    if (!isWithin(realpathSync.native(projectRoot), canonicalFeature)) return { ok: false, reason: 'feature_outside_project' };
   } catch { return { ok: false, reason: 'feature_outside_project' }; }
   const reviews = join(featureDir, 'reviews');
   return ensureRealDirectory(reviews, canonicalFeature) ? { ok: true, reviews } : { ok: false, reason: 'reviews_unsafe' };

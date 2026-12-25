@@ -15,7 +15,7 @@ import {
 } from 'node:fs';
 import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
-import { dirname, join, relative, resolve } from 'node:path';
+import { dirname, join, parse, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, test } from 'node:test';
 
@@ -31,6 +31,12 @@ const RUNTIME_NOTICE = resolve(
   'skills/tdk-memory-checksum/scripts/RUNTIME-LICENSE.txt',
 );
 const GENERATED_AT = '2026-09-22T08:15:00Z';
+// Windows names cannot hold these characters, and a backslash there is a separator.
+const WINDOWS_RESERVED_NAME_CHARACTERS = /["\\<>:|?*\u0000-\u001f]/;
+const platformCanName = (name) => process.platform !== 'win32' || !WINDOWS_RESERVED_NAME_CHARACTERS.test(name);
+// The real path the runtime reports. On Windows tmpdir() can carry an 8.3 short name
+// that only the native realpath expands.
+const canonical = (path) => realpathSync.native(path);
 
 function sha256(contents) {
   return createHash('sha256').update(contents).digest('hex');
@@ -412,13 +418,30 @@ describe('tdk memory manifest runtime contract', () => {
     ];
     for (const [unsafePath, masked] of unsafePaths) {
       withWorkspace((workspace) => {
-        const memoryRoot = seedIndexedRoot(workspace);
-        writeRelative(memoryRoot, unsafePath, '# Note\n');
+        if (platformCanName(unsafePath)) {
+          const memoryRoot = seedIndexedRoot(workspace);
+          writeRelative(memoryRoot, unsafePath, '# Note\n');
 
-        const result = report(runRuntime(workspace, ['validate', 'memory']));
-        assert.deepEqual(result.unsafe_paths, [masked]);
-        assert.deepEqual(result.missing_from_manifest, [], unsafePath);
-        assert.deepEqual(result.templates_mismatches, [], unsafePath);
+          const result = report(runRuntime(workspace, ['validate', 'memory']));
+          assert.deepEqual(result.unsafe_paths, [masked]);
+          assert.deepEqual(result.missing_from_manifest, [], unsafePath);
+          assert.deepEqual(result.templates_mismatches, [], unsafePath);
+          return;
+        }
+
+        // No file can carry this name here, so it reaches validate through a receipt.
+        seedIndexedRoot(workspace, { files: [fileReceipt(unsafePath, '# Note\n')] });
+        const run = runRuntime(workspace, ['validate', 'memory']);
+        if (unsafePath.includes('\\')) {
+          // A backslash is a separator here, and the manifest refuses it as non-portable.
+          assert.equal(run.status, 1, unsafePath);
+          assert.match(run.stderr, /must use a portable relative path/, unsafePath);
+          return;
+        }
+        const result = report(run);
+        assert.deepEqual(result.unsafe_paths, [masked], unsafePath);
+        assert.deepEqual(result.missing_from_disk, [], unsafePath);
+        assert.deepEqual(result.mismatches, [], unsafePath);
       });
     }
   });
@@ -821,6 +844,15 @@ function resolveStatus(workspace, args = []) {
   return status;
 }
 
+// POSIX has one filesystem root, which holds every workspace; Windows has one per drive.
+function otherFilesystemRoots(workspace) {
+  if (process.platform !== 'win32') return [];
+  const own = parse(canonical(workspace)).root.toUpperCase();
+  return [...'ABCDEFGHIJKLMNOPQRSTUVWXYZ']
+    .map((letter) => `${letter}:\\`)
+    .filter((root) => root !== own && existsSync(root));
+}
+
 function git(cwd, args) {
   const result = spawnSync(
     'git',
@@ -844,7 +876,7 @@ describe('tdk memory manifest runtime resolve', () => {
       const status = resolveStatus(workspace);
       assert.deepEqual(status, {
         status: 'ready',
-        root: realpathSync(root),
+        root: canonical(root),
         memory_path: '.specify/memory',
         external: false,
         reader: 'file',
@@ -888,7 +920,7 @@ describe('tdk memory manifest runtime resolve', () => {
       mkdirSync(join(workspace, 'memory'));
       status = resolveStatus(workspace);
       assert.equal(status.status, 'uninitialized');
-      assert.equal(status.root, join(realpathSync(workspace), 'memory'));
+      assert.equal(status.root, join(canonical(workspace), 'memory'));
     });
   });
 
@@ -899,13 +931,13 @@ describe('tdk memory manifest runtime resolve', () => {
       let status = resolveStatus(workspace);
       assert.equal(status.status, 'uninitialized');
       assert.equal(status.external, false);
-      assert.equal(status.root, join(realpathSync(workspace), '..mem'));
+      assert.equal(status.root, join(canonical(workspace), '..mem'));
 
       mkdirSync(join(workspace, '~', 'x'), { recursive: true });
       writeConfig(workspace, { path: '~/x' });
       status = resolveStatus(workspace);
       assert.equal(status.external, false);
-      assert.equal(status.root, join(realpathSync(workspace), '~', 'x'));
+      assert.equal(status.root, join(canonical(workspace), '~', 'x'));
     });
   });
 
@@ -940,7 +972,7 @@ describe('tdk memory manifest runtime resolve', () => {
       assert.equal(status.status, 'error');
       assert.equal(status.error, 'root-missing');
       assert.equal(status.memory_path, 'nope');
-      assert.equal(status.root, join(realpathSync(workspace), 'nope'));
+      assert.equal(status.root, join(canonical(workspace), 'nope'));
 
       const root = join(workspace, 'nope');
       mkdirSync(root);
@@ -948,7 +980,7 @@ describe('tdk memory manifest runtime resolve', () => {
       status = resolveStatus(workspace);
       assert.equal(status.error, 'memory-incomplete');
       assert.equal(status.status, 'error');
-      assert.equal(status.root, join(realpathSync(workspace), 'nope'));
+      assert.equal(status.root, join(canonical(workspace), 'nope'));
 
       rmSync(join(workspace, '.specify'), { recursive: true });
       mkdirSync(join(workspace, '.specify', 'memory'), { recursive: true });
@@ -975,7 +1007,7 @@ describe('tdk memory manifest runtime resolve', () => {
       status = resolveStatus(workspace, ['--allow-external-root']);
       assert.equal(status.status, 'ready');
       assert.equal(status.external, true);
-      assert.equal(status.root, realpathSync(external));
+      assert.equal(status.root, canonical(external));
 
       writeConfig(workspace, { path: '../ext-memory', allowExternal: false });
       assert.equal(resolveStatus(workspace).error, 'external-not-allowed');
@@ -984,7 +1016,7 @@ describe('tdk memory manifest runtime resolve', () => {
       status = resolveStatus(workspace);
       assert.equal(status.status, 'ready');
       assert.equal(status.external, true);
-      assert.equal(status.root, realpathSync(external));
+      assert.equal(status.root, canonical(external));
       assert.deepEqual(status.warnings, []);
 
       // allowExternal without memory.path grants nothing to an explicit root.
@@ -1009,11 +1041,11 @@ describe('tdk memory manifest runtime resolve', () => {
 
       status = resolveStatus(workspace, ['--memory-root', '../other-memory', '--allow-external-root']);
       assert.equal(status.status, 'ready');
-      assert.equal(status.root, realpathSync(other));
+      assert.equal(status.root, canonical(other));
 
       status = resolveStatus(workspace, ['--memory-root', configured]);
       assert.equal(status.status, 'ready');
-      assert.equal(status.root, realpathSync(configured));
+      assert.equal(status.root, canonical(configured));
     });
   });
 
@@ -1022,7 +1054,8 @@ describe('tdk memory manifest runtime resolve', () => {
       const external = makeMemoryRoot(dirname(workspace), 'abs-memory');
       seedMemory(external);
       writeRelative(workspace, '.specify/memory/constitution.md', '# Legacy constitution\n');
-      writeConfig(workspace, { path: realpathSync(external), allowExternal: true });
+      // memory.path rejects a backslash, so an absolute Windows path is written with "/".
+      writeConfig(workspace, { path: canonical(external).replaceAll('\\', '/'), allowExternal: true });
 
       const status = resolveStatus(workspace);
       assert.equal(status.status, 'ready');
@@ -1046,7 +1079,7 @@ describe('tdk memory manifest runtime resolve', () => {
       status = resolveStatus(workspace);
       assert.equal(status.status, 'ready');
       assert.equal(status.external, true);
-      assert.equal(status.root, realpathSync(external));
+      assert.equal(status.root, canonical(external));
     });
   });
 
@@ -1074,7 +1107,7 @@ describe('tdk memory manifest runtime resolve', () => {
       assert.deepEqual(status.reader_cli, {
         vault: 'Team Vault_1.0-a',
         on_unavailable: 'ask',
-        workspace: realpathSync(workspace),
+        workspace: canonical(workspace),
       });
 
       for (const onUnavailable of ['ask', 'fallback', 'fail']) {
@@ -1114,7 +1147,7 @@ describe('tdk memory manifest runtime resolve', () => {
         const status = resolveAnyReader(workspace);
         const label = JSON.stringify(reader);
         assert.equal(status.status, 'ready', label);
-        assert.equal(status.root, realpathSync(root), label);
+        assert.equal(status.root, canonical(root), label);
         assert.equal(status.reader, 'file', label);
         assert.equal(status.reader_fallback, 'config-invalid', label);
         assert.deepEqual(status.warnings, ['reader-config-invalid'], label);
@@ -1139,7 +1172,7 @@ describe('tdk memory manifest runtime resolve', () => {
       return;
     }
 
-    const sandbox = realpathSync(mkdtempSync(join(tmpdir(), 'tdk-memory-worktree-')));
+    const sandbox = canonical(mkdtempSync(join(tmpdir(), 'tdk-memory-worktree-')));
     try {
       const main = join(sandbox, 'main');
       mkdirSync(main);
@@ -1205,7 +1238,8 @@ describe('tdk memory manifest runtime resolve', () => {
 
   test('blocks a canonical root whose real path carries shell-significant characters', () => {
     withWorkspace((workspace) => {
-      for (const [index, name] of ['we$ird', 'new\nline', 'back\\slash'].entries()) {
+      const names = ['we$ird', 'tick`name', 'line\u2028sep', 'new\nline', 'back\\slash'].filter(platformCanName);
+      for (const [index, name] of names.entries()) {
         const target = makeMemoryRoot(dirname(workspace), name);
         seedMemory(target);
         symlinkSync(target, join(workspace, `link-${index}`));
@@ -1222,7 +1256,7 @@ describe('tdk memory manifest runtime resolve', () => {
   test('accepts workspace locations with shell-neutral punctuation such as ampersand and apostrophe', () => {
     const sandbox = mkdtempSync(join(tmpdir(), 'tdk-memory-punct-'));
     try {
-      for (const name of ['R&D', "Tom's projects", 'a;b (c)', 'x|y <z>']) {
+      for (const name of ['R&D', "Tom's projects", 'a;b (c)', 'x|y <z>'].filter(platformCanName)) {
         const workspace = join(sandbox, name, 'workspace');
         mkdirSync(join(workspace, '.git'), { recursive: true });
         assert.equal(resolveStatus(workspace).status, 'uninitialized', name);
@@ -1232,7 +1266,7 @@ describe('tdk memory manifest runtime resolve', () => {
         seedMemory(root);
         const status = resolveStatus(workspace);
         assert.equal(status.status, 'ready', name);
-        assert.equal(status.root, realpathSync(root));
+        assert.equal(status.root, canonical(root));
       }
     } finally {
       rmSync(sandbox, { recursive: true, force: true });
@@ -1281,6 +1315,17 @@ describe('tdk memory manifest runtime resolve', () => {
       status = resolveStatus(workspace, ['--memory-root', '/', '--allow-external-root']);
       assert.equal(status.error, 'containment');
 
+      // Every other filesystem root is refused too, although it does not hold the
+      // workspace: on Windows, the root of each other drive.
+      for (const root of otherFilesystemRoots(workspace)) {
+        for (const args of [['--memory-root', root, '--allow-external-root'], ['--memory-root', root]]) {
+          status = resolveStatus(workspace, args);
+          assert.equal(status.status, 'error', root);
+          assert.equal(status.error, 'containment', root);
+          assert.equal(status.root, null, root);
+        }
+      }
+
       writeConfig(workspace, { path: '.' });
       assert.equal(resolveStatus(workspace).error, 'containment');
     });
@@ -1294,7 +1339,7 @@ describe('tdk memory manifest runtime resolve', () => {
       assert.equal(status.status, 'error');
       assert.equal(status.error, 'root-missing');
       assert.equal(status.external, true);
-      assert.equal(status.root, join(realpathSync(dirname(workspace)), 'future-memory'));
+      assert.equal(status.root, join(canonical(dirname(workspace)), 'future-memory'));
       assert.equal(status.memory_path, '../future-memory');
 
       writeConfig(workspace, { path: '../future-memory' });
@@ -1306,7 +1351,7 @@ describe('tdk memory manifest runtime resolve', () => {
       status = resolveStatus(workspace);
       assert.equal(status.error, 'root-missing');
       assert.equal(status.external, false);
-      assert.equal(status.root, join(realpathSync(workspace), 'inner-future'));
+      assert.equal(status.root, join(canonical(workspace), 'inner-future'));
       assert.equal(existsSync(future), false, 'resolve never creates the root');
     });
   });

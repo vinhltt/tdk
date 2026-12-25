@@ -4,6 +4,15 @@ All notable changes to this plugin will be documented in this file.
 
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), Semver.
 
+## [14.7.2] - 2026-12-25
+
+### Changed
+- `/tdk-status` reports `location` as a repo-relative path with `/` separators on every OS
+- `path-rule-injector` and `dev-context-injector` match file paths and session folders that name the project root by a short (8.3) or symlinked path
+- `/tdk-review` scope and its reviews folder guard resolve short-named Windows roots, so sub-workspace repositories and changed files are found
+- The memory gate accepts Guardian evidence under a short-named or symlinked memory root and refuses every filesystem root, including the root of another drive
+- The plan-time write-disjointness check reads the git-ignore state of a new file nested in a submodule on Windows
+
 ## [14.7.1] - 2026-12-24
 
 ### Changed

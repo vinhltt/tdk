@@ -10,6 +10,7 @@ import {
   makeBootstrapRepo,
   runBootstrap,
 } from './helpers/bootstrap-test-harness';
+import { describeMaintainerTooling } from '../maintainer-tooling-platform';
 
 const repos: BootstrapRepo[] = [];
 
@@ -25,7 +26,7 @@ afterEach(() => {
 
 const PACKAGE_ORDER = ['.specify/scripts/ts', 'packages/tdk-setup'];
 
-describe('frozen dependency installs', () => {
+describeMaintainerTooling('frozen dependency installs', () => {
   test('runs both packages in order with the absolute repo-local Bun', () => {
     const repo = newRepo();
 
@@ -88,7 +89,7 @@ describe('frozen dependency installs', () => {
   });
 });
 
-describe('handoff summary', () => {
+describeMaintainerTooling('handoff summary', () => {
   test('a successful run prints the runtime export and the next distribute command', () => {
     const repo = newRepo();
 

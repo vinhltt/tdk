@@ -11,6 +11,7 @@
 // must return no hit outside this file.
 
 import { execFileSync } from 'node:child_process';
+import { realpathOrSelf } from './config';
 
 /**
  * Git environment variables that override path-based repository discovery.
@@ -68,4 +69,20 @@ export function runGit(args: string[], opts: RunGitOptions = {}): string {
     ...(opts.timeout === undefined ? {} : { timeout: opts.timeout }),
   });
   return opts.raw ? out : out.trim();
+}
+
+/**
+ * A path git printed, as the native real path the rest of this CLI compares against.
+ *
+ * Git for Windows prints `C:/Users/...` while node paths are `C:\Users\...`, and a temp directory
+ * reached through an 8.3 name (`RUNNER~1`) is printed in its long form, so a string comparison with
+ * a node path fails even when both name the same directory. On POSIX this only resolves symlinks.
+ */
+export function nativeGitPath(gitPath: string): string {
+  return realpathOrSelf(gitPath);
+}
+
+/** The working-tree root of the repository at `cwd` (`rev-parse --show-toplevel`), as a native real path. Throws outside a working tree. */
+export function gitToplevel(cwd: string): string {
+  return nativeGitPath(runGit(['rev-parse', '--show-toplevel'], { cwd }));
 }

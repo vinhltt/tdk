@@ -3,6 +3,7 @@ import { cpSync, mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } f
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { writeFixtureMarketplace } from "./fixture-marketplace";
+import { describeMaintainerTooling } from './maintainer-tooling-platform';
 
 const ROOT = resolve(import.meta.dir, "../../../..");
 const TOOLING = ".claude/skills/tdk-bump/scripts";
@@ -83,7 +84,7 @@ function expectTarget(r: RunResult, target: string): void {
   expect(r.target, r.text).toBe(target);
 }
 
-describe("distribute target path resolution", () => {
+describeMaintainerTooling("distribute target path resolution", () => {
   test("~/sample-project expands to HOME", () => {
     const f = fixture();
     mkdirSync(join(f.home, "sample-project"));

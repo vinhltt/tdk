@@ -265,4 +265,39 @@ describe('workspace root relativization', () => {
     const result = runHook({ tool_name: 'Read', tool_input: { file_path: absPath } });
     assert.ok(parseOutput(result.stdout));
   });
+  it('matches a path named through a link to the canonical workspace root', () => {
+    setupWorkspace([{
+      file: 'ts-rules.md',
+      frontmatter: 'paths:\n  - "src/**/*.ts"',
+      body: '- strict ts'
+    }]);
+    // The hook canonicalizes the project root; the harness can still name files through a
+    // directory link or, on Windows, an 8.3 short name. A junction needs no privilege there.
+    const alias = `${tmpDir}-alias`;
+    fs.symlinkSync(tmpDir, alias, 'junction');
+    try {
+      const filePath = path.join(alias, 'src', 'new-dir', 'new-file.ts');
+      const result = runHook({ tool_name: 'Write', tool_input: { file_path: filePath } }, { CLAUDE_PROJECT_DIR: alias }, alias);
+      assert.equal(result.status, 0);
+      assert.ok(parseOutput(result.stdout)?.hookSpecificOutput.additionalContext.includes('strict ts'));
+    } finally {
+      fs.rmSync(alias, { recursive: true, force: true });
+    }
+  });
+
+  it('does not match a path outside the workspace root', () => {
+    setupWorkspace([{
+      file: 'ts-rules.md',
+      frontmatter: 'paths:\n  - "src/**/*.ts"',
+      body: '- strict ts'
+    }]);
+    const outside = fs.mkdtempSync(path.join(os.tmpdir(), 'rule-injector-outside-'));
+    try {
+      const result = runHook({ tool_name: 'Read', tool_input: { file_path: path.join(outside, 'src', 'parser.ts') } });
+      assert.equal(result.status, 0);
+      assert.equal(result.stdout.trim(), '');
+    } finally {
+      fs.rmSync(outside, { recursive: true, force: true });
+    }
+  });
 });

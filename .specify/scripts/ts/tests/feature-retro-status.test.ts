@@ -1,10 +1,11 @@
 import { afterAll, describe, expect, it } from 'bun:test';
 import { execFileSync } from 'node:child_process';
-import { chmodSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { deriveRetroStatus } from '../src/commands/feature/feature-retro-status';
 import { makeRepo } from './fixtures/polyrepo';
+import { denyRead } from './helpers/deny-access';
 
 const STATUS_SOURCE = resolve(import.meta.dir, '../src/commands/feature/status.ts');
 const STATUS_SKILL = resolve(import.meta.dir, '../../../plugins/tdk-core/skills/tdk-status/SKILL.md');
@@ -122,11 +123,11 @@ describe('deriveRetroStatus', () => {
 
   it.skipIf(process.getuid?.() === 0)('reports proposed when learning-delta.md exists but cannot be read', () => {
     const dir = writeFeature(root, `case-${n++}`, { 'retro-feedback.md': '#\n', 'learning-delta.md': delta('applied') });
-    chmodSync(join(dir, 'learning-delta.md'), 0o000);
+    const restore = denyRead(join(dir, 'learning-delta.md'), 0o644);
     try {
       expect(deriveRetroStatus(dir)).toEqual({ retro_status: 'proposed', blocked: 0 });
     } finally {
-      chmodSync(join(dir, 'learning-delta.md'), 0o644);
+      restore();
     }
   });
 });

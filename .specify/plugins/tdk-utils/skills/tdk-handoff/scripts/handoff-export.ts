@@ -25,7 +25,7 @@ function checkDirectory(root: string, path: string): boolean {
     if (errorCode(error) === 'ENOENT') return false;
     throw new ExportError('unsafe_output_path');
   }
-  if (!stat.isDirectory() || stat.isSymbolicLink() || !isWithin(root, fs.realpathSync(path))) {
+  if (!stat.isDirectory() || stat.isSymbolicLink() || !isWithin(root, fs.realpathSync.native(path))) {
     throw new ExportError('unsafe_output_path');
   }
   return true;
@@ -34,7 +34,7 @@ function checkDirectory(root: string, path: string): boolean {
 function captureRoot(selected: string): string {
   let root: string;
   try {
-    root = fs.realpathSync(selected);
+    root = fs.realpathSync.native(selected);
     if (!fs.statSync(root).isDirectory()) throw new Error();
   } catch { throw new ExportError('invalid_capture_root'); }
   // Refuse output aliases before config discovery could follow one.

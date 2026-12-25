@@ -1,6 +1,6 @@
 import { afterAll, describe, expect, it } from 'bun:test';
 import { execFileSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, realpathSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { classifySubWorkspaceRepo, commonDirOf, innerWorktreeRoot, isRegisteredWorktree, readGitMap, probeSubWorkspaces } from '../src/utils/git-map';
@@ -132,6 +132,17 @@ describe('classifySubWorkspaceRepo', () => {
     const api = makeRepo(root, 'apps/api', 'develop');
 
     expect(classifySubWorkspaceRepo(root, api)).toEqual({ kind: 'own', top: api });
+  });
+
+  it('classifies a repository root as own when the workspace is reached through a non-canonical path', () => {
+    // An 8.3 temp name (RUNNER~1) on Windows, a symlink elsewhere: git reports the canonical long path.
+    const raw = mkdtempSync(join(tmpdir(), 'tdk-git-map-alias-'));
+    roots.push(raw);
+    const alias = process.platform === 'win32' ? raw : join(makeWorkspace(), 'alias');
+    if (alias !== raw) symlinkSync(raw, alias, 'junction');
+    const api = makeRepo(alias, 'apps/api', 'develop');
+
+    expect(classifySubWorkspaceRepo(alias, api)).toEqual({ kind: 'own', top: realpathSync.native(api) });
   });
 
   it('classifies a directory inside a nested clone as inner', () => {

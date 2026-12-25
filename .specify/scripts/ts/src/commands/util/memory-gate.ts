@@ -174,8 +174,9 @@ function memoryRootProblem(start: string, memoryRoot: string): string | null {
   if (hasForbiddenLocationCharacter(canonical) || hasForbiddenLocationCharacter(workspace)) return problem('containment', shown);
   const lexicallyInside = contained(workspace, root);
   const external = !(lexicallyInside && contained(workspace, canonical));
-  // A root equal to, or above, the workspace (including the filesystem root) is never a memory root.
-  if (contained(canonical, workspace)) return problem('containment', shown);
+  // A root equal to, or above, the workspace is never a memory root, and neither is a filesystem root:
+  // on Windows `/` resolves to the root of the current drive, which need not hold the workspace.
+  if (dirname(canonical) === canonical || contained(canonical, workspace)) return problem('containment', shown);
   if (external && !(configured !== undefined && config.allowExternal)) {
     return problem(lexicallyInside ? 'containment' : 'external-not-allowed', shown);
   }
@@ -201,13 +202,17 @@ async function evidenceExists(citation: string, memoryRoot: string): Promise<boo
   const filePart = citation.slice(0, hash);
   const anchor = citation.slice(hash + 1);
   if (filePart.split(/[\\/]/).some(part => part === '..')) return false;
-  // Reports normally cite workspace-relative paths, but root-relative paths are accepted too.
+  // Reports normally cite workspace-relative paths, but root-relative paths are accepted too. A cited
+  // path is lexical, so it is matched against the root as given as well as its realpath: the two differ
+  // under a symlinked or 8.3 short-name temp directory (macOS `/var`, Windows `RUNNER~1`).
   const workspaceCandidate = resolve(filePart);
-  const candidate = contained(root, workspaceCandidate) ? workspaceCandidate : resolve(root, filePart);
-  if (!contained(root, candidate)) return false;
+  const lexicalBase = [resolve(memoryRoot), root].find(base => contained(base, workspaceCandidate));
+  const base = lexicalBase ?? root;
+  const candidate = lexicalBase === undefined ? resolve(root, filePart) : workspaceCandidate;
+  if (!contained(base, candidate)) return false;
   const path = await realpath(candidate);
   if (!contained(root, path)) return false;
-  const parts = [...relative(root, candidate).split(sep), ...relative(root, path).split(sep)];
+  const parts = [...relative(base, candidate).split(sep), ...relative(root, path).split(sep)];
   if (parts.some(part => ['_templates', '_deprecated', 'arc42', 'memory-architect', 'assets', '.obsidian', '.trash'].includes(part))) return false;
   const text = await readFile(path, 'utf8');
   const match = /^---\r?\n([\s\S]*?)\r?\n---(?:\r?\n|$)/.exec(text);

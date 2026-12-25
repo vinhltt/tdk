@@ -3,7 +3,7 @@ import { mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSy
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
-import { checkPhaseWriteDisjointness } from '../src/commands/util/check-phase-write-disjointness';
+import { checkPhaseWriteDisjointness, type DisjointnessResult, type PhaseAccessDeclaration } from '../src/commands/util/check-phase-write-disjointness';
 import {
   inspectParallelPhaseStatuses,
   transitionParallelPhaseStatuses,
@@ -49,6 +49,25 @@ const accessSets = (modifyA: string, modifyB: string) => [
   { phase: 2, read: [], modify: [modifyB], create: [], delete: [] },
 ];
 
+/**
+ * One scheduling-mode checker call. Native Windows deliberately refuses parallel scheduling, so there the
+ * real host adapter must reject every phase that reached the capability check with the documented reason;
+ * the scheduling rules are then exercised with a supported filesystem supplied, so the rest of the flow
+ * runs on every platform.
+ */
+function schedule(declarations: PhaseAccessDeclaration[], projectRoot: string): DisjointnessResult {
+  const real = checkPhaseWriteDisjointness(declarations, projectRoot, 'schedule');
+  if (process.platform !== 'win32') return real;
+  const supported = checkPhaseWriteDisjointness(declarations, projectRoot, 'schedule', { resolveCapability: () => ({ ok: true }) });
+  const reachedCapability = [...supported.safe, ...supported.conflicts.flatMap((c) => [c.a, c.b])];
+  const refusals = [...new Set(reachedCapability)].map((phase) => ({ phase, code: 'FILESYSTEM_CAPABILITY_UNSUPPORTED', message: 'native-windows-unsupported' }));
+  const byPhase = (x: { phase: number; code: string }, y: { phase: number; code: string }) => x.phase - y.phase || x.code.localeCompare(y.code);
+  expect(real.safe).toEqual([]);
+  expect(real.conflicts).toEqual([]);
+  expect([...real.rejected].sort(byPhase)).toEqual([...supported.rejected, ...refusals].sort(byPhase));
+  return supported;
+}
+
 const planStatuses = (input: ReturnType<typeof repository>): string[] =>
   inspectParallelPhaseStatuses(input.projectRoot, input.planPath, input.featureDir).rows.map((row) => row.planStatus);
 
@@ -60,7 +79,7 @@ describe('tdk-implement parallel orchestration integration', () => {
     expect(parsed.phases.map((row) => row.status)).toEqual(['todo', 'todo']);
     expect(readFileSync(join(input.projectRoot, 'phases/phase-01-a.md'), 'utf8')).toContain('parallel_safe: auto');
 
-    const decision = checkPhaseWriteDisjointness(accessSets('src/a.ts', 'src/b.ts'), input.projectRoot, 'schedule');
+    const decision = schedule(accessSets('src/a.ts', 'src/b.ts'), input.projectRoot);
     expect(decision).toEqual({ safe: [1, 2], conflicts: [], rejected: [] });
 
     for (const phase of decision.safe) {
@@ -82,7 +101,7 @@ describe('tdk-implement parallel orchestration integration', () => {
 
   it('keeps an overlapping candidate pair out of the wave and completes it one phase at a time', () => {
     const input = repository('src/a.ts', 'src/a.ts');
-    const decision = checkPhaseWriteDisjointness(accessSets('src/a.ts', 'src/a.ts'), input.projectRoot, 'schedule');
+    const decision = schedule(accessSets('src/a.ts', 'src/a.ts'), input.projectRoot);
     expect(decision.safe).toEqual([]);
     expect(decision.conflicts).toEqual([{ a: 1, b: 2, paths: ['src/a.ts'] }]);
     expect(decision.rejected).toEqual([]);
@@ -114,9 +133,9 @@ describe('tdk-implement parallel orchestration integration', () => {
   it('leaves a policy-rejected phase out of the wave while its sibling still runs', () => {
     const input = repository();
     writeFileSync(join(input.projectRoot, 'CLAUDE.md'), '# guidance\n');
-    const decision = checkPhaseWriteDisjointness(
+    const decision = schedule(
       [{ phase: 1, read: [], modify: ['CLAUDE.md'], create: [], delete: [] }, ...accessSets('src/a.ts', 'src/b.ts').slice(1)],
-      input.projectRoot, 'schedule',
+      input.projectRoot,
     );
     expect(decision.safe).toEqual([2]);
     expect(decision.conflicts).toEqual([]);

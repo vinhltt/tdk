@@ -5,7 +5,7 @@ import {
   findConfigFile,
   detectConfig,
   runGit
-} from "../../chunks/archive-2k52a43r.js";
+} from "../../chunks/archive-9yq52g7m.js";
 import"../../chunks/archive-1tx9m5kt.js";
 import {
   parsePhasesTable
@@ -13,7 +13,7 @@ import {
 import"../../chunks/archive-3b8e74a8.js";
 import {
   ARCHIVE_DIR
-} from "../../chunks/archive-0qe8qk73.js";
+} from "../../chunks/archive-2s11z5km.js";
 import {
   readOptionalFile,
   readStoredStatuses,
@@ -31,11 +31,12 @@ import {
   probeSubWorkspaces,
   formatAgentJson,
   writeAgentJson
-} from "../../chunks/archive-05jj43x3.js";
+} from "../../chunks/archive-n2ns9kda.js";
 import {
+  repoRelativePath,
   loadFeatureEnv,
   getRepoRoot
-} from "../../chunks/archive-qebgmd4t.js";
+} from "../../chunks/archive-7pr27nyj.js";
 
 // .specify/scripts/ts/src/commands/feature/status.ts
 import { existsSync as existsSync3, readdirSync as readdirSync2, readFileSync as readFileSync2, statSync as statSync2 } from "node:fs";
@@ -692,7 +693,7 @@ function detailFeature(featureId, repoRoot, env) {
   const output = {
     featureId: id,
     title,
-    location: featureDir.replace(repoRoot + "/", ""),
+    location: repoRelativePath(repoRoot, featureDir),
     workflows: { ercspec: hasErcspec, ut: hasTestEvidence },
     feature_status,
     archived,

@@ -39,7 +39,8 @@ describe('check-prerequisites resolver', () => {
   };
 
   beforeEach(() => {
-    repo = realpathSync(mkdtempSync(join(tmpdir(), 'prereq-resolver-')));
+    // .native: on Windows the JS realpath keeps an 8.3 temp name (RUNNER~1) that the CLI resolves to its long form.
+    repo = realpathSync.native(mkdtempSync(join(tmpdir(), 'prereq-resolver-')));
     env = { repoRoot: repo, specsRoot: '.specify', defaultFolder: 'feature' };
   });
 

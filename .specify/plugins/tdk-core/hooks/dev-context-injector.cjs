@@ -14,11 +14,12 @@ try {
   const {
     loadSpeckitConfig,
     resolveTrustedProjectRoot,
-    resolveHookConfigRoot
+    resolveHookConfigRoot,
+    canonicalizePath
   } = require('../lib/speckit-config-reader.cjs');
   const { resolveSessionTickets } = require('../lib/session-ticket-resolver.cjs');
   const { recordSession } = require('../lib/session-tracker.cjs');
-  const { buildSessionProvenance } = require('../lib/session-provenance.cjs');
+  const { buildSessionProvenance, relativeLocator } = require('../lib/session-provenance.cjs');
 
   function logTracking(fields) {
     try {
@@ -26,6 +27,20 @@ try {
     } catch (_) {
       // Logging must never decide whether the remaining tickets get recorded.
     }
+  }
+
+  /**
+   * The workspace root is canonical (realpath) while the harness can report an activity path
+   * through a symlink or, on Windows, an 8.3 short name. Use the canonical form only when that is
+   * what places the path inside the root, so every other locator stays as reported.
+   * @param {string|null} target
+   * @param {string} workspaceRoot
+   * @returns {string|null}
+   */
+  function rootLocatablePath(target, workspaceRoot) {
+    if (relativeLocator(target, workspaceRoot) !== null) return target;
+    const canonical = canonicalizePath(target);
+    return relativeLocator(canonical, workspaceRoot) !== null ? canonical : target;
   }
 
   /**
@@ -95,8 +110,8 @@ try {
     const provenanceFor = (source) => () => buildProvenance({
       sessionId: payload.sessionId,
       harness: payload.harness,
-      cwd: payload.cwd,
-      transcriptPath: payload.transcriptPath,
+      cwd: rootLocatablePath(payload.cwd, workspaceRoot),
+      transcriptPath: rootLocatablePath(payload.transcriptPath, workspaceRoot),
       workspaceRoot,
       source
     }, { getGitBranch: memoGitBranch });

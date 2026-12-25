@@ -309,10 +309,40 @@ async function discoverWorkspaceRoot(): Promise<string> {
   }
 }
 
+// The spellings an absolute argument may use for the workspace before any link is
+// followed: its real path, and the path the process started in. POSIX reports the
+// working directory physically, so both are the same there; Windows keeps the
+// spelling it was given, such as an 8.3 short name (C:\Users\RUNNER~1) that realpath
+// expands. The started-in spelling counts only when it is the same directory.
+async function workspaceSpellings(workspaceRoot: string): Promise<string[]> {
+  let candidate = resolve(process.cwd());
+  while (true) {
+    const hasGit = await lstatOptional(join(candidate, ".git"));
+    const hasSpecify = await lstatOptional(join(candidate, ".specify"));
+    if (hasGit !== undefined || hasSpecify !== undefined) break;
+    const parent = dirname(candidate);
+    if (parent === candidate) return [workspaceRoot];
+    candidate = parent;
+  }
+  if (candidate === workspaceRoot) return [workspaceRoot];
+  try {
+    return (await fs.realpath(candidate)) === workspaceRoot ? [workspaceRoot, candidate] : [workspaceRoot];
+  } catch {
+    return [workspaceRoot];
+  }
+}
+
+async function isLexicallyInWorkspace(workspaceRoot: string, lexicalPath: string): Promise<boolean> {
+  if (isContained(workspaceRoot, lexicalPath)) return true;
+  return (await workspaceSpellings(workspaceRoot)).some((spelling) => isContained(spelling, lexicalPath));
+}
+
 async function resolveMemoryRoot(memoryRootArgument: string, allowExternalRoot: boolean): Promise<string> {
   const workspaceRoot = await discoverWorkspaceRoot();
   const lexicalPath = resolve(workspaceRoot, memoryRootArgument);
-  if (!allowExternalRoot) requireContained(workspaceRoot, lexicalPath, "memory root path");
+  if (!allowExternalRoot && !(await isLexicallyInWorkspace(workspaceRoot, lexicalPath))) {
+    fail(`memory root path escapes containment: ${lexicalPath} is not within ${workspaceRoot}`);
+  }
   const candidate = await realpathFromNearestExisting(lexicalPath);
   if (!allowExternalRoot) requireContained(workspaceRoot, candidate, "memory root symlink");
   const info = await lstatOptional(lexicalPath);
@@ -851,7 +881,6 @@ function parseReaderConfig(reader: unknown): ReaderConfig {
 export function hasForbiddenLocationCharacter(value: string, platform: string = process.platform): boolean {
   return FORBIDDEN_LOCATION_CHARACTERS.test(value) || (platform !== "win32" && value.includes("\\"));
 }
-
 function displayMemoryPath(value: string): string {
   return value.replace(new RegExp(FORBIDDEN_MEMORY_PATH_CHARACTERS.source, "g"), "?");
 }
@@ -1059,10 +1088,15 @@ async function resolveStatus(explicitRoot: string | undefined, allowFlag: boolea
   if (hasForbiddenLocationCharacter(canonicalRoot) || hasForbiddenLocationCharacter(workspaceRoot)) {
     return failure("containment");
   }
-  const lexicallyInside = isContained(workspaceRoot, lexicalRoot);
+  const lexicallyInside = await isLexicallyInWorkspace(workspaceRoot, lexicalRoot);
   const external = !(lexicallyInside && isContained(workspaceRoot, canonicalRoot));
-  // A root equal to, or above, the workspace (including the filesystem root) is never a memory root.
-  if (isContained(canonicalRoot, workspaceRoot)) return failure("containment", { external });
+  // A root equal to, or above, the workspace is never a memory root, and neither is any
+  // filesystem root: one is its own parent. On Windows a root on another drive, such as
+  // D:\ for a workspace on C:, does not contain the workspace, so only the second test
+  // refuses it.
+  if (isContained(canonicalRoot, workspaceRoot) || dirname(canonicalRoot) === canonicalRoot) {
+    return failure("containment", { external });
+  }
 
   // External roots need the per-invocation flag, or `allowExternal: true` for the
   // root that `memory.path` itself names (never for an unrelated explicit root).

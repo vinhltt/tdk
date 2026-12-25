@@ -72,8 +72,17 @@ describe('no-lease-artifact guard (D4) — behavioral', () => {
     const before = snapshotGitCommonDir();
     const declarations = JSON.stringify([{ phase: 1, read: [], modify: ['phase-01-a.md'], create: [], delete: [] }]);
     const result = spawnSync('bun', [DISJOINTNESS_CLI, '--project-root', root], { input: declarations, encoding: 'utf8' });
-    expect(result.status).toBe(0);
-    expect(JSON.parse(result.stdout)).toEqual({ safe: [1], conflicts: [], rejected: [] });
+    // Native Windows deliberately refuses parallel scheduling; the CLI still runs its case probe there first,
+    // so the directory snapshot below stays a real check on every platform.
+    if (process.platform === 'win32') {
+      expect(result.status).toBe(2);
+      expect(JSON.parse(result.stdout)).toEqual({
+        safe: [], conflicts: [], rejected: [{ phase: 1, code: 'FILESYSTEM_CAPABILITY_UNSUPPORTED', message: 'native-windows-unsupported' }],
+      });
+    } else {
+      expect(result.status).toBe(0);
+      expect(JSON.parse(result.stdout)).toEqual({ safe: [1], conflicts: [], rejected: [] });
+    }
     expect(snapshotGitCommonDir()).toEqual(before);
   });
 });

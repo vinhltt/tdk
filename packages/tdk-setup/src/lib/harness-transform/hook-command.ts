@@ -22,7 +22,7 @@ interface ParsedCommand {
   shellRequired: boolean;
 }
 
-const PROJECT_ROOT_CD_PREFIX = 'cd "$CLAUDE_PROJECT_DIR" && ';
+export const PROJECT_ROOT_CD_PREFIX = 'cd "$CLAUDE_PROJECT_DIR" && ';
 const INVALID_COMMAND_MESSAGE = 'Invalid hook command';
 const INVALID_PLATFORM_MESSAGE = 'Invalid hook target platform';
 

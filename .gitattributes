@@ -1,5 +1,6 @@
-# Auto detect text files and normalize line endings to LF
-* text=auto
+# Auto detect text files, store them with LF, and check them out with LF on every OS.
+# Windows checkouts otherwise get CRLF, which changes the release manifest checksums.
+* text=auto eol=lf
 
 # Source files - Unix line endings
 *.js text eol=lf

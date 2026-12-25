@@ -7,6 +7,7 @@ import {
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { writeFixtureMarketplace } from "./fixture-marketplace";
+import { describeMaintainerTooling } from './maintainer-tooling-platform';
 
 const TDK_ROOT = resolve(import.meta.dir, "../../../..");
 const TOOLING = ".claude/skills/tdk-bump/scripts";
@@ -234,7 +235,7 @@ function copyWrapper(f: Fixture, body: string): string {
   return bin;
 }
 
-describe("distribute.sh real harness freshness", () => {
+describeMaintainerTooling("distribute.sh real harness freshness", () => {
   test("stale payload prints a notice and selection-preserving hints from an unrelated cwd without modifying either harness", () => {
     const f = fixture(["tdk-extra-one", "tdk-extra-two"]);
     const before = harnessSnapshot(f);

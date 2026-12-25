@@ -11,11 +11,12 @@ import { mkdtempSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { createFixture, teardownFixture } from './fixture-setup';
 import { normalizePaths } from './normalize-paths';
+import { describeMaintainerTooling } from '../maintainer-tooling-platform';
 
 const TS_ROOT = resolve(__dirname, '../../');
 const SNAPSHOTS_DIR = resolve(__dirname, 'snapshots');
 
-describe('sync-docs snapshot parity tests', () => {
+describeMaintainerTooling('sync-docs snapshot parity tests', () => {
   let fixtureRoot: string;
 
   beforeEach(() => {

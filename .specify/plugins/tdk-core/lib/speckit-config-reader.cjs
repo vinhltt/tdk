@@ -109,6 +109,31 @@ function resolveTrustedProjectRoot() {
 }
 
 /**
+ * Canonical form of an absolute path whose tail may not exist yet (a file a Write
+ * call is about to create): the deepest existing ancestor goes through realpath and
+ * the missing segments are appended unchanged. Hooks compare tool and activity paths
+ * with the canonical project root, and the same directory can be named through a
+ * symlink or, on Windows, an 8.3 short name (C:\Users\RUNNER~1) that realpath expands.
+ * @param {string} target - Absolute path.
+ * @returns {string} Canonical path, or `target` unchanged when it is not absolute or cannot be resolved.
+ */
+function canonicalizePath(target) {
+  if (typeof target !== 'string' || !path.isAbsolute(target)) return target;
+  const missing = [];
+  let current = path.resolve(target);
+  for (;;) {
+    try {
+      return path.join(fs.realpathSync.native(current), ...missing);
+    } catch (_) {
+      const parent = path.dirname(current);
+      if (parent === current) return target;
+      missing.unshift(path.basename(current));
+      current = parent;
+    }
+  }
+}
+
+/**
  * Returns the directory whose config a hook must use. The harness runs hooks in the session's
  * current directory, which can be a sub-workspace without its own `.specify/`.
  * @returns {string} Trusted project root, or cwd when there is none.
@@ -226,6 +251,7 @@ module.exports = {
   loadSpeckitConfig,
   resolveTrustedProjectRoot,
   resolveHookConfigRoot,
+  canonicalizePath,
   detectActiveWorkspace,
   getSpecsPath,
   getConfigurationsPath,

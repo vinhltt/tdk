@@ -4,6 +4,11 @@ All notable changes to this plugin will be documented in this file.
 
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), Semver.
 
+## [5.2.2] - 2026-12-25
+
+### Changed
+- `tdk-handoff` export accepts a configured host whose path Windows spells in short (8.3) form
+
 ## [5.2.1] - 2026-12-24
 
 ### Changed

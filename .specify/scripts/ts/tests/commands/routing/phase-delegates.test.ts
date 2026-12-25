@@ -735,6 +735,8 @@ describe.concurrent('routing phase-delegates container-fence admission', () => {
           }
         }
       }
+      // Twenty-four sequential CLI spawns beside the concurrent tests above: process start-up on a Windows
+      // runner is several times slower than on Linux, so the budget is sized for that host.
       it(`accepts ambiguous container fences for exact byte no-ops and missing-route opt-out (${character}, ${endings})`, async () => {
         for (const opener of [1, 2, 3]) {
           for (const closer of [0, 1, 2, 3, undefined]) {
@@ -759,7 +761,7 @@ describe.concurrent('routing phase-delegates container-fence admission', () => {
             expect(fixture.phases.map((path) => readFileSync(path))).toEqual(before);
           }
         }
-      }, 20000);
+      }, 60_000);
       for (const indentation of [0, 1, 2, 3]) {
         it(`supports matching-indent fences and idempotent CLI deletion/replacement (${character}, ${indentation}==${indentation}, ${endings})`, async () => {
           const anchor = endings === 'mixed' ? 'test-quality-gate' : 'key-insights';

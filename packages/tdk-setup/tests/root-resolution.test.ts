@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 import * as fs from 'node:fs';
+import * as os from 'node:os';
 import * as path from 'node:path';
 import { resolveConsumerRoot } from '../src/root-resolution';
 import { makeConsumer } from './fixtures';
@@ -17,9 +18,13 @@ describe('resolveConsumerRoot', () => {
   });
 
   test('partial .specify substrate gives rerun distribute guidance', () => {
-    const root = fs.mkdtempSync(path.join('/tmp', 'tdk-partial-'));
-    fs.mkdirSync(path.join(root, '.specify', 'scripts', 'ts'), { recursive: true });
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'tdk-partial-'));
+    try {
+      fs.mkdirSync(path.join(root, '.specify', 'scripts', 'ts'), { recursive: true });
 
-    expect(() => resolveConsumerRoot(path.join(root, '.specify', 'scripts', 'ts'))).toThrow(/Rerun distribute\.sh/);
+      expect(() => resolveConsumerRoot(path.join(root, '.specify', 'scripts', 'ts'))).toThrow(/Rerun distribute\.sh/);
+    } finally {
+      fs.rmSync(root, { recursive: true, force: true });
+    }
   });
 });

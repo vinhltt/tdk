@@ -5,7 +5,7 @@ import {
 import {
   realpathOrSelf,
   runGit
-} from "../../chunks/archive-2k52a43r.js";
+} from "../../chunks/archive-9yq52g7m.js";
 
 // .specify/scripts/ts/src/commands/util/memory-gate.ts
 import { existsSync, lstatSync, readFileSync, statSync } from "node:fs";
@@ -160,7 +160,7 @@ function memoryRootProblem(start, memoryRoot) {
     return problem("containment", shown);
   const lexicallyInside = contained(workspace, root);
   const external = !(lexicallyInside && contained(workspace, canonical));
-  if (contained(canonical, workspace))
+  if (dirname(canonical) === canonical || contained(canonical, workspace))
     return problem("containment", shown);
   if (external && !(configured !== undefined && config.allowExternal)) {
     return problem(lexicallyInside ? "containment" : "external-not-allowed", shown);
@@ -204,13 +204,15 @@ async function evidenceExists(citation, memoryRoot) {
   if (filePart.split(/[\\/]/).some((part) => part === ".."))
     return false;
   const workspaceCandidate = resolve(filePart);
-  const candidate = contained(root, workspaceCandidate) ? workspaceCandidate : resolve(root, filePart);
-  if (!contained(root, candidate))
+  const lexicalBase = [resolve(memoryRoot), root].find((base) => contained(base, workspaceCandidate));
+  const base = lexicalBase ?? root;
+  const candidate = lexicalBase === undefined ? resolve(root, filePart) : workspaceCandidate;
+  if (!contained(base, candidate))
     return false;
   const path = await realpath(candidate);
   if (!contained(root, path))
     return false;
-  const parts = [...relative(root, candidate).split(sep), ...relative(root, path).split(sep)];
+  const parts = [...relative(base, candidate).split(sep), ...relative(root, path).split(sep)];
   if (parts.some((part) => ["_templates", "_deprecated", "arc42", "memory-architect", "assets", ".obsidian", ".trash"].includes(part)))
     return false;
   const text = await readFile(path, "utf8");

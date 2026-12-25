@@ -305,7 +305,7 @@ function prepareDiffRoot(projectRoot: string, projectReal: string, featureDir: s
   if (!outcome.ok) {
     throw new ReviewScopeError('diff_write_failed', `Cannot use the reviews directory: ${outcome.reason}`, { reason: outcome.reason });
   }
-  const reviews = realpathSync(outcome.reviews);
+  const reviews = realpathSync.native(outcome.reviews);
   const area: DiffArea = { diffRoot: join(reviews, '.diff'), projectReal, projectRoot: resolve(projectRoot) };
   try {
     if (!ensureRealDirectory(area.diffRoot, reviews)) return diffFailure(area, 'diff_root_unsafe');
@@ -343,7 +343,7 @@ const isRemoved = (segment: string, hunks: DiffHunk[]): boolean =>
 function underProjectRoot(area: DiffArea, path: string): string {
   const absolute = resolve(path);
   if (isWithin(area.projectRoot, absolute)) return absolute;
-  const real = existsSync(absolute) ? realpathSync(absolute) : absolute;
+  const real = existsSync(absolute) ? realpathSync.native(absolute) : absolute;
   return isWithin(area.projectReal, real) ? join(area.projectRoot, relative(area.projectReal, real)) : absolute;
 }
 
@@ -452,15 +452,16 @@ export function computeReviewScope(options: ReviewScopeOptions): ReviewScope {
   };
 
   // Prepared before any diff or status is read: the porcelain snapshot below must already include this directory's own changes.
-  const projectReal = realpathSync(projectRoot);
+  // `.native` everywhere: on Windows the plain realpath keeps 8.3 short names (RUNNER~1) while git prints long ones.
+  const projectReal = realpathSync.native(projectRoot);
   const diffArea = prepareDiffRoot(projectRoot, projectReal, featureDir);
-  const canonicalFeature = realpathSync(featureDir);
+  const canonicalFeature = realpathSync.native(featureDir);
   const related = new Set<string>();
   for (const row of reviewedRows) {
     const file = resolve(featureDir, row.file);
     let markdown: string;
     try {
-      if (!isWithin(canonicalFeature, realpathSync(file))) throw new Error('outside feature dir');
+      if (!isWithin(canonicalFeature, realpathSync.native(file))) throw new Error('outside feature dir');
       markdown = readFileSync(file, 'utf-8');
     } catch { warnings.push(`phase ${row.number}: cannot read ${row.file}`); continue; }
     for (const raw of extractPhaseRoutingInput(markdown).paths) {
@@ -509,7 +510,7 @@ export function computeReviewScope(options: ReviewScopeOptions): ReviewScope {
     /** A row this run does not diff still marks its repository as mapped when it is inner and has a recorded base. */
     const noteMappedTop = (name: string, repositoryRoot: string): void => {
       if (typeof usable.baseCommitByRepo[name] !== 'string' || !existsSync(repositoryRoot)) return;
-      const repoReal = realpathSync(repositoryRoot);
+      const repoReal = realpathSync.native(repositoryRoot);
       if (!isWithin(projectReal, repoReal) || repoReal === projectReal) return;
       const repo = classifySubWorkspaceRepo(projectRoot, repositoryRoot);
       if (repo.kind === 'inner') mappedTops.add(repo.top);
@@ -533,7 +534,7 @@ export function computeReviewScope(options: ReviewScopeOptions): ReviewScope {
       if (target && owned.length === 0 && !covered) { noteMappedTop(sub.name, repositoryRoot); continue; }
       const specs = target && !covered ? owned.map((path) => (path === prefix ? '.' : path.slice(prefix.length + 1))) : undefined;
       if (!existsSync(repositoryRoot)) { owned.forEach((path) => claimed.add(path)); skip(sub.name, 'missing_repository', `${sub.path} does not exist`, recordedWork(row)); continue; }
-      const repoReal = realpathSync(repositoryRoot);
+      const repoReal = realpathSync.native(repositoryRoot);
       if (!isWithin(projectReal, repoReal) || repoReal === projectReal) {
         owned.forEach((path) => claimed.add(path));
         skip(sub.name, 'identity_failed', 'repository root escapes or equals the workspace', recordedWork(row));
@@ -622,14 +623,14 @@ export function computeReviewScope(options: ReviewScopeOptions): ReviewScope {
     let start = dirname(absolute);
     try { if (lstatSync(absolute).isDirectory()) start = absolute; } catch { /* a deleted file: its parent still names the repository */ }
     while (!existsSync(start) && start !== dirname(start)) start = dirname(start);
-    const realStart = realpathSync(start);
+    const realStart = realpathSync.native(start);
     if (!isWithin(projectReal, realStart)) {
       notReviewed.push({ subWorkspace: path, state: 'outside_project', reason: 'path resolves outside the project through a symlink' });
       continue;
     }
     if ([...handledSubs].some((sub) => isWithin(sub, realStart))) continue; // a claimed directory row, reached by another spelling
     let top: string;
-    try { top = realpathSync(runGit(['-C', realStart, 'rev-parse', '--show-toplevel'])); }
+    try { top = realpathSync.native(runGit(['-C', realStart, 'rev-parse', '--show-toplevel'])); }
     catch { notReviewed.push({ subWorkspace: path, state: 'no_repository', reason: 'path is not inside a git repository' }); continue; }
     if (handled.has(top)) continue; // already diffed through its git-map row, reached here by another spelling
     if (mappedTops.has(top)) notReviewed.push({ subWorkspace: path, state: 'unmapped_in_mapped_repo', reason: 'repository has a git-map row with a recorded base; only changes since HEAD were reviewed for this path' });
@@ -647,12 +648,12 @@ export function computeReviewScope(options: ReviewScopeOptions): ReviewScope {
   // The orchestrator replays exactly `git -C <project-root>/<key> <porcelainArgs>` before and after; `-uall` lists files
   // inside new directories. A key is the directory the snapshot was read from, not the repo path: a git-map row with a
   // worktree is read in that worktree, and keying it by its repo path would replay the main checkout instead.
-  const keyOf = (dir: string): string => relative(projectReal, realpathSync(dir)).replace(/\\/g, '/') || '.';
+  const keyOf = (dir: string): string => relative(projectReal, realpathSync.native(dir)).replace(/\\/g, '/') || '.';
   const porcelain: Record<string, string[]> = {};
   for (const repo of repos) porcelain[keyOf(repo.workingRoot)] = git(repo.workingRoot, PORCELAIN_ARGS).split('\0').filter(Boolean);
   // D7: the host repo holds plan.md, phases and reviews/. Snapshot it even when every code repo is mapped separately.
   try {
-    const hostTop = realpathSync(runGit(['-C', canonicalFeature, 'rev-parse', '--show-toplevel']));
+    const hostTop = realpathSync.native(runGit(['-C', canonicalFeature, 'rev-parse', '--show-toplevel']));
     const key = keyOf(hostTop);
     if (!Object.hasOwn(porcelain, key)) porcelain[key] = git(hostTop, PORCELAIN_ARGS).split('\0').filter(Boolean);
   } catch { warnings.push('feature dir is not inside a git repository; reviewer writes there cannot be detected'); }

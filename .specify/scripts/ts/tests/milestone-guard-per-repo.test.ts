@@ -12,9 +12,9 @@
 
 import { afterAll, describe, expect, it } from 'bun:test';
 import { execFileSync } from 'node:child_process';
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { join, sep } from 'node:path';
 import { baseCommitIssue, milestoneStateOf, readGitMap, rowStateOf } from '../src/utils/git-map';
 import { cleanupPolyrepoFixtures, createPolyrepo, makeRepo } from './fixtures/polyrepo';
 
@@ -353,25 +353,28 @@ describe('RT-FM7: every reconcile choice changes the predicate', () => {
 });
 
 describe('RT-H11 / RT-C1: nothing mutates the builder root or the artifact host', () => {
-  /** A git shim that records every invocation with its target directory, for classification in TS. */
-  function shimDir(container: string, log: string): string {
-    const dir = join(container, 'gitshim');
-    mkdirSync(dir, { recursive: true });
-    const realGit = execFileSync('bash', ['-c', 'command -v git'], { encoding: 'utf-8' }).trim();
-    writeFileSync(join(dir, 'git'), [
-      '#!/usr/bin/env bash',
-      'TARGET="$PWD"',
-      'prev=""',
-      'for a in "$@"; do',
-      '  if [ "$prev" = "-C" ]; then TARGET="$a"; fi',
-      '  prev="$a"',
-      'done',
-      `printf '%s\\t%s\\n' "$TARGET" "$*" >> ${JSON.stringify(log)}`,
-      `exec ${JSON.stringify(realGit)} "$@"`,
-      '',
-    ].join('\n'));
-    execFileSync('chmod', ['+x', join(dir, 'git')]);
-    return dir;
+  /**
+   * Every git process recorded in git's own trace2 event log, as `<repository>\t<arguments>`.
+   *
+   * The repository is the working tree git itself set up (`def_repo`), not the `-C` argument it was
+   * handed, so a GIT_DIR/GIT_WORK_TREE redirect shows up as the repository it redirected to. `-C <dir>`
+   * pairs are dropped from the arguments. Git reports the path in its own form (`C:/...` on Windows),
+   * so it is realpath'd to compare with the fixture's native paths.
+   */
+  function gitInvocations(log: string): string[] {
+    const processes = new Map<string, { argv?: string[]; worktree?: string }>();
+    for (const line of readFileSync(log, 'utf-8').split('\n').filter(Boolean)) {
+      const event = JSON.parse(line) as { event: string; sid: string; argv?: string[]; worktree?: string };
+      const entry = processes.get(event.sid) ?? {};
+      if (event.event === 'start') entry.argv = event.argv;
+      if (event.event === 'def_repo' && event.worktree !== undefined) entry.worktree = event.worktree;
+      processes.set(event.sid, entry);
+    }
+    return [...processes.values()].flatMap(({ argv, worktree }) => {
+      if (argv === undefined) return [];
+      const args = argv.slice(1).filter((arg, i, all) => arg !== '-C' && all[i - 1] !== '-C');
+      return [`${worktree === undefined ? '' : realpathSync.native(worktree)}\t${args.join(' ')}`];
+    });
   }
 
   /** Invocations that change repository state. `branch --show-current` and friends do not. */
@@ -397,14 +400,13 @@ describe('RT-H11 / RT-C1: nothing mutates the builder root or the artifact host'
   }): string[] {
     const log = join(input.container, `mutations-${input.branch.replace(/\W+/g, '-')}.log`);
     writeFileSync(log, '');
-    const shim = shimDir(input.container, log);
 
     execFileSync('bun', [GUARD_PROBE, input.host, input.api, input.branch, input.runner ?? 'runGit'], {
       stdio: 'ignore',
-      env: { ...process.env, ...(input.env ?? {}), PATH: `${shim}:${process.env['PATH'] ?? ''}` },
+      env: { ...process.env, ...(input.env ?? {}), GIT_TRACE2_EVENT: log },
     });
 
-    return readFileSync(log, 'utf-8').split('\n').filter(Boolean);
+    return gitInvocations(log);
   }
 
   it('records mutations only against the code repository, in a clean environment', () => {
@@ -457,14 +459,15 @@ describe('RT-H11 / RT-C1: nothing mutates the builder root or the artifact host'
     makeRepo(builderRoot, 'master');
 
     const linked = join(fx.host, 'apps/linked');
-    execFileSync('ln', ['-s', builderRoot, linked]);
+    // A junction on Windows, where Git Bash's `ln -s` copies the directory; a symlink elsewhere.
+    symlinkSync(builderRoot, linked, 'junction');
 
     // The path is relative and free of `..`, so the string filters accept it. Identity does not:
     // its real path is outside the workspace entirely.
-    const real = execFileSync('realpath', [linked], { encoding: 'utf-8' }).trim();
-    const hostReal = execFileSync('realpath', [fx.host], { encoding: 'utf-8' }).trim();
-    expect(real.startsWith(`${hostReal}/`)).toBe(false);
-    expect(real).toBe(execFileSync('realpath', [builderRoot], { encoding: 'utf-8' }).trim());
+    const real = realpathSync.native(linked);
+    const hostReal = realpathSync.native(fx.host);
+    expect(real.startsWith(`${hostReal}${sep}`)).toBe(false);
+    expect(real).toBe(realpathSync.native(builderRoot));
   });
 
   it('a recorded worktree that no longer exists still allows re-attach', () => {

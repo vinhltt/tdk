@@ -1,12 +1,12 @@
 import {
   runGit
-} from "./archive-2k52a43r.js";
+} from "./archive-9yq52g7m.js";
 import {
   $parse
 } from "./archive-1tx9m5kt.js";
 import {
   isWithin
-} from "./archive-qebgmd4t.js";
+} from "./archive-7pr27nyj.js";
 // .specify/scripts/ts/src/utils/feature.ts
 import { readdirSync, statSync } from "node:fs";
 import { join, resolve, relative } from "node:path";
@@ -256,10 +256,10 @@ function rowStateOf(map, sub, repositoryRoot) {
 }
 function classifySubWorkspaceRepo(workspaceRoot, repositoryRoot) {
   try {
-    const top = realpathSync(runGit(["-C", repositoryRoot, "rev-parse", "--show-toplevel"]));
-    if (top === realpathSync(repositoryRoot))
+    const top = realpathSync.native(runGit(["-C", repositoryRoot, "rev-parse", "--show-toplevel"]));
+    if (top === realpathSync.native(repositoryRoot))
       return { kind: "own", top };
-    const workspaceReal = realpathSync(workspaceRoot);
+    const workspaceReal = realpathSync.native(workspaceRoot);
     if (top !== workspaceReal && isWithin(workspaceReal, top))
       return { kind: "inner", top };
     return { kind: "plain", top };
@@ -315,11 +315,11 @@ function isRegisteredWorktree(repositoryRoot, workingRoot, repoCommonDir) {
   } catch {
     return false;
   }
-  const target = realpathSync(workingRoot);
+  const target = realpathSync.native(workingRoot);
   return listed.split(`
 `).filter((line) => line.startsWith("worktree ")).some((line) => {
     try {
-      return realpathSync(line.slice("worktree ".length)) === target;
+      return realpathSync.native(line.slice("worktree ".length)) === target;
     } catch {
       return false;
     }
@@ -330,10 +330,10 @@ var INNER_WORKTREE_NOTES = {
   "not-registered": "worktree path is not a worktree of this repository"
 };
 function innerWorktreeRoot(workspaceRoot, subWorkspaces, top, subRoot, worktreeRoot) {
-  const realTop = realpathSync(top);
+  const realTop = realpathSync.native(top);
   const hasOwnSub = subWorkspaces.some((sub) => {
     try {
-      return realpathSync(join2(workspaceRoot, sub.path)) === realTop;
+      return realpathSync.native(join2(workspaceRoot, sub.path)) === realTop;
     } catch {
       return false;
     }
@@ -342,7 +342,7 @@ function innerWorktreeRoot(workspaceRoot, subWorkspaces, top, subRoot, worktreeR
     return { ok: false, reason: "no-own-sub" };
   let realWorktree;
   try {
-    realWorktree = realpathSync(worktreeRoot);
+    realWorktree = realpathSync.native(worktreeRoot);
   } catch {
     return { ok: false, reason: "not-registered" };
   }
@@ -354,12 +354,12 @@ function innerWorktreeRoot(workspaceRoot, subWorkspaces, top, subRoot, worktreeR
   } catch {}
   if (!registered)
     return { ok: false, reason: "not-registered" };
-  const prefix = relative2(realTop, realpathSync(subRoot)).replace(/\\/g, "/");
+  const prefix = relative2(realTop, realpathSync.native(subRoot)).replace(/\\/g, "/");
   return { ok: true, top: realTop, prefix };
 }
 function commonDirOf(root) {
   const reported = runGit(["-C", root, "rev-parse", "--git-common-dir"]);
-  return realpathSync(isAbsolute(reported) ? reported : join2(root, reported));
+  return realpathSync.native(isAbsolute(reported) ? reported : join2(root, reported));
 }
 function probeSubWorkspaces(workspaceRoot, subWorkspaces, gitMap, effectiveMilestones = Object.create(null)) {
   if (subWorkspaces.length === 0)

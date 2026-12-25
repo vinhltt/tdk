@@ -14,6 +14,7 @@ import {
   runBootstrap,
   snapshotRealHome,
 } from './helpers/bootstrap-test-harness';
+import { describeMaintainerTooling } from '../maintainer-tooling-platform';
 
 const repos: BootstrapRepo[] = [];
 
@@ -32,7 +33,7 @@ function expectNothingMutated(repo: BootstrapRepo): void {
   expect(fs.existsSync(path.join(repo.root, '.tdk'))).toBe(false);
 }
 
-describe('bootstrap CLI surface', () => {
+describeMaintainerTooling('bootstrap CLI surface', () => {
   test('--help exits 0 listing exactly the three supported invocations', () => {
     const repo = newRepo();
     const before = snapshotRealHome();
@@ -60,7 +61,7 @@ describe('bootstrap CLI surface', () => {
   });
 });
 
-describe('bash version floor (K3/K4 static contract)', () => {
+describeMaintainerTooling('bash version floor (K3/K4 static contract)', () => {
   const source = fs.readFileSync(BOOTSTRAP_PATH, 'utf-8');
   const lines = source.split('\n');
   const firstIndexMatching = (pattern: RegExp): number => lines.findIndex((line) => pattern.test(line));
@@ -117,7 +118,7 @@ describe('bash version floor (K3/K4 static contract)', () => {
   });
 });
 
-describe('pin validation runs before any network access', () => {
+describeMaintainerTooling('pin validation runs before any network access', () => {
   const invalidPins: Array<[string, string | null]> = [
     ['missing file', null],
     ['empty', ''],
@@ -151,7 +152,7 @@ describe('pin validation runs before any network access', () => {
   });
 });
 
-describe('non-interactive consent', () => {
+describeMaintainerTooling('non-interactive consent', () => {
   test('non-TTY stdin without --yes fails fast when Bun is absent', () => {
     const repo = newRepo();
 
@@ -174,7 +175,7 @@ describe('non-interactive consent', () => {
   });
 });
 
-describe('unsupported platforms', () => {
+describeMaintainerTooling('unsupported platforms', () => {
   for (const ostype of ['msys', 'mingw64']) {
     test(`OSTYPE ${ostype} exits early with a manual-install pointer and no download`, () => {
       const repo = newRepo();
@@ -189,7 +190,7 @@ describe('unsupported platforms', () => {
   }
 });
 
-describe('prerequisite gate', () => {
+describeMaintainerTooling('prerequisite gate', () => {
   const without = (tool: GatedTool | GatedTool[]): GatedTool[] => {
     const removed = Array.isArray(tool) ? tool : [tool];
     return DEFAULT_TOOLS.filter((candidate) => !removed.includes(candidate));

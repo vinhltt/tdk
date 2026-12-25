@@ -3,6 +3,7 @@ import { createHash } from "node:crypto";
 import { chmodSync, cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
+import { describeMaintainerTooling } from './maintainer-tooling-platform';
 const TDK_ROOT = resolve(import.meta.dir, "../../../../..");
 const DISTRIBUTE_SH = join(TDK_ROOT, "distribute.sh");
 const TOOLING = join(TDK_ROOT, ".claude/skills/tdk-bump/scripts");
@@ -79,7 +80,7 @@ async function readUntil(reader: ReadableStreamDefaultReader<Uint8Array>, expect
   }
   return text;
 }
-describe("distribute release manifest mode canonicalization", () => {
+describeMaintainerTooling("distribute release manifest mode canonicalization", () => {
   test("rewrites a checksum-proven unprefixed legacy mode difference once", () => {
     const content = "echo setup\n";
     const source = makeSource(content); const target = makeLegacyTarget(content);
