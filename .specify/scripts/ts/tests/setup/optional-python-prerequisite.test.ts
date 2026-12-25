@@ -228,27 +228,54 @@ function ttyArgv(script: string): string[] {
     : [SCRIPT_BIN, '-qec', `${REAL_BASH} -c ${shellQuote(script)}`, '/dev/null'];
 }
 
-/** Runs `script` with a pty on stdin and feeds `reply`. stdout and stderr are merged. */
-function runBashWithTty(sandbox: Sandbox, script: string, reply: string, options: RunOptions = {}): RunResult {
-  // The reply comes from a regular file. Bun hands a child a socket for piped stdin on macOS, where
-  // BSD `script` fails its tcgetattr probe on a socket (EOPNOTSUPP) and exits before running bash;
-  // a file gives the ENOTTY it expects on every host.
-  const replyFile = path.join(sandbox.root, `tty-reply-${Math.random().toString(36).slice(2)}`);
-  fs.writeFileSync(replyFile, `${reply}\n`);
-  const replyFd = fs.openSync(replyFile, 'r');
-  let result: ReturnType<typeof Bun.spawnSync>;
+/**
+ * Runs `script` with a pty on stdin and types `reply` once the `[y/N]` prompt is on screen, as a
+ * user would. stdout and stderr are merged.
+ *
+ * The reply travels through a FIFO, not a Bun pipe: Bun hands a child a socket for piped stdin on
+ * macOS, where BSD `script` fails its tcgetattr probe (EOPNOTSUPP) before it starts bash. Waiting
+ * for the prompt matters on macOS too: input `script` relays before the command is up can be lost
+ * from the pty, while util-linux happens to keep it.
+ */
+async function runBashWithTty(sandbox: Sandbox, script: string, reply: string, options: RunOptions = {}): Promise<RunResult> {
+  const fifo = path.join(sandbox.root, `tty-reply-${Math.random().toString(36).slice(2)}`);
+  const mkfifo = Bun.spawnSync(['mkfifo', fifo], { env: { PATH: '/usr/bin:/bin' } });
+  if (mkfifo.exitCode !== 0) throw new Error(`mkfifo failed: ${new TextDecoder().decode(mkfifo.stderr)}`);
+  // Read-write first, so opening the child's read end cannot block; closing it is the child's EOF.
+  let writerFd: number | undefined = fs.openSync(fifo, 'r+');
+  const readerFd = fs.openSync(fifo, 'r');
+  const closeWriter = () => {
+    if (writerFd !== undefined) fs.closeSync(writerFd);
+    writerFd = undefined;
+  };
   try {
-    result = Bun.spawnSync(ttyArgv(script), {
+    const proc = Bun.spawn(ttyArgv(script), {
       cwd: options.cwd ?? sandbox.root,
       env: baseEnv(sandbox, options.env),
-      stdin: replyFd,
+      stdin: readerFd,
+      stdout: 'pipe',
+      stderr: 'pipe',
     });
+    fs.closeSync(readerFd);
+    let stdout = '';
+    const decoder = new TextDecoder();
+    const readStdout = (async () => {
+      for await (const chunk of proc.stdout) {
+        stdout += decoder.decode(chunk, { stream: true });
+        if (writerFd !== undefined && stdout.includes('[y/N]')) {
+          fs.writeSync(writerFd, `${reply}\n`);
+          closeWriter();
+        }
+      }
+      stdout += decoder.decode();
+    })();
+    const [stderr, code] = await Promise.all([new Response(proc.stderr).text(), proc.exited, readStdout]);
+    const output = stdout + stderr;
+    return { code: code ?? -1, stdout: output, stderr: output };
   } finally {
-    fs.closeSync(replyFd);
-    fs.rmSync(replyFile, { force: true });
+    closeWriter();
+    fs.rmSync(fifo, { force: true });
   }
-  const output = new TextDecoder().decode(result.stdout) + new TextDecoder().decode(result.stderr);
-  return { code: result.exitCode ?? -1, stdout: output, stderr: output };
 }
 
 function shellQuote(value: string): string {
@@ -453,13 +480,13 @@ describe.skipIf(!hasScript)('tdk_ensure_optional_python with a terminal', () => 
     ].join('\n');
   }
 
-  it('answering y prints the action before the question, installs, and resolves again', () => {
+  it('answering y prints the action before the question, installs, and resolves again', async () => {
     const sandbox = makeSandbox();
     stub(sandbox, 'id', 'echo 1000');
     stub(sandbox, 'sudo', '"$@"');
     stub(sandbox, 'apt-cache', 'echo "python-is-python3:"; echo "  Candidate: 3.11.4-1"');
     stub(sandbox, 'apt-get', installingAptGet(sandbox));
-    const result = runBashWithTty(sandbox, helperScript(sandbox, 'set -euo pipefail', 'tdk_ensure_optional_python'), 'y');
+    const result = await runBashWithTty(sandbox, helperScript(sandbox, 'set -euo pipefail', 'tdk_ensure_optional_python'), 'y');
     const output = result.stdout;
     expect(output.indexOf('Will run: sudo apt-get install')).toBeGreaterThan(-1);
     expect(output.indexOf('Will run: sudo apt-get install')).toBeLessThan(output.indexOf('[y/N]'));
@@ -467,20 +494,20 @@ describe.skipIf(!hasScript)('tdk_ensure_optional_python with a terminal', () => 
     expect(output).toContain('STATUS=found');
   });
 
-  it('answering N installs nothing, warns, and reports declined', () => {
+  it('answering N installs nothing, warns, and reports declined', async () => {
     const sandbox = makeSandbox();
     stub(sandbox, 'id', 'echo 1000');
     stub(sandbox, 'sudo', '"$@"');
     stub(sandbox, 'apt-cache', 'echo "python-is-python3:"; echo "  Candidate: 3.11.4-1"');
     stub(sandbox, 'apt-get', installingAptGet(sandbox));
-    const result = runBashWithTty(sandbox, helperScript(sandbox, 'set -euo pipefail', 'tdk_ensure_optional_python'), 'N');
+    const result = await runBashWithTty(sandbox, helperScript(sandbox, 'set -euo pipefail', 'tdk_ensure_optional_python'), 'N');
     expect(result.stdout.indexOf('Will run:')).toBeLessThan(result.stdout.indexOf('[y/N]'));
     expect(calls(sandbox).some((line) => line.startsWith('apt-get') || line.startsWith('sudo'))).toBe(false);
     expect(result.stdout).toContain('Python 3.8+ not found (optional)');
     expect(result.stdout).toContain('STATUS=declined');
   });
 
-  it('a terminal on stdin with stdout piped to a log never prompts and installs nothing', () => {
+  it('a terminal on stdin with stdout piped to a log never prompts and installs nothing', async () => {
     const sandbox = makeSandbox();
     stub(sandbox, 'id', 'echo 0');
     stub(sandbox, 'apt-cache', 'exit 0');
@@ -490,18 +517,18 @@ describe.skipIf(!hasScript)('tdk_ensure_optional_python with a terminal', () => 
       'tdk_ensure_optional_python',
       'echo "STATUS=$TDK_OPTIONAL_PYTHON_STATUS"',
     ].join('\n');
-    const result = runBashWithTty(sandbox, `set -euo pipefail\n( ${inner} ) | cat`, 'y');
+    const result = await runBashWithTty(sandbox, `set -euo pipefail\n( ${inner} ) | cat`, 'y');
     expect(result.stdout).not.toContain('[y/N]');
     expect(calls(sandbox).some((line) => line.startsWith('apt-get'))).toBe(false);
     expect(result.stdout).toContain('STATUS=missing');
   });
 
-  it('resolves again after an install that exits non-zero but left a Python behind', () => {
+  it('resolves again after an install that exits non-zero but left a Python behind', async () => {
     const sandbox = makeSandbox();
     stub(sandbox, 'id', 'echo 0');
     stub(sandbox, 'apt-cache', 'exit 0');
     stub(sandbox, 'apt-get', installingAptGet(sandbox, 100));
-    const result = runBashWithTty(sandbox, helperScript(sandbox, 'set -euo pipefail', 'tdk_ensure_optional_python'), 'y');
+    const result = await runBashWithTty(sandbox, helperScript(sandbox, 'set -euo pipefail', 'tdk_ensure_optional_python'), 'y');
     expect(result.stdout).toContain('The Python install exited with code');
     expect(result.stdout).toContain('STATUS=found');
   });
@@ -599,7 +626,7 @@ describe('tdk_install_python on Windows', () => {
     expect(calls(sandbox).some((line) => /^(curl|winget) /.test(line))).toBe(false);
   });
 
-  it.skipIf(!hasScript)('after an install, resolve finds the per-user Python and the shell PATH gains it', () => {
+  it.skipIf(!hasScript)('after an install, resolve finds the per-user Python and the shell PATH gains it', async () => {
     const sandbox = windowsSandbox();
     stub(sandbox, 'cygpath', 'printf "%s\\n" "$2"');
     const localAppData = path.join(sandbox.root, 'LocalAppData');
@@ -614,7 +641,7 @@ describe('tdk_install_python on Windows', () => {
       `chmod +x "${installDir}/python.exe"`,
       'exit 1',
     ].join('\n'));
-    const result = runBashWithTty(
+    const result = await runBashWithTty(
       sandbox,
       helperScript(sandbox, 'set -euo pipefail', 'tdk_ensure_optional_python; echo "PATH_NOW=$PATH"'),
       'y',
