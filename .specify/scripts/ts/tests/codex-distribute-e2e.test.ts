@@ -13,6 +13,7 @@ import * as os from 'node:os';
 import * as path from 'node:path';
 import { createHash } from 'node:crypto';
 import { writeFixtureMarketplace } from './fixture-marketplace';
+import { describeMaintainerTooling } from './maintainer-tooling-platform';
 
 interface FixtureConsumer {
   root: string;
@@ -216,7 +217,7 @@ function buildSyntheticSource(): string {
   return consumer.root;
 }
 
-describe('codex distribute payload', () => {
+describeMaintainerTooling('codex distribute payload', () => {
   test('distribute.sh carries configured default payload into a fresh consumer', () => {
     // Graceful skip if distribute.sh is not accessible
     if (!fs.existsSync(distributeShPath)) {

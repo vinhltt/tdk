@@ -3,6 +3,7 @@ import { createHash } from "node:crypto";
 import { chmodSync, cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
+import { describeMaintainerTooling } from './maintainer-tooling-platform';
 
 const TDK_ROOT = resolve(import.meta.dir, "../../../..");
 const DISTRIBUTE_SH = resolve(TDK_ROOT, "distribute.sh");
@@ -115,7 +116,7 @@ ${body}`);
   return wrapper;
 }
 
-describe("distribute.sh release manifest contract", () => {
+describeMaintainerTooling("distribute.sh release manifest contract", () => {
   test("source missing release manifest fails before copying", () => {
     const sourceRoot = makeSource("tdk-dist-missing-source-manifest-");
     const targetRoot = mkdtempSync(join(tmpdir(), "tdk-dist-target-"));

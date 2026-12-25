@@ -7,6 +7,7 @@ import {
   assertReleaseManifestRelativePath,
   resolveReleaseManifestTarget,
 } from "../release-manifest-paths.ts";
+import { describeMaintainerTooling } from './maintainer-tooling-platform';
 
 let root: string;
 
@@ -18,7 +19,7 @@ afterEach(() => {
   rmSync(root, { recursive: true, force: true });
 });
 
-describe("release manifest paths", () => {
+describeMaintainerTooling("release manifest paths", () => {
   test("accepts strict POSIX-relative paths", () => {
     expect(assertReleaseManifestRelativePath(".specify/plugins/tdk-core/SKILL.md")).toBe(
       ".specify/plugins/tdk-core/SKILL.md",
