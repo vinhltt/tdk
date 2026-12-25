@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "tdkVersion": "1.146.9",
   "algorithm": "sha256",
-  "generatedAt": "2026-12-25T07:41:43.671Z",
+  "generatedAt": "2026-12-25T08:02:21.140Z",
   "rules": {
     "source": "distribute.json",
     "ship": [
@@ -226,7 +226,7 @@
       "mode": "0644"
     },
     ".specify/plugins/manifest.json": {
-      "sha256": "a6a9c2090790f4418b4cf7bf3d0d675b2c11d5dc52e17aee102c7f0307a8e6a4",
+      "sha256": "41571a81a28c46824c1e4fa3accd59f2a058c1751341848f6ff591cedaefa26a",
       "size": 59870,
       "mode": "0644"
     },
@@ -556,8 +556,8 @@
       "mode": "0644"
     },
     ".specify/plugins/tdk-core/skills/tdk-plan/SKILL.md": {
-      "sha256": "3bdb3bd2b294efb62d5567b908c56cb061e7688b46c22373176babe556a94838",
-      "size": 42288,
+      "sha256": "7eccf447f1273faccb2021286e2b547f0d37c7152e19b2db88eb5bc5dcf624d2",
+      "size": 42295,
       "mode": "0644"
     },
     ".specify/plugins/tdk-core/skills/tdk-plan/references/cross-plan-deps.md": {

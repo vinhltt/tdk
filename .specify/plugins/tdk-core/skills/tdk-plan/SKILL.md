@@ -432,7 +432,7 @@ appearing for the first time at implement time. Runs after Step 3d, because it r
    | `rc` = 0 and `<remote>/HEAD` resolves | the resolved value, for example `refs/remotes/origin/develop` | — |
    | `rc` = 0 but `<remote>/HEAD` is unset | `refs/remotes/<remote>/{featureEnv.mainBranch}` | `<remote>/HEAD unset; seeded from mainBranch` |
    | `rc` = 99 | `refs/remotes/<remote>/{featureEnv.mainBranch}` | `no enforceable fetch deadline (no timeout with --kill-after and no sleep for a watchdog); skipped fetch, seeded from mainBranch` |
-   | `rc` ≠ 0 otherwise, including the deadline firing (124 from `timeout`, 143 or 137 from the watchdog) | `refs/remotes/<remote>/{featureEnv.mainBranch}` | `fetch failed: <short reason>; seeded from mainBranch` |
+   | `rc` ≠ 0 otherwise, including the deadline firing (124 or 137 from `timeout`, 143 or 137 from the watchdog) | `refs/remotes/<remote>/{featureEnv.mainBranch}` | `fetch failed: <short reason>; seeded from mainBranch` |
 
    A repository whose milestone is already confirmed uses tier 1 or tier 2. Tier 1 fetches the remote named
    by the milestone's upstream; tier 2 performs no fetch. A no-remote repository with no confirmed milestone
