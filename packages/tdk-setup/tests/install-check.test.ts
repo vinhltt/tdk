@@ -35,10 +35,12 @@ if (result.error) throw result.error;
 process.exit(result.status ?? 1);
 `;
 
+// util-linux `script` takes the command as one string through -c; the BSD `script` on macOS takes it
+// as trailing argv after the typescript file and always exits with the command's status.
 function ttyInvocation(command: string[]): [string, string[]] {
-  return process.platform === 'win32'
-    ? ['node', ['-e', WINDOWS_CONSOLE_STDIN_LAUNCHER, ...command]]
-    : ['/usr/bin/script', ['-qec', command.map(shellQuote).join(' '), '/dev/null']];
+  if (process.platform === 'win32') return ['node', ['-e', WINDOWS_CONSOLE_STDIN_LAUNCHER, ...command]];
+  if (process.platform === 'darwin') return ['/usr/bin/script', ['-q', '/dev/null', ...command]];
+  return ['/usr/bin/script', ['-qec', command.map(shellQuote).join(' '), '/dev/null']];
 }
 
 function runInstall(consumer: FixtureConsumer, args: string[], tty = false) {

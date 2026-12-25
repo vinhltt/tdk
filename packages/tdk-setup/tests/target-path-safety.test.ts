@@ -52,7 +52,10 @@ describe('harness target path safety', () => {
     const consumer = makeConsumer();
     const target = path.join(consumer.root, '.claude', 'skills', 'demo', 'SKILL.md');
 
-    expect(validateClaude(consumer.root, target)).toBe(target);
+    // The validator returns the canonical target, under the consumer root's real path (on macOS the
+    // temp root /var/... is really /private/var/...), so duplicate writes compare equal.
+    const canonicalTarget = path.join(fs.realpathSync(consumer.root), '.claude', 'skills', 'demo', 'SKILL.md');
+    expect(validateClaude(consumer.root, target)).toBe(canonicalTarget);
     expect(() => validateClaude(consumer.root, path.join(consumer.root, '.agents', 'skills', 'demo', 'SKILL.md'))).toThrow(/outside allowed/);
     expect(() => validateClaude(consumer.root, path.join(consumer.root, '.claude.tmp-attacker', 'payload'))).toThrow(/outside allowed/);
     expect(() => validateHarnessTargetPath({

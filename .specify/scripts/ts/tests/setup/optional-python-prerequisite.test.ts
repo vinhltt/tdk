@@ -95,6 +95,11 @@ function makeSandbox(): Sandbox {
     }
     const real = [`/usr/bin/${tool}`, `/bin/${tool}`].find((candidate) => fs.existsSync(candidate));
     if (real) fs.symlinkSync(real, path.join(core, tool));
+    else if (tool === 'sha256sum' && fs.existsSync('/usr/bin/shasum')) {
+      // macOS has no sha256sum, but the Git Bash the Windows cases simulate does; `shasum -a 256`
+      // prints the same `<digest>  <file>` line.
+      fs.writeFileSync(path.join(core, tool), `#!${REAL_BASH}\nexec /usr/bin/shasum -a 256 "$@"\n`, { mode: 0o755 });
+    }
   }
 
   const log = path.join(root, 'calls.log');
@@ -213,9 +218,19 @@ function runBash(sandbox: Sandbox, script: string, options: RunOptions = {}): Ru
   };
 }
 
+/**
+ * util-linux `script` takes the command as one string through `-c`; the BSD `script` on macOS
+ * takes it as trailing argv after the typescript file and always exits with the command's status.
+ */
+function ttyArgv(script: string): string[] {
+  return process.platform === 'darwin'
+    ? [SCRIPT_BIN, '-q', '/dev/null', REAL_BASH, '-c', script]
+    : [SCRIPT_BIN, '-qec', `${REAL_BASH} -c ${shellQuote(script)}`, '/dev/null'];
+}
+
 /** Runs `script` with a pty on stdin and feeds `reply`. stdout and stderr are merged. */
 function runBashWithTty(sandbox: Sandbox, script: string, reply: string, options: RunOptions = {}): RunResult {
-  const result = Bun.spawnSync([SCRIPT_BIN, '-qec', `${REAL_BASH} -c ${shellQuote(script)}`, '/dev/null'], {
+  const result = Bun.spawnSync(ttyArgv(script), {
     cwd: options.cwd ?? sandbox.root,
     env: baseEnv(sandbox, options.env),
     stdin: new TextEncoder().encode(`${reply}\n`),
