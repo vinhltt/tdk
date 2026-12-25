@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "tdkVersion": "1.146.8",
   "algorithm": "sha256",
-  "generatedAt": "2026-12-25T05:22:29.734Z",
+  "generatedAt": "2026-12-25T06:03:23.410Z",
   "rules": {
     "source": "distribute.json",
     "ship": [
@@ -156,8 +156,8 @@
       "mode": "0644"
     },
     ".specify/docs/tdk-memory-subtree.md": {
-      "sha256": "9def05731b2dd86ea3aee239f206be59348d04d8ba7712146ddf16ca6b407665",
-      "size": 6535,
+      "sha256": "5ea0ecf38e2f1d9c3845116cceda4c373223823621b2476dd3d3f94042179a81",
+      "size": 6694,
       "mode": "0644"
     },
     ".specify/docs/vi/guides/concepts/glossary.md": {
@@ -226,7 +226,7 @@
       "mode": "0644"
     },
     ".specify/plugins/manifest.json": {
-      "sha256": "1b70a9bf0bca26f5bc55191bdeb2f6599d5c71cf78a893d967e15408d3fb52fd",
+      "sha256": "36ff4f7fb816b7b40b1d20e9a0198079f60aaab563ebea2be9650a085ab58550",
       "size": 59870,
       "mode": "0644"
     },
@@ -1151,7 +1151,7 @@
       "mode": "0644"
     },
     ".specify/plugins/tdk-memory.upstream-pin": {
-      "sha256": "e25872296d1c527322eb2eeefb3fff3ad83d1a5867995f1580d291419de9f1b9",
+      "sha256": "9489184a7c836705cb06c4f7b296dcba8d744a968b0304d7cf9f95474abae2f2",
       "size": 93,
       "mode": "0644"
     },
@@ -1166,17 +1166,17 @@
       "mode": "0644"
     },
     ".specify/plugins/tdk-memory/.claude-plugin/plugin.json": {
-      "sha256": "a8106e9a439efa2549a2974491acc6dc37364c439ce5f53073c0057401be5135",
+      "sha256": "088cc918537c112c48d01f84bf496d25a71bd34139fc3b77e5d40216f4bedc22",
       "size": 330,
       "mode": "0644"
     },
     ".specify/plugins/tdk-memory/.codex-plugin/plugin.json": {
-      "sha256": "cfab5ed5fd4eb66dc6046d48aa41564cc46627ee83be6dca72dcc193be6d89d0",
+      "sha256": "517fbfa797f6c489d7e2ac8a2b1405c2186e157f2a2c650d735f6004b8a71182",
       "size": 253,
       "mode": "0644"
     },
     ".specify/plugins/tdk-memory/.cursor-plugin/plugin.json": {
-      "sha256": "cfab5ed5fd4eb66dc6046d48aa41564cc46627ee83be6dca72dcc193be6d89d0",
+      "sha256": "517fbfa797f6c489d7e2ac8a2b1405c2186e157f2a2c650d735f6004b8a71182",
       "size": 253,
       "mode": "0644"
     },
@@ -1186,8 +1186,8 @@
       "mode": "0644"
     },
     ".specify/plugins/tdk-memory/CHANGELOG.md": {
-      "sha256": "466a7e885174342beb55fdfaad9d296f8b3da96cf19e6b3d917d85f37dfb3c0a",
-      "size": 20389,
+      "sha256": "7e8e322400be6394ab986d862f76439eab02b5a11740b25908991e6f9e4c7c00",
+      "size": 21433,
       "mode": "0644"
     },
     ".specify/plugins/tdk-memory/LICENSE": {
@@ -1201,12 +1201,12 @@
       "mode": "0644"
     },
     ".specify/plugins/tdk-memory/agents/tdk-memory-agent.md": {
-      "sha256": "49128c74abd7532d8b71efc507ca2097babdd13fc9eebfff17ee99f78e0ba101",
+      "sha256": "af610514d95debb28f2ac0304f1d3282051453bd71f9ae8501dddc129a9c4a23",
       "size": 22738,
       "mode": "0644"
     },
     ".specify/plugins/tdk-memory/skills/tdk-memory-changelog/SKILL.md": {
-      "sha256": "07b1431c9ec11b2d24486df49d9d8e1d80467805b7e9d2bfa7a538a302f481bf",
+      "sha256": "20ddb5377090d1b82c7e7601d1d8236973e94d57ba563cc5b7a80191d1f94c53",
       "size": 7353,
       "mode": "0644"
     },
@@ -1216,7 +1216,7 @@
       "mode": "0644"
     },
     ".specify/plugins/tdk-memory/skills/tdk-memory-checksum/SKILL.md": {
-      "sha256": "17996dcd61ca2d5a76fabe83c3e6ba14a7580f1350c83c9c181775a62f4e2817",
+      "sha256": "13ef3e5c2540dfbe47bd14fda3b0ff40d9d1ebac43d777e520c799924fd2ef63",
       "size": 10319,
       "mode": "0644"
     },
@@ -1231,13 +1231,13 @@
       "mode": "0644"
     },
     ".specify/plugins/tdk-memory/skills/tdk-memory-checksum/scripts/memory-manifest.cjs": {
-      "sha256": "79804ab0d90f7d2526066ea896189027e4a8d4d1068728ab9289a3226ba1deca",
-      "size": 289404,
+      "sha256": "0a9e00c09c6a71f1062c6a0de33262ea2e530981f46c7048f7fc14f5756aded8",
+      "size": 288846,
       "mode": "0644"
     },
     ".specify/plugins/tdk-memory/skills/tdk-memory-checksum/scripts/memory-manifest.ts": {
-      "sha256": "aa252ed95bbf0ca5f43a2dac33941ad487eb974927f0fed54cbb158dac5781b6",
-      "size": 56225,
+      "sha256": "fdcaaf9af2fce6d506ef3c270344dac2fe9d712cc53a4c9da5f2d848ac553c23",
+      "size": 55966,
       "mode": "0644"
     },
     ".specify/plugins/tdk-memory/skills/tdk-memory-checksum/scripts/memory-query-ranking.ts": {
@@ -1251,7 +1251,7 @@
       "mode": "0644"
     },
     ".specify/plugins/tdk-memory/skills/tdk-memory-init/SKILL.md": {
-      "sha256": "35f2c32b1499c933e2dc07ad18225632933e24c254c333dc4b11e440a62806ac",
+      "sha256": "86fef5376210b452efeafe7d9ec4e1bbb1b24ea82c160c87a7e156b9b813703c",
       "size": 10429,
       "mode": "0644"
     },
@@ -1411,7 +1411,7 @@
       "mode": "0644"
     },
     ".specify/plugins/tdk-memory/skills/tdk-memory-query/SKILL.md": {
-      "sha256": "7dcdc208250deecf05c51298116631d215bfc0c8593eb4eeea7185939309e271",
+      "sha256": "39cd0d56bffb5674626da980e7810e8158fa6bf479368d56d7cf0fe0b9ad643d",
       "size": 7189,
       "mode": "0644"
     },
@@ -1431,7 +1431,7 @@
       "mode": "0644"
     },
     ".specify/plugins/tdk-memory/skills/tdk-memory-update/SKILL.md": {
-      "sha256": "c751591e12d3c6afbfaddbc4eabdebf073ac6c5baa130590c282c3b726795f1e",
+      "sha256": "bfb468918ab6dca085889be90d665df2153f695571198fdf975d67d12a7266aa",
       "size": 7692,
       "mode": "0644"
     },

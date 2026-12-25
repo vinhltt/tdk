@@ -309,32 +309,26 @@ async function discoverWorkspaceRoot(): Promise<string> {
   }
 }
 
-// The spellings an absolute argument may use for the workspace before any link is
-// followed: its real path, and the path the process started in. POSIX reports the
-// working directory physically, so both are the same there; Windows keeps the
-// spelling it was given, such as an 8.3 short name (C:\Users\RUNNER~1) that realpath
-// expands. The started-in spelling counts only when it is the same directory.
-async function workspaceSpellings(workspaceRoot: string): Promise<string[]> {
-  let candidate = resolve(process.cwd());
-  while (true) {
-    const hasGit = await lstatOptional(join(candidate, ".git"));
-    const hasSpecify = await lstatOptional(join(candidate, ".specify"));
-    if (hasGit !== undefined || hasSpecify !== undefined) break;
-    const parent = dirname(candidate);
-    if (parent === candidate) return [workspaceRoot];
-    candidate = parent;
-  }
-  if (candidate === workspaceRoot) return [workspaceRoot];
-  try {
-    return (await fs.realpath(candidate)) === workspaceRoot ? [workspaceRoot, candidate] : [workspaceRoot];
-  } catch {
-    return [workspaceRoot];
-  }
-}
-
+// An absolute argument may spell the workspace differently from its real path before
+// any link inside the workspace is followed: macOS reaches its temporary directory
+// through the /var link to /private/var, and Windows keeps an 8.3 short name such as
+// C:\Users\RUNNER~1 that realpath expands. Such a path is lexically inside when the
+// path itself or one of its ancestors resolves to the workspace's real path. A link from
+// outside to a directory below the workspace root resolves to that directory, not to the
+// root, so it never counts; the real-path checks that follow apply either way.
 async function isLexicallyInWorkspace(workspaceRoot: string, lexicalPath: string): Promise<boolean> {
   if (isContained(workspaceRoot, lexicalPath)) return true;
-  return (await workspaceSpellings(workspaceRoot)).some((spelling) => isContained(spelling, lexicalPath));
+  let candidate = lexicalPath;
+  while (true) {
+    try {
+      if ((await fs.realpath(candidate)) === workspaceRoot) return true;
+    } catch {
+      // A missing or unreadable ancestor is not a spelling of the workspace.
+    }
+    const parent = dirname(candidate);
+    if (parent === candidate) return false;
+    candidate = parent;
+  }
 }
 
 async function resolveMemoryRoot(memoryRootArgument: string, allowExternalRoot: boolean): Promise<string> {

@@ -452,9 +452,13 @@ describe('obsidian cli reader', () => {
     assert.match(flat(probe), /`same` passes, and `different` is reason `vault-mismatch`/);
   });
 
-  test('the probe snippet compares directories rather than path strings', { skip: process.platform === 'win32' || spawnSync('timeout', ['1', 'true']).error !== undefined }, () => {
+  test('the probe snippet compares directories rather than path strings', { skip: process.platform === 'win32' }, () => {
     const block = /```sh\n(\s*vault_path=[\s\S]*?)```/.exec(section('Probe'));
     assert.ok(block, 'probe snippet');
+    // The reader drops `timeout` where it is missing, as on macOS, and so does this run.
+    const hasTimeout = spawnSync('timeout', ['1', 'true']).error === undefined;
+    const printed = hasTimeout ? block[1] : block[1].replaceAll('timeout 15 ', '');
+    assert.ok(hasTimeout || !printed.includes('timeout'), 'every timeout prefix is dropped');
     const sandbox = mkdtempSync(join(tmpdir(), 'tdk-memory-probe-'));
     try {
       const stub = join(sandbox, 'stub-cli');
@@ -466,7 +470,7 @@ describe('obsidian cli reader', () => {
       mkdirSync(root);
       mkdirSync(other);
       symlinkSync(root, link);
-      const snippet = block[1].replaceAll('<binary>', stub).replaceAll('<vault>', 'vault-name').replaceAll('<root>', root);
+      const snippet = printed.replaceAll('<binary>', stub).replaceAll('<vault>', 'vault-name').replaceAll('<root>', root);
       const probe = (payload) => {
         const result = spawnSync('sh', ['-c', snippet], {
           encoding: 'utf8',
@@ -490,20 +494,30 @@ describe('obsidian cli reader', () => {
   test('the probe canonicalizes only a payload shaped like an absolute path', () => {
     const block = /case "\$vault_path" in[\s\S]*?\n\s*esac/.exec(section('Probe'));
     assert.ok(block, 'probe case block');
-    // The snippet goes in on stdin: a Windows command line would pass its backslashes
-    // through another round of quoting before the shell reads them.
-    const run = (payload) => spawnSync('sh', ['-s'], {
-      encoding: 'utf8',
-      input: block[0],
-      env: { PATH: process.env.PATH, vault_path: payload },
-    });
-    const canonicalize = (payload) => run(payload).stdout;
-    for (const notAPath of ['', 'Error: vault closed', 'No matches found.', 'Vault not found.', 'relative/path']) {
-      assert.equal(canonicalize(notAPath), '', notAPath);
+    // A BSD realpath, as on macOS, prints nothing for a path that does not exist, so a
+    // POSIX run gives the Windows-shaped payload a directory of that name to resolve.
+    const windowsPath = 'D:\\memory';
+    const sandbox = mkdtempSync(join(tmpdir(), 'tdk-memory-probe-case-'));
+    try {
+      if (process.platform !== 'win32') mkdirSync(join(sandbox, windowsPath));
+      // The snippet goes in on stdin: a Windows command line would pass its backslashes
+      // through another round of quoting before the shell reads them.
+      const run = (payload) => spawnSync('sh', ['-s'], {
+        cwd: sandbox,
+        encoding: 'utf8',
+        input: block[0],
+        env: { PATH: process.env.PATH, vault_path: payload },
+      });
+      const canonicalize = (payload) => run(payload).stdout;
+      for (const notAPath of ['', 'Error: vault closed', 'No matches found.', 'Vault not found.', 'relative/path']) {
+        assert.equal(canonicalize(notAPath), '', notAPath);
+      }
+      assert.equal(canonicalize('/').trim(), '/');
+      const resolved = run(windowsPath);
+      assert.notEqual(resolved.stdout.trim(), '', `a Windows path reaches realpath: ${resolved.stderr}`);
+    } finally {
+      rmSync(sandbox, { recursive: true, force: true });
     }
-    assert.equal(canonicalize('/').trim(), '/');
-    const resolved = run('D:\\memory');
-    assert.notEqual(resolved.stdout.trim(), '', `a Windows path reaches realpath: ${resolved.stderr}`);
   });
 
   test('runs only a vetted absolute binary with stdin closed and treats exit codes as no signal', () => {
@@ -630,9 +644,9 @@ describe('coverage label and release', () => {
       'skills/tdk-memory-checksum/SKILL.md',
       'skills/tdk-memory-changelog/SKILL.md',
     ]) {
-      assert.match(read(path), /^metadata:\s*\r?\n  version: 4\.5\.3$/m, path);
+      assert.match(read(path), /^metadata:\s*\r?\n  version: 4\.5\.4$/m, path);
     }
-    assert.match(agent, /^metadata:\r?\n  version: "4\.5\.3"$/m);
+    assert.match(agent, /^metadata:\r?\n  version: "4\.5\.4"$/m);
   });
 
   test('documents the added, changed, and note entries in the changelog', () => {
