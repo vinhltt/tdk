@@ -268,15 +268,17 @@ async function runBashWithTty(sandbox: Sandbox, script: string, reply: string, o
       stderr: 'pipe',
     });
     let stdout = '';
+    let replied = false;
     const decoder = new TextDecoder();
     const readStdout = (async () => {
       for await (const chunk of proc.stdout) {
         stdout += decoder.decode(chunk, { stream: true });
-        if (writerFd !== undefined && stdout.includes('[y/N]')) {
+        if (!replied && writerFd !== undefined && stdout.includes('[y/N]')) {
           fs.writeSync(writerFd, `${reply}\n`);
-          closeWriter();
+          replied = true;
         }
-        // util-linux `script` keeps running until its input ends, even after the command exits.
+        // The input stays open until the command exits: an EOF that `script` relays as ^D could
+        // otherwise reach the pty ahead of the reply. util-linux `script` then needs that EOF to exit.
         if (stdout.includes(TTY_DONE)) closeWriter();
       }
       stdout += decoder.decode();
