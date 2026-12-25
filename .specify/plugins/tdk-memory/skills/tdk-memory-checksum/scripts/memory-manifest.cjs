@@ -7460,11 +7460,37 @@ async function discoverWorkspaceRoot() {
     candidate = parent;
   }
 }
+async function workspaceSpellings(workspaceRoot) {
+  let candidate = import_node_path.resolve(process.cwd());
+  while (true) {
+    const hasGit = await lstatOptional(import_node_path.join(candidate, ".git"));
+    const hasSpecify = await lstatOptional(import_node_path.join(candidate, ".specify"));
+    if (hasGit !== undefined || hasSpecify !== undefined)
+      break;
+    const parent = import_node_path.dirname(candidate);
+    if (parent === candidate)
+      return [workspaceRoot];
+    candidate = parent;
+  }
+  if (candidate === workspaceRoot)
+    return [workspaceRoot];
+  try {
+    return await import_node_fs.promises.realpath(candidate) === workspaceRoot ? [workspaceRoot, candidate] : [workspaceRoot];
+  } catch {
+    return [workspaceRoot];
+  }
+}
+async function isLexicallyInWorkspace(workspaceRoot, lexicalPath) {
+  if (isContained(workspaceRoot, lexicalPath))
+    return true;
+  return (await workspaceSpellings(workspaceRoot)).some((spelling) => isContained(spelling, lexicalPath));
+}
 async function resolveMemoryRoot(memoryRootArgument, allowExternalRoot) {
   const workspaceRoot = await discoverWorkspaceRoot();
   const lexicalPath = import_node_path.resolve(workspaceRoot, memoryRootArgument);
-  if (!allowExternalRoot)
-    requireContained(workspaceRoot, lexicalPath, "memory root path");
+  if (!allowExternalRoot && !await isLexicallyInWorkspace(workspaceRoot, lexicalPath)) {
+    fail(`memory root path escapes containment: ${lexicalPath} is not within ${workspaceRoot}`);
+  }
   const candidate = await realpathFromNearestExisting(lexicalPath);
   if (!allowExternalRoot)
     requireContained(workspaceRoot, candidate, "memory root symlink");
@@ -8150,10 +8176,11 @@ async function resolveStatus(explicitRoot, allowFlag) {
   if (hasForbiddenLocationCharacter(canonicalRoot) || hasForbiddenLocationCharacter(workspaceRoot)) {
     return failure("containment");
   }
-  const lexicallyInside = isContained(workspaceRoot, lexicalRoot);
+  const lexicallyInside = await isLexicallyInWorkspace(workspaceRoot, lexicalRoot);
   const external = !(lexicallyInside && isContained(workspaceRoot, canonicalRoot));
-  if (isContained(canonicalRoot, workspaceRoot))
+  if (isContained(canonicalRoot, workspaceRoot) || import_node_path.dirname(canonicalRoot) === canonicalRoot) {
     return failure("containment", { external });
+  }
   if (external && !allowFlag) {
     let permittedByConfig = false;
     if (config.allowExternal && configuredPath !== undefined) {

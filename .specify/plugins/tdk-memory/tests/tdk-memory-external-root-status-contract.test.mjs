@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { chmodSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { dirname, join, relative, resolve } from 'node:path';
+import { dirname, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, test } from 'node:test';
 
@@ -11,6 +11,8 @@ const PLUGIN_ROOT = resolve(TESTS_DIR, '..');
 const SKILLS = join(PLUGIN_ROOT, 'skills');
 
 const read = (...segments) => readFileSync(join(PLUGIN_ROOT, ...segments), 'utf8');
+// Plugin-relative paths are compared in their portable "/" form on every platform.
+const pluginPath = (file) => relative(PLUGIN_ROOT, file).split(sep).join('/');
 
 function markdownFiles(directory) {
   const found = [];
@@ -54,7 +56,7 @@ describe('status handshake', () => {
     ]);
 
     const definitions = markdownFiles(PLUGIN_ROOT).filter((file) => /^reader_fallback:/m.test(readFileSync(file, 'utf8')));
-    assert.deepEqual(definitions.map((file) => relative(PLUGIN_ROOT, file)), [
+    assert.deepEqual(definitions.map(pluginPath), [
       'skills/tdk-memory-query/references/status-handshake.md',
     ]);
   });
@@ -170,7 +172,7 @@ describe('external root contract', () => {
   test('every runtime hash/validate/rank/resolve call forwards the permission flag, except the agent check', () => {
     const callers = [];
     for (const file of markdownFiles(PLUGIN_ROOT)) {
-      const relativePath = relative(PLUGIN_ROOT, file);
+      const relativePath = pluginPath(file);
       if (relativePath === 'README.md' || relativePath === 'agents/tdk-memory-agent.md') continue;
       for (const line of readFileSync(file, 'utf8').split('\n')) {
         if (/memory-manifest\.cjs" (hash|validate|resolve|rank ")/.test(line)) callers.push({ relativePath, line });
@@ -403,7 +405,7 @@ describe('obsidian cli reader', () => {
 
   test('no document still refuses the backend with the removed error code', () => {
     for (const file of markdownFiles(PLUGIN_ROOT)) {
-      const relativePath = relative(PLUGIN_ROOT, file);
+      const relativePath = pluginPath(file);
       if (relativePath === 'CHANGELOG.md') continue;
       assert.doesNotMatch(readFileSync(file, 'utf8'), /unsupported-reader/, relativePath);
     }
@@ -488,15 +490,20 @@ describe('obsidian cli reader', () => {
   test('the probe canonicalizes only a payload shaped like an absolute path', () => {
     const block = /case "\$vault_path" in[\s\S]*?\n\s*esac/.exec(section('Probe'));
     assert.ok(block, 'probe case block');
-    const canonicalize = (payload) => spawnSync('sh', ['-c', block[0]], {
+    // The snippet goes in on stdin: a Windows command line would pass its backslashes
+    // through another round of quoting before the shell reads them.
+    const run = (payload) => spawnSync('sh', ['-s'], {
       encoding: 'utf8',
+      input: block[0],
       env: { PATH: process.env.PATH, vault_path: payload },
-    }).stdout;
+    });
+    const canonicalize = (payload) => run(payload).stdout;
     for (const notAPath of ['', 'Error: vault closed', 'No matches found.', 'Vault not found.', 'relative/path']) {
       assert.equal(canonicalize(notAPath), '', notAPath);
     }
     assert.equal(canonicalize('/').trim(), '/');
-    assert.notEqual(canonicalize('D:\\memory').trim(), '', 'a Windows path reaches realpath');
+    const resolved = run('D:\\memory');
+    assert.notEqual(resolved.stdout.trim(), '', `a Windows path reaches realpath: ${resolved.stderr}`);
   });
 
   test('runs only a vetted absolute binary with stdin closed and treats exit codes as no signal', () => {
@@ -623,9 +630,9 @@ describe('coverage label and release', () => {
       'skills/tdk-memory-checksum/SKILL.md',
       'skills/tdk-memory-changelog/SKILL.md',
     ]) {
-      assert.match(read(path), /^metadata:\s*\r?\n  version: 4\.5\.2$/m, path);
+      assert.match(read(path), /^metadata:\s*\r?\n  version: 4\.5\.3$/m, path);
     }
-    assert.match(agent, /^metadata:\r?\n  version: "4\.5\.2"$/m);
+    assert.match(agent, /^metadata:\r?\n  version: "4\.5\.3"$/m);
   });
 
   test('documents the added, changed, and note entries in the changelog', () => {

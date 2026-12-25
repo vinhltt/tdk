@@ -4,6 +4,15 @@ All notable changes to this plugin will be documented in this file.
 
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), Semver.
 
+## [4.5.3] - 2026-12-25
+
+### Fixed
+- On Windows, a memory root spelled like the working directory, such as through an 8.3 short name (`C:\Users\RUNNER~1`) that `realpath` expands, counted as outside the workspace: `hash`, `validate`, and `rank` failed with `memory root path escapes containment`, and `resolve` reported an absolute `memory.path` or `--memory-root` inside the workspace as external. A path is now lexically inside the workspace when it is inside the workspace's real path or inside the directory the process started in, provided that directory resolves to the same workspace. POSIX reports the working directory physically, so nothing changes there.
+- `resolve` now refuses every filesystem root with `containment`, as documented, even with `--allow-external-root`. Before, it refused only a root that held the workspace, so on Windows the root of another drive, such as `D:\` for a workspace on `C:`, was accepted.
+
+### Notes
+- The contract tests run on Windows under Git Bash: expected roots use the native real path, an absolute `memory.path` is written with `/`, and a name Windows cannot hold reaches `validate` through a manifest receipt instead of a file.
+
 ## [4.5.2] - 2026-12-22
 
 ### Changed
