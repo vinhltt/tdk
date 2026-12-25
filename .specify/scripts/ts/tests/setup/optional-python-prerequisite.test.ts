@@ -230,11 +230,23 @@ function ttyArgv(script: string): string[] {
 
 /** Runs `script` with a pty on stdin and feeds `reply`. stdout and stderr are merged. */
 function runBashWithTty(sandbox: Sandbox, script: string, reply: string, options: RunOptions = {}): RunResult {
-  const result = Bun.spawnSync(ttyArgv(script), {
-    cwd: options.cwd ?? sandbox.root,
-    env: baseEnv(sandbox, options.env),
-    stdin: new TextEncoder().encode(`${reply}\n`),
-  });
+  // The reply comes from a regular file. Bun hands a child a socket for piped stdin on macOS, where
+  // BSD `script` fails its tcgetattr probe on a socket (EOPNOTSUPP) and exits before running bash;
+  // a file gives the ENOTTY it expects on every host.
+  const replyFile = path.join(sandbox.root, `tty-reply-${Math.random().toString(36).slice(2)}`);
+  fs.writeFileSync(replyFile, `${reply}\n`);
+  const replyFd = fs.openSync(replyFile, 'r');
+  let result: ReturnType<typeof Bun.spawnSync>;
+  try {
+    result = Bun.spawnSync(ttyArgv(script), {
+      cwd: options.cwd ?? sandbox.root,
+      env: baseEnv(sandbox, options.env),
+      stdin: replyFd,
+    });
+  } finally {
+    fs.closeSync(replyFd);
+    fs.rmSync(replyFile, { force: true });
+  }
   const output = new TextDecoder().decode(result.stdout) + new TextDecoder().decode(result.stderr);
   return { code: result.exitCode ?? -1, stdout: output, stderr: output };
 }

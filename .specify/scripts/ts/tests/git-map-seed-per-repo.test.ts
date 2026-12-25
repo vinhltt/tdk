@@ -419,18 +419,16 @@ describe('Step 3e seeds each repository from its own default branch', () => {
   });
   // Stock macOS has no GNU `timeout`; a `timeout` that rejects --kill-after stands in for that host
   // everywhere, because the block treats both the same way.
-  function timeoutWithoutKillAfter(fx: PolyrepoFixture, log: string, suffix: string): string {
-    const dir = join(fx.container, `no-kill-after-${suffix}`);
-    mkdirSync(dir, { recursive: true });
+  // Written into the same directory as the git shim: one PATH entry keeps the prefix valid on Windows.
+  function writeTimeoutWithoutKillAfter(dir: string, log: string, shebang = '#!/usr/bin/env bash'): void {
     writeFileSync(join(dir, 'timeout'), [
-      '#!/usr/bin/env bash',
+      shebang,
       `printf '%s\\n' "$*" >> ${JSON.stringify(log)}`,
       'echo "timeout: unrecognized option --kill-after" >&2',
       'exit 125',
       '',
     ].join('\n'));
     chmodSync(join(dir, 'timeout'), 0o755);
-    return dir;
   }
 
   it('fetches under a watchdog deadline when timeout cannot enforce one', () => {
@@ -440,9 +438,9 @@ describe('Step 3e seeds each repository from its own default branch', () => {
     const fetchLog = join(fx.container, 'fetch.log');
     writeFileSync(fetchLog, '');
     const gitShim = makeFetchLogShim(fx, fetchLog, 'watchdog');
-    const noKillAfter = timeoutWithoutKillAfter(fx, timeoutLog, 'watchdog');
+    writeTimeoutWithoutKillAfter(gitShim, timeoutLog);
 
-    const outcomes = runStep3e(fx, ['apps/api', 'apps/web'], undefined, [], `${gitShim}:${noKillAfter}`);
+    const outcomes = runStep3e(fx, ['apps/api', 'apps/web'], undefined, [], gitShim);
     const byPath = Object.fromEntries(outcomes.map(o => [o.sub, o]));
 
     expect(byPath['apps/api']!.rc).toBe(0);
@@ -478,16 +476,17 @@ describe('Step 3e seeds each repository from its own default branch', () => {
       '',
     ].join('\n'));
     chmodSync(join(shimDir, 'git'), 0o755);
-    const noKillAfter = timeoutWithoutKillAfter(fx, timeoutLog, 'hang');
+    writeTimeoutWithoutKillAfter(shimDir, timeoutLog);
 
     const started = Date.now();
-    const outcomes = runStep3e(fx, ['apps/api'], undefined, [], `${shimDir}:${noKillAfter}`, { fetchDeadline: 1 });
+    const outcomes = runStep3e(fx, ['apps/api'], undefined, [], shimDir, { fetchDeadline: 1 });
     const elapsed = Date.now() - started;
 
     expect(outcomes).toHaveLength(1);
     expect(outcomes[0]!.rc).not.toBe(0);
     expect(seedFromOutcome(outcomes[0]!, 'main')).toMatchObject({ baseRef: 'refs/remotes/origin/main' });
     expect(seedFromOutcome(outcomes[0]!, 'main').note).toContain('fetch failed');
+    expect(readFileSync(timeoutLog, 'utf-8').split('\n').filter(Boolean)).toEqual(['--kill-after=1 1 true']);
     // Deadline 1 s plus the 5 s SIGKILL grace; far below the 300 s the transport would otherwise hold.
     expect(elapsed).toBeGreaterThanOrEqual(1000);
     expect(elapsed).toBeLessThan(15000);
@@ -521,9 +520,7 @@ describe('Step 3e seeds each repository from its own default branch', () => {
       writeFileSync(join(onlyDir, tool), `#!${posixBash}\n${logFetch}exec ${JSON.stringify(real)} "$@"\n`);
       chmodSync(join(onlyDir, tool), 0o755);
     }
-    const noKillAfter = timeoutWithoutKillAfter(fx, timeoutLog, 'none');
-    writeFileSync(join(onlyDir, 'timeout'), readFileSync(join(noKillAfter, 'timeout'), 'utf-8').replace('/usr/bin/env bash', posixBash));
-    chmodSync(join(onlyDir, 'timeout'), 0o755);
+    writeTimeoutWithoutKillAfter(onlyDir, timeoutLog, `#!${posixBash}`);
     expect(Bun.spawnSync([BASH, '-c', 'command -v sleep'], { env: { ...process.env, PATH: onlyDir } }).exitCode).not.toBe(0);
 
     const outcomes = runStep3e(fx, ['apps/api'], undefined, [], undefined, { path: onlyDir });
