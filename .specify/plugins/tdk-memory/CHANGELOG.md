@@ -4,6 +4,14 @@ All notable changes to this plugin will be documented in this file.
 
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), Semver.
 
+## [4.5.4] - 2026-12-25
+
+### Fixed
+- On macOS, a memory root spelled through the `/var` link to `/private/var`, as in every path under the temporary directory, counted as outside the workspace whose real path is the `/private` one: `hash`, `validate`, and `rank` failed with `memory root path escapes containment`, and `resolve` reported such an absolute `memory.path` or `--memory-root` as external. A path is now lexically inside the workspace when the path itself or one of its ancestors resolves to the workspace's real path. This also covers the Windows 8.3 short name that 4.5.3 accepted through the working directory. A link from outside to a directory below the workspace still counts as outside, and the real-path containment checks are unchanged.
+
+### Notes
+- The contract tests run on macOS: the Obsidian CLI probe snippet runs without `timeout` where it is missing, as the reader instructs, and the Windows-shaped probe payload gets a directory of that name, because a BSD `realpath` prints nothing for a path that does not exist.
+
 ## [4.5.3] - 2026-12-25
 
 ### Fixed
