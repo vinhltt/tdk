@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, mock } from 'bun:test';
 import * as nodeFs from 'node:fs';
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
 import { chmodSync, cpSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
@@ -17,6 +17,25 @@ function put(path: string, content: string | Buffer): void {
   mkdirSync(dirname(path), { recursive: true });
   writeFileSync(path, content);
 }
+/**
+ * Runs `body` while `dir` refuses new entries: `mode` on POSIX; on Windows, where mode bits do not stop writes, a deny
+ * ACE for Everyone on adding files and subdirectories. The directory is writable again afterwards either way.
+ */
+function whileUnwritable(dir: string, mode: number, body: () => void): void {
+  if (process.platform !== 'win32') {
+    chmodSync(dir, mode);
+    try { body(); } finally { chmodSync(dir, 0o755); }
+    return;
+  }
+  const icacls = (...args: string[]): void => {
+    const run = spawnSync('icacls', [dir, ...args], { encoding: 'utf-8' });
+    if (run.status !== 0) throw new Error(`icacls ${args.join(' ')} failed: ${run.stderr || run.stdout}`);
+  };
+  icacls('/deny', '*S-1-1-0:(WD,AD)');
+  try { body(); } finally { icacls('/remove:d', '*S-1-1-0'); }
+}
+/** Access denied is EACCES on POSIX; Windows reports a denied create as EPERM. */
+const ACCESS_DENIED = process.platform === 'win32' ? expect.stringMatching(/^(EACCES|EPERM)$/) : 'EACCES';
 function initRepo(dir: string, files: Record<string, string> = { 'src/a.ts': 'export const a = 1;\n' }): string {
   mkdirSync(dir, { recursive: true });
   git(dir, 'init', '-q', '-b', 'main');
@@ -32,7 +51,7 @@ interface Fx { root: string; feature: string; api: string; base: string }
 
 /** An artifact host with one nested code repo (`apps/api`), a plan with phases, and a git-map in the requested state. */
 function fixture(phases: PhaseSpec[], mode: MapMode = 'realized'): Fx {
-  const root = realpathSync(mkdtempSync(join(tmpdir(), 'review-scope-')));
+  const root = realpathSync.native(mkdtempSync(join(tmpdir(), 'review-scope-')));
   roots.push(root);
   const api = join(root, 'apps', 'api');
   const base = initRepo(api);
@@ -255,7 +274,7 @@ describe('review scope: rows that are not reviewed', () => {
 
   it('a sub path that resolves outside the workspace through a symlink fails the identity gate and blocks', () => {
     const fx = fixture([{ n: 1, paths: ['apps/api/src/a.ts'] }]);
-    const outside = realpathSync(mkdtempSync(join(tmpdir(), 'review-scope-outside-')));
+    const outside = realpathSync.native(mkdtempSync(join(tmpdir(), 'review-scope-outside-')));
     roots.push(outside);
     cpSync(fx.api, join(outside, 'api'), { recursive: true });
     rmSync(fx.api, { recursive: true, force: true });
@@ -333,7 +352,7 @@ describe('review scope: fallback to git diff HEAD', () => {
   });
 
   it('a monolith project with no git-map and no sub-workspaces diffs its single repo against HEAD', () => {
-    const root = realpathSync(mkdtempSync(join(tmpdir(), 'review-scope-mono-')));
+    const root = realpathSync.native(mkdtempSync(join(tmpdir(), 'review-scope-mono-')));
     roots.push(root);
     const base = initRepo(root);
     put(join(root, '.specify', '.specify.json'), JSON.stringify({ version: '1.0', name: 'mono' }));
@@ -372,7 +391,7 @@ describe('review scope: fallback to git diff HEAD', () => {
 
   it('a symlink inside the project that points at an outside repository is refused, never diffed', () => {
     const fx = fixture([{ n: 1, paths: ['link/secret.txt'] }], 'none');
-    const outside = realpathSync(mkdtempSync(join(tmpdir(), 'review-outside-')));
+    const outside = realpathSync.native(mkdtempSync(join(tmpdir(), 'review-outside-')));
     roots.push(outside);
     initRepo(outside, { 'secret.txt': 'secret\n' });
     put(join(outside, 'secret.txt'), 'changed secret\n');
@@ -385,7 +404,7 @@ describe('review scope: fallback to git diff HEAD', () => {
   });
 
   it('a `.` entry stays inside the project when the project sits inside a larger repository', () => {
-    const outer = realpathSync(mkdtempSync(join(tmpdir(), 'review-scope-outer-')));
+    const outer = realpathSync.native(mkdtempSync(join(tmpdir(), 'review-scope-outer-')));
     roots.push(outer);
     const projectRoot = join(outer, 'proj');
     const feature = join(projectRoot, 'specs', 'task-1');
@@ -402,7 +421,7 @@ describe('review scope: fallback to git diff HEAD', () => {
   });
 
   it('a plain directory of a root repo whose row is not realized still falls back to HEAD (plain monorepo)', () => {
-    const root = realpathSync(mkdtempSync(join(tmpdir(), 'review-scope-plain-')));
+    const root = realpathSync.native(mkdtempSync(join(tmpdir(), 'review-scope-plain-')));
     roots.push(root);
     initRepo(root, { 'apps/web/index.ts': 'old\n', '.specify/.specify.json': JSON.stringify({ version: '1.0', name: 'plain', subWorkspaces: [{ name: 'web', path: 'apps/web' }] }) });
     const feature = join(root, 'specs', 'task-1');
@@ -480,7 +499,7 @@ describe('review scope: integrity snapshot of the artifact host', () => {
   });
 
   it('does not duplicate the host key when the host is already a reviewed repo', () => {
-    const root = realpathSync(mkdtempSync(join(tmpdir(), 'review-scope-host-')));
+    const root = realpathSync.native(mkdtempSync(join(tmpdir(), 'review-scope-host-')));
     roots.push(root);
     initRepo(root, { 'src/a.ts': 'old\n', '.specify/.specify.json': JSON.stringify({ version: '1.0', name: 'mono' }) });
     const feature = join(root, 'specs', 'task-1');
@@ -523,7 +542,7 @@ const lines = (count: number, tag: string): string => Array.from({ length: count
 
 /** A plain monorepo: one root repository, configured sub-workspaces as plain directories, no git-map. */
 function monorepo(subWorkspaces: { name: string; path: string }[], paths: string[]): Fx {
-  const root = realpathSync(mkdtempSync(join(tmpdir(), 'review-scope-slices-')));
+  const root = realpathSync.native(mkdtempSync(join(tmpdir(), 'review-scope-slices-')));
   roots.push(root);
   const base = initRepo(root, {
     'apps/backend/src/seed.ts': 'seed\n', 'apps/web/src/seed.ts': 'seed\n',
@@ -574,7 +593,7 @@ describe('review scope: sub-workspace slices', () => {
   it('a project root reached through a symlink still routes git-map files under the configured path', () => {
     const fx = fixture([{ n: 1, paths: ['apps/api/src/a.ts'] }]);
     put(join(fx.api, 'src', 'a.ts'), 'changed\n');
-    const outer = realpathSync(mkdtempSync(join(tmpdir(), 'review-scope-link-')));
+    const outer = realpathSync.native(mkdtempSync(join(tmpdir(), 'review-scope-link-')));
     roots.push(outer);
     const link = join(outer, 'project');
     symlinkSync(fx.root, link);
@@ -808,7 +827,7 @@ describe('review scope: diff directory guard', () => {
 
   it('refuses a `reviews` symlink and writes nothing through it', () => {
     const fx = fixture([{ n: 1, paths: ['apps/api/src/a.ts'] }]);
-    const outside = realpathSync(mkdtempSync(join(tmpdir(), 'review-outside-')));
+    const outside = realpathSync.native(mkdtempSync(join(tmpdir(), 'review-outside-')));
     roots.push(outside);
     symlinkSync(outside, join(fx.feature, 'reviews'));
     expect(refused(fx)).toMatchObject({ code: 'diff_write_failed', details: { reason: 'reviews_unsafe' } });
@@ -817,7 +836,7 @@ describe('review scope: diff directory guard', () => {
 
   it('refuses a `reviews/.diff` symlink and writes nothing through it', () => {
     const fx = fixture([{ n: 1, paths: ['apps/api/src/a.ts'] }]);
-    const outside = realpathSync(mkdtempSync(join(tmpdir(), 'review-outside-')));
+    const outside = realpathSync.native(mkdtempSync(join(tmpdir(), 'review-outside-')));
     roots.push(outside);
     mkdirSync(join(fx.feature, 'reviews'));
     symlinkSync(outside, join(fx.feature, 'reviews', '.diff'));
@@ -827,7 +846,7 @@ describe('review scope: diff directory guard', () => {
 
   it('refuses a run-id-named symlink pointing outside: nothing is deleted through it and nothing is written', () => {
     const fx = fixture([{ n: 1, paths: ['apps/api/src/a.ts'] }]);
-    const outside = realpathSync(mkdtempSync(join(tmpdir(), 'review-outside-')));
+    const outside = realpathSync.native(mkdtempSync(join(tmpdir(), 'review-outside-')));
     roots.push(outside);
     put(join(outside, 'precious.txt'), 'precious');
     const diffRoot = join(fx.feature, 'reviews', '.diff');
@@ -844,7 +863,7 @@ describe('review scope: diff directory guard', () => {
   it('refuses a `.gitignore` that is a symlink or a directory, without writing through it', () => {
     for (const make of ['symlink', 'directory'] as const) {
       const fx = fixture([{ n: 1, paths: ['apps/api/src/a.ts'] }]);
-      const outside = realpathSync(mkdtempSync(join(tmpdir(), 'review-outside-')));
+      const outside = realpathSync.native(mkdtempSync(join(tmpdir(), 'review-outside-')));
       roots.push(outside);
       const diffRoot = join(fx.feature, 'reviews', '.diff');
       mkdirSync(diffRoot, { recursive: true });
@@ -867,15 +886,14 @@ describe('review scope: diff directory guard', () => {
     const fx = fixture([{ n: 1, paths: ['apps/api/src/a.ts'] }]);
     const diffRoot = join(fx.feature, 'reviews', '.diff');
     mkdirSync(diffRoot, { recursive: true });
-    chmodSync(diffRoot, 0o555);
-    try {
-      expect(refused(fx)).toMatchObject({ code: 'diff_write_failed', details: { reason: 'EACCES' } });
-    } finally { chmodSync(diffRoot, 0o755); }
+    whileUnwritable(diffRoot, 0o555, () => {
+      expect(refused(fx)).toMatchObject({ code: 'diff_write_failed', details: { reason: ACCESS_DENIED } });
+    });
   });
 
   it('refuses a feature dir outside the project and keeps project-relative details', () => {
     const fx = fixture([{ n: 1, paths: ['apps/api/src/a.ts'] }]);
-    const elsewhere = realpathSync(mkdtempSync(join(tmpdir(), 'review-feature-')));
+    const elsewhere = realpathSync.native(mkdtempSync(join(tmpdir(), 'review-feature-')));
     roots.push(elsewhere);
     cpSync(fx.feature, join(elsewhere, 'task-1'), { recursive: true });
     put(join(fx.api, 'src', 'a.ts'), 'changed\n');
@@ -974,8 +992,8 @@ const INNER_SUBS = [{ name: 'core', path: 'src/be/core' }, { name: 'auth', path:
  * The feature work then lives in worktrees added with `addTaskWorktree`.
  */
 function innerFixture(kind: InnerKind, phases: PhaseSpec[], rows: MapRow[] = INNER_SUBS, subWorkspaces = INNER_SUBS, options: { grouped?: boolean } = {}): InnerFx {
-  const root = realpathSync(mkdtempSync(join(tmpdir(), 'review-scope-inner-')));
-  const upstream = realpathSync(mkdtempSync(join(tmpdir(), 'review-scope-upstream-')));
+  const root = realpathSync.native(mkdtempSync(join(tmpdir(), 'review-scope-inner-')));
+  const upstream = realpathSync.native(mkdtempSync(join(tmpdir(), 'review-scope-upstream-')));
   roots.push(root, upstream);
   const base = initRepo(upstream, options.grouped
     ? { 'core/a.ts': 'export const a = 1;\n', 'auth/i.ts': 'export const i = 1;\n', 'Shared/s.ts': 'export const s = 1;\n', 'Shared.Data/d.ts': 'export const d = 1;\n', 'App.sln': 'sln 1\n' }
@@ -1333,7 +1351,7 @@ describe('review scope: sub-workspaces inside a repository group worktree', () =
 
 /** A root repository with a plain directory sub-workspace `apps/web`, its row realized from the root's first commit. */
 function plainFixture(paths: string[], subWorkspaces = [{ name: 'web', path: 'apps/web' }]): Fx {
-  const root = realpathSync(mkdtempSync(join(tmpdir(), 'review-scope-plain-')));
+  const root = realpathSync.native(mkdtempSync(join(tmpdir(), 'review-scope-plain-')));
   roots.push(root);
   const base = initRepo(root, { 'apps/web/index.ts': 'old\n', 'apps/other.ts': 'old\n', '.specify/.specify.json': JSON.stringify({ version: '1.0', name: 'plain', subWorkspaces }) });
   const feature = join(root, 'specs', 'task-1');
@@ -1351,8 +1369,8 @@ function plainFixture(paths: string[], subWorkspaces = [{ name: 'web', path: 'ap
  */
 function plainHostFixture(kind: InnerKind, withApiRow: boolean): Fx {
   const subWorkspaces = [{ name: 'apps', path: 'apps' }, ...(withApiRow ? [{ name: 'api', path: 'apps/api' }] : [])];
-  const root = realpathSync(mkdtempSync(join(tmpdir(), 'review-scope-host-')));
-  const upstream = realpathSync(mkdtempSync(join(tmpdir(), 'review-scope-upstream-')));
+  const root = realpathSync.native(mkdtempSync(join(tmpdir(), 'review-scope-host-')));
+  const upstream = realpathSync.native(mkdtempSync(join(tmpdir(), 'review-scope-upstream-')));
   roots.push(root, upstream);
   const apiBase = initRepo(upstream);
   const base = initRepo(root, { 'apps/other.ts': 'old\n', '.specify/.specify.json': JSON.stringify({ version: '1.0', name: 'host', subWorkspaces }) });
@@ -1378,8 +1396,8 @@ function plainHostFixture(kind: InnerKind, withApiRow: boolean): Fx {
 describe('review scope: own repositories inside another row', () => {
   for (const kind of ['submodule', 'clone'] as const) {
     it(`${kind}: an own repository inside another own repository is diffed by its own row only`, () => {
-      const root = realpathSync(mkdtempSync(join(tmpdir(), 'review-scope-own-')));
-      const upstream = realpathSync(mkdtempSync(join(tmpdir(), 'review-scope-upstream-')));
+      const root = realpathSync.native(mkdtempSync(join(tmpdir(), 'review-scope-own-')));
+      const upstream = realpathSync.native(mkdtempSync(join(tmpdir(), 'review-scope-upstream-')));
       roots.push(root, upstream);
       const libBase = initRepo(upstream);
       const subWorkspaces = [{ name: 'be', path: 'src/be' }, { name: 'lib', path: 'src/be/lib' }];
@@ -1473,7 +1491,7 @@ describe('review scope: plain directory rows and lost repositories', () => {
   });
 
   it('an own repository that lost its .git inside a git workspace blocks instead of being skipped', () => {
-    const root = realpathSync(mkdtempSync(join(tmpdir(), 'review-scope-lost-')));
+    const root = realpathSync.native(mkdtempSync(join(tmpdir(), 'review-scope-lost-')));
     roots.push(root);
     put(join(root, '.specify', '.specify.json'), JSON.stringify({ version: '1.0', name: 'lost', subWorkspaces: [{ name: 'api', path: 'apps/api' }] }));
     const feature = join(root, 'specs', 'task-1');
@@ -1508,8 +1526,8 @@ describe('review scope: plain directory rows and lost repositories', () => {
   });
 
   it('a directory replaced by a submodule keeps both the gitlink and the removed files', () => {
-    const root = realpathSync(mkdtempSync(join(tmpdir(), 'review-scope-swap-')));
-    const upstream = realpathSync(mkdtempSync(join(tmpdir(), 'review-scope-upstream-')));
+    const root = realpathSync.native(mkdtempSync(join(tmpdir(), 'review-scope-swap-')));
+    const upstream = realpathSync.native(mkdtempSync(join(tmpdir(), 'review-scope-upstream-')));
     roots.push(root, upstream);
     initRepo(upstream);
     const subWorkspaces = [{ name: 'apps', path: 'apps' }];
@@ -1548,7 +1566,7 @@ describe('review-scope bundle', () => {
   it('runs from a copy of the skill dir outside any project, with no consumer scripts/ts tree', async () => {
     const fx = fixture([{ n: 1, paths: ['apps/api/src/a.ts'] }]);
     put(join(fx.api, 'src', 'a.ts'), 'changed\n');
-    const dir = realpathSync(mkdtempSync(join(tmpdir(), 'review-skill-')));
+    const dir = realpathSync.native(mkdtempSync(join(tmpdir(), 'review-skill-')));
     roots.push(dir);
     // Only what ships: scripts/ without node_modules. tests/ and anything else stays behind.
     cpSync(resolve(BUNDLE, '..'), join(dir, 'tdk-review', 'scripts'), { recursive: true, filter: (src) => !src.includes('node_modules') });
@@ -1602,7 +1620,7 @@ describe('review-scope bundle', () => {
     put(join(fx.api, 'src', 'b.ts'), 'export function run(x) { return eval(x); }\n');
     // The artifact host must be a repository too, otherwise scope has no host key and the porcelain check would be vacuous.
     git(fx.root, 'init', '-q', '-b', 'main');
-    const dir = realpathSync(mkdtempSync(join(tmpdir(), 'review-skill-')));
+    const dir = realpathSync.native(mkdtempSync(join(tmpdir(), 'review-skill-')));
     roots.push(dir);
     cpSync(resolve(BUNDLE, '..'), join(dir, 'scripts'), { recursive: true, filter: (src) => !src.includes('node_modules') });
 
@@ -1756,7 +1774,17 @@ describe('review scope: material files', () => {
   it('paths with quotes, newlines and unicode stay valid JSON on one line', () => {
     const fx = monorepo(BACKEND_AND_WEB, ['apps/backend', 'apps/web']);
     const odd = ['say "hi".ts', 'new\nline.ts', 'café-中.ts', 'back\\slash.ts'];
-    for (const name of odd) put(join(fx.root, 'apps', 'backend', 'src', name), 'x\n');
+    if (process.platform === 'win32') {
+      // NTFS cannot hold a quote or a newline in a name, and git for Windows reads a backslash in a pathspec as a
+      // directory separator, so that name cannot be addressed there. The other names exist only in the repository:
+      // committed and absent from the working tree, they reach the scope as deleted files with their exact paths and diffs.
+      odd.pop();
+      for (const name of odd) {
+        const blob = execFileSync('git', ['hash-object', '-w', '--stdin'], { cwd: fx.root, input: 'x\n', encoding: 'utf-8' }).trim();
+        git(fx.root, '-c', 'core.protectNTFS=false', 'update-index', '--add', '--cacheinfo', `100644,${blob},apps/backend/src/${name}`);
+      }
+      git(fx.root, 'commit', '-q', '-m', 'odd names');
+    } else for (const name of odd) put(join(fx.root, 'apps', 'backend', 'src', name), 'x\n');
     put(join(fx.root, 'apps', 'web', 'src', 'ui.ts'), 'export const ui = 1;\n');
     const result = scope(fx);
     const web = parseMaterial(result, result.slices[1]!);
@@ -1801,7 +1829,7 @@ describe('review scope: material files', () => {
 
   it('every absolute path in a material file shares the project root as given, even when that root is a symlink', () => {
     const fx = apiAndTools();
-    const holder = realpathSync(mkdtempSync(join(tmpdir(), 'review-link-')));
+    const holder = realpathSync.native(mkdtempSync(join(tmpdir(), 'review-link-')));
     roots.push(holder);
     const link = join(holder, 'project');
     symlinkSync(fx.root, link);
