@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, mock } from 'bun:test';
+import { afterEach, describe, expect, it, mock, setDefaultTimeout } from 'bun:test';
 import * as nodeFs from 'node:fs';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { chmodSync, cpSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
@@ -7,6 +7,8 @@ import { dirname, join, resolve, sep } from 'node:path';
 import { computeReviewScope, ReviewScopeError, type ReviewScope, type ReviewSlice } from '../scripts/review-scope';
 
 const BUNDLE = resolve(import.meta.dir, '../scripts/review-scope.js');
+// A fixture runs dozens of git processes, and process start-up on Windows can take a fixture past the 5 s default.
+setDefaultTimeout(30_000);
 const roots: string[] = [];
 afterEach(() => { for (const root of roots.splice(0)) rmSync(root, { recursive: true, force: true }); });
 
