@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, test } from "bun:test";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
+import { describeMaintainerTooling } from './maintainer-tooling-platform';
 
 const SCRIPT = resolve(import.meta.dir, "..", "build-plugin-bundles.ts");
 const NODE22 = process.env.TDK_NODE22_BIN ?? "node";
@@ -54,7 +55,7 @@ afterEach(() => {
   rmSync(repo, { recursive: true, force: true });
 });
 
-describe("build-plugin-bundles", () => {
+describeMaintainerTooling("build-plugin-bundles", () => {
   test("build writes each plugin's own bundle and both template copies", async () => {
     const result = await run();
     expect(result.exitCode).toBe(0);

@@ -4,6 +4,7 @@ import { chmodSync, cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, re
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { writeFixtureMarketplace } from "./fixture-marketplace";
+import { describeMaintainerTooling } from './maintainer-tooling-platform';
 
 const ROOT = resolve(import.meta.dir, "../../../..");
 const TOOLING = ".claude/skills/tdk-bump/scripts";
@@ -57,7 +58,7 @@ function expectRenderedManifest(f: PrefixFixture) {
   }
 }
 
-describe("prefix batch distribution contracts", () => {
+describeMaintainerTooling("prefix batch distribution contracts", () => {
   test("bootstrap, new+updated sync and force publish branded bytes with source mode", () => {
     const f = fixture();
     try {

@@ -8,6 +8,7 @@ import {
   isRewriteCandidate,
   rewritePayloadText,
 } from "../../../../.claude/skills/tdk-bump/scripts/classify-distribution";
+import { describeMaintainerTooling } from './maintainer-tooling-platform';
 
 const HELPER = resolve(import.meta.dir, "../../../../.claude/skills/tdk-bump/scripts/classify-distribution.ts");
 const FIXTURES = join(import.meta.dir, "fixtures/distribute-prefix-batch");
@@ -113,7 +114,7 @@ function expectFailure(result: HelperResult): void {
   expect(Buffer.from(result.stdout).toString().split("\0")).not.toContain("end");
 }
 
-describe("prefix payload rewrite golden corpus", () => {
+describeMaintainerTooling("prefix payload rewrite golden corpus", () => {
   // Expected bytes were generated once by the frozen pre-port Python rewrite.
   // Keep its sentinel collision behavior as well as the normal protected paths.
   for (const name of [
@@ -171,7 +172,7 @@ describe("prefix payload rewrite golden corpus", () => {
   });
 });
 
-describe("distribution walk parity", () => {
+describeMaintainerTooling("distribution walk parity", () => {
   test("preserves include order and byte sorting with root-anchored literal excludes", () => {
     const { source } = sandbox();
     for (const rel of [
@@ -267,7 +268,7 @@ describe("distribution walk parity", () => {
   });
 });
 
-describe("prefix classification CLI", () => {
+describeMaintainerTooling("prefix classification CLI", () => {
   for (const mode of ["compare", "bootstrap", "force"] as const) {
     test(`${mode} classifies real target state and hashes every materialized file`, () => {
       const dirs = sandbox();

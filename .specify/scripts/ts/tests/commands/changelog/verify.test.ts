@@ -7,8 +7,9 @@ import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { runChecks, inferAffected } from '../../../src/commands/changelog/verify';
 import { buildFixture, happyPathSpec } from './fixture-builder';
+import { describeMaintainerTooling } from '../../maintainer-tooling-platform';
 
-describe('verify.ts — 6 checks + auto-infer', () => {
+describeMaintainerTooling('verify.ts — 6 checks + auto-infer', () => {
   let root: string;
 
   beforeEach(() => {
@@ -187,7 +188,7 @@ describe('verify.ts — 6 checks + auto-infer', () => {
   });
 });
 
-describe('verify.ts — release version stamps', () => {
+describeMaintainerTooling('verify.ts — release version stamps', () => {
   let root: string;
 
   beforeEach(() => {
@@ -293,7 +294,7 @@ describe('verify.ts — release version stamps', () => {
   });
 });
 
-describe('verify.ts — inferAffected helper', () => {
+describeMaintainerTooling('verify.ts — inferAffected helper', () => {
   it('extracts plugins + skills from file paths', () => {
     const out = inferAffected([
       '.specify/plugins/foo/plugin.json',

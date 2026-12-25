@@ -9,6 +9,7 @@ import {
   type MemorySubtreeDiagnosticKind,
   type MemorySubtreeGuardResult,
 } from '../src/commands/util/check-memory-subtree';
+import { describeMaintainerTooling } from './maintainer-tooling-platform';
 
 const TDK_ROOT = resolve(import.meta.dir, '../../../..');
 const GUARD_CLI = join(TDK_ROOT, '.specify', 'scripts', 'ts', 'src', 'commands', 'util', 'check-memory-subtree.ts');
@@ -101,7 +102,7 @@ afterEach(() => {
   for (const container of fixtureContainers.splice(0)) rmSync(container, { recursive: true, force: true });
 });
 
-describe('tdk-memory pinned subtree guard', () => {
+describeMaintainerTooling('tdk-memory pinned subtree guard', () => {
   test('accepts a matching upstream tree, including tests, symlinks, and ignored untracked dependencies', () => {
     const fixture = makeFixture();
     writeFile(fixture.plugin, 'node_modules/transient.js', 'ignore this untracked maintainer dependency\n');

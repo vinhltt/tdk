@@ -15,6 +15,7 @@ import {
   runBootstrap,
   snapshotRealHome,
 } from './helpers/bootstrap-test-harness';
+import { describeMaintainerTooling } from '../maintainer-tooling-platform';
 
 const repos: BootstrapRepo[] = [];
 
@@ -28,7 +29,7 @@ afterEach(() => {
   while (repos.length > 0) cleanup(repos.pop()!);
 });
 
-describe('repo-local Bun acquisition', () => {
+describeMaintainerTooling('repo-local Bun acquisition', () => {
   test('installs to $REPO_ROOT/.tdk/bun with an isolated installer environment', () => {
     const repo = newRepo();
     const homeBefore = snapshotRealHome();
