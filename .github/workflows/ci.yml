@@ -21,8 +21,8 @@ concurrency:
 jobs:
   test:
     name: Test (${{ matrix.os }})
-    # Only Linux runs today. Steps are OS-neutral bash, so adding macOS or Windows means adding
-    # runners to matrix.os (and renaming the job), not rewriting steps.
+    # Steps are OS-neutral bash; Windows runs them under Git Bash. Adding macOS means adding a
+    # runner to matrix.os, not rewriting steps.
     strategy:
       fail-fast: false
       matrix:
