@@ -208,9 +208,10 @@ describe('archive blockers', () => {
     mkdirSync(join(dir, 'sealed'), { recursive: true });
     const restore = denyRead(join(dir, 'sealed'), 0o755);
     try {
-      // The OS names the refusal: EACCES on POSIX, EPERM for a Windows access-denied.
+      // The blocker carries the OS refusal: EACCES on POSIX; Windows reports the held directory as in use.
       const refusal = scanError(join(dir, 'sealed'));
-      expect(['EACCES', 'EPERM']).toContain(refusal);
+      expect(refusal).toBeDefined();
+      if (process.platform !== 'win32') expect(refusal).toBe('EACCES');
       const { blockers } = checkArchiveFeature(input(root, { git: cleanGit }));
       expect(blockers).toHaveLength(1);
       expect(blockers[0]).toContain('cannot scan');

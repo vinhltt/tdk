@@ -3,7 +3,7 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { archiveFeature, renderArchivedFrontmatter } from '../src/commands/feature/archive';
-import { denyCreateIn } from './helpers/deny-access';
+import { denyRewrite } from './helpers/deny-access';
 
 const ARCHIVE_CLI = resolve(import.meta.dir, '../src/commands/feature/archive.ts');
 const UPDATE_CLI = resolve(import.meta.dir, '../src/commands/util/update-phase-status.ts');
@@ -188,7 +188,7 @@ describe('feature archive', () => {
     let restore: (() => void) | undefined;
     try {
       const result = archiveFeature(input(root, 'sample-13'), () => {
-        restore = denyCreateIn(dir, 0o700);
+        restore = denyRewrite(dir, [join(dir, 'plan.md'), join(dir, 'spec.md')], 0o700);
         throw new Error('disk gone');
       });
       expect(result.ok).toBe(false);
