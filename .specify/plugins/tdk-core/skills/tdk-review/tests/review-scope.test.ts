@@ -3,7 +3,7 @@ import * as nodeFs from 'node:fs';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { chmodSync, cpSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { dirname, join, resolve } from 'node:path';
+import { dirname, join, resolve, sep } from 'node:path';
 import { computeReviewScope, ReviewScopeError, type ReviewScope, type ReviewSlice } from '../scripts/review-scope';
 
 const BUNDLE = resolve(import.meta.dir, '../scripts/review-scope.js');
@@ -1511,8 +1511,8 @@ describe('review scope: plain directory rows and lost repositories', () => {
     it(`${kind}: an own repository inside a realized plain row is diffed by its own row only`, () => {
       const fx = plainHostFixture(kind, true);
       const result = scope(fx);
-      expect(result.repos.map((repo) => [repo.repoPath, repo.source, repo.files])).toEqual([['apps/api', 'git-map', ['src/a.ts']], ['apps', 'git-map', ['other.ts']]]);
-      expect(result.notReviewed).toEqual([]);
+      expect({ repos: result.repos.map((repo) => [repo.repoPath, repo.source, repo.files]), notReviewed: result.notReviewed })
+        .toEqual({ repos: [['apps/api', 'git-map', ['src/a.ts']], ['apps', 'git-map', ['other.ts']]], notReviewed: [] });
       expectDisjointSlices(result);
     });
   }
@@ -1841,7 +1841,7 @@ describe('review scope: material files', () => {
       const material = parseMaterial(result, slice);
       const absolute = [material.workingRoot, ...material.files.map((file) => file.diffFile as string), ...material.others.map((other) => other.workingRoot as string)];
       expect(absolute).toHaveLength(3);
-      for (const path of absolute) expect(path === link || path.startsWith(`${link}/`)).toBe(true);
+      for (const path of absolute) expect(path === link || path.startsWith(`${link}${sep}`)).toBe(true);
       for (const file of material.files) expect(existsSync(file.diffFile as string)).toBe(true);
     }
     const api = parseMaterial(result, result.slices.find((slice) => slice.id === 'apps/api#api')!);
@@ -1902,8 +1902,10 @@ describe('review scope: material files', () => {
 
   it('the bundle reports the same materialFile and material text as the source', async () => {
     const { fx, result } = twoSlices();
-    // A later run deletes this run's directory, so read the source output first.
-    const sourceTexts = result.slices.map((slice) => parseMaterial(result, slice).text.replaceAll(result.diffDir, '<run>'));
+    // A later run deletes this run's directory, so read the source output first. Material paths are absolute in the
+    // platform's spelling, so the run is masked by its id, the last segment of the POSIX `diffDir`.
+    const runId = (scoped: ReviewScope): string => scoped.diffDir.split('/').at(-1)!;
+    const sourceTexts = result.slices.map((slice) => parseMaterial(result, slice).text.replaceAll(runId(result), '<run>'));
     const proc = Bun.spawn([process.execPath, '--no-install', BUNDLE, '--project-root', fx.root, '--feature-dir', fx.feature], { stdout: 'pipe', stderr: 'pipe' });
     const payload = JSON.parse(await new Response(proc.stdout).text()) as ReviewScope;
     expect(await proc.exited).toBe(0);
@@ -1911,7 +1913,7 @@ describe('review scope: material files', () => {
       .toEqual(result.slices.map((slice) => slice.materialFile!.replace(result.diffDir, '<run>')));
     track(payload, fx.root);
     for (const [index, slice] of payload.slices.entries()) {
-      expect(parseMaterial(payload, slice).text.replaceAll(payload.diffDir, '<run>')).toBe(sourceTexts[index]!);
+      expect(parseMaterial(payload, slice).text.replaceAll(runId(payload), '<run>')).toBe(sourceTexts[index]!);
     }
   });
 });

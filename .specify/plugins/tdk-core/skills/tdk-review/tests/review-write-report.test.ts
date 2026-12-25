@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it } from 'bun:test';
+import { dlopen, FFIType } from 'bun:ffi';
 import { spawnSync } from 'node:child_process';
 import { chmodSync, cpSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, realpathSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -32,7 +33,45 @@ function whileUnwritable(dir: string, body: () => void): void {
     if (run.status !== 0) throw new Error(`icacls ${args.join(' ')} failed: ${run.stderr || run.stdout}`);
   };
   icacls('/deny', '*S-1-1-0:(WD,AD)');
-  try { body(); } finally { icacls('/remove:d', '*S-1-1-0'); }
+  try { withoutBackupPrivileges(body); } finally { icacls('/remove:d', '*S-1-1-0'); }
+}
+
+/**
+ * Runs `body` with the backup and restore privileges disabled in this process. An elevated Windows runner holds them
+ * enabled, and with them an open that asks for backup semantics, as Bun's `openSync` does on Windows, ignores a deny
+ * ACE. Exactly the privileges this call changed are restored afterwards.
+ */
+function withoutBackupPrivileges(body: () => void): void {
+  const advapi = dlopen('advapi32.dll', {
+    OpenProcessToken: { args: [FFIType.i64, FFIType.u32, FFIType.ptr], returns: FFIType.i32 },
+    LookupPrivilegeValueW: { args: [FFIType.ptr, FFIType.ptr, FFIType.ptr], returns: FFIType.i32 },
+    AdjustTokenPrivileges: { args: [FFIType.u64, FFIType.i32, FFIType.ptr, FFIType.u32, FFIType.ptr, FFIType.ptr], returns: FFIType.i32 },
+  });
+  const kernel = dlopen('kernel32.dll', { CloseHandle: { args: [FFIType.u64], returns: FFIType.i32 } });
+  try {
+    const handle = new BigUint64Array(1);
+    // -1 is the current-process pseudo handle; 0x28 is TOKEN_ADJUST_PRIVILEGES | TOKEN_QUERY.
+    if (!advapi.symbols.OpenProcessToken(-1, 0x28, handle)) throw new Error('OpenProcessToken failed');
+    const token = handle[0]!;
+    try {
+      // TOKEN_PRIVILEGES: a count, then one { LUID low, LUID high, attributes } triple per privilege; attributes 0 disables.
+      const names = ['SeBackupPrivilege', 'SeRestorePrivilege'];
+      const disable = new DataView(new ArrayBuffer(4 + 12 * names.length));
+      disable.setUint32(0, names.length, true);
+      names.forEach((name, index) => {
+        const luid = new Uint32Array(2);
+        if (!advapi.symbols.LookupPrivilegeValueW(null, Buffer.from(`${name}\0`, 'utf16le'), luid)) throw new Error(`LookupPrivilegeValueW ${name} failed`);
+        disable.setUint32(4 + 12 * index, luid[0]!, true);
+        disable.setUint32(8 + 12 * index, luid[1]!, true);
+        disable.setUint32(12 + 12 * index, 0, true);
+      });
+      const previous = new Uint8Array(disable.byteLength);
+      if (!advapi.symbols.AdjustTokenPrivileges(token, 0, new Uint8Array(disable.buffer), previous.byteLength, previous, new Uint32Array(1))) {
+        throw new Error('AdjustTokenPrivileges failed');
+      }
+      try { body(); } finally { advapi.symbols.AdjustTokenPrivileges(token, 0, previous, 0, null, null); }
+    } finally { kernel.symbols.CloseHandle(token); }
+  } finally { advapi.close(); kernel.close(); }
 }
 
 const NOW = new Date(2026, 9, 11, 9, 5, 7);
