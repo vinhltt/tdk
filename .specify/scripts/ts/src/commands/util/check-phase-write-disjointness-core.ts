@@ -10,7 +10,7 @@
 
 import { spawnSync } from 'node:child_process';
 import { lstatSync, readFileSync, realpathSync } from 'node:fs';
-import { dirname, join, relative as pathRelative } from 'node:path';
+import { join, posix, relative as pathRelative, sep } from 'node:path';
 import { readParallelSafety, readPhaseFrontmatter } from './phase-frontmatter-reader';
 
 // Data model (absorbed from parallel-phase-access-grammar.ts / graph-validator.ts)
@@ -108,11 +108,16 @@ export type GitIgnoreCheckResult = 'ignored' | 'not-ignored' | 'error';
  * resolves the owning repository from cwd, so a path inside a submodule is
  * matched against that submodule's ignore rules instead of exiting 128
  * (`Pathspec ... is in submodule`). Nesting needs no extra handling.
+ *
+ * `gitRelativePath` is canonical (forward slashes), so its parent is taken with
+ * `posix.dirname`; a native relative path would carry backslashes on Windows,
+ * which `findNearestExistingAncestor` does not split. The pathspec handed to
+ * git is written with forward slashes for the same reason.
  */
 export function checkGitIgnoredWrite(projectRoot: string, gitRelativePath: string): GitIgnoreCheckResult {
-  const absolutePath = join(projectRoot, gitRelativePath);
-  const cwd = findNearestExistingAncestor(projectRoot, pathRelative(projectRoot, dirname(absolutePath)));
-  const result = spawnSync('git', ['check-ignore', '-q', '--', pathRelative(cwd, absolutePath)], { cwd, stdio: 'pipe' });
+  const cwd = findNearestExistingAncestor(projectRoot, posix.dirname(gitRelativePath));
+  const pathspec = pathRelative(cwd, join(projectRoot, gitRelativePath)).split(sep).join('/');
+  const result = spawnSync('git', ['check-ignore', '-q', '--', pathspec], { cwd, stdio: 'pipe' });
   if (result.error) return 'error';
   if (result.status === 0) return 'ignored';
   if (result.status === 1) return 'not-ignored';

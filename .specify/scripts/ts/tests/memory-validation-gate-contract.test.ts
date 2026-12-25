@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it } from 'bun:test';
 import { execFileSync } from 'node:child_process';
 import { mkdtemp, mkdir, readFile, realpath, rm, symlink, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
-import { dirname, join, resolve } from 'node:path';
+import { dirname, join, resolve, sep } from 'node:path';
 import { hasForbiddenLocationCharacter, implementationGate, validateGuardianReport } from '../src/commands/util/memory-gate';
 
 const FIXTURES = resolve(import.meta.dir, 'fixtures/guardian-reports');
@@ -46,6 +46,15 @@ describe('Guardian report boundary', () => {
   it('blocks on a conflict supported by a real active binding note and heading', async () => {
     const { root, path } = await fixture();
     expect((await validateGuardianReport(await report('valid-block', path), 0, root)).state).toBe('block-impl');
+  });
+
+  it('accepts evidence cited under the memory root as given when that root is reached through a symlink', async () => {
+    const { workspace, root } = await fixture();
+    const alias = join(workspace, 'memory-alias');
+    await symlink(root, alias);
+    const cited = join(alias, 'data-model/account.md');
+    expect((await validateGuardianReport(await report('valid-block', cited), 0, alias)).state).toBe('block-impl');
+    expect((await validateGuardianReport(await report('valid-block', join(root, 'data-model/account.md')), 0, alias)).state).toBe('block-impl');
   });
 
   it('rejects claimed evidence when the exact note is nonbinding or the anchor is absent', async () => {
@@ -307,10 +316,12 @@ describe('memory root cross-check', () => {
   it('treats an absolute path into the main worktree as external from a linked worktree', async () => {
     const { main, linked } = await linkedWorktree({});
     const absolute = join(main, 'docs/brain');
+    // memory.path refuses a backslash on every platform, so a Windows absolute path is configured with forward slashes.
+    const configured = absolute.split(sep).join('/');
     await initMemory(absolute);
-    await writeFile(join(linked, '.specify/.specify.json'), JSON.stringify({ name: 'sample', memory: { path: absolute } }));
-    expect((await run(linked, absolute)).reason).toBe(`external-not-allowed — ${absolute}`);
-    await writeFile(join(linked, '.specify/.specify.json'), JSON.stringify({ name: 'sample', memory: { path: absolute, allowExternal: true } }));
+    await writeFile(join(linked, '.specify/.specify.json'), JSON.stringify({ name: 'sample', memory: { path: configured } }));
+    expect((await run(linked, absolute)).reason).toBe(`external-not-allowed — ${configured}`);
+    await writeFile(join(linked, '.specify/.specify.json'), JSON.stringify({ name: 'sample', memory: { path: configured, allowExternal: true } }));
     expect((await run(linked, absolute)).state).toBe('clear');
   });
 
@@ -342,7 +353,10 @@ describe('memory root cross-check', () => {
 
   it('screens resolved locations with the narrower set, so common directory names stay usable', async () => {
     const { parent } = await workspace();
-    for (const name of ['R&D', "Tom's projects", 'a;b|c', 'x<y>z']) {
+    // `|`, `<` and `>` cannot occur in a Windows file name; there every strict-only character Windows allows
+    // is still exercised, and the pure screen test below covers the rest.
+    const names = process.platform === 'win32' ? ['R&D', "Tom's projects", 'a;b', "x&y;z'"] : ['R&D', "Tom's projects", 'a;b|c', 'x<y>z'];
+    for (const name of names) {
       const ws = join(parent, name, 'ws');
       await mkdir(join(ws, '.specify'), { recursive: true });
       await initMemory(join(ws, '.specify/memory'));

@@ -52,6 +52,13 @@ function phaseMarkdown(parallelSafe: 'auto' | 'never', sectionBody: string): str
   return ['---', ...frontmatter, '---', '', '# Phase X', '', '## Related Code Files', '', sectionBody, ''].join('\n');
 }
 
+/**
+ * Native Windows deliberately refuses parallel scheduling (`native-windows-unsupported`, asserted by the
+ * capability tests). Tests of the scheduling rules themselves supply a supported filesystem there, and keep
+ * the real host adapter everywhere else.
+ */
+const schedulingHost: DisjointnessHostDeps = process.platform === 'win32' ? { resolveCapability: () => ({ ok: true }) } : {};
+
 function decl(phase: number, partial: Partial<Omit<PhaseAccessDeclaration, 'phase'>>): PhaseAccessDeclaration {
   return { phase, read: [], modify: [], create: [], delete: [], ...partial };
 }
@@ -833,8 +840,9 @@ describe('checkPhaseWriteDisjointness', () => {
     initGitRepo();
     const declarations = [decl(1, { create: ['src/api'] }), decl(2, { create: ['src/api/users.ts'] })];
     for (const mode of ['validate-only', 'schedule'] as const) {
-      const result = checkPhaseWriteDisjointness(declarations, root, mode);
+      const result = checkPhaseWriteDisjointness(declarations, root, mode, schedulingHost);
       expect(result.conflicts).toEqual([{ a: 1, b: 2, paths: ['src/api', 'src/api/users.ts'] }]);
+      expect(result.rejected).toEqual([]);
     }
   });
 
@@ -846,8 +854,10 @@ describe('checkPhaseWriteDisjointness', () => {
     const declarations = [decl(1, { create: ['src/Foo.ts'] }), decl(2, { create: ['src/foo.ts'] })];
 
     const scheduled = checkPhaseWriteDisjointness(declarations, root, 'schedule', {
+      ...schedulingHost,
       probeCaseSensitivity: () => ({ ok: false, reason: 'case-insensitive-root' }),
     });
+    expect(scheduled.rejected).toEqual([]);
     expect(scheduled.conflicts).toEqual([{ a: 1, b: 2, paths: ['src/Foo.ts', 'src/foo.ts'] }]);
     expect(scheduled.safe).toEqual([]);
   });
