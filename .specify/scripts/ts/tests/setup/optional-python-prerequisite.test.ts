@@ -35,6 +35,11 @@ const BASH_EXE = IS_WINDOWS ? gitBashExe() : fs.existsSync('/usr/bin/bash') ? '/
 /** The same bash as a script names it, in a shebang or on a command line. */
 const REAL_BASH = IS_WINDOWS ? '/usr/bin/bash' : BASH_EXE;
 const SCRIPT_BIN = '/usr/bin/script';
+/** Host tools that feed a TTY reply to `script`; outside the sandbox PATH, so never logged as calls. */
+const HOST_SH = '/bin/sh';
+const HOST_CAT = ['/bin/cat', '/usr/bin/cat'].find((candidate) => fs.existsSync(candidate)) ?? 'cat';
+/** Printed on the pty once the command under test exits; stripped from the output. */
+const TTY_DONE = '__TDK_TTY_COMMAND_DONE__';
 
 const CORE_TOOLS = ['cat', 'dirname', 'rm', 'mv', 'mkdir', 'mktemp', 'sha256sum', 'timeout', 'chmod', 'wc'];
 const SENSITIVE_TOOLS = [
@@ -223,40 +228,45 @@ function runBash(sandbox: Sandbox, script: string, options: RunOptions = {}): Ru
  * takes it as trailing argv after the typescript file and always exits with the command's status.
  */
 function ttyArgv(script: string): string[] {
+  // The pty command prints TTY_DONE once the command under test exits, so the caller knows when to
+  // end the input.
+  const command = [REAL_BASH, '-c', 'command "$0" -c "$1"; rc=$?; printf "\\n%s\\n" "$2"; exit "$rc"', REAL_BASH, script, TTY_DONE];
   return process.platform === 'darwin'
-    ? [SCRIPT_BIN, '-q', '/dev/null', REAL_BASH, '-c', script]
-    : [SCRIPT_BIN, '-qec', `${REAL_BASH} -c ${shellQuote(script)}`, '/dev/null'];
+    ? [SCRIPT_BIN, '-q', '/dev/null', ...command]
+    : [SCRIPT_BIN, '-qec', command.map(shellQuote).join(' '), '/dev/null'];
 }
 
 /**
  * Runs `script` with a pty on stdin and types `reply` once the `[y/N]` prompt is on screen, as a
  * user would. stdout and stderr are merged.
  *
- * The reply travels through a FIFO, not a Bun pipe: Bun hands a child a socket for piped stdin on
- * macOS, where BSD `script` fails its tcgetattr probe (EOPNOTSUPP) before it starts bash. Waiting
- * for the prompt matters on macOS too: input `script` relays before the command is up can be lost
- * from the pty, while util-linux happens to keep it.
+ * BSD `script` on macOS exits before starting bash when its stdin is a socket, which is what a Bun
+ * pipe and, on macOS, a FIFO are underneath (tcgetattr fails with EOPNOTSUPP instead of ENOTTY). So
+ * the reply goes into a FIFO and `cat` hands it on through a real pipe made by `sh`. Waiting for
+ * the prompt matters on macOS too: input `script` relays before the command is up can be lost from
+ * the pty, while util-linux happens to keep it.
  */
 async function runBashWithTty(sandbox: Sandbox, script: string, reply: string, options: RunOptions = {}): Promise<RunResult> {
   const fifo = path.join(sandbox.root, `tty-reply-${Math.random().toString(36).slice(2)}`);
   const mkfifo = Bun.spawnSync(['mkfifo', fifo], { env: { PATH: '/usr/bin:/bin' } });
   if (mkfifo.exitCode !== 0) throw new Error(`mkfifo failed: ${new TextDecoder().decode(mkfifo.stderr)}`);
-  // Read-write first, so opening the child's read end cannot block; closing it is the child's EOF.
+  // Read-write, so the open cannot block; closing it is the EOF that `cat` passes on.
   let writerFd: number | undefined = fs.openSync(fifo, 'r+');
-  const readerFd = fs.openSync(fifo, 'r');
   const closeWriter = () => {
     if (writerFd !== undefined) fs.closeSync(writerFd);
     writerFd = undefined;
   };
   try {
-    const proc = Bun.spawn(ttyArgv(script), {
+    // `sh` waits for `script` alone, so a run that never prompts is not held open by `cat`
+    // waiting for a reply; the orphaned `cat` ends when the writer closes below.
+    const feeder = `${HOST_CAT} "$0" 2>/dev/null | "$@" & pid=$!; wait "$pid"`;
+    const proc = Bun.spawn([HOST_SH, '-c', feeder, fifo, ...ttyArgv(script)], {
       cwd: options.cwd ?? sandbox.root,
       env: baseEnv(sandbox, options.env),
-      stdin: readerFd,
+      stdin: 'ignore',
       stdout: 'pipe',
       stderr: 'pipe',
     });
-    fs.closeSync(readerFd);
     let stdout = '';
     const decoder = new TextDecoder();
     const readStdout = (async () => {
@@ -266,11 +276,13 @@ async function runBashWithTty(sandbox: Sandbox, script: string, reply: string, o
           fs.writeSync(writerFd, `${reply}\n`);
           closeWriter();
         }
+        // util-linux `script` keeps running until its input ends, even after the command exits.
+        if (stdout.includes(TTY_DONE)) closeWriter();
       }
       stdout += decoder.decode();
     })();
     const [stderr, code] = await Promise.all([new Response(proc.stderr).text(), proc.exited, readStdout]);
-    const output = stdout + stderr;
+    const output = stdout.replace(new RegExp(`\\r?\\n${TTY_DONE}\\r?\\n`), '') + stderr;
     return { code: code ?? -1, stdout: output, stderr: output };
   } finally {
     closeWriter();
