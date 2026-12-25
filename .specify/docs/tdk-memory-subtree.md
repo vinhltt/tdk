@@ -97,5 +97,5 @@ The #169 sync encountered a checkout with no `git-subtree-dir` history marker;
 published upstream first. Its exact diff from pinned `ccb46d4` to published
 `8bfe2d6` was applied to the prefix, then the pin and inventories were updated.
 The `4.1.0`, `4.1.1` and `4.2.0` syncs hit the same condition and used the same path (exact
-diffs `8bfe2d6..0345296`, `0345296..e9e4b25` and `e9e4b25..61efe1e` applied to the prefix); so did the `4.4.0` sync (`1b17495..57430fe`), the `4.5.0` sync (`57430fe..7978050`), the `4.5.1` sync (`7978050..8120876`) the `4.5.2` sync (`8120876..82b539c`) and the `4.5.3` sync (`82b539c..44c96b9`). The full commit-derived guard described above
+diffs `8bfe2d6..0345296`, `0345296..e9e4b25` and `e9e4b25..61efe1e` applied to the prefix); so did the `4.4.0` sync (`1b17495..57430fe`), the `4.5.0` sync (`57430fe..7978050`), the `4.5.1` sync (`7978050..8120876`) the `4.5.2` sync (`8120876..82b539c`) and the `4.5.3` sync (`82b539c..44c96b9`, then `44c96b9..f9acc13`). The full commit-derived guard described above
 proves the imported files, not a successful subtree merge. Do not fabricate ancestry markers or bypass a failed guard.

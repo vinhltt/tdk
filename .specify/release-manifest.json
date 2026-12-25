@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "tdkVersion": "1.146.7",
   "algorithm": "sha256",
-  "generatedAt": "2026-12-25T03:59:48.445Z",
+  "generatedAt": "2026-12-25T04:16:06.616Z",
   "rules": {
     "source": "distribute.json",
     "ship": [
@@ -156,8 +156,8 @@
       "mode": "0644"
     },
     ".specify/docs/tdk-memory-subtree.md": {
-      "sha256": "f6b5915f00c173b3abf07bbebca9b2e5682b434d5d571580da1de9953454ae6c",
-      "size": 6425,
+      "sha256": "703c0c97796d274e4a9b9d1bafcfc8ccc1977bfc7285b8b7cd14b5af647167f5",
+      "size": 6450,
       "mode": "0644"
     },
     ".specify/docs/vi/guides/concepts/glossary.md": {
@@ -226,7 +226,7 @@
       "mode": "0644"
     },
     ".specify/plugins/manifest.json": {
-      "sha256": "4dc5cf996df68b355b86ec2b4f0c81d453197d5c93b6482a9141cf17a5420356",
+      "sha256": "6714a818c7686c3118dae294a33fa1b14f5bdc1eb922f418173d50ca66960bb2",
       "size": 59870,
       "mode": "0644"
     },
@@ -1151,7 +1151,7 @@
       "mode": "0644"
     },
     ".specify/plugins/tdk-memory.upstream-pin": {
-      "sha256": "76d74971b9a7cd8cb52c22136d5051e2d24f5a678f9ecb62d70e8e76425f7a0a",
+      "sha256": "c03396f61f51dcf1566cf2df792da2eadb29888ea7e2bab811435d1d790127c9",
       "size": 93,
       "mode": "0644"
     },

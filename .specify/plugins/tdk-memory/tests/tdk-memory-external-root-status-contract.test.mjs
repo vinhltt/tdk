@@ -490,8 +490,11 @@ describe('obsidian cli reader', () => {
   test('the probe canonicalizes only a payload shaped like an absolute path', () => {
     const block = /case "\$vault_path" in[\s\S]*?\n\s*esac/.exec(section('Probe'));
     assert.ok(block, 'probe case block');
-    const run = (payload) => spawnSync('sh', ['-c', block[0]], {
+    // The snippet goes in on stdin: a Windows command line would pass its backslashes
+    // through another round of quoting before the shell reads them.
+    const run = (payload) => spawnSync('sh', ['-s'], {
       encoding: 'utf8',
+      input: block[0],
       env: { PATH: process.env.PATH, vault_path: payload },
     });
     const canonicalize = (payload) => run(payload).stdout;
@@ -499,10 +502,7 @@ describe('obsidian cli reader', () => {
       assert.equal(canonicalize(notAPath), '', notAPath);
     }
     assert.equal(canonicalize('/').trim(), '/');
-    // Git Bash's realpath may refuse a drive path that does not exist, so Windows gets an
-    // existing one; elsewhere realpath reads the payload as a relative name.
-    const drivePath = process.platform === 'win32' ? tmpdir() : 'D:\\memory';
-    const resolved = run(drivePath);
+    const resolved = run('D:\\memory');
     assert.notEqual(resolved.stdout.trim(), '', `a Windows path reaches realpath: ${resolved.stderr}`);
   });
 

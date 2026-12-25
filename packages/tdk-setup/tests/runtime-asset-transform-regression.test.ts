@@ -109,6 +109,8 @@ function verifyInstalledMemoryRuntime(consumer: FixtureConsumer, prefix: string)
   });
 }
 
+// The install tests run the real setup CLI and the installed runtime, which can outlast
+// bun's 5 s default on a Windows runner.
 describe('runtime asset transform regressions', () => {
   test('rewrites custom-prefix legacy skill-local source script refs', () => {
     const consumer = makeConsumer();
@@ -210,7 +212,7 @@ describe('runtime asset transform regressions', () => {
       expect(installedSkill).not.toContain('$(pwd)/.specify/plugins');
       expect(fs.existsSync(path.join(consumer.root, '.claude', scriptPath))).toBe(true);
     }
-  });
+  }, 30000);
 
   test('actual memory plugin custom-prefix install runs the transformed skill-local runtime without source plugins', () => {
     const consumer = makeConsumer();
@@ -234,5 +236,5 @@ describe('runtime asset transform regressions', () => {
 
     verifyInstalledMemoryRuntime(consumer, 'erc-');
     expect(fs.existsSync(path.join(consumer.root, '.claude', 'skills', 'tdk-memory-checksum'))).toBe(false);
-  });
+  }, 30000);
 });
