@@ -318,12 +318,13 @@ appearing for the first time at implement time. Runs after Step 3d, because it r
      fi
      # Watchdog. `set -m` starts the fetch in its own process group, so the signals reach the
      # transport it spawned as well; a shell that cannot do that still signals the fetch itself.
+     # The watchdog gets its own group too: a signal to the caller's group must not kill the
+     # deadline while the fetch, in its separate group, survives.
      local fetch_pid watchdog_pid fetch_rc had_monitor=""
      case "$-" in *m*) had_monitor=1 ;; esac
      set -m
      "$@" </dev/null &
      fetch_pid=$!
-     [ -n "$had_monitor" ] || set +m
      (
        nap=""
        trap '[ -n "$nap" ] && kill "$nap" 2>/dev/null; exit 0' TERM
@@ -333,9 +334,10 @@ appearing for the first time at implement time. Runs after Step 3d, because it r
        kill -KILL -- "-$fetch_pid" 2>/dev/null || kill -KILL "$fetch_pid" 2>/dev/null
      ) </dev/null >/dev/null 2>&1 &
      watchdog_pid=$!
+     [ -n "$had_monitor" ] || set +m
      wait "$fetch_pid"
      fetch_rc=$?
-     kill -TERM "$watchdog_pid" 2>/dev/null
+     kill -TERM -- "-$watchdog_pid" 2>/dev/null || kill -TERM "$watchdog_pid" 2>/dev/null
      wait "$watchdog_pid" 2>/dev/null
      return "$fetch_rc"
    }
@@ -430,7 +432,7 @@ appearing for the first time at implement time. Runs after Step 3d, because it r
    | `rc` = 0 and `<remote>/HEAD` resolves | the resolved value, for example `refs/remotes/origin/develop` | — |
    | `rc` = 0 but `<remote>/HEAD` is unset | `refs/remotes/<remote>/{featureEnv.mainBranch}` | `<remote>/HEAD unset; seeded from mainBranch` |
    | `rc` = 99 | `refs/remotes/<remote>/{featureEnv.mainBranch}` | `no enforceable fetch deadline (no timeout with --kill-after and no sleep for a watchdog); skipped fetch, seeded from mainBranch` |
-   | `rc` ≠ 0 otherwise, including the deadline firing | `refs/remotes/<remote>/{featureEnv.mainBranch}` | `fetch failed: <short reason>; seeded from mainBranch` |
+   | `rc` ≠ 0 otherwise, including the deadline firing (124 from `timeout`, 143 or 137 from the watchdog) | `refs/remotes/<remote>/{featureEnv.mainBranch}` | `fetch failed: <short reason>; seeded from mainBranch` |
 
    A repository whose milestone is already confirmed uses tier 1 or tier 2. Tier 1 fetches the remote named
    by the milestone's upstream; tier 2 performs no fetch. A no-remote repository with no confirmed milestone
