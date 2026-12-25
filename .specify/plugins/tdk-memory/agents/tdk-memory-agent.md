@@ -9,7 +9,7 @@ description: "Load relevant memory context (mode load) AND validate spec/plan fo
 color: red
 model: opus
 metadata:
-  version: "4.5.2"
+  version: "4.5.3"
 ---
 
 ## Caller control and root contract
