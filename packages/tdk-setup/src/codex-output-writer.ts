@@ -5,12 +5,15 @@ import {
   buildHooksJsonFragment,
   buildWrapperScript,
   convertAgentToCodexToml,
+  projectRootNodeInvocationWords,
   convertCommandToCodexSkill,
   detectCodexCapabilities,
   mergeConfigToml,
   mergeFeaturesFlagToml,
   wrapperFilename,
+  type WrapperInvocation,
 } from './lib/harness-transform';
+import { classifyHookCommand, PROJECT_ROOT_CD_PREFIX } from './lib/harness-transform/hook-command';
 import { sha256Buffer, sha256File } from './checksum';
 import {
   codexAgentTarget,
@@ -54,10 +57,33 @@ function plannedFile(
   };
 }
 
-function shellInvocation(command: string): string[] {
-  return process.platform === 'win32'
-    ? ['cmd.exe', '/d', '/s', '/c', command]
-    : ['sh', '-c', command];
+/**
+ * How the generated wrapper runs a flat Claude hook command. Installed Claude hook commands are
+ * POSIX shell (`cd "$CLAUDE_PROJECT_DIR" && node "${CLAUDE_PROJECT_DIR}/..."`), which cmd.exe
+ * cannot expand, so on Windows a plain node hook runs without a shell and the wrapper resolves
+ * the project root itself. Any other command keeps the platform shell.
+ */
+function shellInvocation(command: string): WrapperInvocation {
+  if (process.platform !== 'win32') return ['sh', '-c', command];
+  let execution;
+  try {
+    execution = classifyHookCommand(command);
+  } catch {
+    execution = null;
+  }
+  if (execution?.kind === 'node') {
+    return {
+      script: execution.script,
+      args: execution.args,
+      cdProjectRoot: command.startsWith(PROJECT_ROOT_CD_PREFIX),
+    };
+  }
+  return ['cmd.exe', '/d', '/s', '/c', command];
+}
+
+function invocationWords(invocation: WrapperInvocation): string[] {
+  if (Array.isArray(invocation)) return invocation;
+  return typeof invocation === 'string' ? [invocation] : projectRootNodeInvocationWords(invocation);
 }
 
 function rewriteHookCommand(command: string): string {
@@ -177,7 +203,7 @@ export async function buildCodexWritePlan(inventory: FlatClaudeInventory): Promi
     for (const hooks of Object.values(hooksByEvent)) {
       for (const hook of hooks) {
         const invocation = shellInvocation(hook.command);
-        const wrapperTarget = codexHookWrapperTarget(wrapperFilename([...invocation, `timeout=${hook.timeout ?? 30000}`]));
+        const wrapperTarget = codexHookWrapperTarget(wrapperFilename([...invocationWords(invocation), `timeout=${hook.timeout ?? 30000}`]));
         const wrapperRelativeToCodex = wrapperTarget.replace(/^\.codex\//, '');
         wrapperByCommand[hookWrapperKey(hook)] = wrapperRelativeToCodex;
         addUnique(files, plannedFile(
