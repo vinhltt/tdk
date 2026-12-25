@@ -4,6 +4,11 @@ All notable changes to this plugin will be documented in this file.
 
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), Semver.
 
+## [1.5.4] - 2026-12-25
+
+### Changed
+- The prior learning lookup turns `\` separators in a Windows `FEATURE_DIR` into `/`, so its history counts and paths work on Windows
+
 ## [1.5.3] - 2026-12-24
 
 ### Changed

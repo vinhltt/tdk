@@ -1,10 +1,10 @@
 {
   "algorithm": "sha256",
-  "tdk_version": "1.146.7",
-  "generated_at": "2026-12-25T05:01:09Z",
+  "tdk_version": "1.146.8",
+  "generated_at": "2026-12-25T05:22:29Z",
   "plugins": {
     "tdk-core": {
-      "version": "14.7.1",
+      "version": "14.7.2",
       "components": {
         "skills": {
           "tdk-archive": {
@@ -23,7 +23,7 @@
             "version": "14.7.0"
           },
           "tdk-review": {
-            "version": "14.6.9"
+            "version": "14.7.2"
           },
           "tdk-specify": {
             "version": "14.7.1"
@@ -46,10 +46,10 @@
       },
       "files": {
         ".claude-plugin/interface.json": "e94fd7a0f43ccf93767b3eb6c87adec554f4846b89f5e62f6caa22f700a68c31",
-        ".claude-plugin/plugin.json": "b00a27145b8f1291bd35624b127ff37e5706082571428d03b73604ba662190b6",
-        ".codex-plugin/plugin.json": "3ad19dfdba6b3d29d196d5414577123c8e5bb6302e75595663087452290317de",
-        ".cursor-plugin/plugin.json": "3ad19dfdba6b3d29d196d5414577123c8e5bb6302e75595663087452290317de",
-        "CHANGELOG.md": "48841cd1a4c72d6a12e526be83437c453e158ef5218f775af1430877f5ac7d71",
+        ".claude-plugin/plugin.json": "09c72967cee831a425067c877d154a0d54d947922b65c05052531383508421e0",
+        ".codex-plugin/plugin.json": "2b02a473c28063dd487c34bbdfc15a62746608615b700824592fd8786fe8ac24",
+        ".cursor-plugin/plugin.json": "2b02a473c28063dd487c34bbdfc15a62746608615b700824592fd8786fe8ac24",
+        "CHANGELOG.md": "3372a74738ced370b2a90e226d468de661315832950ce003d27ab196e2b7306c",
         "agents/tdk-counsel.md": "b8cf1747d7fbfeb0209934a56a8f1e6ac1119710fb1c877fd3f411435ff3d3b4",
         "hooks/destructive-command-block.cjs": "8973b014c2f2eb59a481c1747b5395572dcc630029b4434f151843bea6b4cb8a",
         "hooks/dev-context-injector.cjs": "c0225184c8456febf66fae0dabf14b6a3e73f598e7821cbe5b4960e64b1da5fe",
@@ -126,7 +126,7 @@
         "skills/tdk-plan/references/templates/plan-template.md.tpl": "48c82b4a1b625e77a2397d2312fa825ea6282d4ee1596b12a51503c83ccc56f9",
         "skills/tdk-plan/references/validate-question-framework.md": "6904e844ff92371b24094501b756fb27260e642d8c75f536e544bdf88929d580",
         "skills/tdk-plan/references/validate-workflow.md": "c3d7bf791b4073f830b6c3cbdb5a1bf1be5464afb317a96eb208b45374046fc1",
-        "skills/tdk-review/SKILL.md": "600409bf087873e3b7b6220fe140d64dc01c92eb34bb29e876564a262272e4d4",
+        "skills/tdk-review/SKILL.md": "f4b07b8648c0f5303146cf974cf4fd562bd12dee68b7c5a081fc50958f5bdb02",
         "skills/tdk-review/references/report-contract.md": "340bb82acc6c92aa3f7cf3e45c34a769e147592be1b43e31d5159ee6e7185c0e",
         "skills/tdk-review/references/review-orchestration.md": "e670a4c7ad0a0edbfcf9d143003398c18047cdf4f838b84c550e5fdf107f0fab",
         "skills/tdk-review/scripts/RUNTIME-LICENSE.txt": "546f141bc7c20ed1fd339d905c922ecc36295a61bd74627b9449a18282c9714a",
@@ -413,11 +413,11 @@
       }
     },
     "tdk-retro": {
-      "version": "1.5.3",
+      "version": "1.5.4",
       "components": {
         "skills": {
           "_shared": {
-            "version": "1.5.3"
+            "version": "1.5.4"
           },
           "tdk-retro-apply": {
             "version": "1.5.2"
@@ -435,12 +435,12 @@
       },
       "files": {
         ".claude-plugin/interface.json": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
-        ".claude-plugin/plugin.json": "e45390bd4390d92984d3e586f6b57a90b3d6dad1d579170fffceec0ad773214e",
-        ".codex-plugin/plugin.json": "e45390bd4390d92984d3e586f6b57a90b3d6dad1d579170fffceec0ad773214e",
-        ".cursor-plugin/plugin.json": "e45390bd4390d92984d3e586f6b57a90b3d6dad1d579170fffceec0ad773214e",
-        "CHANGELOG.md": "98410b11fa8e2df84930439f0ab13657c24e75e2a4ea41a095af205de0196fbb",
+        ".claude-plugin/plugin.json": "4efc5a609b0c74d93265d7439f80624d230d05c9decb43276a0700e4b92655d6",
+        ".codex-plugin/plugin.json": "4efc5a609b0c74d93265d7439f80624d230d05c9decb43276a0700e4b92655d6",
+        ".cursor-plugin/plugin.json": "4efc5a609b0c74d93265d7439f80624d230d05c9decb43276a0700e4b92655d6",
+        "CHANGELOG.md": "b2b190744a6e1d2382f2192390847ed221d3317b65b63d95f17c2e9ba9ec88c6",
         "README.md": "2b7dc8af8443c89aff3fdf8da11a3b1b42c8653b4a01f769369f5b8ee5525085",
-        "skills/_shared/SKILL.md": "b6c7ace902f9bcf98b53077a22e82bf7337bfffa94fc1ae3cb4c4adce0616a5d",
+        "skills/_shared/SKILL.md": "35ed6ab08e7622e1be1dfee1272cf3729a9679ee0fb6f2e9772c36f246a4492e",
         "skills/_shared/archived-spec-handling.md": "716b0cc1bed80f3e1b618d89ff8b9295bfe54ad3433f2a7fb8c2e26acf7d115c",
         "skills/_shared/consumer-skill-discovery.md": "280fcb8c42db3d2560359f8bdd69d95f2259d5d5020cd5b660be312c03cc59e8",
         "skills/_shared/learning-delta-schema.md": "25f222f0f91bb06c3c8281315753d2653221a005d8f82114909251800256a3b5",
@@ -614,7 +614,7 @@
       }
     },
     "tdk-utils": {
-      "version": "5.2.1",
+      "version": "5.2.2",
       "components": {
         "skills": {
           "brainstorming": {
@@ -645,7 +645,7 @@
             "version": "5.0.1"
           },
           "tdk-handoff": {
-            "version": "5.0.8"
+            "version": "5.2.2"
           },
           "tdk-judge": {
             "version": "5.1.0"
@@ -694,10 +694,10 @@
       },
       "files": {
         ".claude-plugin/interface.json": "e68f07c43a122d63dbd44fafbd978b0adb4f5f18bb95537f80014e859846f8b4",
-        ".claude-plugin/plugin.json": "8f14530d06a10ea840538d0e1e22c6176ce1bd0e2fd1ddc9635c84ca5e3d15df",
-        ".codex-plugin/plugin.json": "8f14530d06a10ea840538d0e1e22c6176ce1bd0e2fd1ddc9635c84ca5e3d15df",
-        ".cursor-plugin/plugin.json": "8f14530d06a10ea840538d0e1e22c6176ce1bd0e2fd1ddc9635c84ca5e3d15df",
-        "CHANGELOG.md": "9d789bb8906da55b1cd84bd09e73a346fc5793f84735c0d77573082d79b6d2f4",
+        ".claude-plugin/plugin.json": "99ddf25cbf3dca391618c02edcccd03c821d7f4c0fe71bf44627fea36f758b45",
+        ".codex-plugin/plugin.json": "99ddf25cbf3dca391618c02edcccd03c821d7f4c0fe71bf44627fea36f758b45",
+        ".cursor-plugin/plugin.json": "99ddf25cbf3dca391618c02edcccd03c821d7f4c0fe71bf44627fea36f758b45",
+        "CHANGELOG.md": "1779817314997abdc5865b60883b8a3fa31fc8836aa43870fabcde45834685e0",
         "agents/researcher.md": "06eab6cfbe67df5337abc33ee1e3f356dd77c78875ca32c53e3ccd85441288b6",
         "agents/tdk-code-reviewer.md": "f4c9a0fba197299da94da4343b0cc3b49c225d7113bd0453c29728f0df297b63",
         "agents/tdk-red-team-reliability.md": "eec89223a491ff0d7cfd42178f106e6144457a93ae25833fb10b50d0508bcf0a",
@@ -746,7 +746,7 @@
         "skills/tdk-branch-preflight/SKILL.md": "78b88f557dbb65963820b2cd43ece46e701272a664d6c0c42cdd7a59d2e86fb8",
         "skills/tdk-branch-preflight/references/git-map-contract.md": "164bab67fd38c481c44a768068e999ec9c838399dd4bc587ed211c1800b4554e",
         "skills/tdk-handoff/LICENSE.txt": "1bd321a3b9cfa8d4af2105e20edd69d830df0b28e83a1b0255558f888e493981",
-        "skills/tdk-handoff/SKILL.md": "0cbef225a4db20c50571afb4f399fe9503511036dbe6c5bfaa6ca5f106655ff4",
+        "skills/tdk-handoff/SKILL.md": "a63a6e36f0fc5d16708f7845b10c6c7d5e5b92c222dd988efebc2548255f14b0",
         "skills/tdk-handoff/references/artifact-schema.md": "b5086ac6464958d27784dc166db2b19d7dd29a56ca81066fabe1add40a3a61f8",
         "skills/tdk-handoff/references/redaction-patterns.md": "0d2bd4d1a03f6ee7c7cf65c7b9a539e85085ead27be77dbd5d80c38279f1202a",
         "skills/tdk-handoff/references/upstream-owner.txt": "3db76c50da7db44169ac8ecb4d8fdeb50e52ecad577e3a32e997ca176a441aee",
