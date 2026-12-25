@@ -555,9 +555,21 @@ describe('findFixedDenyReason', () => {
 
 describe('probeProjectCaseSensitivity', () => {
   it('reports host case behavior and leaves no residue behind', () => {
+    // Independent oracle on the same filesystem: two names differing only in case are two entries
+    // on a case-sensitive root and one on a case-insensitive one (default APFS on macOS, NTFS).
+    const oracleDir = realpathSync.native(mkdtempSync(join(tmpdir(), 'tdk-case-oracle-')));
+    let caseSensitive: boolean;
+    try {
+      writeFileSync(join(oracleDir, 'case-oracle'), 'lower');
+      writeFileSync(join(oracleDir, 'CASE-ORACLE'), 'upper');
+      caseSensitive = readdirSync(oracleDir).length === 2;
+    } finally {
+      rmSync(oracleDir, { recursive: true, force: true });
+    }
+
     const result = probeProjectCaseSensitivity(root);
-    if (process.platform !== 'win32') expect(result.ok).toBe(true);
-    else if (!result.ok) expect(result.reason).toBe('case-insensitive-root');
+    expect(result.ok).toBe(caseSensitive);
+    if (!result.ok) expect(result.reason).toBe('case-insensitive-root');
     expect(readdirSync(root)).toHaveLength(0);
   });
 

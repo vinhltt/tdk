@@ -11,7 +11,7 @@
 
 import { afterAll, describe, expect, it } from 'bun:test';
 import { execFileSync } from 'node:child_process';
-import { mkdirSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
+import { chmodSync, mkdirSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import {
   breakRemote,
@@ -28,6 +28,9 @@ const TDK_PLAN_SKILL = resolve(
 );
 
 afterAll(cleanupPolyrepoFixtures);
+
+/** Resolved once, so a test that replaces PATH still starts the same bash. */
+const BASH = Bun.which('bash') ?? 'bash';
 
 /** Pull the Step 3e fetch block out of the skill so the test cannot drift from it. */
 function extractFetchBlock(): string {
@@ -54,14 +57,22 @@ interface RepoOutcome {
  * `PROJECT_DIR`, `AFFECTED_SUBS`, and the aligned `AFFECTED_MILESTONES` placeholder are the block's
  * inputs; everything else runs exactly as the skill specifies it.
  */
+interface Step3eRunOptions {
+  /** Replaces PATH outright, for a host that lacks a tool the block can use. */
+  path?: string;
+  /** Overrides the block's FETCH_DEADLINE, in seconds, so a deadline test need not wait 10 s. */
+  fetchDeadline?: number;
+}
+
 function runStep3e(
   fx: PolyrepoFixture,
   subPaths: string[],
   gitArgsLog?: string,
   milestones: string[] = [],
   pathPrefix?: string,
+  options: Step3eRunOptions = {},
 ): RepoOutcome[] {
-  const block = extractFetchBlock()
+  let block = extractFetchBlock()
     .replace(
       /^\s*AFFECTED_SUBS=\(\.\.\.\).*$/m,
       `AFFECTED_SUBS=(${subPaths.map(p => JSON.stringify(p)).join(' ')})`,
@@ -72,6 +83,10 @@ function runStep3e(
     );
   expect(block).toContain('AFFECTED_SUBS=("');
   expect(block).toContain('AFFECTED_MILESTONES=(');
+  if (options.fetchDeadline !== undefined) {
+    expect(block).toMatch(/^\s*FETCH_DEADLINE=10\b/m);
+    block = block.replace(/^(\s*)FETCH_DEADLINE=10\b/m, `$1FETCH_DEADLINE=${options.fetchDeadline}`);
+  }
   const reader = `
 for f in "$FETCH_TMP"/*.sub; do
   KEY=$(basename "$f" .sub)
@@ -87,12 +102,13 @@ done
     ? ''
     : `git() { printf '%q ' "$@" >> ${JSON.stringify(gitArgsLog)}; printf '\\n' >> ${JSON.stringify(gitArgsLog)}; command git "$@"; }\n`;
   const script = `PROJECT_DIR=${JSON.stringify(fx.host)}\n${gitLogger}${block}\n${reader}`;
-  const out = execFileSync('bash', ['-c', script], {
+  const inheritedPath = pathPrefix === undefined ? process.env['PATH'] : `${pathPrefix}:${process.env['PATH'] ?? ''}`;
+  const out = execFileSync(BASH, ['-c', script], {
     encoding: 'utf-8',
     stdio: ['ignore', 'pipe', 'pipe'],
     env: {
       ...process.env,
-      PATH: pathPrefix === undefined ? process.env['PATH'] : `${pathPrefix}:${process.env['PATH'] ?? ''}`,
+      PATH: options.path ?? inheritedPath,
       GIT_TERMINAL_PROMPT: '0',
     },
   });
@@ -142,7 +158,7 @@ function seedFromOutcome(
   if (outcome.rc === 99) {
     return {
       baseRef: `refs/remotes/${remote}/${mainBranch}`,
-      note: 'no enforceable fetch deadline (timeout unavailable or --kill-after unsupported); skipped fetch, seeded from mainBranch',
+      note: 'no enforceable fetch deadline (no timeout with --kill-after and no sleep for a watchdog); skipped fetch, seeded from mainBranch',
     };
   }
   return {
@@ -400,6 +416,122 @@ describe('Step 3e seeds each repository from its own default branch', () => {
     expect(outcomes).toHaveLength(1);
     expect(outcomes[0]).toMatchObject({ sub: 'src/be/core', remote: 'origin', rc: 0, head: 'refs/remotes/origin/main' });
     expect(seedFromOutcome(outcomes[0]!, 'main').baseRef).toBe('refs/remotes/origin/main');
+  });
+  // Stock macOS has no GNU `timeout`; a `timeout` that rejects --kill-after stands in for that host
+  // everywhere, because the block treats both the same way.
+  // Written into the same directory as the git shim: one PATH entry keeps the prefix valid on Windows.
+  function writeTimeoutWithoutKillAfter(dir: string, log: string, shebang = '#!/usr/bin/env bash'): void {
+    writeFileSync(join(dir, 'timeout'), [
+      shebang,
+      `printf '%s\\n' "$*" >> ${JSON.stringify(log)}`,
+      'echo "timeout: unrecognized option --kill-after" >&2',
+      'exit 125',
+      '',
+    ].join('\n'));
+    chmodSync(join(dir, 'timeout'), 0o755);
+  }
+
+  it('fetches under a watchdog deadline when timeout cannot enforce one', () => {
+    const fx = twoRepoFixture('tdk-seed-watchdog-');
+    const timeoutLog = join(fx.container, 'timeout.log');
+    writeFileSync(timeoutLog, '');
+    const fetchLog = join(fx.container, 'fetch.log');
+    writeFileSync(fetchLog, '');
+    const gitShim = makeFetchLogShim(fx, fetchLog, 'watchdog');
+    writeTimeoutWithoutKillAfter(gitShim, timeoutLog);
+
+    const outcomes = runStep3e(fx, ['apps/api', 'apps/web'], undefined, [], gitShim);
+    const byPath = Object.fromEntries(outcomes.map(o => [o.sub, o]));
+
+    expect(byPath['apps/api']!.rc).toBe(0);
+    expect(byPath['apps/web']!.rc).toBe(0);
+    expect(seedFromOutcome(byPath['apps/api']!, 'main').baseRef).toBe('refs/remotes/origin/main');
+    expect(seedFromOutcome(byPath['apps/web']!, 'main').baseRef).toBe('refs/remotes/origin/develop');
+    expect(readFileSync(fetchLog, 'utf-8').split('\n').filter(Boolean)).toHaveLength(2);
+    // The capability probe is the only call: the fetch itself never ran through the weaker timeout.
+    expect(readFileSync(timeoutLog, 'utf-8').split('\n').filter(Boolean)).toEqual(['--kill-after=1 1 true']);
+  });
+
+  it('kills a watchdog-bounded fetch that ignores SIGTERM, together with the process it spawned', () => {
+    const fx = twoRepoFixture('tdk-seed-watchdog-hang-');
+    const timeoutLog = join(fx.container, 'timeout.log');
+    writeFileSync(timeoutLog, '');
+    const childPidFile = join(fx.container, 'transport.pid');
+    const realGit = execFileSync('bash', ['-c', 'command -v git'], { encoding: 'utf-8' }).trim();
+    const shimDir = join(fx.container, 'shim-hang');
+    mkdirSync(shimDir, { recursive: true });
+    // A fetch whose transport ignores SIGTERM. The ignored disposition is inherited by the child, so
+    // only a SIGKILL that reaches the whole process group stops both.
+    writeFileSync(join(shimDir, 'git'), [
+      '#!/usr/bin/env bash',
+      'for a in "$@"; do',
+      '  if [ "$a" = "fetch" ]; then',
+      "    trap '' TERM",
+      '    sleep 300 </dev/null >/dev/null 2>&1 &',
+      `    echo "$!" > ${JSON.stringify(childPidFile)}`,
+      '    while :; do wait; done',
+      '  fi',
+      'done',
+      `exec ${JSON.stringify(realGit)} "$@"`,
+      '',
+    ].join('\n'));
+    chmodSync(join(shimDir, 'git'), 0o755);
+    writeTimeoutWithoutKillAfter(shimDir, timeoutLog);
+
+    const started = Date.now();
+    const outcomes = runStep3e(fx, ['apps/api'], undefined, [], shimDir, { fetchDeadline: 1 });
+    const elapsed = Date.now() - started;
+
+    expect(outcomes).toHaveLength(1);
+    expect(outcomes[0]!.rc).not.toBe(0);
+    expect(seedFromOutcome(outcomes[0]!, 'main')).toMatchObject({ baseRef: 'refs/remotes/origin/main' });
+    expect(seedFromOutcome(outcomes[0]!, 'main').note).toContain('fetch failed');
+    expect(readFileSync(timeoutLog, 'utf-8').split('\n').filter(Boolean)).toEqual(['--kill-after=1 1 true']);
+    // Deadline 1 s plus the 5 s SIGKILL grace; far below the 300 s the transport would otherwise hold.
+    expect(elapsed).toBeGreaterThanOrEqual(1000);
+    expect(elapsed).toBeLessThan(15000);
+
+    const childPid = readFileSync(childPidFile, 'utf-8').trim();
+    expect(childPid).toMatch(/^\d+$/);
+    let alive = true;
+    for (let attempt = 0; attempt < 40 && alive; attempt++) {
+      alive = Bun.spawnSync([BASH, '-c', `kill -0 ${childPid} 2>/dev/null`]).exitCode === 0;
+      if (alive) Bun.sleepSync(50);
+    }
+    expect(alive).toBe(false);
+  }, 30000);
+
+  it('skips the fetch when neither timeout --kill-after nor sleep can bound it', () => {
+    const fx = twoRepoFixture('tdk-seed-no-deadline-');
+    const fetchLog = join(fx.container, 'fetch.log');
+    writeFileSync(fetchLog, '');
+    const timeoutLog = join(fx.container, 'timeout.log');
+    writeFileSync(timeoutLog, '');
+
+    // PATH holds exactly what the block and its result reader use, minus `sleep`.
+    const onlyDir = join(fx.container, 'restricted-bin');
+    mkdirSync(onlyDir, { recursive: true });
+    const posixBash = execFileSync(BASH, ['-c', 'command -v bash'], { encoding: 'utf-8' }).trim();
+    for (const tool of ['git', 'mktemp', 'cat', 'basename', 'head']) {
+      const real = execFileSync(BASH, ['-c', `command -v ${tool}`], { encoding: 'utf-8' }).trim();
+      const logFetch = tool === 'git'
+        ? `for a in "$@"; do if [ "$a" = "fetch" ]; then printf '%s\\n' "$*" >> ${JSON.stringify(fetchLog)}; break; fi; done\n`
+        : '';
+      writeFileSync(join(onlyDir, tool), `#!${posixBash}\n${logFetch}exec ${JSON.stringify(real)} "$@"\n`);
+      chmodSync(join(onlyDir, tool), 0o755);
+    }
+    writeTimeoutWithoutKillAfter(onlyDir, timeoutLog, `#!${posixBash}`);
+    expect(Bun.spawnSync([BASH, '-c', 'command -v sleep'], { env: { ...process.env, PATH: onlyDir } }).exitCode).not.toBe(0);
+
+    const outcomes = runStep3e(fx, ['apps/api'], undefined, [], undefined, { path: onlyDir });
+
+    expect(outcomes).toHaveLength(1);
+    expect(outcomes[0]!.rc).toBe(99);
+    expect(seedFromOutcome(outcomes[0]!, 'main')).toEqual({
+      baseRef: 'refs/remotes/origin/main',
+      note: 'no enforceable fetch deadline (no timeout with --kill-after and no sleep for a watchdog); skipped fetch, seeded from mainBranch',
+    });
+    expect(readFileSync(fetchLog, 'utf-8')).toBe('');
   });
 });
 
