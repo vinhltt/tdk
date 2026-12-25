@@ -19,6 +19,7 @@ import {
 import { deriveRetroStatus } from './feature-retro-status';
 import { ARCHIVE_DIR } from './archive-incoming-references';
 import { resolveDirIgnoreCase } from '../../utils/feature';
+import { repoRelativePath } from '../../utils/path-within';
 import {
   collectReviewSummary, collectTestEvidence, readMemoryStatus, type TestMode,
 } from './next-action-evidence';
@@ -501,7 +502,7 @@ function detailFeature(featureId: string, repoRoot: string, env: FeatureEnv): vo
   const output: Record<string, unknown> = {
     featureId: id,
     title,
-    location: featureDir.replace(repoRoot + '/', ''),
+    location: repoRelativePath(repoRoot, featureDir),
     workflows: { ercspec: hasErcspec, ut: hasTestEvidence },
     feature_status,
     archived,

@@ -16,7 +16,24 @@ const SPECIFY_DIR = path.resolve(import.meta.dir, '../../../..');
 const HELPER_SOURCE = path.join(SPECIFY_DIR, 'scripts/bash/resolve-or-install-optional-python.sh');
 const VENV_SCRIPT_SOURCE = path.join(SPECIFY_DIR, 'scripts/bash/setup-python-venv.sh');
 const SETUP_SH_SOURCE = path.join(SPECIFY_DIR, 'setup.sh');
-const REAL_BASH = fs.existsSync('/usr/bin/bash') ? '/usr/bin/bash' : '/bin/bash';
+const IS_WINDOWS = process.platform === 'win32';
+
+/**
+ * Git Bash, located from PATH. Its directory holds msys-2.0.dll, which tells it apart from the WSL
+ * launcher in System32 that is also called bash.exe.
+ */
+function gitBashExe(): string {
+  const found = Bun.which('bash');
+  if (!found || !fs.existsSync(path.join(path.dirname(found), 'msys-2.0.dll'))) {
+    throw new Error(`Git Bash not found on PATH (found: ${found ?? 'nothing'})`);
+  }
+  return found;
+}
+
+/** The bash this test spawns as a native process. */
+const BASH_EXE = IS_WINDOWS ? gitBashExe() : fs.existsSync('/usr/bin/bash') ? '/usr/bin/bash' : '/bin/bash';
+/** The same bash as a script names it, in a shebang or on a command line. */
+const REAL_BASH = IS_WINDOWS ? '/usr/bin/bash' : BASH_EXE;
 const SCRIPT_BIN = '/usr/bin/script';
 
 const CORE_TOOLS = ['cat', 'dirname', 'rm', 'mv', 'mkdir', 'mktemp', 'sha256sum', 'timeout', 'chmod', 'wc'];
@@ -24,6 +41,18 @@ const SENSITIVE_TOOLS = [
   'sudo', 'apt-get', 'apt-cache', 'dnf', 'brew', 'winget', 'curl', 'cygpath', 'id', 'uname', 'python', 'python3', 'py', 'bun',
 ];
 const SHELL_MODES = ['set -euo pipefail', 'set -e'];
+
+/**
+ * A native path as the scripts see it. Git Bash names `C:\x\y` as `/c/x/y`, which is also what
+ * `pwd` prints there; a backslash inside a script would be read as an escape by printf. POSIX paths
+ * are returned unchanged.
+ */
+function shPath(nativePath: string): string {
+  if (!IS_WINDOWS) return nativePath;
+  const drive = /^([A-Za-z]):[\\/](.*)$/.exec(nativePath);
+  const rest = (drive ? drive[2]! : nativePath).replace(/\\/g, '/');
+  return drive ? `/${drive[1]!.toLowerCase()}/${rest}` : rest;
+}
 
 interface Sandbox {
   root: string;
@@ -41,7 +70,8 @@ afterEach(() => {
 });
 
 function makeSandbox(): Sandbox {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'tdk-optional-python-'));
+  // Real path: on Windows tmpdir() is an 8.3 name, while `pwd` in the scripts prints the long one.
+  const root = fs.realpathSync.native(fs.mkdtempSync(path.join(os.tmpdir(), 'tdk-optional-python-')));
   sandboxes.push(root);
   const proj = path.join(root, 'proj');
   const bashDir = path.join(proj, '.specify/scripts/bash');
@@ -55,6 +85,14 @@ function makeSandbox(): Sandbox {
   fs.copyFileSync(VENV_SCRIPT_SOURCE, venvScript);
 
   for (const tool of CORE_TOOLS) {
+    if (IS_WINDOWS) {
+      // An MSYS binary loads msys-2.0.dll from its own directory, so a link to it elsewhere does not
+      // start; a forwarding script keeps the same single tool on PATH.
+      if (fs.existsSync(path.join(path.dirname(BASH_EXE), `${tool}.exe`))) {
+        fs.writeFileSync(path.join(core, tool), `#!${REAL_BASH}\nexec /usr/bin/${tool} "$@"\n`, { mode: 0o755 });
+      }
+      continue;
+    }
     const real = [`/usr/bin/${tool}`, `/bin/${tool}`].find((candidate) => fs.existsSync(candidate));
     if (real) fs.symlinkSync(real, path.join(core, tool));
   }
@@ -72,7 +110,7 @@ function stub(sandbox: Sandbox, name: string, body: string, dir = sandbox.bin): 
   const file = path.join(dir, name);
   fs.mkdirSync(path.dirname(file), { recursive: true });
   // Multi-line arguments (the probe script) are logged on one line.
-  const header = `args="$*"; echo "${path.basename(name)} \${args//$'\\n'/ }" >> "${sandbox.log}"`;
+  const header = `args="$*"; echo "${path.basename(name)} \${args//$'\\n'/ }" >> "${shPath(sandbox.log)}"`;
   fs.writeFileSync(file, `#!${REAL_BASH}\n${header}\n${body}\n`, 'utf-8');
   fs.chmodSync(file, 0o755);
   return file;
@@ -108,14 +146,14 @@ function pythonBody(sandbox: Sandbox, options: PythonStubOptions = {}): string {
   const eol = options.crlf ? '\\r\\n' : '\\n';
   const venvPython = [
     `#!${REAL_BASH}`,
-    `echo "venv-python $*" >> "${sandbox.log}"`,
+    `echo "venv-python $*" >> "${shPath(sandbox.log)}"`,
     'case "$1" in --version) echo "Python 3.14.10"; exit 0 ;; esac',
     // bash runs the trap once this child returns, so the stub signals and exits.
     options.pipInterrupts ? 'kill -TERM $PPID' : ':',
     `exit ${options.pipExit ?? 0}`,
   ].join('\\n');
   return [
-    'echo "env PYTHON_MANAGER_AUTOMATIC_INSTALL=${PYTHON_MANAGER_AUTOMATIC_INSTALL:-unset}" >> "' + sandbox.log + '"',
+    'echo "env PYTHON_MANAGER_AUTOMATIC_INSTALL=${PYTHON_MANAGER_AUTOMATIC_INSTALL:-unset}" >> "' + shPath(sandbox.log) + '"',
     '[ "$1" = -3 ] && shift',
     'case "$1" in',
     `  -c) printf '%s${eol}' "${exe}"; exit ${options.probeExit ?? 0} ;;`,
@@ -146,16 +184,24 @@ interface RunResult {
   stderr: string;
 }
 
+/** Windows needs these to start a process and to place temp files; none of them names a tool. */
+const WINDOWS_SYSTEM_ENV = ['SYSTEMROOT', 'WINDIR', 'TEMP', 'TMP'];
+
 function baseEnv(sandbox: Sandbox, extra?: Record<string, string>): Record<string, string> {
+  const system = IS_WINDOWS
+    ? Object.fromEntries(WINDOWS_SYSTEM_ENV.flatMap((key) => (process.env[key] ? [[key, process.env[key]!]] : [])))
+    : {};
   return {
-    PATH: `${sandbox.bin}:${path.join(sandbox.root, 'core')}`,
+    ...system,
+    // Native form: Git Bash converts PATH and HOME to its own form when it starts.
+    PATH: [sandbox.bin, path.join(sandbox.root, 'core')].join(path.delimiter),
     HOME: path.join(sandbox.root, 'home'),
     ...extra,
   };
 }
 
 function runBash(sandbox: Sandbox, script: string, options: RunOptions = {}): RunResult {
-  const result = Bun.spawnSync([REAL_BASH, '-c', script], {
+  const result = Bun.spawnSync([BASH_EXE, '-c', script], {
     cwd: options.cwd ?? sandbox.root,
     env: baseEnv(sandbox, options.env),
     stdin: 'ignore',
@@ -190,7 +236,7 @@ function calls(sandbox: Sandbox): string[] {
 function helperScript(sandbox: Sandbox, mode: string, body: string): string {
   return [
     mode,
-    `source ${shellQuote(sandbox.helper)}`,
+    `source ${shellQuote(shPath(sandbox.helper))}`,
     body,
     'echo "EXE=${TDK_PYTHON_EXE:-}"',
     'echo "TRIED=${TDK_PYTHON_TRIED:-}"',
@@ -253,9 +299,9 @@ describe('tdk_resolve_python', () => {
   it('runs every probe with the install manager automatic install disabled', () => {
     const sandbox = makeSandbox();
     stub(sandbox, 'uname', unameBody('MINGW64_NT-10.0-20348'));
-    stub(sandbox, 'python', 'echo "env PYTHON_MANAGER_AUTOMATIC_INSTALL=${PYTHON_MANAGER_AUTOMATIC_INSTALL:-unset}" >> "' + sandbox.log + '"\nexit 9009');
-    stub(sandbox, 'python3', 'echo "env PYTHON_MANAGER_AUTOMATIC_INSTALL=${PYTHON_MANAGER_AUTOMATIC_INSTALL:-unset}" >> "' + sandbox.log + '"\nexit 9009');
-    stub(sandbox, 'py', 'echo "env PYTHON_MANAGER_AUTOMATIC_INSTALL=${PYTHON_MANAGER_AUTOMATIC_INSTALL:-unset}" >> "' + sandbox.log + '"\nexit 1');
+    stub(sandbox, 'python', 'echo "env PYTHON_MANAGER_AUTOMATIC_INSTALL=${PYTHON_MANAGER_AUTOMATIC_INSTALL:-unset}" >> "' + shPath(sandbox.log) + '"\nexit 9009');
+    stub(sandbox, 'python3', 'echo "env PYTHON_MANAGER_AUTOMATIC_INSTALL=${PYTHON_MANAGER_AUTOMATIC_INSTALL:-unset}" >> "' + shPath(sandbox.log) + '"\nexit 9009');
+    stub(sandbox, 'py', 'echo "env PYTHON_MANAGER_AUTOMATIC_INSTALL=${PYTHON_MANAGER_AUTOMATIC_INSTALL:-unset}" >> "' + shPath(sandbox.log) + '"\nexit 1');
     runBash(sandbox, helperScript(sandbox, 'set -euo pipefail', 'tdk_resolve_python || true'));
     const envLines = calls(sandbox).filter((line) => line.startsWith('env '));
     expect(envLines.length).toBe(3);
@@ -268,14 +314,15 @@ describe('tdk_resolve_python', () => {
     stub(sandbox, 'cygpath', 'case "$2" in C:*) echo /c/Python314/python.exe ;; *) printf "%s\\n" "$2" ;; esac');
     const localAppData = path.join(sandbox.root, 'LocalAppData');
     const knownExe = path.join(localAppData, 'Programs/Python/Python314/python.exe');
-    stub(sandbox, 'python.exe', 'echo "known-exe probed" >> "' + sandbox.log + '"\nexit 9009', path.dirname(knownExe));
+    stub(sandbox, 'python.exe', 'echo "known-exe probed" >> "' + shPath(sandbox.log) + '"\nexit 9009', path.dirname(knownExe));
     stub(sandbox, 'python', 'exit 9009');
     stub(sandbox, 'python3', 'exit 9009');
     stub(sandbox, 'py', pythonBody(sandbox, { exe: 'C:\\Python314\\python.exe' }));
     const result = runBash(
       sandbox,
       helperScript(sandbox, 'set -euo pipefail', 'rc=0; tdk_resolve_python || rc=$?; echo "RC=$rc"'),
-      { env: { LOCALAPPDATA: localAppData } },
+      // A real LOCALAPPDATA is a Windows path; cygpath is stubbed here, so it is given in the form cygpath would return.
+      { env: { LOCALAPPDATA: shPath(localAppData) } },
     );
     expect(result.stdout).toContain('RC=0');
     const probeOrder = calls(sandbox).filter((line) => /^(known-exe|python|python3|py) /.test(line));
@@ -345,13 +392,13 @@ describe('tdk_ensure_optional_python without a terminal', () => {
     fs.writeFileSync(path.join(offPathDir, 'python'), `#!${REAL_BASH}\nexit 0\n`, { mode: 0o755 });
     removeStub(sandbox, 'python');
     removeStub(sandbox, 'python3');
-    stub(sandbox, 'py', pythonBody(sandbox, { exe: offPathExe }));
+    stub(sandbox, 'py', pythonBody(sandbox, { exe: shPath(offPathExe) }));
     const result = runBash(
       sandbox,
       helperScript(sandbox, 'set -euo pipefail', 'tdk_ensure_optional_python; echo "BARE=$(command -v python || echo none)"'),
     );
     expect(result.stdout).toContain('STATUS=found');
-    expect(result.stdout).toContain(`EXE=${offPathExe}`);
+    expect(result.stdout).toContain(`EXE=${shPath(offPathExe)}`);
     expect(result.stdout).toContain('BARE=none');
   });
 
@@ -367,12 +414,12 @@ describe.skipIf(!hasScript)('tdk_ensure_optional_python with a terminal', () => 
     // The install leaves a working python3 behind, even when it exits non-zero.
     return [
       'if [ "$1" = install ]; then',
-      `  cat > "${sandbox.bin}/python3" <<'PY'`,
+      `  cat > "${shPath(sandbox.bin)}/python3" <<'PY'`,
       `#!${REAL_BASH}`,
       'case "$1" in -c) echo /usr/bin/python3; exit 0 ;; esac',
       'exit 0',
       'PY',
-      `  chmod +x "${sandbox.bin}/python3"`,
+      `  chmod +x "${shPath(sandbox.bin)}/python3"`,
       `  exit ${installExit}`,
       'fi',
       'exit 0',
@@ -412,7 +459,7 @@ describe.skipIf(!hasScript)('tdk_ensure_optional_python with a terminal', () => 
     stub(sandbox, 'apt-cache', 'exit 0');
     stub(sandbox, 'apt-get', installingAptGet(sandbox));
     const inner = [
-      `source ${shellQuote(sandbox.helper)}`,
+      `source ${shellQuote(shPath(sandbox.helper))}`,
       'tdk_ensure_optional_python',
       'echo "STATUS=$TDK_OPTIONAL_PYTHON_STATUS"',
     ].join('\n');
@@ -471,7 +518,7 @@ describe('tdk_install_python on Windows', () => {
     stub(sandbox, 'curl', [
       'out=""',
       'while [ $# -gt 0 ]; do case "$1" in -o) out=$2; shift ;; esac; shift; done',
-      `printf '#!${REAL_BASH}\\necho installer-ran >> "${sandbox.log}"\\n' > "$out"`,
+      `printf '#!${REAL_BASH}\\necho installer-ran >> "${shPath(sandbox.log)}"\\n' > "$out"`,
       'chmod +x "$out"',
       'exit 0',
     ].join('\n'));
@@ -492,7 +539,7 @@ describe('tdk_install_python on Windows', () => {
     removeStub(sandbox, 'winget');
     const tmp = path.join(sandbox.root, 'tmp');
     fs.mkdirSync(tmp);
-    const installer = `#!${REAL_BASH}\necho "installer $* NOCONV=\${MSYS_NO_PATHCONV:-unset}" >> "${sandbox.log}"\n`;
+    const installer = `#!${REAL_BASH}\necho "installer $* NOCONV=\${MSYS_NO_PATHCONV:-unset}" >> "${shPath(sandbox.log)}"\n`;
     const hash = new Bun.CryptoHasher('sha256').update(installer).digest('hex');
     const helperWithHash = fs.readFileSync(sandbox.helper, 'utf-8').replace(/^PY_SHA256_AMD64=.*$/m, `PY_SHA256_AMD64="${hash}"`);
     fs.writeFileSync(sandbox.helper, helperWithHash);
@@ -501,7 +548,7 @@ describe('tdk_install_python on Windows', () => {
     stub(sandbox, 'curl', [
       'out=""',
       'while [ $# -gt 0 ]; do case "$1" in -o) out=$2; shift ;; esac; shift; done',
-      `cat "${installerFile}" > "$out"`,
+      `cat "${shPath(installerFile)}" > "$out"`,
       'chmod +x "$out"',
       'exit 0',
     ].join('\n'));
@@ -529,7 +576,7 @@ describe('tdk_install_python on Windows', () => {
     const sandbox = windowsSandbox();
     stub(sandbox, 'cygpath', 'printf "%s\\n" "$2"');
     const localAppData = path.join(sandbox.root, 'LocalAppData');
-    const installDir = path.join(localAppData, 'Programs/Python/Python314');
+    const installDir = shPath(path.join(localAppData, 'Programs/Python/Python314'));
     stub(sandbox, 'winget', [
       `mkdir -p "${installDir}"`,
       `cat > "${installDir}/python.exe" <<'PY'`,
@@ -544,7 +591,7 @@ describe('tdk_install_python on Windows', () => {
       sandbox,
       helperScript(sandbox, 'set -euo pipefail', 'tdk_ensure_optional_python; echo "PATH_NOW=$PATH"'),
       'y',
-      { env: { LOCALAPPDATA: localAppData } },
+      { env: { LOCALAPPDATA: shPath(localAppData) } },
     );
     expect(result.stdout).toContain('STATUS=found');
     expect(result.stdout).toContain(`PATH_NOW=${installDir}:`);
@@ -631,7 +678,7 @@ describe('setup.sh wiring of the optional Python check', () => {
   }
 
   function runSetup(sandbox: Sandbox): RunResult {
-    return runBash(sandbox, `cd ${shellQuote(sandbox.proj)} && ${REAL_BASH} .specify/setup.sh`);
+    return runBash(sandbox, `cd ${shellQuote(shPath(sandbox.proj))} && ${REAL_BASH} .specify/setup.sh`);
   }
 
   it('reaches setup.ts with the status exported when no Python works', () => {
@@ -669,7 +716,7 @@ describe('setup.sh wiring of the optional Python check', () => {
 
 describe('setup-python-venv.sh', () => {
   function runVenvScript(sandbox: Sandbox): RunResult {
-    return runBash(sandbox, `${REAL_BASH} ${shellQuote(sandbox.venvScript)}`);
+    return runBash(sandbox, `${REAL_BASH} ${shellQuote(shPath(sandbox.venvScript))}`);
   }
 
   function seedVenv(sandbox: Sandbox, dirName: string, marker: string): void {
@@ -687,7 +734,7 @@ describe('setup-python-venv.sh', () => {
     const sandbox = makeSandbox();
     stub(sandbox, 'python3', pythonBody(sandbox));
     const result = runVenvScript(sandbox);
-    expect(result.stdout).toContain(`Project: ${sandbox.proj}`);
+    expect(result.stdout).toContain(`Project: ${shPath(sandbox.proj)}`);
   });
 
   it('exits 3 with the tried candidates on stderr when no Python works, leaving .venv alone', () => {
@@ -783,23 +830,23 @@ describe('setup-python-venv.sh', () => {
     const sandbox = makeSandbox();
     seedVenv(sandbox, '.venv', 'GOOD');
     stub(sandbox, 'python3', pythonBody(sandbox, { pipExit: 1 }));
-    const realRm = ['/usr/bin/rm', '/bin/rm'].find((candidate) => fs.existsSync(candidate));
+    const realRm = IS_WINDOWS ? '/usr/bin/rm' : ['/usr/bin/rm', '/bin/rm'].find((candidate) => fs.existsSync(candidate));
     // A file lock (Windows, antivirus) makes removing the partial .venv fail.
     stub(sandbox, 'rm', [
       'if [ -n "${RM_LOCK:-}" ]; then',
-      `  for a in "$@"; do [ "$a" = ${shellQuote(path.join(sandbox.proj, '.venv'))} ] && { echo "rm: busy" >&2; exit 1; }; done`,
+      `  for a in "$@"; do [ "$a" = ${shellQuote(shPath(path.join(sandbox.proj, '.venv')))} ] && { echo "rm: busy" >&2; exit 1; }; done`,
       'fi',
       `exec ${realRm} "$@"`,
     ].join('\n'));
 
-    const locked = runBash(sandbox, `${REAL_BASH} ${shellQuote(sandbox.venvScript)}`, { env: { RM_LOCK: '1' } });
+    const locked = runBash(sandbox, `${REAL_BASH} ${shellQuote(shPath(sandbox.venvScript))}`, { env: { RM_LOCK: '1' } });
     expect(locked.code).toBe(4);
     expect(locked.stderr).toContain('the next run restores it');
     expect(marker(sandbox, '.venv.tdk-bak')).toBe('GOOD');
     expect(nestedEntries(sandbox)).toEqual([]);
 
     // Still locked at the next start: nothing may be moved onto the partial .venv.
-    const stillLocked = runBash(sandbox, `${REAL_BASH} ${shellQuote(sandbox.venvScript)}`, { env: { RM_LOCK: '1' } });
+    const stillLocked = runBash(sandbox, `${REAL_BASH} ${shellQuote(shPath(sandbox.venvScript))}`, { env: { RM_LOCK: '1' } });
     expect(stillLocked.code).toBe(4);
     expect(stillLocked.stderr).toContain('both were left in place');
     expect(marker(sandbox, '.venv.tdk-bak')).toBe('GOOD');

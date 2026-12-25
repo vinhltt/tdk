@@ -5,6 +5,7 @@ import {
   mkdirSync,
   mkdtempSync,
   readFileSync,
+  realpathSync,
   rmSync,
   statSync,
   symlinkSync,
@@ -19,7 +20,8 @@ describe('config topology apply dry-run', () => {
   let tempDir: string;
 
   beforeEach(() => {
-    tempDir = mkdtempSync(join(tmpdir(), 'tdk-topology-'));
+    // The CLI reports real paths; on Windows tmpdir() is an 8.3 name (RUNNER~1) whose real path is the long one.
+    tempDir = realpathSync.native(mkdtempSync(join(tmpdir(), 'tdk-topology-')));
     mkdirSync(join(tempDir, '.specify', 'configurations', 'workspace-topology'), { recursive: true });
   });
 

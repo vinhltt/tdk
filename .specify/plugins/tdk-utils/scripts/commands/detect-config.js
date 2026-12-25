@@ -13181,7 +13181,7 @@ function detectConfig(opts = {}) {
   return result;
 }
 // .specify/scripts/ts/src/utils/path-within.ts
-import { relative as relative2, isAbsolute } from "node:path";
+import { relative as relative2, isAbsolute, sep } from "node:path";
 function isWithin(ancestor, descendant) {
   if (ancestor === descendant)
     return true;
@@ -13217,6 +13217,12 @@ function runGit(args, opts = {}) {
     ...opts.timeout === undefined ? {} : { timeout: opts.timeout }
   });
   return opts.raw ? out : out.trim();
+}
+function nativeGitPath(gitPath) {
+  return realpathOrSelf(gitPath);
+}
+function gitToplevel(cwd) {
+  return nativeGitPath(runGit(["rev-parse", "--show-toplevel"], { cwd }));
 }
 
 // .specify/scripts/ts/src/utils/common.ts
@@ -13293,7 +13299,7 @@ function getRepoRoot() {
   if (envPath !== null)
     return envPath;
   try {
-    return runGit(["rev-parse", "--show-toplevel"], { cwd: cwdPath });
+    return gitToplevel(cwdPath);
   } catch {
     return process.cwd();
   }

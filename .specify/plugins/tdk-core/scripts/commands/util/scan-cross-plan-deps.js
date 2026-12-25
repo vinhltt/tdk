@@ -3,7 +3,7 @@ import {
 } from "../../chunks/archive-rbv83yyc.js";
 import {
   findConfigFile
-} from "../../chunks/archive-2k52a43r.js";
+} from "../../chunks/archive-9yq52g7m.js";
 import"../../chunks/archive-1tx9m5kt.js";
 import {
   extractFrontmatter
@@ -11,11 +11,11 @@ import {
 import {
   formatAgentJson,
   writeAgentJson
-} from "../../chunks/archive-05jj43x3.js";
+} from "../../chunks/archive-8fh1cfds.js";
 import {
   loadFeatureEnv,
   getRepoRoot
-} from "../../chunks/archive-qebgmd4t.js";
+} from "../../chunks/archive-7pr27nyj.js";
 
 // .specify/scripts/ts/src/commands/util/scan-cross-plan-deps.ts
 import { readFileSync as readFileSync2, writeFileSync as writeFileSync2, renameSync, existsSync, statSync, readdirSync, mkdirSync } from "node:fs";

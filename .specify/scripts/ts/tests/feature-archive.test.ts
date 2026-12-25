@@ -1,8 +1,9 @@
 import { afterEach, describe, expect, it } from 'bun:test';
-import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { archiveFeature, renderArchivedFrontmatter } from '../src/commands/feature/archive';
+import { denyCreateIn } from './helpers/deny-access';
 
 const ARCHIVE_CLI = resolve(import.meta.dir, '../src/commands/feature/archive.ts');
 const UPDATE_CLI = resolve(import.meta.dir, '../src/commands/util/update-phase-status.ts');
@@ -184,9 +185,10 @@ describe('feature archive', () => {
   it.skipIf(process.getuid?.() === 0)('names the files it could not restore when the restore also fails', () => {
     const root = makeRepo();
     const dir = addFeature(root, 'sample-13', planMd(['done']), specMd());
+    let restore: (() => void) | undefined;
     try {
       const result = archiveFeature(input(root, 'sample-13'), () => {
-        chmodSync(dir, 0o500);
+        restore = denyCreateIn(dir, 0o700);
         throw new Error('disk gone');
       });
       expect(result.ok).toBe(false);
@@ -195,7 +197,7 @@ describe('feature archive', () => {
         expect(result.error).toContain(`restore failed for ${join(dir, 'plan.md')}, ${join(dir, 'spec.md')}`);
       }
     } finally {
-      chmodSync(dir, 0o700);
+      restore?.();
     }
   });
 

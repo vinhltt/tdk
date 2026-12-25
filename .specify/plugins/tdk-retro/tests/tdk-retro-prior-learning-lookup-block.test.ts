@@ -4,7 +4,7 @@ import { afterAll, describe, expect, it } from 'bun:test';
 import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { dirname, join, resolve } from 'node:path';
+import { dirname, join, resolve, sep } from 'node:path';
 
 const LOOKUP_PATH = resolve(import.meta.dir, '../skills/_shared/prior-learning-lookup.md');
 const PLACEHOLDERS = ['FEATURE_DIR', 'TASK_ID', 'ARCHIVED', 'TARGET_PATH', 'DOMAIN', 'KEYWORD', 'PRIOR_ID'] as const;
@@ -72,6 +72,8 @@ const delta = (taskId: string, ...entries: string[]): string =>
   [`# Learning Delta - ${taskId}`, '', '- Generated at: 2026-11-01T00:00:00Z', '', '## Entries', '', ...entries].join('\n');
 
 const deltaPath = (root: string, specRel: string): string => join(root, specRel, 'learning-delta.md');
+// The block prints every path with `/` separators, also when Windows hands it a `\` path.
+const printed = (path: string): string => path.split(sep).join('/');
 const hitLines = (out: string, kind: string): string[] => out.split('\n').filter((line) => line.startsWith(`  ${kind} `));
 const deltaLines = (out: string): string[] => out.split('\n').filter((line) => line.startsWith('DELTA '));
 
@@ -106,7 +108,7 @@ describe('prior learning lookup block', () => {
     const root = historyLayout();
     const out = runLookup(current(root, { TARGET_PATH: '.claude/rules/testing.md' }));
     expect(out).toContain('history: 2 spec active, 1 spec archive, 2 delta, 3 entry');
-    expect(deltaLines(out)).toEqual([`DELTA ${deltaPath(root, ACTIVE_OTHER)}`]);
+    expect(deltaLines(out)).toEqual([`DELTA ${printed(deltaPath(root, ACTIVE_OTHER))}`]);
     expect(hitLines(out, 'TARGET')).toHaveLength(1);
   });
 
@@ -137,7 +139,7 @@ describe('prior learning lookup block', () => {
     const root = historyLayout();
     const onRationale = runLookup(current(root, { KEYWORD: 'retry' }));
     expect(hitLines(onRationale, 'KEYWORD')).toHaveLength(1);
-    expect(deltaLines(onRationale)).toEqual([`DELTA ${deltaPath(root, ARCHIVED_OTHER)}`]);
+    expect(deltaLines(onRationale)).toEqual([`DELTA ${printed(deltaPath(root, ARCHIVED_OTHER))}`]);
     const onContentOnly = runLookup(current(root, { KEYWORD: 'pagination' }));
     expect(hitLines(onContentOnly, 'KEYWORD')).toEqual([]);
     expect(deltaLines(onContentOnly)).toEqual([]);
@@ -158,6 +160,14 @@ describe('prior learning lookup block', () => {
     expect(deltaLines(out)).toEqual([]);
   });
 
+  it('accepts a FEATURE_DIR written with backslash separators, as check-prerequisites prints it on Windows', () => {
+    const root = historyLayout();
+    const backslashed = printed(join(root, CURRENT)).replace(/\//g, '\\');
+    const out = runLookup(current(root, { FEATURE_DIR: backslashed, TARGET_PATH: '.claude/rules/testing.md' }));
+    expect(out).toContain('history: 2 spec active, 1 spec archive, 2 delta, 3 entry');
+    expect(deltaLines(out)).toEqual([`DELTA ${printed(deltaPath(root, ACTIVE_OTHER))}`]);
+  });
+
   it('resolves the specs root from an archived current spec', () => {
     const root = historyLayout();
     const out = runLookup({ FEATURE_DIR: join(root, ARCHIVED_OTHER), TASK_ID: 'feature/sample-000', ARCHIVED: 'true' });
@@ -170,7 +180,7 @@ describe('prior learning lookup block', () => {
     write(root, '.specify/examples/specs/RETRO-TEST/ut/plan.md', '# Plan\n');
     write(root, '.specify/examples/specs/RETRO-TEST/retro-feedback.md', '# Feedback\n');
     const out = runLookup({ FEATURE_DIR: join(root, '.specify/examples/specs/RETRO-TEST'), TASK_ID: 'RETRO-TEST', ARCHIVED: 'false' });
-    expect(out).toContain(`history: NOT CHECKED (current spec not found under ${join(root, '.specify/examples/specs')})`);
+    expect(out).toContain(`history: NOT CHECKED (current spec not found under ${printed(join(root, '.specify/examples/specs'))})`);
     expect(out).not.toContain('spec active');
   });
 
@@ -187,7 +197,7 @@ describe('prior learning lookup block', () => {
   it('prints DELTA only for files with a hit while still counting every delta', () => {
     const root = historyLayout();
     const out = runLookup(current(root, { DOMAIN: 'data-model' }));
-    expect(deltaLines(out)).toEqual([`DELTA ${deltaPath(root, ARCHIVED_OTHER)}`]);
+    expect(deltaLines(out)).toEqual([`DELTA ${printed(deltaPath(root, ARCHIVED_OTHER))}`]);
     expect(out).toContain('2 delta, 3 entry');
   });
 
@@ -201,6 +211,6 @@ describe('prior learning lookup block', () => {
       entry(1, { status: 'applied', target: '.claude/rules/naming.md', rationale: 'Other rule.', prior: 'feature/sample-000#Entry 11: reverses' })));
     const out = runLookup(current(root, { PRIOR_ID: 'feature/sample-000#Entry 1' }));
     expect(hitLines(out, 'NAMED')).toHaveLength(1);
-    expect(deltaLines(out)).toEqual([`DELTA ${deltaPath(root, ACTIVE_OTHER)}`]);
+    expect(deltaLines(out)).toEqual([`DELTA ${printed(deltaPath(root, ACTIVE_OTHER))}`]);
   });
 });

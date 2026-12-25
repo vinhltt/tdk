@@ -4,7 +4,7 @@ import {
 import {
   findConfigFile,
   runGit
-} from "../../chunks/archive-2k52a43r.js";
+} from "../../chunks/archive-9yq52g7m.js";
 import {
   __require
 } from "../../chunks/archive-1tx9m5kt.js";
@@ -19,7 +19,7 @@ import {
 import {
   ARCHIVE_DIR,
   collectIncomingReferences
-} from "../../chunks/archive-0qe8qk73.js";
+} from "../../chunks/archive-h6e85cbd.js";
 import {
   findPendingArtifactMigration
 } from "../../chunks/archive-1n5yd25t.js";
@@ -39,11 +39,11 @@ import {
   rowStateOf,
   formatAgentJson,
   writeAgentJson
-} from "../../chunks/archive-05jj43x3.js";
+} from "../../chunks/archive-8fh1cfds.js";
 import {
   loadFeatureEnv,
   getRepoRoot
-} from "../../chunks/archive-qebgmd4t.js";
+} from "../../chunks/archive-7pr27nyj.js";
 
 // .specify/scripts/ts/src/commands/feature/archive.ts
 import { mkdirSync, renameSync as renameSync2, rmdirSync as rmdirSync2 } from "node:fs";

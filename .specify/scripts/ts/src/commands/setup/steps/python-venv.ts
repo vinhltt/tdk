@@ -1,4 +1,5 @@
 import { existsSync } from 'node:fs';
+import { join } from 'node:path';
 import type { StepResult, SetupOptions, SetupContext, CommandRunner } from '../types';
 
 export interface PythonVenvOverrides {
@@ -20,7 +21,7 @@ export async function runPythonVenv(
   if (opts.skipVenv) return { status: 'skipped', message: 'Skipped (--skip-venv)' };
 
   const resolvedPath = overrides?.venvPythonExists !== undefined
-    ? (overrides.venvPythonExists ? `${ctx.venvPath}/bin/python` : undefined)
+    ? (overrides.venvPythonExists ? join(ctx.venvPath, 'bin/python') : undefined)
     : (detectVenvPythonSync(ctx.venvPath) ?? await detectVenvPython(ctx.venvPath, runner));
 
   // A leftover backup means an earlier rebuild stopped before it finished, so
@@ -74,7 +75,7 @@ const VENV_PYTHON_SUFFIXES = ['bin/python', 'Scripts/python.exe'];
 
 function detectVenvPythonSync(venvPath: string): string | undefined {
   for (const suffix of VENV_PYTHON_SUFFIXES) {
-    const full = `${venvPath}/${suffix}`;
+    const full = join(venvPath, suffix);
     if (existsSync(full)) return full;
   }
   return undefined;
@@ -82,7 +83,7 @@ function detectVenvPythonSync(venvPath: string): string | undefined {
 
 async function detectVenvPython(venvPath: string, runner: CommandRunner): Promise<string | undefined> {
   for (const suffix of VENV_PYTHON_SUFFIXES) {
-    const full = `${venvPath}/${suffix}`;
+    const full = join(venvPath, suffix);
     const { exitCode } = await runner.run('test', ['-f', full]);
     if (exitCode === 0) return full;
   }
