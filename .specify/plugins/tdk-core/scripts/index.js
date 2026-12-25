@@ -16,7 +16,7 @@ import {
   subWorkspaceDocsDir,
   detectConfig,
   runGit
-} from "./chunks/archive-2k52a43r.js";
+} from "./chunks/archive-9yq52g7m.js";
 import"./chunks/archive-1tx9m5kt.js";
 import {
   parsePhasesTable
@@ -35,12 +35,12 @@ import {
   formatAgentJson,
   writeAgentJson,
   writeStderrLine
-} from "./chunks/archive-05jj43x3.js";
+} from "./chunks/archive-n2ns9kda.js";
 import {
   loadFeatureEnv,
   readTestApiConfig,
   getRepoRoot
-} from "./chunks/archive-qebgmd4t.js";
+} from "./chunks/archive-7pr27nyj.js";
 
 // .specify/scripts/ts/src/commands/config/index.ts
 import { existsSync, readdirSync, statSync } from "node:fs";

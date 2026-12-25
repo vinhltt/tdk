@@ -4,19 +4,26 @@ import {
   hostOf,
   realpathOrSelf,
   parseConfig,
-  runGit
-} from "./archive-2k52a43r.js";
+  runGit,
+  gitToplevel
+} from "./archive-9yq52g7m.js";
 
 // .specify/scripts/ts/src/utils/common.ts
 import { resolve, join } from "node:path";
 
 // .specify/scripts/ts/src/utils/path-within.ts
-import { relative, isAbsolute } from "node:path";
+import { relative, isAbsolute, sep } from "node:path";
 function isWithin(ancestor, descendant) {
   if (ancestor === descendant)
     return true;
   const rel = relative(ancestor, descendant);
   return rel !== "" && !rel.startsWith("..") && !isAbsolute(rel);
+}
+function toPosixPath(path) {
+  return sep === "/" ? path : path.split(sep).join("/");
+}
+function repoRelativePath(root, target) {
+  return toPosixPath(relative(root, target));
 }
 
 // .specify/scripts/ts/src/utils/common.ts
@@ -93,7 +100,7 @@ function getRepoRoot() {
   if (envPath !== null)
     return envPath;
   try {
-    return runGit(["rev-parse", "--show-toplevel"], { cwd: cwdPath });
+    return gitToplevel(cwdPath);
   } catch {
     return process.cwd();
   }
@@ -119,4 +126,4 @@ function getFeaturePaths(featureDir, repoRoot, taskId) {
   };
 }
 
-export { isWithin, loadFeatureEnv, readTestApiConfig, getRepoRoot, getFeaturePaths };
+export { isWithin, repoRelativePath, loadFeatureEnv, readTestApiConfig, getRepoRoot, getFeaturePaths };

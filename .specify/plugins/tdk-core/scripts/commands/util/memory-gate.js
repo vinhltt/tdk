@@ -5,7 +5,7 @@ import {
 import {
   realpathOrSelf,
   runGit
-} from "../../chunks/archive-2k52a43r.js";
+} from "../../chunks/archive-9yq52g7m.js";
 
 // .specify/scripts/ts/src/commands/util/memory-gate.ts
 import { existsSync, lstatSync, readFileSync, statSync } from "node:fs";

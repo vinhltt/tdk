@@ -16,9 +16,11 @@
 
 import { describe, expect, it } from 'bun:test';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
-import { join, relative, resolve } from 'node:path';
+import { join, relative, resolve, sep } from 'node:path';
 
 const SPECIFY_ROOT = resolve(import.meta.dir, '../../..');
+/** Path relative to .specify/ with `/` separators, the form the allowlists and prefixes are written in. */
+const specifyRelative = (abs: string): string => relative(SPECIFY_ROOT, abs).split(sep).join('/');
 const SCANNED_EXTENSIONS = new Set(['.md', '.cjs', '.js', '.ts', '.tpl']);
 const EXCLUDED_DIR_NAMES = new Set(['node_modules', 'tests', '__tests__']);
 const EXCLUDED_FILE_NAMES = new Set(['CHANGELOG.md']);
@@ -157,7 +159,7 @@ function collectScannedFiles(): string[] {
   }
   const templatesRoot = join(SPECIFY_ROOT, 'templates');
   if (existsSync(templatesRoot)) walk(templatesRoot, files);
-  return files.filter((f) => !GENERATED_DIR_PREFIXES.some((prefix) => relative(SPECIFY_ROOT, f).startsWith(prefix)));
+  return files.filter((f) => !GENERATED_DIR_PREFIXES.some((prefix) => specifyRelative(f).startsWith(prefix)));
 }
 
 function formatViolation(v: Violation): string {
@@ -166,7 +168,7 @@ function formatViolation(v: Violation): string {
 
 describe('memory root literal fitness', () => {
   it('scans plugins and templates but not tdk-memory', () => {
-    const files = collectScannedFiles().map((f) => relative(SPECIFY_ROOT, f));
+    const files = collectScannedFiles().map(specifyRelative);
     expect(files.length).toBeGreaterThan(0);
     expect(files.some((f) => f.startsWith('plugins/tdk-core/'))).toBe(true);
     expect(files.some((f) => f.startsWith('templates/'))).toBe(true);
@@ -175,7 +177,7 @@ describe('memory root literal fitness', () => {
 
   it('has no consumer that names, resolves, or reads the memory root itself', () => {
     const violations = collectScannedFiles().flatMap((abs) =>
-      scanText(relative(SPECIFY_ROOT, abs), readFileSync(abs, 'utf-8')),
+      scanText(specifyRelative(abs), readFileSync(abs, 'utf-8')),
     );
     expect(violations.map(formatViolation)).toEqual([]);
   });

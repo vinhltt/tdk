@@ -9,7 +9,7 @@ import {
   findConfigFile, parseConfig, hostOf, createResolveContext, realpathOrSelf,
 } from './config';
 import { isWithin } from './path-within';
-import { runGit } from './git-env';
+import { gitToplevel, runGit } from './git-env';
 import type { SpecifyConfig } from './types';
 
 // --- Feature environment ---
@@ -273,7 +273,7 @@ export function getRepoRoot(): string {
   if (envPath !== null) return envPath;                         // E7
 
   try {                                                         // E8
-    return runGit(['rev-parse', '--show-toplevel'], { cwd: cwdPath });
+    return gitToplevel(cwdPath);
   } catch {
     return process.cwd();
   }

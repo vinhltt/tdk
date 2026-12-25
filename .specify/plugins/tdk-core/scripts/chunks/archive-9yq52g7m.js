@@ -4183,5 +4183,11 @@ function runGit(args, opts = {}) {
   });
   return opts.raw ? out : out.trim();
 }
+function nativeGitPath(gitPath) {
+  return realpathOrSelf(gitPath);
+}
+function gitToplevel(cwd) {
+  return nativeGitPath(runGit(["rev-parse", "--show-toplevel"], { cwd }));
+}
 
-export { stringType, unknownType, arrayType, objectType, SubWorkspaceSchema, ArchitectureSchema, SpecifyConfigSchema, findConfigFile, createResolveContext, hostOf, realpathOrSelf, parseConfig, parseConfigRaw, subWorkspaceDocsDir, detectConfig, runGit };
+export { stringType, unknownType, arrayType, objectType, SubWorkspaceSchema, ArchitectureSchema, SpecifyConfigSchema, findConfigFile, createResolveContext, hostOf, realpathOrSelf, parseConfig, parseConfigRaw, subWorkspaceDocsDir, detectConfig, runGit, gitToplevel };

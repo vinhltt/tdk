@@ -1,9 +1,20 @@
 import { afterEach, describe, expect, it } from 'bun:test';
 import { createHash } from 'node:crypto';
-import { chmodSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { archiveFeature, checkArchiveFeature, type ArchiveInput } from '../src/commands/feature/archive';
+import { denyRead } from './helpers/deny-access';
+
+/** The error code listing `dir` fails with, or undefined when it can be listed. */
+function scanError(dir: string): string | undefined {
+  try {
+    readdirSync(dir);
+    return undefined;
+  } catch (err) {
+    return (err as NodeJS.ErrnoException).code;
+  }
+}
 
 const ARCHIVE_CLI = resolve(import.meta.dir, '../src/commands/feature/archive.ts');
 const SCAN_CLI = resolve(import.meta.dir, '../src/commands/util/scan-cross-plan-deps.ts');
@@ -195,15 +206,19 @@ describe('archive blockers', () => {
     const root = makeRepo();
     const dir = addFeature(root, 'sample-1');
     mkdirSync(join(dir, 'sealed'), { recursive: true });
-    chmodSync(join(dir, 'sealed'), 0o000);
+    const restore = denyRead(join(dir, 'sealed'), 0o755);
     try {
+      // The blocker carries the OS refusal: EACCES on POSIX; Windows reports the held directory as in use.
+      const refusal = scanError(join(dir, 'sealed'));
+      expect(refusal).toBeDefined();
+      if (process.platform !== 'win32') expect(refusal).toBe('EACCES');
       const { blockers } = checkArchiveFeature(input(root, { git: cleanGit }));
       expect(blockers).toHaveLength(1);
       expect(blockers[0]).toContain('cannot scan');
-      expect(blockers[0]).toContain('EACCES');
+      expect(blockers[0]).toContain(refusal);
       expect(blockers[0]).toContain('permissions');
     } finally {
-      chmodSync(join(dir, 'sealed'), 0o755);
+      restore();
     }
   });
 

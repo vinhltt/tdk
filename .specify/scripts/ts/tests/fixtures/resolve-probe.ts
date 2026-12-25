@@ -10,7 +10,7 @@ import {
   detectConfig,
   findConfigFile,
   loadFeatureEnv,
-  runGit,
+  gitToplevel as resolveGitToplevel,
 } from '../../src/utils/index';
 
 const repoRoot = getRepoRoot();
@@ -20,7 +20,7 @@ const env = loadFeatureEnv(configFile);
 
 let gitToplevel: string | null = null;
 try {
-  gitToplevel = runGit(['rev-parse', '--show-toplevel'], { cwd: repoRoot });
+  gitToplevel = resolveGitToplevel(repoRoot);
 } catch { gitToplevel = null; }
 
 process.stdout.write(`${JSON.stringify({
