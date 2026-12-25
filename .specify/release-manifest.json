@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
-  "tdkVersion": "1.146.8",
+  "tdkVersion": "1.146.9",
   "algorithm": "sha256",
-  "generatedAt": "2026-12-25T07:25:33.179Z",
+  "generatedAt": "2026-12-25T07:28:22.198Z",
   "rules": {
     "source": "distribute.json",
     "ship": [
@@ -226,7 +226,7 @@
       "mode": "0644"
     },
     ".specify/plugins/manifest.json": {
-      "sha256": "e62b531c4d1f7a59761983f4280a01604c5fc625ae09f039ffc113286b57d4d0",
+      "sha256": "0b1e392c24ff4a7042d3c00794927c26fedbbbac80cb8553f2ba1e760999ae27",
       "size": 59870,
       "mode": "0644"
     },
@@ -236,23 +236,23 @@
       "mode": "0644"
     },
     ".specify/plugins/tdk-core/.claude-plugin/plugin.json": {
-      "sha256": "09c72967cee831a425067c877d154a0d54d947922b65c05052531383508421e0",
+      "sha256": "fa54b0274d6d13d8fd5d015d59625a458b9599684f45cf22b216d677afee0f49",
       "size": 191,
       "mode": "0644"
     },
     ".specify/plugins/tdk-core/.codex-plugin/plugin.json": {
-      "sha256": "2b02a473c28063dd487c34bbdfc15a62746608615b700824592fd8786fe8ac24",
+      "sha256": "348f5d916bc9f5e3abcf3c0c57b50a0da8efb361730d6616763abd9cd2e8cead",
       "size": 181,
       "mode": "0644"
     },
     ".specify/plugins/tdk-core/.cursor-plugin/plugin.json": {
-      "sha256": "2b02a473c28063dd487c34bbdfc15a62746608615b700824592fd8786fe8ac24",
+      "sha256": "348f5d916bc9f5e3abcf3c0c57b50a0da8efb361730d6616763abd9cd2e8cead",
       "size": 181,
       "mode": "0644"
     },
     ".specify/plugins/tdk-core/CHANGELOG.md": {
-      "sha256": "3372a74738ced370b2a90e226d468de661315832950ce003d27ab196e2b7306c",
-      "size": 65399,
+      "sha256": "8bc2dfa2cf0ab8d51a1caac89392afbc5d29ab3b9c5aeead4a93f9019414a5fd",
+      "size": 65568,
       "mode": "0644"
     },
     ".specify/plugins/tdk-core/agents/tdk-counsel.md": {
@@ -556,7 +556,7 @@
       "mode": "0644"
     },
     ".specify/plugins/tdk-core/skills/tdk-plan/SKILL.md": {
-      "sha256": "5a4ded7cb1b87215c4d6adb3b12b4b0cb858b173d59c1749842d51c2ab3b2e0c",
+      "sha256": "e20b38e296273bf922f3ef3d7213616745bd583e242f036dbf609e3f3c6442e6",
       "size": 42032,
       "mode": "0644"
     },

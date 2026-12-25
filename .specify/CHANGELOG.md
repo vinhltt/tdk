@@ -6,6 +6,18 @@ will be documented in this file.
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
+## [1.146.9] - 2026-12-25
+
+### Added
+- **[GitHub Config]** CI runs every test suite, both typechecks, the bundle check and the release manifest check on `macos-latest` as well as on Linux and Windows; the plugin suites are found without bash `globstar`, which the macOS bash 3.2 lacks
+
+### Changed
+- **[tdk-core]** `/tdk-plan` Step 3e fetches each sub-workspace remote on a stock macOS: without GNU `timeout --kill-after`, a watchdog enforces the same 10 s deadline and 5 s kill grace on the fetch's process group, and the fetch is skipped only when no deadline can run
+- **[tdk-memory]** Synced tdk-memory 4.5.4: memory commands accept a workspace spelled through a symlink to it, such as `/var` for `/private/var` on macOS
+- **[Scripts]** Tests run on macOS: maintainer-tooling suites are skipped off Linux with the reason printed, and consumer tests use the macOS `script` syntax, `shasum`, real paths under `/private` and the filesystem's actual case sensitivity
+- **[Setup]** `tdk-setup` tests run on macOS with the BSD `script` syntax and real temp paths
+- **[General]** `README.md` states that macOS is supported for consumer-run code, checked by CI
+
 ## [1.146.8] - 2026-12-25
 
 ### Added
