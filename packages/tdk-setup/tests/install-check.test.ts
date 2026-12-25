@@ -18,15 +18,35 @@ import {
 const cliPath = path.resolve(import.meta.dir, '../src/index.ts');
 const skillTarget = '.claude/skills/demo/SKILL.md';
 
+// Windows has no `script`. This Node launcher opens the job's console input (CONIN$) and hands
+// it to the CLI as stdin: a real console handle, so process.stdin.isTTY, which gates every
+// install prompt, is true, while stdout and stderr stay captured. It refuses to run the CLI
+// when that handle is not a terminal, so a TTY case can never pass without a TTY.
+const WINDOWS_CONSOLE_STDIN_LAUNCHER = String.raw`
+const fs = require('node:fs');
+const tty = require('node:tty');
+const { spawnSync } = require('node:child_process');
+const [command, ...args] = process.argv.slice(1);
+// Node resolves a bare CONIN$ against the cwd, so the console is named by its device path.
+const stdin = fs.openSync('\\\\.\\CONIN$', 'r+');
+if (!tty.isatty(stdin)) throw new Error('the console input is not a terminal');
+const result = spawnSync(command, args, { stdio: [stdin, 'inherit', 'inherit'] });
+if (result.error) throw result.error;
+process.exit(result.status ?? 1);
+`;
+
+function ttyInvocation(command: string[]): [string, string[]] {
+  return process.platform === 'win32'
+    ? ['node', ['-e', WINDOWS_CONSOLE_STDIN_LAUNCHER, ...command]]
+    : ['/usr/bin/script', ['-qec', command.map(shellQuote).join(' '), '/dev/null']];
+}
+
 function runInstall(consumer: FixtureConsumer, args: string[], tty = false) {
   const command = [process.execPath, cliPath, 'install', consumer.root, ...args];
-  const result = tty
-    ? spawnSync('/usr/bin/script', ['-qec', command.map(shellQuote).join(' '), '/dev/null'], {
-      cwd: consumer.scriptsDir, encoding: 'utf-8', input: '', timeout: 10000,
-    })
-    : spawnSync(command[0]!, command.slice(1), {
-      cwd: consumer.scriptsDir, encoding: 'utf-8', input: '', timeout: 10000,
-    });
+  const [file, fileArgs] = tty ? ttyInvocation(command) : [command[0]!, command.slice(1)];
+  const result = spawnSync(file, fileArgs, {
+    cwd: consumer.scriptsDir, encoding: 'utf-8', input: '', timeout: 10000,
+  });
   if (result.error) throw result.error;
   return { exitCode: result.status, stdout: result.stdout, stderr: result.stderr };
 }

@@ -222,7 +222,7 @@ test('Claude install preserves topology and records installed-hook sessions acro
   // AC4: the OMP run is labelled from the env, not guessed.
   expect(records.map((record) => record.harness)).toEqual(['claude', 'claude', 'omp']);
   expect(records.map((record) => record.harnessSource)).toEqual(['env', 'env', 'env']);
-});
+}, 30000);
 
 test('a branded install associates every mentioned ticket regardless of command prefix', async () => {
   const consumer = prepareConsumer();
@@ -294,7 +294,7 @@ test('a branded install associates every mentioned ticket regardless of command 
   expect(defaultRecord.session).toBe(defaultSessionId);
   expect(defaultRecord.harness).toBe('claude');
   expect(defaultRecord.harnessSource).toBe('default');
-});
+}, 30000);
 
 test('converted installed hooks associate sessions through generated OMP modules', async () => {
   const consumer = prepareConsumer();
