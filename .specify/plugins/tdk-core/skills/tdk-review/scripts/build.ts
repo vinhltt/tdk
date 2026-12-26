@@ -6,7 +6,7 @@ for (const name of ['review-write-report', 'review-scope']) {
   const result = await Bun.build({
     entrypoints: [join(import.meta.dir, `${name}.ts`)],
     outdir: import.meta.dir,
-    target: 'bun',
+    target: 'node',
     format: 'esm',
     plugins: [{
       name: 'pinned-review-dependencies',
