@@ -225,7 +225,9 @@ A review panel finding that changes a slice becomes a row of the gate's
 
 Design detail that has no epic PRD home may be originated in
 `project-and-technical-overview.md`, `data-flow.md`, or `screen-flow.md`, but
-every such entry MUST be marked `assumed`. Originated design detail is not a
+every such entry MUST be marked `assumed`. An assumption the user confirmed in an
+interview is marked `assumed (confirmed by user)` instead; it is still an
+assumption. Originated design detail is not a
 requirement and must not be cited as `UR-*`, `FR-*`, `SC-*`, or `FS-*`.
 
 ## Self-Review
@@ -234,12 +236,13 @@ After the HLD set is written, review it in two passes. The first pass checks
 consistency across the six artifacts and against the epic PRD. The second pass
 rereads the four epic PRD files and checks that no claim affecting decomposition
 was dropped. Fix objective failures in place. Tell the user only when a pass
-changes something they already approved. Under `--review`, change nothing: each
+changes something they already approved. After an interview, the user's answers win
+over the epic PRD: never restore a claim the user just rejected. Under `--review`, change nothing: each
 failed check becomes a review panel finding.
 
 An HLD set passes when:
 
-- Every originated design detail is marked `assumed`.
+- Every originated design detail is marked `assumed` or `assumed (confirmed by user)`.
 - No entity or interface appears that the epic PRD does not name, except as
   originated detail marked `assumed`.
 - Every touched unit (sub-workspace, module, entity, interface) belongs to a
@@ -251,6 +254,40 @@ An HLD set passes when:
   boundaries.
 - The Dependency Map carries every `Depends on` entry of
   `epic-prd/slice-map.md` and contradicts none.
+
+## Interview Alignment
+
+`/tdk-epic-hld --interview` asks its regular questions from these sources, in this
+order, until the question budget is used:
+
+1. Material assumptions marked `assumed` that the user has not confirmed, those
+   with the widest effect first.
+2. `## Slice Boundary Decisions`, `## Dependency Map`, `## Cross-Slice Flows`, and
+   `## Risks & Mitigations`.
+
+An assumption is **material** when it does at least one of these; every other
+assumption is left to the child specs and is not asked about:
+
+- it affects two or more slices;
+- it defines or changes a shared contract, interface, or schema;
+- it relies on a part another team or sub-workspace owns;
+- it concerns security: permissions, personal data, or secrets.
+
+Count the same assumption once, even when several artifacts mention it. An
+assumption that contradicts the epic PRD or a sub-workspace doc is asked first.
+
+Write each answer into the existing HLD files:
+
+| Answer | Write |
+|---|---|
+| `aligned` on an assumption the question named | Mark it `assumed (confirmed by user)` wherever it is marked `assumed`. It stays an assumption, never a requirement |
+| `mismatch` on the design | Correct the HLD section that holds the claim and every other place that states it; mark the corrected detail `assumed (confirmed by user)` |
+| `mismatch` that changes a slice or the scope | A row of the gate's `\| Slice \| Blocking item \| Proposal \|` table that states the user's decision, verdict FAIL, next step `/tdk-epic-prd {TASK_ID} --interview`. Leave the slice content of the HLD as it is |
+| `unclear` | `decisions-and-risks.md ## Assumptions to Validate`, without marking it confirmed |
+| A blocking row or pending item the user dismissed or lowered by name with a reason | Remove it from the gate or the pending list, as the panel reference allows |
+
+Also record the decisions that a regenerate would lose on the `- Decisions:` line of
+this run's session, as `## Review Log` of the panel reference defines.
 
 ## Impact Refinement
 

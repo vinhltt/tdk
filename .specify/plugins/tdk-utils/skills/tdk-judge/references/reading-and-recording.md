@@ -6,7 +6,7 @@ The fixed strings a consult prints come from this file, and the gate tables from
 
 Print every fixed string, table header, flag, and setup message in English by default. When the user's messages, personal instructions, or project instructions ask for another response or output language, print them in that language, translated faithfully, keeping placeholders, separators, table columns, numbers, and Markdown heading levels unchanged. When several ask, the user's latest message that asks wins, then personal instructions, then project instructions. The language of the artifacts or of tool output is not such a request. The same language applies to the block a gate writes into a file.
 
-- **Translate:** headings, record-line labels, the caveat, the unavailable line, the setup hint text and its `<what is missing>` values, the setup checklist words, table headers (the fallback table header too, when printed), the clarify judge-line and fallback-line labels, the `Note:` label, the judge flags `unsettled` and `low separation`, and the prose filled into placeholders.
+- **Translate:** headings, record-line labels, the caveat, the unavailable line, the setup hint text and its `<what is missing>` values, the setup checklist words, table headers (the fallback table header too, when printed), the clarify and interview judge-line and fallback-line labels, the `Note:` label, the judge flags `unsettled` and `low separation`, and the prose filled into placeholders.
 - **Never translate:** the feature names `judge`, `Judge`, and `Counsel`, commands and their arguments, CLI flags, model ids, transport names, paths and `file:line`, `—`, option labels taken from artifacts, the reply words `apply`, `narrow`, `reject`, and `defer`, the `yes`/`no` cell values, and the whole prompt sent to the second-opinion agent, including its required table header; that prompt asks for `reason` cells in the output language.
 
 Backticks in these files mark exact strings; they do not by themselves keep a string in English.
@@ -20,7 +20,7 @@ Backticks in these files mark exact strings; they do not by themselves keep a st
 Cell formats in a gate table:
 
 - Yes/no cell: the more likely answer and its probability, two decimals: `yes <p>` or `no <p>`. For `no`, `<p>` is the returned probability of no, or one minus the returned probability of yes when only that is returned.
-- Choice cell: `<option> <p>`. With `low separation`, show the top two: `<option> <p> / <option> <p>`. Where options carry letters (validate, clarify), each `<option>` reads `<letter> — <label>`, mapped back after the result.
+- Choice cell: `<option> <p>`. With `low separation`, show the top two: `<option> <p> / <option> <p>`. Where options carry letters (validate, clarify, interview), each `<option>` reads `<letter> — <label>`, mapped back after the result.
 - A question that was not asked, such as the evidence question for an item sent without an excerpt, gets `—` in its cell and adds no flag.
 - `Flags` cell: the row's flags, separated by `, `; empty when there is none. When the table has more than one yes/no column, follow `unsettled` with that column's header in parentheses.
 
@@ -104,6 +104,17 @@ Judge: Answered by artifacts? <cell> · Judge pick <cell> · Flags <flags>
 - When the judge ran, print the record line, then the caveat, once after the last question.
 - When the judge is unavailable, print the unavailable result once, directly above the first question. When the fallback runs, the fallback heading follows it there, and each question sent to the consult gets the clarify fallback line in place of a judge line: `Counsel (fallback): <answer> · <reason> (<file:line>)`. Its `<answer>` reads `<letter> — <label>`, mapped back after the result as on the judge line. A fallback `Note:` line prints once after the last question.
 
+## Interview layout
+
+Interview follows the clarify layout, with the questions of the interview's last message as the batch. Only the judge line differs, because there is one judgment per question:
+
+```text
+Judge: <cell> · Flags <flags>
+```
+
+- `<cell>` reads `<letter> — <label> <p>`, mapped back after the result; with `low separation`, both options read that way. Leave out ` · Flags <flags>` when there is no flag.
+- A question that was not sent gets no judge line and no fallback line.
+
 ## Fallback contract for calling gates
 
 When the consult is unavailable, the calling gate, not this skill, may add a labelled second opinion.
@@ -113,7 +124,7 @@ When the consult is unavailable, the calling gate, not this skill, may add a lab
 - Ask the gate's second-opinion agent **once**, with the same excerpts and the same questions the judge received, or would have received. Do not retry.
 - Put the instructions outside the `=== CALLER CONTEXT ===` fence, and only data inside it.
 - Require exactly the table `| # | answer | reason | file:line |`, with no confidence, probability, or score. One `Note:` line after the table is allowed, such as the agent's model-fallback notice.
-- Print the unavailable result, then the fallback heading, the table, and any `Note:` line directly under the table, where the Judge block would go. Clarify uses the layout above instead.
+- Print the unavailable result, then the fallback heading, the table, and any `Note:` line directly under the table, where the Judge block would go. Clarify and interview use the layouts above instead.
 - When the agent fails, returns no valid table, or the runtime has no subagent tool, print only the unavailable result.
 - The fallback never changes a recommendation, letter, severity, or verdict, and never becomes a source label.
 

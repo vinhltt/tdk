@@ -1,7 +1,7 @@
 ---
 name: tdk-epic-prd
 description: "EPIC-ONLY product alignment and slice-map step after tdk-discovery; writes tracker-neutral epic PRD artifacts without minting requirements"
-argument-hint: "<epic-id> [--force] [--interview] [--review | --no-review]"
+argument-hint: "<epic-id> [--force] [--interview] [--review | --no-review] [--judge | --no-judge]"
 metadata:
   version: "1.0.4"
 ---
@@ -14,7 +14,7 @@ Create bounded epic PRD context after `/tdk-discovery` and before child
 Triggers:
 
 ```text
-/tdk-epic-prd <epic-id> [--force] [--interview] [--review | --no-review]
+/tdk-epic-prd <epic-id> [--force] [--interview] [--review | --no-review] [--judge | --no-judge]
 ```
 
 ## Boundary Declaration
@@ -68,7 +68,7 @@ third-session question, that is Step 8.
 | `epic-prd.md` exists and `--force` is not set | STOP unless `--interview` is replaying existing PRD artifacts or `--review` is set. |
 | `--review` is combined with `--force`, `--no-review`, or `--interview` | STOP before any artifact is read or written, with the combination message of Step 2. |
 | `--review` is set and any of the four epic PRD files is missing | STOP without writing: `--review needs the complete epic PRD set. Run /tdk-epic-prd <epic-id> first.` |
-| `--force` is set | Regenerate exactly the four epic PRD files in the new layout. Do not archive or migrate prior files; only the existing `## Review Log` and the existing Blocking Questions the user has not cleared are carried forward (Step 5). |
+| `--force` is set | Regenerate exactly the four epic PRD files in the new layout. Do not archive or migrate prior files; only the existing `## Review Log`, the interview decisions it records, and the existing Blocking Questions the user has not cleared are carried forward (Step 5). |
 | `--interview` is set and all four PRD files exist | Set `PRD_REPLAY_INTERVIEW=true` and run interview replay against the current artifacts. |
 | `--interview` is set and PRD files do not exist | Generate draft PRD artifacts, then interview them before validation. |
 
@@ -116,11 +116,12 @@ Supported flags:
 - `--interview`
 - `--review`
 - `--no-review`
+- `--judge`, `--no-judge`
 
 Unknown flags STOP before any file is read or written. Report:
 
 ```text
-Unknown flag: <flag>. Usage: /tdk-epic-prd <epic-id> [--force] [--interview] [--review | --no-review]
+Unknown flag: <flag>. Usage: /tdk-epic-prd <epic-id> [--force] [--interview] [--review | --no-review] [--judge | --no-judge]
 ```
 
 If a positional argument other than the epic ID remains after flag parsing, STOP
@@ -131,6 +132,11 @@ If `--force` is present, set `FORCE_PRD=true`.
 If `--interview` is present, set `INTERVIEW_PRD=true`.
 If `--review` is present, set `REVIEW_PRD=true`.
 If `--no-review` is present, set `NO_REVIEW_PRD=true`.
+If `--judge` or `--no-judge` is present, set `JUDGE_FLAG` for the interview's judge
+consult; never echo it or mention its absence. STOP before any file is read or
+written when both are present, with `--judge and --no-judge are mutually exclusive.`,
+or when either is present without `--interview`, with
+`--judge and --no-judge need --interview.`
 
 `--review` reviews the existing epic PRD set without regenerating it.
 `--no-review` skips only the review panel of Step 5.7. When `--review` appears
@@ -217,6 +223,9 @@ anything is overwritten and copy it verbatim into the new `epic-prd.md`. When
 this run writes `epic-prd/open-questions.md` over an existing one, read its
 `## Blocking Questions` before it is overwritten and carry them into the new
 file as `## Review And No-Review Flags` of the review panel reference defines.
+Use the `(interview)` entries of the old `## Review Log` as input for the new
+files, as the same section defines: a decision the user made in an interview is
+never dropped silently because discovery still says the old thing.
 
 Load `references/epic-prd-output-contract.md` and
 `references/epic-prd-quality-guidelines.md`, then write exactly:
@@ -230,8 +239,8 @@ epic-prd/open-questions.md
 
 Use templates from `.specify/templates/epic-prd/`. Derive content only from
 discovery artifacts, project context, memory/constitution context when already
-available, explicit user input from the optional interview, and the carried
-Blocking Questions.
+available, explicit user input from the optional interview, the recorded `(interview)`
+decisions, and the carried Blocking Questions.
 
 Do not create `spec.md`, requirement IDs, task files, HLD files, implementation
 plans, source code, tracker records, product-memory updates, or any other PRD
@@ -244,9 +253,9 @@ Run the two-pass self-review in `references/epic-prd-quality-guidelines.md`
 
 - With `REVIEW_PRD=true`, run it report-only: each item it raises becomes a
   finding for the panel of Step 5.7, never an edit.
-- With `PRD_REPLAY_INTERVIEW=true`, skip Step 5.1 and Step 5.2 here. They run
-  after Step 5.5, followed by Step 5.7, only when the replay changed
-  `slice-map.md` or the scope in `prd.md`.
+- With `PRD_REPLAY_INTERVIEW=true`, skip Step 5.1 and Step 5.2 here. After Step
+  5.5, Step 5.1 runs when the replay changed any of the four files, and Step 5.2
+  and Step 5.7 run only when it changed `slice-map.md` or the scope in `prd.md`.
 
 ### Step 5.2 - Impact Scan
 
@@ -287,14 +296,24 @@ creation, or after the current artifacts are loaded for
 
 1. Load `.specify/_shared/skills/interview-alignment-protocol.md`.
 2. Read `epic-prd.md`, `epic-prd/prd.md`, `epic-prd/slice-map.md`, and `epic-prd/open-questions.md`.
-3. When `high-level-design.md` exists in `FEATURE_DIR`, read the
-   `| Slice | Blocking item | Proposal |` table in its `## Readiness Gate`. Ask
-   about each row first, one at a time, before the regular questions.
-4. Build an internal claim map from product objective, MVP appetite, no-gos,
-   slice boundaries, build order, and blocking questions.
-5. Ask 3-6 artifact-grounded questions, one at a time.
-6. Classify each answer, including the answers about gate rows, as `aligned`,
-   `mismatch`, or `unclear`.
+3. When this run created or regenerated the PRD, open this run's session, or
+   update the one Step 5.2 opened, as `## User Decision` of the review panel
+   reference defines for an interview, then run the dashboard update and Step 6.
+   A replay writes nothing yet.
+4. Collect the must-settle items for the first turn of the protocol:
+   - when `high-level-design.md` exists in `FEATURE_DIR`, every row of the
+     `| Slice | Blocking item | Proposal |` table in its `## Readiness Gate`;
+   - every question under `## Blocking Questions`;
+   - every item on the `- Pending:` line of the latest session of `## Review Log`
+     that needs a name and a reason.
+   List an item that appears in more than one of these places once.
+5. Build an internal claim map from product objective, MVP appetite, no-gos,
+   slice boundaries, and build order.
+6. Ask 3-6 artifact-grounded questions in the turns of the protocol. The sources
+   for recommended answers and the judge consult are the four discovery files,
+   project context, memory, and constitution.
+7. Classify each answer, including the answers about must-settle items, as
+   `aligned`, `mismatch`, or `unclear`.
 
 Integration rules:
 
@@ -304,6 +323,9 @@ Integration rules:
   `## Non-Blocking Questions`.
 - An answer that resolves a Blocking Question removes it, except an item that
   needs a name and a reason (below).
+- Record each integrated `mismatch` and each answered Blocking Question as an
+  `(interview)` entry on the `- Decisions:` line of this run's session, as
+  `## Review Log` of the review panel reference defines, so `--force` can keep it.
 
 Critical mismatch must be integrated or accepted as an open question before
 completion. Persist durable decisions only. No `interview.md`; update only the four epic PRD files.
@@ -315,16 +337,23 @@ Question or pending item only when the user names that item and gives a reason,
 and, for a change to scope or to the slice set, only when the user names it to
 dismiss or lower it or this interview makes the change, as `## User Decision` of
 that reference defines. Then record the decision and the reason in `prd.md`
-`## Risks And No-Gos`, remove the blocking question or pending item, and add a
-`replay` session to `epic-prd.md` `## Review Log` whose `- Decisions:` line
-records the item and the reason; Step 5.7 of the same replay writes into that
-session. Without the name and the reason, the item stays. A gate row stays in
-`high-level-design.md`: this replay records the answer, and the user clears the
-row at HLD.
+`## Risks And No-Gos`, remove the blocking question or pending item, and record
+the item and the reason on the `- Decisions:` line of this run's session in
+`epic-prd.md` `## Review Log`. Without the name and the reason, the item stays. A
+gate row stays in `high-level-design.md`: this run records the answer, and the
+user clears the row at HLD, by name through `/tdk-epic-hld <epic-id> --interview`
+or in reply to its panel decision.
 
-When an integrated `mismatch` changed `slice-map.md` or the scope in `prd.md`
-during a replay, run Step 5.1, Step 5.2, then Step 5.7, as
-`## When The Panel Runs` of the review panel reference describes.
+One run has one session. Open a `replay` session only in a replay, and only when
+this run has not opened a session yet; a create or `--force` run writes the
+interview's decisions into the session Step 5.2 or item 3 above opened, and
+Step 5.7 writes into that same session.
+
+When the answers changed any of the four files, rerun Step 5.1 with the user's
+answers winning over discovery. When an integrated `mismatch` changed
+`slice-map.md` or the scope in `prd.md` during a replay, continue with Step 5.2,
+then Step 5.7, as `## When The Panel Runs` of the review panel reference
+describes.
 
 When `--interview` creates the PRD, Step 5.2 ran before the interview. If an
 integrated `mismatch` changed the slice set, a slice's scope, or the scope in
@@ -344,7 +373,8 @@ runs.
 - Apply the settled dispositions only to those four files, through the PRD
   column of `## Disposition Mapping`.
 - Write the session into `epic-prd.md` `## Review Log`, adding the section when
-  it is missing.
+  it is missing. When Step 5.2 or Step 5.5 already opened this run's session,
+  write into that one.
 - With `NO_REVIEW_PRD=true`, spawn no member, write the session in its
   `skipped by --no-review` form, and continue at Step 6 without stopping.
 
@@ -368,7 +398,8 @@ Before completion, verify:
 - `open-questions.md` separates Blocking Questions from Non-Blocking Questions.
 - Blocking questions make the readiness gate not ready.
 - When Step 5.2 stopped for its confirmation, Step 5.7 ran, or `--no-review`
-  skipped it, `epic-prd.md` has `## Review Log` with the session of this run.
+  skipped it, `epic-prd.md` has `## Review Log` with the session of this run, and
+  only one.
 - Every earlier blocking item the user has not cleared is still in
   `open-questions.md` or on this run's `- Pending:` line, as
   `## Review And No-Review Flags` of the review panel reference defines.

@@ -1,7 +1,7 @@
 ---
 name: tdk-specify
 description: "Create spec.md from a feature or child-slice description, or replay --interview against existing spec.md. Supports --fast, memory, and an embedded quality gate."
-argument-hint: "<id> [<desc>] [--fast] [--interview]"
+argument-hint: "<id> [<desc>] [--fast] [--interview] [--judge | --no-judge]"
 metadata:
   version: "14.7.1"
 ---
@@ -27,8 +27,8 @@ Input whose last line is `Source issue: <url>` is tracker issue content: require
 Supported forms:
 
 ```text
-/tdk-specify <id> <description> [--fast] [--interview]
-/tdk-specify <id> --interview
+/tdk-specify <id> <description> [--fast] [--interview] [--judge | --no-judge]
+/tdk-specify <id> --interview [--judge | --no-judge]
 ```
 
 ## Skill References
@@ -86,6 +86,7 @@ Must preserve these routing invariants:
 
 - Unknown flags STOP before reads/writes.
 - Positional `interview` is not a mode; hint `--interview`.
+- `--judge` and `--no-judge` exclude each other and need `--interview`.
 - `--fast --interview` requires a feature description.
 - ID-only `--interview` requires existing `spec.md`, then sets `SPEC_INTERVIEW=true` and `SPEC_REPLAY_INTERVIEW=true`.
 - Duplicate `spec.md` STOP applies only when `SPEC_REPLAY_INTERVIEW` is not true.
@@ -204,8 +205,8 @@ Follow `references/spec-generation-and-validation-workflow.md` Step 2.5 and
 load `.specify/_shared/skills/interview-alignment-protocol.md`.
 
 Run after draft `spec.md` is written for creation, or after current `spec.md` is
-read for `SPEC_REPLAY_INTERVIEW=true`. Ask 4-6 artifact-grounded questions;
-record classification: `aligned`, `mismatch`, or `unclear`. Do not persist a
+read for `SPEC_REPLAY_INTERVIEW=true`. Ask 4-6 artifact-grounded questions
+in the turns of the shared protocol, its judge consult included; record classification: `aligned`, `mismatch`, or `unclear`. Do not persist a
 raw transcript. Continue to Step 3 after interview integration.
 
 ### Step 3: Handle Unresolved Questions

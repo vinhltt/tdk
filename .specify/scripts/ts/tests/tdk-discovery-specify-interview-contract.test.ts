@@ -56,6 +56,28 @@ describe('tdk discovery/specify interview contract', () => {
     expect(protocol).toContain('Do not persist a full raw transcript');
   });
 
+  it('asks in at most three turns and keeps the judge advisory', () => {
+    const protocol = readIfExists(SHARED_PROTOCOL_PATH);
+    for (const literal of [
+      '1. Must-settle items', '2. Open questions', '3. Remaining questions', 'one follow-up',
+      'none — needs your answer', 'gate `interview`', 'The judge never changes a recommended answer',
+      '`stop`, or no reply, leaves every file as it was',
+    ]) expect(protocol).toContain(literal);
+    for (const skill of [discoverySkill, specifyContract]) {
+      expect(skill).toContain('--judge and --no-judge need --interview.');
+      expect(skill).not.toContain('one at a time');
+    }
+  });
+
+  it('gives tdk-judge an interview gate that needs no declaration for a user-installed tool', () => {
+    const judgeDir = resolve(import.meta.dir, '../../../plugins/tdk-utils/skills/tdk-judge');
+    const judge = readIfExists(resolve(judgeDir, 'SKILL.md'));
+    expect(judge).toContain('**Undeclared tool.** For the `interview` gate only');
+    expect(judge).toContain('| interview | the question has two or more options |');
+    expect(readIfExists(resolve(judgeDir, 'references/decision-kinds.md'))).toContain('\n## interview\n');
+    expect(readIfExists(resolve(judgeDir, 'references/reading-and-recording.md'))).toContain('\n## Interview layout\n');
+  });
+
   it('documents optional interview mode for discovery without changing output ownership', () => {
     expect(discoverySkill).toContain('[--force] [--interview]');
     expect(discoverySkill).toContain('.specify/_shared/skills/interview-alignment-protocol.md');
