@@ -1,12 +1,11 @@
 import { describe, expect, test } from 'bun:test';
 import * as fs from 'node:fs';
-import * as os from 'node:os';
 import * as path from 'node:path';
 import { parse } from 'yaml';
 import { sha256Buffer } from '../src/checksum';
 import { emptyHarnessManifest } from '../src/manifest-store';
 import { emitOmpRuleFiles } from '../src/omp-rule-emitter';
-import { makeConsumer } from './fixtures';
+import { makeConsumer, makeTempDir } from './fixtures';
 import type { FlatClaudeRuleRecord } from '../src/flat-claude-types';
 import type { HarnessInstallManifest } from '../src/types';
 
@@ -169,7 +168,7 @@ describe('OMP rule emitter', () => {
 
   test('rejects a manifest-owned source reached through a symlinked ancestor', () => {
     const consumer = makeConsumer('tdk-omp-rule-managed-symlink-');
-    const externalRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'tdk-omp-rule-external-'));
+    const externalRoot = makeTempDir('tdk-omp-rule-external-');
     writeFile(externalRoot, 'managed.md', '# External source\n');
     fs.symlinkSync(externalRoot, path.join(consumer.root, '.specify/claude-rules'), 'dir');
     const manifest = claudeManifest();

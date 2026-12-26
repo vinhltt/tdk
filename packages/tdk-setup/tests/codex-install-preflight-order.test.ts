@@ -6,14 +6,15 @@ import { makeConsumer, sha256, writeMultiPluginManifest, writePluginDependencyPo
 
 const sourcePath = path.resolve('src');
 let confirmationCalls = 0;
-let confirmationDetails: { requestedOptionalPlugins: string[]; resolvedPlugins: string[] } | undefined;
+type ConfirmationDetails = { requestedOptionalPlugins: string[]; resolvedPlugins: string[] };
+let confirmationDetails: ConfirmationDetails | undefined;
 
 await mock.module(`${sourcePath}/prompt`, () => ({
   selectHarnessInteractively: async () => ['codex'],
   selectPluginsInteractively: async () => [],
   confirmOverwrite: async () => false,
   askPrefixInteractively: async (prefix: string) => prefix,
-  confirmInstallTarget: async (details: { requestedOptionalPlugins: string[]; resolvedPlugins: string[] }) => {
+  confirmInstallTarget: async (details: ConfirmationDetails) => {
     confirmationCalls += 1;
     confirmationDetails = {
       requestedOptionalPlugins: [...details.requestedOptionalPlugins],
@@ -30,7 +31,7 @@ function forceStdinTTY(value: boolean): () => void {
   Object.defineProperty(process.stdin, 'isTTY', { configurable: true, value });
   return () => {
     if (previous) Object.defineProperty(process.stdin, 'isTTY', previous);
-    else delete (process.stdin as NodeJS.ReadStream & { isTTY?: boolean }).isTTY;
+    else Reflect.deleteProperty(process.stdin, 'isTTY');
   };
 }
 
@@ -138,7 +139,8 @@ describe('Codex CLI preflight ordering', () => {
     }
 
     expect(confirmationCalls).toBe(1);
-    expect(confirmationDetails).toEqual({
+    // The mocked prompt assigns this during parseAsync; widen past the reset's narrowing.
+    expect<ConfirmationDetails | undefined>(confirmationDetails).toEqual({
       requestedOptionalPlugins: ['tdk-epic'],
       resolvedPlugins: ['tdk-core', 'tdk-epic', 'tdk-inception', 'tdk-memory', 'tdk-utils'],
     });

@@ -1,6 +1,9 @@
-import { afterAll } from 'bun:test';
-import { cleanupConsumers } from './fixtures';
+import { afterAll, beforeEach } from 'bun:test';
+import { cleanupTempRoots } from './fixtures';
 
-// Fixture roots are mkdtemp'd per consumer and were never removed, leaving thousands
-// of /tmp/tdk-* directories behind. Registered here so all test files inherit it.
-afterAll(cleanupConsumers);
+// Test files run one after another, so when a test starts, every temp root owned by an
+// earlier file is no longer in use: remove those, then whatever is left when the run ends.
+// Only paths the fixtures created are removed. Never sweep os.tmpdir() by name pattern:
+// another run of this suite, from another checkout, can share the same temp directory.
+beforeEach(() => cleanupTempRoots(Bun.main));
+afterAll(() => cleanupTempRoots());

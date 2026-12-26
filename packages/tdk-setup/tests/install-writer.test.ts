@@ -7,7 +7,7 @@ import { buildClaudeInstallPlan } from '../src/install-plan';
 import { applyInstallPlan } from '../src/install-writer';
 import { sha256Buffer } from '../src/checksum';
 import { validateInstallPlanTargets } from '../src/target-path-safety';
-import { makeConsumer, writeBasicPlugin } from './fixtures';
+import { makeConsumer, makeTempDir, writeBasicPlugin } from './fixtures';
 import type { HarnessName, InstallPlan } from '../src/types';
 
 function singleWritePlan(consumer: ReturnType<typeof makeConsumer>, harness: HarnessName = 'claude'): InstallPlan {
@@ -455,7 +455,7 @@ describe('applyInstallPlan', () => {
       previousManifest: emptyHarnessManifest(),
       settings: {},
     });
-    const outside = fs.mkdtempSync(path.join(consumer.root, '..', 'tdk-writer-outside-'));
+    const outside = makeTempDir('tdk-writer-outside-');
     const sentinel = path.join(outside, 'sentinel.txt');
     fs.writeFileSync(sentinel, 'unchanged', 'utf-8');
     fs.rmSync(path.join(consumer.root, '.claude'), { recursive: true });
@@ -470,7 +470,7 @@ describe('applyInstallPlan', () => {
     const consumer = makeConsumer();
     const plan = singleWritePlan(consumer, 'codex');
     validateInstallPlanTargets(plan);
-    const outside = fs.mkdtempSync(path.join(consumer.root, '..', 'tdk-codex-writer-outside-'));
+    const outside = makeTempDir('tdk-codex-writer-outside-');
     const sentinel = path.join(outside, 'sentinel.txt');
     fs.writeFileSync(sentinel, 'unchanged', 'utf-8');
     fs.mkdirSync(path.join(consumer.root, '.agents'), { recursive: true });
@@ -515,7 +515,7 @@ describe('applyInstallPlan', () => {
     test(`aborts before managed or state mutation when the ${scenario.name} becomes a symlink after planning`, async () => {
       const consumer = makeConsumer();
       const plan = singleWritePlan(consumer);
-      const outside = fs.mkdtempSync(path.join(consumer.root, '..', 'tdk-state-writer-outside-'));
+      const outside = makeTempDir('tdk-state-writer-outside-');
       const sentinel = path.join(outside, 'sentinel.txt');
       const link = path.join(consumer.root, scenario.link);
       scenario.configure(plan);
@@ -539,7 +539,7 @@ describe('applyInstallPlan', () => {
     const plan = singleWritePlan(consumer);
     const promptPath = path.join(consumer.root, '.claude', 'user-owned.txt');
     const userContent = 'user-owned content';
-    const outside = fs.mkdtempSync(path.join(consumer.root, '..', 'tdk-backup-writer-outside-'));
+    const outside = makeTempDir('tdk-backup-writer-outside-');
     const sentinel = path.join(outside, 'sentinel.txt');
     let confirmations = 0;
     fs.writeFileSync(promptPath, userContent, 'utf-8');
@@ -763,7 +763,7 @@ describe('applyInstallPlan', () => {
     const plan = singleWritePlan(consumer);
     const target = path.join(consumer.root, '.claude', 'remove.txt');
     const content = Buffer.from('managed removal content', 'utf-8');
-    const outside = fs.mkdtempSync(path.join(consumer.root, '..', 'tdk-removal-final-swap-'));
+    const outside = makeTempDir('tdk-removal-final-swap-');
     const sentinel = path.join(outside, 'sentinel.txt');
     fs.writeFileSync(target, content);
     fs.writeFileSync(sentinel, 'unchanged', 'utf-8');
@@ -808,7 +808,7 @@ describe('applyInstallPlan', () => {
     const plan = singleWritePlan(consumer);
     const settingsPath = path.join(consumer.root, '.claude', 'settings.json');
     const originalSettings = '{"existing":true}\n';
-    const outside = fs.mkdtempSync(path.join(consumer.root, '..', 'tdk-settings-final-swap-'));
+    const outside = makeTempDir('tdk-settings-final-swap-');
     const sentinel = path.join(outside, 'sentinel.txt');
     fs.writeFileSync(settingsPath, originalSettings, 'utf-8');
     fs.writeFileSync(sentinel, 'unchanged', 'utf-8');
@@ -817,7 +817,9 @@ describe('applyInstallPlan', () => {
     plan.settingsChanged = true;
     let restoreSwap: (() => void) | undefined;
     const originalLstat = fs.lstatSync;
-    const lstatSpy = spyOn(fs, 'lstatSync').mockImplementation((filePath, options) => {
+    // lstatSync is overloaded on its options. The mock forwards both arguments unchanged to the
+    // real function, so it honours every overload, but one arrow signature cannot say so: hence the cast.
+    const lstatSpy = spyOn(fs, 'lstatSync').mockImplementation(((filePath: fs.PathLike, options?: fs.StatSyncOptions) => {
       const stat = originalLstat(filePath, options);
       if (
         filePath === settingsPath
@@ -826,7 +828,7 @@ describe('applyInstallPlan', () => {
         restoreSwap = replaceDirectoryWithSymlink(path.join(consumer.root, '.claude'), outside);
       }
       return stat;
-    });
+    }) as typeof fs.lstatSync);
 
     try {
       await expect(applyInstallPlan(plan, { yes: true, interactive: false })).rejects.toThrow(/symlinked ancestor/);
@@ -846,7 +848,7 @@ describe('applyInstallPlan', () => {
     const plan = singleWritePlan(consumer, 'codex');
     const target = path.join(consumer.root, '.codex', 'managed.toml');
     const originalContent = Buffer.from('existing codex content', 'utf-8');
-    const outside = fs.mkdtempSync(path.join(consumer.root, '..', 'tdk-codex-final-swap-'));
+    const outside = makeTempDir('tdk-codex-final-swap-');
     const sentinel = path.join(outside, 'sentinel.txt');
     fs.mkdirSync(path.dirname(target), { recursive: true });
     fs.writeFileSync(target, originalContent);
@@ -860,7 +862,9 @@ describe('applyInstallPlan', () => {
     }];
     let restoreSwap: (() => void) | undefined;
     const originalLstat = fs.lstatSync;
-    const lstatSpy = spyOn(fs, 'lstatSync').mockImplementation((filePath, options) => {
+    // lstatSync is overloaded on its options. The mock forwards both arguments unchanged to the
+    // real function, so it honours every overload, but one arrow signature cannot say so: hence the cast.
+    const lstatSpy = spyOn(fs, 'lstatSync').mockImplementation(((filePath: fs.PathLike, options?: fs.StatSyncOptions) => {
       const stat = originalLstat(filePath, options);
       if (
         filePath === target
@@ -869,7 +873,7 @@ describe('applyInstallPlan', () => {
         restoreSwap = replaceDirectoryWithSymlink(path.join(consumer.root, '.codex'), outside);
       }
       return stat;
-    });
+    }) as typeof fs.lstatSync);
 
     try {
       await expect(applyInstallPlan(plan, { yes: true, interactive: false })).rejects.toThrow(/symlinked ancestor/);

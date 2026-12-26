@@ -33,18 +33,45 @@ export function treeHash(root: string): string {
   return hash.digest('hex');
 }
 
-const createdRoots: string[] = [];
+/**
+ * Temp roots handed out by makeTempDir, keyed by the test file that created them.
+ * Bun runs every test file in one process and sets Bun.main to the file being run,
+ * so the key tells tests/preload.ts which roots belong to a file that has finished.
+ */
+const createdRoots = new Map<string, string[]>();
 
-/** Removes every temp root handed out by makeConsumer; wired up globally in tests/preload.ts. */
-export function cleanupConsumers(): void {
-  for (const root of createdRoots.splice(0)) {
-    fs.rmSync(root, { recursive: true, force: true });
+/** Creates a directory under os.tmpdir() that is removed once the creating test file has run. */
+export function makeTempDir(prefix: string): string {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), prefix));
+  const owned = createdRoots.get(Bun.main);
+  if (owned) owned.push(root);
+  else createdRoots.set(Bun.main, [root]);
+  return root;
+}
+
+/**
+ * Removes the temp roots created through makeTempDir, except those owned by keepFile.
+ * Every root is attempted before the first failure is reported, so one locked path
+ * (a Windows handle not yet released) does not leave the others behind.
+ */
+export function cleanupTempRoots(keepFile?: string): void {
+  const failures: unknown[] = [];
+  for (const [file, roots] of createdRoots) {
+    if (file === keepFile) continue;
+    createdRoots.delete(file);
+    for (const root of roots) {
+      try {
+        fs.rmSync(root, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
+      } catch (error) {
+        failures.push(error);
+      }
+    }
   }
+  if (failures.length > 0) throw new AggregateError(failures, `Could not remove ${failures.length} test temp root(s)`);
 }
 
 export function makeConsumer(prefix = 'tdk-harness-'): FixtureConsumer {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), prefix));
-  createdRoots.push(root);
+  const root = makeTempDir(prefix);
   const scriptsDir = path.join(root, '.specify', 'scripts', 'ts');
   const pluginRoot = path.join(root, '.specify', 'plugins', 'tdk-core');
   fs.mkdirSync(scriptsDir, { recursive: true });
