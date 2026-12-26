@@ -6,8 +6,9 @@ const path = require('path');
 
 const { recordSession } = require('../lib/session-tracker.cjs');
 
-function makeFixture({ withTaskFolder = true, ticketId = 'CD-001' } = {}) {
+function makeFixture(t, { withTaskFolder = true, ticketId = 'CD-001' } = {}) {
   const cwd = fs.mkdtempSync(path.join(os.tmpdir(), 'session-tracker-'));
+  t.after(() => fs.rmSync(cwd, { recursive: true, force: true }));
   const specsRoot = '.specify';
   const defaultFolder = 'specs';
   if (withTaskFolder) {
@@ -50,26 +51,26 @@ function readLines(file) {
   return fs.readFileSync(file, 'utf-8').split('\n').filter((line) => line.length > 0);
 }
 
-test('skip when ticketId is null', () => {
-  const { cwd, specsRoot, defaultFolder } = makeFixture();
+test('skip when ticketId is null', (t) => {
+  const { cwd, specsRoot, defaultFolder } = makeFixture(t);
   const result = recordSession({ specsRoot, defaultFolder, ticketId: null, sessionId: 'abc', cwd });
   assert.deepEqual(result, { skipped: 'missing-id' });
 });
 
-test('skip when sessionId is empty', () => {
-  const { cwd, specsRoot, defaultFolder, ticketId } = makeFixture();
+test('skip when sessionId is empty', (t) => {
+  const { cwd, specsRoot, defaultFolder, ticketId } = makeFixture(t);
   const result = recordSession({ specsRoot, defaultFolder, ticketId, sessionId: '', cwd });
   assert.deepEqual(result, { skipped: 'missing-id' });
 });
 
-test('skip when task folder missing', () => {
-  const { cwd, specsRoot, defaultFolder, ticketId } = makeFixture({ withTaskFolder: false });
+test('skip when task folder missing', (t) => {
+  const { cwd, specsRoot, defaultFolder, ticketId } = makeFixture(t, { withTaskFolder: false });
   const result = recordSession({ specsRoot, defaultFolder, ticketId, sessionId: 'abc', cwd });
   assert.deepEqual(result, { skipped: 'no-task-folder' });
 });
 
-test('archived task folder receives the record when the active folder is gone', () => {
-  const { cwd, specsRoot, defaultFolder, ticketId, file } = makeFixture({ withTaskFolder: false });
+test('archived task folder receives the record when the active folder is gone', (t) => {
+  const { cwd, specsRoot, defaultFolder, ticketId, file } = makeFixture(t, { withTaskFolder: false });
   const archived = path.join(cwd, '.specify', 'archive', 'specs', ticketId);
   fs.mkdirSync(archived, { recursive: true });
 
@@ -84,8 +85,8 @@ test('archived task folder receives the record when the active folder is gone', 
   assert.equal(fs.existsSync(path.join(archived, 'sessions.jsonl.lock')), false);
 });
 
-test('active folder wins when both active and archived folders exist', () => {
-  const { cwd, specsRoot, defaultFolder, ticketId, file } = makeFixture();
+test('active folder wins when both active and archived folders exist', (t) => {
+  const { cwd, specsRoot, defaultFolder, ticketId, file } = makeFixture(t);
   const archived = path.join(cwd, '.specify', 'archive', 'specs', ticketId);
   fs.mkdirSync(archived, { recursive: true });
 
@@ -95,15 +96,15 @@ test('active folder wins when both active and archived folders exist', () => {
   assert.equal(fs.existsSync(path.join(archived, 'sessions.jsonl')), false);
 });
 
-test('skip and create nothing when neither active nor archived folder exists', () => {
-  const { cwd, specsRoot, defaultFolder, ticketId } = makeFixture({ withTaskFolder: false });
+test('skip and create nothing when neither active nor archived folder exists', (t) => {
+  const { cwd, specsRoot, defaultFolder, ticketId } = makeFixture(t, { withTaskFolder: false });
   const result = recordSession({ specsRoot, defaultFolder, ticketId, sessionId: 'abc', cwd });
   assert.deepEqual(result, { skipped: 'no-task-folder' });
   assert.equal(fs.existsSync(path.join(cwd, '.specify')), false);
 });
 
-test('a nested defaultFolder falls back to <root>/archive/<defaultFolder>/<ticket>', () => {
-  const { cwd, specsRoot, ticketId } = makeFixture({ withTaskFolder: false });
+test('a nested defaultFolder falls back to <root>/archive/<defaultFolder>/<ticket>', (t) => {
+  const { cwd, specsRoot, ticketId } = makeFixture(t, { withTaskFolder: false });
   const archived = path.join(cwd, '.specify', 'archive', 'specs', 'team', ticketId);
   fs.mkdirSync(archived, { recursive: true });
 
@@ -114,14 +115,14 @@ test('a nested defaultFolder falls back to <root>/archive/<defaultFolder>/<ticke
   assert.equal(fs.existsSync(path.join(cwd, '.specify', 'specs')), false);
 });
 
-test('a "." or ".." defaultFolder never falls back, even when the target directory exists', () => {
+test('a "." or ".." defaultFolder never falls back, even when the target directory exists', (t) => {
   // Directories the archive layout would pick for that defaultFolder, none of them the active folder.
   const archiveTargets = {
     '.': [['.specify', 'archive'], ['archive', '.specify']],
     '..': [['.specify']]
   };
   for (const [defaultFolder, targets] of Object.entries(archiveTargets)) {
-    const { cwd, specsRoot, ticketId } = makeFixture({ withTaskFolder: false });
+    const { cwd, specsRoot, ticketId } = makeFixture(t, { withTaskFolder: false });
     const dirs = targets.map((segments) => path.join(cwd, ...segments, ticketId));
     for (const dir of dirs) fs.mkdirSync(dir, { recursive: true });
 
@@ -132,8 +133,8 @@ test('a "." or ".." defaultFolder never falls back, even when the target directo
   }
 });
 
-test('T1 first association writes one provenance record', () => {
-  const { cwd, specsRoot, defaultFolder, ticketId, file, legacyFile } = makeFixture();
+test('T1 first association writes one provenance record', (t) => {
+  const { cwd, specsRoot, defaultFolder, ticketId, file, legacyFile } = makeFixture(t);
   const provenance = spyProvenance('session-001');
 
   const result = recordSession({ specsRoot, defaultFolder, ticketId, sessionId: 'session-001', cwd, provenance });
@@ -154,8 +155,8 @@ test('T1 first association writes one provenance record', () => {
   assert.equal(fs.existsSync(legacyFile), false, 'legacy file must never be created');
 });
 
-test('appends a second association to an existing record file', () => {
-  const { cwd, specsRoot, defaultFolder, ticketId, file } = makeFixture();
+test('appends a second association to an existing record file', (t) => {
+  const { cwd, specsRoot, defaultFolder, ticketId, file } = makeFixture(t);
   recordSession({ specsRoot, defaultFolder, ticketId, sessionId: 'session-a', cwd, provenance: spyProvenance('session-a') });
   recordSession({ specsRoot, defaultFolder, ticketId, sessionId: 'session-b', cwd, provenance: spyProvenance('session-b') });
 
@@ -163,8 +164,8 @@ test('appends a second association to an existing record file', () => {
   assert.deepEqual(sessions, ['session-a', 'session-b']);
 });
 
-test('T2 same session twice leaves the file byte-identical and skips provenance', () => {
-  const { cwd, specsRoot, defaultFolder, ticketId, file } = makeFixture();
+test('T2 same session twice leaves the file byte-identical and skips provenance', (t) => {
+  const { cwd, specsRoot, defaultFolder, ticketId, file } = makeFixture(t);
   const provenance = spyProvenance('session-001');
 
   recordSession({ specsRoot, defaultFolder, ticketId, sessionId: 'session-001', cwd, provenance });
@@ -176,8 +177,8 @@ test('T2 same session twice leaves the file byte-identical and skips provenance'
   assert.equal(provenance.calls, 1, 'no provenance collection on a dedup hit');
 });
 
-test('T3 legacy sessions.txt entry suppresses the append and stays untouched', () => {
-  const { cwd, specsRoot, defaultFolder, ticketId, file, legacyFile } = makeFixture();
+test('T3 legacy sessions.txt entry suppresses the append and stays untouched', (t) => {
+  const { cwd, specsRoot, defaultFolder, ticketId, file, legacyFile } = makeFixture(t);
   fs.writeFileSync(legacyFile, 'session-legacy\n');
   const provenance = spyProvenance('session-legacy');
 
@@ -189,8 +190,8 @@ test('T3 legacy sessions.txt entry suppresses the append and stays untouched', (
   assert.equal(provenance.calls, 0);
 });
 
-test('T4 corrupt line mid-file is preserved and does not block the append', () => {
-  const { cwd, specsRoot, defaultFolder, ticketId, file } = makeFixture();
+test('T4 corrupt line mid-file is preserved and does not block the append', (t) => {
+  const { cwd, specsRoot, defaultFolder, ticketId, file } = makeFixture(t);
   const corrupt = '{"v":1,"session":"session-trunc"';
   fs.writeFileSync(file, `${JSON.stringify({ v: 1, session: 'session-old' })}\n${corrupt}\n`);
 
@@ -206,8 +207,8 @@ test('T4 corrupt line mid-file is preserved and does not block the append', () =
   assert.equal(JSON.parse(lines[2]).session, 'session-new');
 });
 
-test('T5 truncated final line does not fuse with the new record', () => {
-  const { cwd, specsRoot, defaultFolder, ticketId, file } = makeFixture();
+test('T5 truncated final line does not fuse with the new record', (t) => {
+  const { cwd, specsRoot, defaultFolder, ticketId, file } = makeFixture(t);
   fs.writeFileSync(file, '{"v":1,"session":"session-cut"');
 
   recordSession({
@@ -220,8 +221,8 @@ test('T5 truncated final line does not fuse with the new record', () => {
   assert.equal(JSON.parse(lines[1]).session, 'session-new');
 });
 
-test('T6 null, array, session-less and unknown-version lines are skipped for dedup', () => {
-  const { cwd, specsRoot, defaultFolder, ticketId, file } = makeFixture();
+test('T6 null, array, session-less and unknown-version lines are skipped for dedup', (t) => {
+  const { cwd, specsRoot, defaultFolder, ticketId, file } = makeFixture(t);
   fs.writeFileSync(file, [
     'null',
     '["session-001"]',
@@ -240,8 +241,8 @@ test('T6 null, array, session-less and unknown-version lines are skipped for ded
   assert.equal(appended.session, 'session-001');
 });
 
-test('T7 lock contention returns lock-timeout without appending', () => {
-  const { cwd, specsRoot, defaultFolder, ticketId, file, lockPath } = makeFixture();
+test('T7 lock contention returns lock-timeout without appending', (t) => {
+  const { cwd, specsRoot, defaultFolder, ticketId, file, lockPath } = makeFixture(t);
   fs.writeFileSync(lockPath, '');
   const provenance = spyProvenance('session-001');
 
@@ -256,8 +257,8 @@ test('T7 lock contention returns lock-timeout without appending', () => {
   fs.unlinkSync(lockPath);
 });
 
-test('T8 append failure throws to the caller and still unlinks the lock', () => {
-  const { cwd, specsRoot, defaultFolder, ticketId, lockPath } = makeFixture();
+test('T8 append failure throws to the caller and still unlinks the lock', (t) => {
+  const { cwd, specsRoot, defaultFolder, ticketId, lockPath } = makeFixture(t);
 
   const original = fs.appendFileSync;
   fs.appendFileSync = () => { throw new Error('disk-full'); };
@@ -276,8 +277,8 @@ test('T8 append failure throws to the caller and still unlinks the lock', () => 
   assert.equal(fs.existsSync(lockPath), false);
 });
 
-test('lock cleanup on happy path', () => {
-  const { cwd, specsRoot, defaultFolder, ticketId, lockPath } = makeFixture();
+test('lock cleanup on happy path', (t) => {
+  const { cwd, specsRoot, defaultFolder, ticketId, lockPath } = makeFixture(t);
   recordSession({
     specsRoot, defaultFolder, ticketId, sessionId: 'session-001', cwd, provenance: spyProvenance('session-001')
   });
@@ -285,8 +286,8 @@ test('lock cleanup on happy path', () => {
   assert.equal(fs.existsSync(lockPath), false);
 });
 
-test('records a minimal valid line when no provenance factory is supplied', () => {
-  const { cwd, specsRoot, defaultFolder, ticketId, file } = makeFixture();
+test('records a minimal valid line when no provenance factory is supplied', (t) => {
+  const { cwd, specsRoot, defaultFolder, ticketId, file } = makeFixture(t);
 
   const result = recordSession({ specsRoot, defaultFolder, ticketId, sessionId: 'session-bare', cwd });
 

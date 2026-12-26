@@ -11,6 +11,18 @@ const gatewayPath = path.resolve(__dirname, '../hooks/hook-gateway.cjs');
 
 let tmpDir;
 
+// A spawned hook keeps per-session state in os.tmpdir(). Each test gives its child processes a
+// temp directory of its own, so the state never lands in the shared system temp directory.
+let hookTmpDir;
+
+function hookTempEnv() {
+  return { TMPDIR: hookTmpDir, TEMP: hookTmpDir, TMP: hookTmpDir };
+}
+
+beforeEach(() => {
+  hookTmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'hook-gateway-tmp-'));
+});
+
 function setupWorkspace(specifyJson = {}) {
   tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'hook-gateway-test-'));
   const specifyDir = path.join(tmpDir, '.specify');
@@ -26,7 +38,7 @@ function runGateway(hookName, stdinPayload = '{}', { cwd = tmpDir, env = {} } = 
     cwd,
     input: typeof stdinPayload === 'string' ? stdinPayload : JSON.stringify(stdinPayload),
     encoding: 'utf-8',
-    env: { ...process.env, CLAUDE_PROJECT_DIR: tmpDir, ...env }
+    env: { ...process.env, CLAUDE_PROJECT_DIR: tmpDir, ...hookTempEnv(), ...env }
   });
 }
 
@@ -34,6 +46,7 @@ afterEach(() => {
   if (tmpDir && fs.existsSync(tmpDir)) {
     fs.rmSync(tmpDir, { recursive: true, force: true });
   }
+  fs.rmSync(hookTmpDir, { recursive: true, force: true });
 });
 
 describe('hook-gateway', () => {

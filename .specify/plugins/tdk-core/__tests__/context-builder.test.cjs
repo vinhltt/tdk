@@ -18,8 +18,14 @@ const {
   DEDUP_MARKER
 } = require('../lib/context-builder.cjs');
 
-function makeTempSpeckitRoot() {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'speckit-context-'));
+function makeTempDir(t, prefix) {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), prefix));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  return dir;
+}
+
+function makeTempSpeckitRoot(t) {
+  const root = makeTempDir(t, 'speckit-context-');
   fs.mkdirSync(path.join(root, '.specify', 'configurations', 'hooks'), { recursive: true });
   const config = {
     name: 'commondragon',
@@ -41,8 +47,8 @@ function makeTempSpeckitRoot() {
   return root;
 }
 
-test('loadHookConfigFile returns trimmed content when file exists', () => {
-  const root = makeTempSpeckitRoot();
+test('loadHookConfigFile returns trimmed content when file exists', (t) => {
+  const root = makeTempSpeckitRoot(t);
   const filePath = path.join(root, '.specify', 'configurations', 'hooks', 'user-prompt-context.md');
   fs.writeFileSync(filePath, ' line-1\nline-2 \n', 'utf-8');
 
@@ -50,13 +56,13 @@ test('loadHookConfigFile returns trimmed content when file exists', () => {
   assert.equal(content, 'line-1\nline-2');
 });
 
-test('loadHookConfigFile returns empty string for missing file', () => {
-  const root = makeTempSpeckitRoot();
+test('loadHookConfigFile returns empty string for missing file', (t) => {
+  const root = makeTempSpeckitRoot(t);
   assert.equal(loadHookConfigFile('missing.md', { __workspaceRoot: root }, root), '');
 });
 
-test('buildSessionSection includes base metrics only', () => {
-  const root = makeTempSpeckitRoot();
+test('buildSessionSection includes base metrics only', (t) => {
+  const root = makeTempSpeckitRoot(t);
 
   const lines = buildSessionSection({ __workspaceRoot: root }, {}, root).join('\n');
   assert.match(lines, /## Session/);
@@ -79,8 +85,8 @@ test('buildWorkspaceSection renders project and active workspace', () => {
   assert.match(lines, /frontend, backend/);
 });
 
-test('buildRulesSection includes workspace-specific rule path', () => {
-  const root = makeTempSpeckitRoot();
+test('buildRulesSection includes workspace-specific rule path', (t) => {
+  const root = makeTempSpeckitRoot(t);
 
   const lines = buildRulesSection(
     {
@@ -127,8 +133,8 @@ test('memory display falls back to the default path for unusable memory.path', (
   }
 });
 
-test('buildSpeckitContext reads memory.path from .specify.json', () => {
-  const root = makeTempSpeckitRoot();
+test('buildSpeckitContext reads memory.path from .specify.json', (t) => {
+  const root = makeTempSpeckitRoot(t);
   const configPath = path.join(root, '.specify', '.specify.json');
   const config = JSON.parse(fs.readFileSync(configPath, 'utf-8'));
   fs.writeFileSync(configPath, JSON.stringify({ ...config, memory: { path: 'docs/brain' } }), 'utf-8');
@@ -137,14 +143,14 @@ test('buildSpeckitContext reads memory.path from .specify.json', () => {
   assert.match(content, /^- Constitution: docs\/brain\/constitution\.md$/m);
 });
 
-test('buildUserPromptContextSection returns empty when file missing', () => {
-  const root = makeTempSpeckitRoot();
+test('buildUserPromptContextSection returns empty when file missing', (t) => {
+  const root = makeTempSpeckitRoot(t);
   const lines = buildUserPromptContextSection({ __workspaceRoot: root }, root);
   assert.equal(lines.length, 0);
 });
 
-test('buildUserPromptContextSection loads consolidated markdown when file exists', () => {
-  const root = makeTempSpeckitRoot();
+test('buildUserPromptContextSection loads consolidated markdown when file exists', (t) => {
+  const root = makeTempSpeckitRoot(t);
   fs.writeFileSync(
     path.join(root, '.specify', 'configurations', 'hooks', 'user-prompt-context.md'),
     '## Agent Output Policy\n\n## Modularization',
@@ -156,14 +162,14 @@ test('buildUserPromptContextSection loads consolidated markdown when file exists
   assert.match(lines, /## Modularization/);
 });
 
-test('wasRecentlyInjected detects explicit dedup marker', () => {
-  const transcript = path.join(os.tmpdir(), `speckit-transcript-${Date.now()}.txt`);
+test('wasRecentlyInjected detects explicit dedup marker', (t) => {
+  const transcript = path.join(makeTempDir(t, 'speckit-transcript-'), 'transcript.txt');
   fs.writeFileSync(transcript, `line-a\n${DEDUP_MARKER}\nline-b\n`, 'utf-8');
   assert.equal(wasRecentlyInjected(transcript), true);
 });
 
-test('wasRecentlyInjected ignores generic workspace heading', () => {
-  const transcript = path.join(os.tmpdir(), `speckit-transcript-${Date.now()}-workspace.txt`);
+test('wasRecentlyInjected ignores generic workspace heading', (t) => {
+  const transcript = path.join(makeTempDir(t, 'speckit-transcript-'), 'transcript-workspace.txt');
   fs.writeFileSync(transcript, 'line-a\n## Workspace\nline-b\n', 'utf-8');
   assert.equal(wasRecentlyInjected(transcript), false);
 });
@@ -194,8 +200,8 @@ test('buildSpecContextSection renders spec path and branch', () => {
   assert.match(lines, /Spec folder: \.specify\/specs\//);
 });
 
-test('buildSpeckitContext returns all major sections', () => {
-  const root = makeTempSpeckitRoot();
+test('buildSpeckitContext returns all major sections', (t) => {
+  const root = makeTempSpeckitRoot(t);
   fs.writeFileSync(
     path.join(root, '.specify', 'configurations', 'hooks', 'user-prompt-context.md'),
     '## Agent Output Policy\n\n## Modularization',
@@ -220,8 +226,8 @@ test('buildSpeckitContext returns all major sections', () => {
   assert.equal(workspaceCount, 1, 'should have exactly one Workspace section');
 });
 
-test('buildSpeckitContext ignores legacy split policy files', () => {
-  const root = makeTempSpeckitRoot();
+test('buildSpeckitContext ignores legacy split policy files', (t) => {
+  const root = makeTempSpeckitRoot(t);
   const hookDir = path.join(root, '.specify', 'configurations', 'hooks');
   const legacyFiles = [
     ['subagent', 'guidelines.md'].join('-'),
