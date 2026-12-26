@@ -17,7 +17,7 @@ fi
 
 ## TDK Script Calls
 
-Run bundled scripts with Node from `PROJECT_DIR` in a subshell. The script path is the `tdk-script` placeholder that the consuming `SKILL.md` maps in its Scripts and templates table; a `SKILL.md` writes it as `${CLAUDE_PLUGIN_ROOT}/scripts/<path>.js` directly:
+Run bundled scripts with Node from `PROJECT_DIR` in a subshell. The script path is the `tdk-script` placeholder that the consuming `SKILL.md` maps in its Scripts and templates table; a `SKILL.md` writes the plugin-root script path from that table directly:
 
 ```bash
 (cd "$PROJECT_DIR" && node "<script path from the SKILL.md table>" ...)
