@@ -143,7 +143,7 @@ ascending pairs, one to four phases, every pair `in_progress` -> `done`:
 ```
 
 If any worker in the wave fails, blocks, or asks for context, or any controller gate fails, mark no sibling
-`done`: leave the whole wave `in_progress`. Before reporting, consult the `tdk-counsel` agent once for each
+`done`: leave the whole wave `in_progress`. Before reporting, consult the `tdk-core:tdk-counsel` agent once for each
 failed phase, exactly as `phase-execution.md` → *Counsel Before Escalating a Failed Phase* defines (once per
 failed phase per run; an unavailable consult never blocks the report), and fold each diagnosis into the failure
 report. The report lists every phase of the wave with its outcome — completed, completed with gates passed, gate

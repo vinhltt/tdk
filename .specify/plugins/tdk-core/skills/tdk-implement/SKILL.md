@@ -33,7 +33,7 @@ This skill reads plan.md and executes phases using the `## Phases` table as the 
 - **Phase validation**: validates every phase contract before status mutation;
   spike phases require executable evidence and a user decision gate
 - **F3 crash recovery**: detects stale `in_progress` rows at startup. Every mode requires an explicit recovery choice before any status mutation, then continues in that mode
-- **Counsel on failure**: when a phase fails during execution, consults the `tdk-counsel` agent once and folds its diagnosis into the failure report before handing the recovery decision back to the user; never blocks recovery when the consult is unavailable
+- **Counsel on failure**: when a phase fails during execution, consults the `tdk-core:tdk-counsel` agent once and folds its diagnosis into the failure report before handing the recovery decision back to the user; never blocks recovery when the consult is unavailable
 - **Branch preflight**: on polyrepo projects, `tdk-branch-preflight` places every affected sub-workspace repository on the agreed feature branch at Step 6A; `--no-branch` skips every Git step, and `--worktree` asks for a worktree even when the main checkout is free
 - **Parallel by default**: the default mode runs waves, `--serial` and `--phase NN` stay serial, and no invocation locks the repository — do not run two TDK commands on the same `TASK_ID` concurrently, and two different `TASK_ID`s sharing one working root of a sub-workspace repository are equally unsupported as a concurrent run — give the second task a worktree (`--worktree`, or the busy-repository route)
 
@@ -46,7 +46,9 @@ Load: `references/routing-preflight.md`
 Use this reference for `delegate-routing.md` loading and delegate drift handling before status mutation.
 
 Load: `references/phase-execution.md`
-Use this reference for row-order execution, delegate skill and delegate agent parsing/running, generic implementation, failure escalation via `tdk-counsel`, and completion reporting.
+Use this reference for row-order execution, delegate skill and delegate agent parsing/running, generic implementation, failure escalation via `tdk-core:tdk-counsel`, and completion reporting.
+
+Agent names are plugin-qualified (`<plugin>:<agent>`); if the runtime lists the agent without the plugin prefix, use the bare name.
 
 Load: `references/parallel-phase-orchestration.md`
 Load this progressive reference only when `PARALLEL_MODE` is true. It owns wave selection,

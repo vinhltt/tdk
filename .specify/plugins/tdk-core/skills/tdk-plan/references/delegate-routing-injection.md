@@ -113,7 +113,7 @@ An indented fence is conservatively **container-ambiguous** when its opener has 
 
 Instead, these modes inline-load the routing file inside their own workflows:
 - **Red-team (Phase 06)**: re-read `{docs.path}/custom-workflow/delegate-routing.md` into `SKILL_ROUTING` so reviewers can assess delegate-assignment quality per phase.
-- **Validate (Phase 07)**: load the routing file and pass it to `tdk-counsel` as evidence; questions still come only from `validate-question-framework.md`.
+- **Validate (Phase 07)**: load the routing file and pass it to `tdk-core:tdk-counsel` as evidence; questions still come only from `validate-question-framework.md`.
 
 This is a lightweight exact-path read (not full Step 0.1b) — parse the file if present, skip silently if the exact resolved file is missing. Do not AskUserQuestion and do not use Search/Grep/Glob for this inline load.
 
