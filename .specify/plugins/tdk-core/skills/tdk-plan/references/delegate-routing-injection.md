@@ -18,7 +18,7 @@ Load project routing at Step 0.1b, then use the shared `routing phase-delegates`
    Do not read routes out of the legacy file and do not rename it automatically.
 6. Then, for generation runs only (`--red-team` / `--validate` never reach Step 0.1b), **AskUserQuestion**:
    - Question: "No delegate-routing file found. Do you have custom skills or agents to assign per sub-workspace?"
-   - Option A: "Yes, I want to create one" → show the template path (the consumer override `.specify/templates/plan/delegate-routing-template.tpl` when it exists, else `<tdk-template:delegate-routing-template.tpl>`) + instructions: copy it to `{docs.path}/custom-workflow/delegate-routing.md`, add your `/skill` and `@agent` delegates, then re-run `/tdk-plan`. **STOP** — do not proceed with plan generation until file exists.
+   - Option A: "Yes, I want to create one" → show the template path (the consumer override `<specs.root>/templates/plan/delegate-routing-template.tpl` (default `.specify/templates/plan/delegate-routing-template.tpl`) when it exists, else `<tdk-template:delegate-routing-template.tpl>`) + instructions: copy it to `{docs.path}/custom-workflow/delegate-routing.md`, add your `/skill` and `@agent` delegates, then re-run `/tdk-plan`. **STOP** — do not proceed with plan generation until file exists.
    - Option B: "No, skip delegate routing" → set `SKILL_ROUTING = empty`, proceed without injection.
 
 **Never auto-create the routing file.** User must consciously opt in.

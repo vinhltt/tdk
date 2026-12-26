@@ -69,10 +69,15 @@ script directory.
 |---|---|
 | `<tdk-script:commands/routing/phase-delegates.js>` | `${CLAUDE_PLUGIN_ROOT}/scripts/commands/routing/phase-delegates.js` |
 | `<tdk-script:commands/util/memory-gate.js>` | `${CLAUDE_PLUGIN_ROOT}/scripts/commands/util/memory-gate.js` |
+| `<tdk-script:commands/feature/status.js>` | `${CLAUDE_PLUGIN_ROOT}/scripts/commands/feature/status.js` |
+| `<tdk-script:commands/util/update-phase-frontmatter-status.js>` | `${CLAUDE_PLUGIN_ROOT}/scripts/commands/util/update-phase-frontmatter-status.js` |
+| `<tdk-script:commands/util/update-phase-status.js>` | `${CLAUDE_PLUGIN_ROOT}/scripts/commands/util/update-phase-status.js` |
+| `<tdk-script:commands/util/validate-phase-file.js>` | `${CLAUDE_PLUGIN_ROOT}/scripts/commands/util/validate-phase-file.js` |
 | `<tdk-shared:epic-review-panel.md>` | `${CLAUDE_SKILL_DIR}/references/shared/epic-review-panel.md` |
 | `<tdk-shared:review-orchestration.md>` | `${CLAUDE_SKILL_DIR}/references/shared/review-orchestration.md` |
 | `<tdk-shared:phase-execution.md>` | `${CLAUDE_SKILL_DIR}/references/shared/phase-execution.md` |
 | `<tdk-shared:gates.md>` | `${CLAUDE_SKILL_DIR}/references/shared/gates.md` |
+| `<tdk-shared:code-reviewer-agent.md>` | `${CLAUDE_SKILL_DIR}/references/shared/code-reviewer-agent.md` |
 | `<tdk-template:high-level-design/high-level-design.md.tpl>` | `${CLAUDE_SKILL_DIR}/references/templates/high-level-design/high-level-design.md.tpl` |
 | `<tdk-template:high-level-design/requirement-overview.md.tpl>` | `${CLAUDE_SKILL_DIR}/references/templates/high-level-design/requirement-overview.md.tpl` |
 | `<tdk-template:high-level-design/project-and-technical-overview.md.tpl>` | `${CLAUDE_SKILL_DIR}/references/templates/high-level-design/project-and-technical-overview.md.tpl` |

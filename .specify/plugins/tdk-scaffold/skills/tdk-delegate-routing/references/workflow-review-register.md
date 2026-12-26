@@ -38,7 +38,7 @@ Steps:
    It does not check source artifacts, harness installation, executor loading, or current plan delegates.
    Report those separately; if an existing plan has routed phases, print `/tdk-plan <TASK_ID> --refresh-routing` rather than mutating it here.
 
-If the route file is missing, stop. `register` will not create it. Resolve `{docs.path}` from `.specify/.specify.json`, print the resolved absolute path, and ask the user to opt in before copying the routing template there: the consumer override `.specify/templates/plan/delegate-routing-template.tpl` when it exists, else `<tdk-template:delegate-routing-template.tpl>`; missing both is an error, never an empty file. Rerun step 1 and obtain a new diff/approval digest after creation; a digest for a missing file cannot authorize the created file.
+If the route file is missing, stop. `register` will not create it. Resolve `{docs.path}` from `.specify/.specify.json`, print the resolved absolute path, and ask the user to opt in before copying the routing template there: the consumer override `<specs.root>/templates/plan/delegate-routing-template.tpl` (default `.specify/templates/plan/delegate-routing-template.tpl`) when it exists, else `<tdk-template:delegate-routing-template.tpl>`; missing both is an error, never an empty file. Rerun step 1 and obtain a new diff/approval digest after creation; a digest for a missing file cannot authorize the created file.
 
 ## Why Dropping The Standalone Conflict Check Loses Nothing
 

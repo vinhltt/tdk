@@ -274,6 +274,12 @@ describe('tdk-review skill contract', () => {
     for (const code of ['agent-not-found', 'skill-not-found', 'no-loader', 'unverified']) expect(READINESS).toContain(code);
   });
 
+  it('lets Tier 1 bind a plugin-qualified reviewer to the bare project agent when the catalog lacks it', () => {
+    expect(read('references/shared/phase-execution.md').replace(/\s+/g, ' ')).toContain(
+      'when neither the catalog nor a file has the qualified name, check the bare name after the colon the same way (project scope, then user, then catalog)',
+    );
+  });
+
   it('stops on a same-second collision and never retries', () => {
     expect(SKILL).toContain('collision_exists');
     expect(REPORT).toMatch(/\|\s*`collision_exists`[^\n]*STOP[^\n]*Never retry/);

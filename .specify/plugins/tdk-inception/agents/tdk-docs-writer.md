@@ -28,7 +28,7 @@ The caller must provide:
 - `packedFile` - absolute path to the repomix pack for this sub-workspace.
 - `templates` - array of the 5 absolute template paths (`README.md.tpl`, `architecture.md.tpl`, `interfaces.md.tpl`, `data-flow.md.tpl`, `engineering.md.tpl`), already resolved by the caller.
 - `outputDir` - absolute path to `<docsPath>/sub-workspaces/<name>/`.
-- `splicerCli` - command that runs the AUTO-GEN marker splicer CLI bundled with the tdk-inception plugin (`scripts/lib/auto-gen-markers-cli.js`), already resolved by the caller.
+- `splicerScript` - absolute path of the AUTO-GEN marker splicer CLI bundled with the tdk-inception plugin (`scripts/lib/auto-gen-markers-cli.js`), already resolved by the caller. Run it as `node "<splicerScript>" parse <file>` and `node "<splicerScript>" splice <file> <replacements.json>`.
 
 Optional:
 
@@ -63,7 +63,7 @@ If any mandatory input is missing or unreadable, emit `BLOCKED` and stop.
 For each of the 5 templates in `templates`:
 
 1. Read the template.
-2. Parse AUTO-GEN sections inline or through `splicerCli parse`.
+2. Parse AUTO-GEN sections inline or through `node "<splicerScript>" parse`.
 3. Generate each section from `packedFile`, using `scoutReport` only as a discovery aid.
 4. Replace the placeholder body inside each AUTO-GEN section.
 5. Write to `outputDir/<template name without .tpl>`.
@@ -75,9 +75,9 @@ For each expected file:
 1. If the file is absent from `existingFiles`, treat this single file as `init`.
 2. Read the existing file.
 3. If it has no AUTO-GEN markers, emit a `LEGACY_NO_MARKERS` warning and skip that file.
-4. Parse existing sections through `splicerCli parse`.
+4. Parse existing sections through `node "<splicerScript>" parse`.
 5. Regenerate section bodies from source evidence and `userFeedback`.
-6. Splice replacements through `splicerCli splice`.
+6. Splice replacements through `node "<splicerScript>" splice`.
 7. Write the spliced content back to the same file.
 
 ## Self-Check

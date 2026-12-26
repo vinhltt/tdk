@@ -25,7 +25,7 @@ memory_context_loaded: [true/false]
 memory_validation: [enabled/disabled]
 schema_version: 1
 # Optional promote-link fields — omit entirely for a root spec. Set only when this
-# spec was promoted (see .specify/docs/en/guides/concepts/promote-convention.md):
+# spec was promoted (see https://vinhltt.github.io/tdk-docs/promote-convention/):
 #   From a /tdk-task-breakdown epic seed: promoted_from only, never parent_spec.
 #   promoted_from: "<epic-task-id>#<slice_key>"  # copied from the seed's `Seed ref:` line
 #   From a parent spec: both fields.

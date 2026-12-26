@@ -242,7 +242,7 @@ Proposal or route bytes changed → rerun diff and review; `approval_required` /
 Verify's `scope: "route-equality"` proves route equality only, not source/runtime/phase readiness.
 
 **Route file missing** — print: the route file must exist at the resolved absolute path before registration.
-User opts in by copying the routing template there and creating its parent directory: print the consumer override `.specify/templates/plan/delegate-routing-template.tpl` when it exists, else `${CLAUDE_SKILL_DIR}/references/templates/delegate-routing-template.tpl`; missing both is an error.
+User opts in by copying the routing template there and creating its parent directory: print the consumer override `<specs.root>/templates/plan/delegate-routing-template.tpl` (default `.specify/templates/plan/delegate-routing-template.tpl`) when it exists, else `${CLAUDE_SKILL_DIR}/references/templates/delegate-routing-template.tpl`; missing both is an error.
 There is no `init` action. Then rerun diff → review → register with its new approval digest → verify.
 `status: "missing"` from diff is this same condition.
 

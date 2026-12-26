@@ -30,7 +30,7 @@ Resolve the absolute consumer root. If `<root>/.specify/.specify.json` does not 
 (cd <root> && node "${CLAUDE_PLUGIN_ROOT}/scripts/commands/routing/delegate.js" verify --project-root <root> --proposal <path>)
 ```
 
-`--template` names the routing template shipped with this skill; a consumer override at `.specify/templates/plan/delegate-routing-template.tpl` wins when it exists.
+`--template` names the routing template shipped with this skill; a consumer override at `<specs.root>/templates/plan/delegate-routing-template.tpl` (default `.specify/templates/plan/delegate-routing-template.tpl`) wins when it exists.
 
 `approvalDigest` comes from the reviewed `diff`, binding the canonical proposal JSON and route-file bytes.
 Review `from` → `to`, reasons, and warnings before approval; changes invalidate the digest.
@@ -44,7 +44,7 @@ When `diff` reports `status: "missing"`, walk the user through creation instead 
 
 1. Read the project's `.specify/.specify.json` and take `docs.path` (default `.specify/configurations`).
 2. Resolve `{docs.path}/custom-workflow/delegate-routing.md` and **print the resolved absolute path** so the user never has to infer `docs.path`.
-3. Copy the routing template to that path, creating the `custom-workflow/` directory if needed: the consumer override `.specify/templates/plan/delegate-routing-template.tpl` when it exists, else `${CLAUDE_SKILL_DIR}/references/templates/delegate-routing-template.tpl`. If neither exists, stop with an error; never create an empty route file.
+3. Copy the routing template to that path, creating the `custom-workflow/` directory if needed: the consumer override `<specs.root>/templates/plan/delegate-routing-template.tpl` (default `.specify/templates/plan/delegate-routing-template.tpl`) when it exists, else `${CLAUDE_SKILL_DIR}/references/templates/delegate-routing-template.tpl`. If neither exists, stop with an error; never create an empty route file.
 4. Let the user edit the copied file, then rerun `diff`.
 
 ## Auto mode

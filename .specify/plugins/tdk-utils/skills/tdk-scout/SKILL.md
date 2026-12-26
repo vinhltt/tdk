@@ -58,7 +58,7 @@ A separate approximate stderr warning for packs above ~1 MB is advisory, not a f
 
 3. **Run TS resolver.** Use `Bash`:
    ```bash
-   node "${CLAUDE_PLUGIN_ROOT}/scripts/commands/scout/index.js" <flags>
+   (cd "<agent-resolved-project-root>" && node "${CLAUDE_PLUGIN_ROOT}/scripts/commands/scout/index.js" <flags>)
    ```
    Capture full output. Stdout will end with one JSON line; stderr carries progress.
 

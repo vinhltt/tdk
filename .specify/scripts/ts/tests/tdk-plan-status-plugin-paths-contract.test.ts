@@ -122,7 +122,7 @@ describe('tdk-plan template wiring', () => {
   it('prefers the consumer delegate-routing override over the bundled template', () => {
     const routing = references.find(({ name }) => name.endsWith('/delegate-routing-injection.md'))!.text;
     expect(routing).toContain(
-      'the consumer override `.specify/templates/plan/delegate-routing-template.tpl` when it exists, else `<tdk-template:delegate-routing-template.tpl>`',
+      'the consumer override `<specs.root>/templates/plan/delegate-routing-template.tpl` (default `.specify/templates/plan/delegate-routing-template.tpl`) when it exists, else `<tdk-template:delegate-routing-template.tpl>`',
     );
   });
 });
