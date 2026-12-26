@@ -22,11 +22,11 @@ function between(text: string, start: string, end?: string): string {
   return text.slice(from, to);
 }
 
-const COLLECTOR = 'src/commands/feature/status.ts';
+const COLLECTOR = 'commands/feature/status.js';
 const FIELDS = ['recommendation.primary', 'recommendation.alternative'];
 
 /** A `status.ts` call on the task id (any case): a canonical `<folder>/<ticket>` id never falls back to the archive, so archived specs are queried as `archive/<id>`. */
-const CANONICAL_ID_CALL = /status\.ts\s+"?\{task_id\}/i;
+const CANONICAL_ID_CALL = /status\.js>?"?\s+"?\{task_id\}/i;
 
 /** The collector call, both ladder fields and the exact `Next:` fallback line must all be present. */
 function expectCollectorContract(name: string, slice: string, fallback: string): void {
@@ -56,7 +56,7 @@ describe('tdk-implement next step', () => {
   it('runs the collector last, after the phase status writes, on the active task id', () => {
     expect(nextStep).toContain('**last**');
     expect(nextStep).toContain('after every phase status write');
-    expect(nextStep).toMatch(/status\.ts \{TASK_ID\}/);
+    expect(nextStep).toContain('"<tdk-script:commands/feature/status.js>" {TASK_ID}');
     expect(completion.indexOf('Phases executed')).toBeLessThan(completion.indexOf(COLLECTOR));
     expect(finalStop).toContain('after the last wave');
   });
@@ -75,7 +75,7 @@ describe('tdk-review next step', () => {
 
   it('prints the ladder next step with the status fallback', () => {
     expectCollectorContract('tdk-review step 5', step5, 'Next: /tdk-status {TASK_ID}');
-    expect(step5).toMatch(/status\.ts \{TASK_ID\}/);
+    expect(step5).toContain('scripts/commands/feature/status.js" {TASK_ID}');
   });
 
   it('runs the collector after the report is written and after the seed lines', () => {
@@ -150,7 +150,7 @@ describe('tdk-retro-apply next step', () => {
     expectCollectorContract('tdk-retro-apply step 7', step7, 'Next: /tdk-status $STATUS_ID');
     expect(step7).toContain('STATUS_ID="{TASK_ID}"');
     expect(step7).toContain('STATUS_ID="archive/{TASK_ID}"');
-    expect(step7).toContain('status.ts "$STATUS_ID"');
+    expect(step7).toContain('scripts/commands/feature/status.js" "$STATUS_ID"');
     expect(step7).toContain('**last**');
     expect(step7).toContain('/tdk-status $STATUS_ID');
     expect(step7.indexOf('Suggested commit message')).toBeLessThan(step7.indexOf(COLLECTOR));

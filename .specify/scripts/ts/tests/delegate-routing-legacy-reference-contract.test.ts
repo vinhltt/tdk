@@ -26,9 +26,8 @@ const EXCLUDED_PATHS = [
   ':!*CHANGELOG.md',
   ':!.specify/plugins/manifest.json',
   ':!.specify/release-manifest.json',
-  // Generated bundle built from the .specify/scripts/ts/src sources this guard already scans.
-  ':!.specify/plugins/tdk-core/scripts/',
-  ':!.specify/plugins/tdk-utils/scripts/',
+  // Generated plugin-root bundles built from the .specify/scripts/ts/src sources this guard already scans.
+  ':(exclude,glob).specify/plugins/*/scripts/**',
 ];
 
 // Every file permitted to mention the pre-rename filename, and the reason it must.
