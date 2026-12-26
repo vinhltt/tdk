@@ -76,7 +76,7 @@ on a legacy plan do not introduce a new requirement.
 Run the shipped verifier with the host's resolved project root:
 
 ```bash
-bun "<agent-resolved-project-root>/.specify/scripts/ts/src/commands/util/memory-gate.ts" implement "<FEATURE_DIR>/plan.md"
+(cd "<agent-resolved-project-root>" && node "${CLAUDE_PLUGIN_ROOT}/scripts/commands/util/memory-gate.js" implement "<FEATURE_DIR>/plan.md")
 ```
 
 `allow` permits the documented states; `block` or a verifier failure STOPs;
@@ -120,15 +120,32 @@ Before any direct TDK TypeScript script call, resolve the project root at the ag
 ```bash
 bash -lc '
 PROJECT_DIR="${1}"
-if [ -z "$PROJECT_DIR" ] || [ ! -d "$PROJECT_DIR/.specify/scripts/ts" ]; then
+if [ -z "$PROJECT_DIR" ] || [ ! -f "$PROJECT_DIR/.specify/.specify.json" ]; then
   echo "Invalid project root: $PROJECT_DIR" >&2
   exit 1
 fi
-(cd "$PROJECT_DIR/.specify/scripts/ts" && bun src/commands/...)
+(cd "$PROJECT_DIR" && node "<tdk-script:REL>" ARGS)
 ' -- "<agent-resolved-project-root>"
 ```
 
-Do not run TDK scripts by changing into the scripts directory with a relative path.
+Invoke scripts from the resolved root with `(cd "$PROJECT_DIR" && node "<tdk-script:REL>" ARGS)`, taking the path from **Scripts and templates** below. Do not run TDK scripts from the script directory.
+
+### Scripts and templates
+
+In `references/*.md`, `<tdk-script:REL>` means the path in this table; substitute it before running a command. Run every script from the project root (`cd "$PROJECT_DIR"`) with Node 22 or newer, never from the script directory.
+
+| Placeholder | Path |
+|---|---|
+| `<tdk-script:index.js>` | `${CLAUDE_PLUGIN_ROOT}/scripts/index.js` |
+| `<tdk-script:commands/feature/status.js>` | `${CLAUDE_PLUGIN_ROOT}/scripts/commands/feature/status.js` |
+| `<tdk-script:commands/util/check-phase-write-disjointness.js>` | `${CLAUDE_PLUGIN_ROOT}/scripts/commands/util/check-phase-write-disjointness.js` |
+| `<tdk-script:commands/util/check-prerequisites.js>` | `${CLAUDE_PLUGIN_ROOT}/scripts/commands/util/check-prerequisites.js` |
+| `<tdk-script:commands/util/memory-gate.js>` | `${CLAUDE_PLUGIN_ROOT}/scripts/commands/util/memory-gate.js` |
+| `<tdk-script:commands/util/parse-phases-table.js>` | `${CLAUDE_PLUGIN_ROOT}/scripts/commands/util/parse-phases-table.js` |
+| `<tdk-script:commands/util/transition-phase-status.js>` | `${CLAUDE_PLUGIN_ROOT}/scripts/commands/util/transition-phase-status.js` |
+| `<tdk-script:commands/util/update-phase-frontmatter-status.js>` | `${CLAUDE_PLUGIN_ROOT}/scripts/commands/util/update-phase-frontmatter-status.js` |
+| `<tdk-script:commands/util/update-phase-status.js>` | `${CLAUDE_PLUGIN_ROOT}/scripts/commands/util/update-phase-status.js` |
+| `<tdk-script:commands/util/validate-phase-file.js>` | `${CLAUDE_PLUGIN_ROOT}/scripts/commands/util/validate-phase-file.js` |
 
 ### Step 1: Check Prerequisites
 
@@ -216,7 +233,7 @@ until approval or a replan updates the graph.
 
 ### Step 8: Completion Summary
 
-After all phases, report executed/skipped counts, then print the next step per `references/phase-execution.md` Completion Summary: run the `src/commands/feature/status.ts` collector last and print its `recommendation.primary` (and `recommendation.alternative`) verbatim, falling back to `/tdk-status {task_id}` only. Never suggest a lifecycle step of your own. Print it, apply the tracker handoff below, then end the run; never execute the printed command in this invocation. The tracker handoff is the only skill this run may invoke after its report.
+After all phases, report executed/skipped counts, then print the next step per `references/phase-execution.md` Completion Summary: run the `commands/feature/status.js` collector last and print its `recommendation.primary` (and `recommendation.alternative`) verbatim, falling back to `/tdk-status {task_id}` only. Never suggest a lifecycle step of your own. Print it, apply the tracker handoff below, then end the run; never execute the printed command in this invocation. The tracker handoff is the only skill this run may invoke after its report.
 
 Tracker handoff (after the report above):
 - When `tracker` is present in the project config (TRACKER_CONFIG or TRACKER_CONFIG_ERROR is set) and `tdk-tracker-sync` is in the live skill catalog, print `Tracker: /tdk-tracker-sync {TASK_ID}`. Otherwise print nothing about trackers. Do not check or report the declaration here; `/tdk-tracker-sync` does that.

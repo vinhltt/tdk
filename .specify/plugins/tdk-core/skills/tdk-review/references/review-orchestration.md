@@ -38,14 +38,14 @@ A **session-log entry** is a difference, whatever its status code, whose file `<
 For each slice with a non-empty `files`, pass that slice's `routingPaths`:
 
 ```text
-bun .specify/scripts/ts/src/index.ts routing phase-delegates resolve --project-root <project-root> --domain review --path <slice.routingPaths...>
+node "<tdk-script:index.js>" routing phase-delegates resolve --project-root <project-root> --domain review --path <slice.routingPaths...>
 ```
 
 Result `{ skills[], agents[] }`, kept under `slice.id` in returned order. Never union or deduplicate delegates across slices: the same agent returned for two slices is two separate assignments. A slice receives exactly what the resolver returns for its own paths (ancestor and root `.` sections and the global fallback included), never a sibling slice's section. `review` is an explicit domain this skill only reads: it never registers, edits, or injects routes (D10). An empty result is normal.
 
 ## 4. Readiness (Tier 1)
 
-Run the Tier 1 static readiness check exactly as written in `tdk-implement/references/phase-execution.md` (`### Delegate Skill Loading Requirement`) for `@tdk-code-reviewer` and every routed agent. Do not reimplement or loosen it.
+Run the Tier 1 static readiness check exactly as written in `../tdk-implement/references/phase-execution.md`, relative to the directory containing this skill's `SKILL.md` (`### Delegate Skill Loading Requirement`) for `@tdk-code-reviewer` and every routed agent. Do not reimplement or loosen it.
 
 - A reviewer or routed agent that is not ready is recorded `skipped` with its reason code (`agent-not-found`, `skill-not-found`, `no-loader`, `unverified`). Never fall back to running it in the main session.
 - A routed skill that is not ready is dropped from that reviewer's skills and recorded the same way. Record every such outcome per slice.

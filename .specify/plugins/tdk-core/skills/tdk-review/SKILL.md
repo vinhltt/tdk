@@ -2,7 +2,7 @@
 name: tdk-review
 description: "Review an implemented TDK task: diff against spec and phase success criteria, with one read-only reviewer per sub-workspace plus the routed agents. --deep adds security and reliability; --specialist lets a routed agent that declares the full review contract replace the reviewer; --quick runs inline with no subagents. Writes one report under <FEATURE_DIR>/reviews/ with fix groups and a /tdk-plan Ready line. Never fixes code, edits plans, or runs tests."
 argument-hint: "<task-id> [--phase NN] [--quick|--deep] [--specialist] [--judge|--no-judge] [focus...]"
-compatibility: "Requires a task with plan.md and at least one phase with status done. Run after /tdk-implement. Needs preinstalled Bun, the bundled scripts/*.js helpers, and .specify/scripts/ts for routing resolve."
+compatibility: "Requires a task with plan.md and at least one phase with status done. Run after /tdk-implement. Needs preinstalled Bun, the bundled scripts/*.js helpers, and Node 22 or newer for the plugin routing and status scripts."
 user-invocable: true
 license: MIT
 metadata:
@@ -77,11 +77,11 @@ Then print the next step. It comes from the `/tdk-status` ladder, never from thi
 ```bash
 bash -lc '
 PROJECT_DIR="${1}"
-if [ -z "$PROJECT_DIR" ] || [ ! -d "$PROJECT_DIR/.specify/scripts/ts" ]; then
+if [ -z "$PROJECT_DIR" ] || [ ! -f "$PROJECT_DIR/.specify/.specify.json" ]; then
   echo "Invalid project root: $PROJECT_DIR" >&2
   exit 1
 fi
-(cd "$PROJECT_DIR/.specify/scripts/ts" && bun src/commands/feature/status.ts {TASK_ID})
+(cd "$PROJECT_DIR" && node "${CLAUDE_PLUGIN_ROOT}/scripts/commands/feature/status.js" {TASK_ID})
 ' -- "<agent-resolved-project-root>"
 ```
 
@@ -113,6 +113,14 @@ Both resolve relative to the directory that contains this loaded `SKILL.md`, whe
 <loaded-skill-root>/scripts/review-write-report.js
 ```
 
-Run each as `bun --no-install "<loaded-skill-root>/scripts/<name>.js" ...`. They need preinstalled Bun and nothing else: no `.specify/scripts/ts` tree for these two, no dependency install, no build. If Bun or a bundle is missing, STOP and ask for provisioning; never fall back to another writer or to writing the report yourself.
+Run each as `bun --no-install "<loaded-skill-root>/scripts/<name>.js" ...`. They need preinstalled Bun and nothing else: no TDK script tree for these two, no dependency install, no build. If Bun or a bundle is missing, STOP and ask for provisioning; never fall back to another writer or to writing the report yourself.
 
-`routing phase-delegates resolve` is the one step that needs the consumer `.specify/scripts/ts` tree.
+`routing phase-delegates resolve` runs from the plugin's script bundle with Node 22 or newer.
+
+### Scripts and templates
+
+In `references/*.md`, `<tdk-script:REL>` means the path in this table; substitute its absolute value before running the command, and run the command as written (see Running commands).
+
+| Placeholder | Path |
+|---|---|
+| `<tdk-script:index.js>` | `${CLAUDE_PLUGIN_ROOT}/scripts/index.js` |

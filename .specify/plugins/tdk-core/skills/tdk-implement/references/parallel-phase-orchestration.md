@@ -30,7 +30,7 @@ below runs them per `phase-execution.md`.
 Validate each candidate before it goes further. `--mode parallel` requires `--project-root`:
 
 ```bash
-(cd "$PROJECT_DIR/.specify/scripts/ts" && bun src/commands/util/validate-phase-file.ts "{phasePath}" --plan "{FEATURE_DIR}/plan.md" --phase-number {row.number} --mode parallel --project-root "$PROJECT_DIR" --json)
+(cd "$PROJECT_DIR" && node "<tdk-script:commands/util/validate-phase-file.js>" "{phasePath}" --plan "{FEATURE_DIR}/plan.md" --phase-number {row.number} --mode parallel --project-root "$PROJECT_DIR" --json)
 ```
 
 A candidate that fails this parallel validation leaves the candidate set for this iteration and goes to the
@@ -66,7 +66,7 @@ this step.
 Pass the complete candidate array on stdin in exactly one call, never once per phase:
 
 ```bash
-printf '%s' "$ACCESS_SETS_JSON" | bun src/commands/util/check-phase-write-disjointness.ts --project-root "$PROJECT_DIR"
+(cd "$PROJECT_DIR" && printf '%s' "$ACCESS_SETS_JSON" | node "<tdk-script:commands/util/check-phase-write-disjointness.js>" --project-root "$PROJECT_DIR")
 ```
 
 Scheduling mode is the default and the only mode this path uses; the host-independent plan-time gate mode
@@ -129,17 +129,17 @@ Write status only through the one status CLI. Statuses are exactly `todo`, `in_p
 `blocked`, and `cancelled`:
 
 ```bash
-bun src/commands/util/transition-phase-status.ts --project-root "$PROJECT_DIR" \
-  --plan "$FEATURE_DIR/plan.md" --feature-dir "$FEATURE_DIR" --phase 3 --to in_progress
+(cd "$PROJECT_DIR" && node "<tdk-script:commands/util/transition-phase-status.js>" --project-root "$PROJECT_DIR" \
+  --plan "$FEATURE_DIR/plan.md" --feature-dir "$FEATURE_DIR" --phase 3 --to in_progress)
 ```
 
 A fully successful wave persists in one batch with `--wave-id`, repeating `--phase`/`--to` in matching
 ascending pairs, one to four phases, every pair `in_progress` -> `done`:
 
 ```bash
-bun src/commands/util/transition-phase-status.ts --project-root "$PROJECT_DIR" \
+(cd "$PROJECT_DIR" && node "<tdk-script:commands/util/transition-phase-status.js>" --project-root "$PROJECT_DIR" \
   --plan "$FEATURE_DIR/plan.md" --feature-dir "$FEATURE_DIR" --wave-id "$WAVE_ID" \
-  --phase 3 --to done --phase 4 --to done
+  --phase 3 --to done --phase 4 --to done)
 ```
 
 If any worker in the wave fails, blocks, or asks for context, or any controller gate fails, mark no sibling
@@ -164,7 +164,7 @@ run it one phase at a time in row order per `phase-execution.md`; every member's
 `skipped`, so that path's blocker check passes. Then reparse `plan.md` and restart at step 1. Each iteration
 therefore runs at least one phase or stops. Stop when no `todo` row has every blocker `done` or `skipped`, so
 neither a wave nor the serial step has anything left to run. When that stop leaves `todo` rows behind, list each
-with its unfinished blocker in the serial path's wording, `phase NN blocked by MM which is status='X'`. When that final stop leaves every phase done or skipped, end with the same next step as the serial completion summary (`phase-execution.md` Completion Summary): the `src/commands/feature/status.ts` collector runs after the last wave's status writes, and its `recommendation.primary` / `recommendation.alternative` are printed verbatim, with `/tdk-status {task_id}` as the only fallback.
+with its unfinished blocker in the serial path's wording, `phase NN blocked by MM which is status='X'`. When that final stop leaves every phase done or skipped, end with the same next step as the serial completion summary (`phase-execution.md` Completion Summary): the `commands/feature/status.js` collector runs after the last wave's status writes, and its `recommendation.primary` / `recommendation.alternative` are printed verbatim, with `/tdk-status {task_id}` as the only fallback.
 
 ## Worker Boundary
 
