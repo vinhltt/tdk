@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "tdkVersion": "1.146.9",
   "algorithm": "sha256",
-  "generatedAt": "2026-12-25T08:02:21.140Z",
+  "generatedAt": "2026-12-26T03:26:57.186Z",
   "rules": {
     "source": "distribute.json",
     "ship": [
@@ -3021,8 +3021,8 @@
       "mode": "0644"
     },
     ".specify/scripts/ts/tsconfig.json": {
-      "sha256": "39e5228b669a852a5d481e9781235be29d8455990464ff85d7293a816b9ad218",
-      "size": 524,
+      "sha256": "05bbe1989a3241d7076db037a094f89d954c0050dfe24e29c15c9dd43ef2cd7a",
+      "size": 500,
       "mode": "0644"
     },
     ".specify/setup.sh": {
