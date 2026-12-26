@@ -268,8 +268,9 @@ guess or choose a lower-precedence agent. Missing directories are empty scopes.
 
 Under the Claude rule set, an agent that no project or user file defines still binds when the session's agent
 catalog (the agent types the `Agent`/`Task` tool lists) lists it: a plugin-qualified name (`<plugin>:<agent>`,
-e.g. `tdk-utils:tdk-code-reviewer`) binds only through the catalog, by that exact entry; when neither the catalog nor a file has the qualified name, check
-the bare name after the colon the same way (project scope, then user, then catalog); a bare name binds to a
+e.g. `tdk-utils:tdk-code-reviewer`) binds through the catalog by that exact entry, or, when no catalog entry or
+file has the qualified name, to a project or user agent file, or a catalog entry, named exactly the bare name after
+the colon (project scope, then user, then catalog), never to another plugin's agent; a bare name binds to a
 catalog entry of that exact name, or to the one entry whose name after the plugin prefix matches it. Two such
 entries are `unverified`. A catalog binding has no definition file to read: its resolved definition is the
 catalog entry, and its effective tools are the tool list the catalog shows for it, where an all-tools listing
