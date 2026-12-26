@@ -12,7 +12,7 @@ Rules for every gate:
 - Give each item its own questions. Questions cannot see each other or each other's answers.
 - Send only what a person would need to answer quickly: the item and the excerpts it points to, under named fields.
 - Never send a field from an item's "leave out" list.
-- An item sent without an excerpt gets no evidence question: a red-team finding sent with `excerpt: none`; a review `missing` finding, which points to no lines, or a review finding sent with its claim only; or a clarify question sent with no spec, constitution, or memory excerpt, whose evidence question asks whether the artifacts already answer it. Still ask its other judgments. Its evidence cell reads `—`, as `reading-and-recording.md` defines.
+- An item sent without an excerpt gets no evidence question: a red-team finding sent with `excerpt: none`; a review `missing` finding, which points to no lines, or a review finding sent with its claim only; or a clarify question sent with no spec, constitution, or memory excerpt, whose evidence question asks whether the artifacts already answer it. Still ask its other judgments. Its evidence cell reads `—` with no flag, as `reading-and-recording.md` defines.
 
 ## Overview
 
