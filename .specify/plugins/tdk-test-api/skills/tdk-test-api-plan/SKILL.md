@@ -53,7 +53,7 @@ Creates in `{output_dir}/` (default: `tests/api/`):
 | `test.api` missing in `.specify.json` | STOP with error + show suggested JSON config block for user to copy-paste |
 | OpenAPI file not found | Warning, fallback to mode B/C |
 | No endpoints discovered | STOP with error |
-| Template not found | STOP: "Template missing. Check `${CLAUDE_SKILL_DIR}/references/templates/api-test-plan-template.md.tpl`" |
+| Template not found | STOP: "Template missing. Check `<project-root>/.specify/templates/test/api-test/api-test-plan-template.md.tpl` or `${CLAUDE_SKILL_DIR}/references/templates/api-test-plan-template.md.tpl`" |
 
 ---
 
@@ -66,6 +66,8 @@ Creates in `{output_dir}/` (default: `tests/api/`):
 2. If multi-sub-workspace workspace and no sub-workspace specified -> Ask user which sub-workspace
 
 **Run environment script**:
+
+Run from the project root (the directory that holds `.specify/.specify.json`) with Node 22 or newer.
 
 ```bash
 # Standard mode:
@@ -125,7 +127,7 @@ Add the following block to your .specify/.specify.json:
 ### Step 1: Discover API Endpoints
 
 **Mode A** — OpenAPI spec (if `OPENAPI_VALID = true`):
-1. Run: `python "${CLAUDE_SKILL_DIR}/scripts/parse_openapi_spec.py" "{OPENAPI_PATH}"` (paths quoted!)
+1. Run: `python "${CLAUDE_SKILL_DIR}/scripts/parse_openapi_spec.py" "{OPENAPI_PATH}"` (paths quoted!). This bundled parser is the one to use; ignore `PARSER_SCRIPT` and `HAS_PARSER` in the script output
 2. Parse JSON output -> endpoint inventory with resource grouping and CRUD order
 3. Skip to Step 2
 
@@ -163,7 +165,7 @@ For each discovered endpoint:
 
 ### Step 3: Generate API Test Plan
 
-1. **Read** template: `${CLAUDE_SKILL_DIR}/references/templates/api-test-plan-template.md.tpl`
+1. **Read** template: `<project-root>/.specify/templates/test/api-test/api-test-plan-template.md.tpl` when it exists (project override), else `${CLAUDE_SKILL_DIR}/references/templates/api-test-plan-template.md.tpl`. Missing both is an error
 2. **Fill sections**:
 
 | Section | Source |
@@ -203,7 +205,7 @@ Next: /tdk-test-api-generate-testcase {feature-id}
 |-------|----------|
 | .specify.json not found | Check workspace config |
 | test.api block missing | Show suggested JSON config block |
-| Template missing | Check `${CLAUDE_SKILL_DIR}/references/templates/api-test-plan-template.md.tpl` |
+| Template missing | Check `<project-root>/.specify/templates/test/api-test/api-test-plan-template.md.tpl` or `${CLAUDE_SKILL_DIR}/references/templates/api-test-plan-template.md.tpl` |
 | OpenAPI parse error | Validate spec format, fallback to scout |
 | No endpoints found | Ask user for manual input |
 | Parser script missing | Warning: "parse_openapi_spec.py not found. Falling back to scout mode." |

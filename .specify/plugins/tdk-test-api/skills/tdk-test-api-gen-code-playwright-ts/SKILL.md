@@ -71,6 +71,8 @@ tests/api/
 
 **Run environment script**:
 
+Run from the project root (the directory that holds `.specify/.specify.json`) with Node 22 or newer.
+
 ```bash
 (cd "<project-root>" && node "${CLAUDE_PLUGIN_ROOT}/scripts/commands/test-api/codegen-env.js" <feature-id> [--sub-workspace {NAME}] [--force])
 ```

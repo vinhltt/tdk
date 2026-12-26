@@ -2,7 +2,7 @@
 name: tdk-test-e2e-testcase
 description: "This skill should be used when the user asks to write, review, approve or update step-by-step E2E UI test cases for a TDK ticket, turn approved viewpoints into test cases, refresh test cases after the spec or the viewpoints changed, or runs /tdk-test-e2e-testcase <ticket> [--auto]. Reads the e2e-ui viewpoints in <specsRoot>/e2e/<ticket>/viewpoints.md and the spec, and writes testcases.md: fixed TC-IDs, a precondition, data and numbered steps whose per-step `- expect:` lines take their wording from the spec and cite their source. Fills the VP to TC traceability, turns unclear outcomes into questions, and opens one review gate; --auto writes everything as pending instead. Beta."
 argument-hint: "<ticket> [--auto]"
-compatibility: "Requires viewpoints.md from /tdk-test-e2e-viewpoint and the feature's spec.md, active or archived; git; preinstalled Bun and .specify/scripts/ts."
+compatibility: "Requires viewpoints.md from /tdk-test-e2e-viewpoint and the feature's spec.md, active or archived; git; Node 22 or newer."
 user-invocable: true
 license: MIT
 metadata:
@@ -42,7 +42,9 @@ repeated flag, or on `--auto` without a ticket.
 
 1. Resolve exactly as Step 2 of [`../tdk-test-e2e-viewpoint/SKILL.md`](../tdk-test-e2e-viewpoint/SKILL.md), with host
    `/tdk-test-e2e-testcase`. It sets `FEATURE_DIR`, `SOURCE_SPEC`, `ARCHIVED`, `TICKET` and `TEST_DIR`, and runs its
-   guards.
+   guards. Both skills ship in the same plugin: its script is
+   `${CLAUDE_PLUGIN_ROOT}/scripts/commands/util/check-prerequisites.js`, the same file that step names through the
+   plugin root.
 2. `<TEST_DIR>/viewpoints.md` missing: STOP and suggest `/tdk-test-e2e-viewpoint <SOURCE_SPEC>`.
 3. `SPEC_REV` is computed as Step 3.3 of that file says.
 

@@ -2,7 +2,7 @@
 name: tdk-test-e2e-viewpoint
 description: "This skill should be used when the user asks what to test for an implemented TDK feature, asks to write, review, approve or update E2E test viewpoints for a ticket, re-runs viewpoints after the spec changed, or runs /tdk-test-e2e-viewpoint <ticket> [--auto]. Reads spec.md (user requirements with acceptance scenarios, functional requirements, edge cases, success criteria), the plan's done phases, the latest review and any page designs, and writes <specsRoot>/e2e/<ticket>/viewpoints.md: viewpoints traced to a scenario, FR, edge case or success criterion with a level and a priority, a coverage check, and questions for unclear outcomes and spec gaps. Opens one review gate; --auto writes everything as pending instead. Beta."
 argument-hint: "<ticket> [--auto]"
-compatibility: "Requires a TDK feature, active or archived, with spec.md and a plan.md that has at least one phase with status done; git; preinstalled Bun and .specify/scripts/ts."
+compatibility: "Requires a TDK feature, active or archived, with spec.md and a plan.md that has at least one phase with status done; git; Node 22 or newer."
 user-invocable: true
 license: MIT
 metadata:
