@@ -107,7 +107,7 @@ The `mode` field is fixed to `epic` in the current contract. Child specs do not
 run HLD by default.
 
 `## Readiness Gate` and `## Review Log` follow the sections of the same names in
-`.specify/_shared/skills/epic-review-panel.md`, which defines their content.
+`<tdk-shared:epic-review-panel.md>`, which defines their content.
 Write the `Verdict:` line as plain text at the start of its line, because
 `/tdk-task-breakdown` reads it. An HLD whose `## Readiness Gate` has no
 `Verdict:` line is an old HLD; never detect one by the heading, which old HLDs

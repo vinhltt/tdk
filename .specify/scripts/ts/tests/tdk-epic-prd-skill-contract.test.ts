@@ -100,7 +100,7 @@ describe('tdk-epic-prd skill contract', () => {
   });
 
   it('keeps interview replay constrained to existing PRD artifacts', () => {
-    expect(skill).toContain('.specify/_shared/skills/interview-alignment-protocol.md');
+    expect(skill).toContain('${CLAUDE_SKILL_DIR}/references/shared/interview-alignment-protocol.md');
     expect(skill).not.toContain('../_shared/interview-alignment-protocol.md');
     expect(skill).toContain('when `--interview` is set');
     expect(skill).toContain('PRD_REPLAY_INTERVIEW');
@@ -109,7 +109,7 @@ describe('tdk-epic-prd skill contract', () => {
   });
 
   it('wires flags, self-review, impact scan and the shared review panel in step order', () => {
-    expect(skill).toContain('.specify/_shared/skills/epic-review-panel.md');
+    expect(skill).toContain('${CLAUDE_SKILL_DIR}/references/shared/epic-review-panel.md');
     expect(skill).not.toContain('../_shared/epic-review-panel.md');
     expect(skill).toContain('--review runs alone: it cannot be combined with --force, --no-review, or --interview.');
     const steps = ['5.1', '5.2', '5.5', '5.7', '6'].map((step) => skill.indexOf(`### Step ${step} - `));
