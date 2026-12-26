@@ -2,19 +2,42 @@
 // Every plugin under .specify/plugins/ whose SKILL.md files reference ${CLAUDE_PLUGIN_ROOT}/scripts/<rel>.js
 // gets its own <plugin>/scripts/ bundle. Plugins without references are left untouched.
 // Usage (repo root): bun .claude/skills/tdk-bump/scripts/build-plugin-bundles.ts [--check]
-// --check builds into a temp dir and fails when the committed bundles or template copies drift.
+// --check builds into a temp dir and fails when the committed bundles or copies (templates, shared docs) drift.
 
-import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join, relative } from "node:path";
+import { basename, join, relative } from "node:path";
 
 const PLUGINS = ".specify/plugins";
 const SRC = ".specify/scripts/ts/src";
-const TDK_CORE = `${PLUGINS}/tdk-core`;
-const TEMPLATE_COPIES: [from: string, to: string][] = [
-  [".specify/templates/plan-template.md.tpl", `${TDK_CORE}/skills/tdk-plan/references/templates/plan-template.md.tpl`],
-  [".specify/templates/plan/delegate-routing-template.tpl", `${TDK_CORE}/skills/tdk-plan/references/templates/delegate-routing-template.tpl`],
+const SPECIFY = ".specify";
+const TPL = "references/templates";
+const SHARED = "references/shared";
+// [source under .specify/ (trailing "/" = whole directory), consuming "<plugin>/<skill>" list, destination folder under each skill].
+// A destination is <skill>/<folder>/<basename of source>; copied directories are owned: stale files in them are removed and flagged.
+const COPY_TABLE: [source: string, skills: string[], folder: string][] = [
+  ["templates/plan-template.md.tpl", ["core/tdk-plan", "inception/tdk-constitution"], TPL],
+  ["templates/plan/delegate-routing-template.tpl", ["core/tdk-plan", "scaffold/tdk-delegate-routing", "scaffold/tdk-scaffold-from-recommendation"], TPL],
+  ["templates/spec-template.md.tpl", ["core/tdk-specify", "inception/tdk-constitution"], TPL],
+  ["templates/high-level-design/", ["epic/tdk-epic-hld"], TPL],
+  ["templates/epic-prd/", ["epic/tdk-epic-prd"], TPL],
+  ["templates/sub-workspace-docs/", ["inception/tdk-sub-workspace-docs"], TPL],
+  ["templates/project-structure.md", ["scaffold/tdk-golden-path-scaffold"], TPL],
+  ["templates/test/api-test/api-test-plan-template.md.tpl", ["test-api/tdk-test-api-plan"], TPL],
+  ["templates/test/api-test/api-testcases-template.md.tpl", ["test-api/tdk-test-api-generate-testcase"], TPL],
+  ["examples/rules-template.md", ["inception/tdk-sub-workspace-init"], TPL],
+  ["_shared/skills/embedded-brainstorm.md", ["core/tdk-specify", "core/tdk-clarify", "core/tdk-consistency-check"], SHARED],
+  ["_shared/skills/interview-alignment-protocol.md", ["core/tdk-specify", "epic/tdk-discovery", "epic/tdk-epic-prd"], SHARED],
+  ["_shared/skills/epic-review-panel.md", ["epic/tdk-epic-hld", "epic/tdk-epic-prd"], SHARED],
 ];
+/** Every [repo-relative source, repo-relative destination] pair of the table. */
+export const COPY_TARGETS: [from: string, to: string][] = COPY_TABLE.flatMap(([source, skills, folder]) =>
+  skills.map((skill): [string, string] => {
+    const [plugin, name] = skill.split("/");
+    return [`${SPECIFY}/${source}`, `${PLUGINS}/tdk-${plugin}/skills/${name}/${folder}/${basename(source)}`];
+  }),
+);
+const isDir = (path: string): boolean => existsSync(path) && statSync(path).isDirectory();
 const SCRIPT_REF = /\$\{CLAUDE_PLUGIN_ROOT\}\/scripts\/([A-Za-z0-9_./-]+?)\.js\b/g;
 
 function listFiles(dir: string): string[] {
@@ -55,7 +78,7 @@ function assertNoCliEntryInChunks(plugin: string, outdir: string): void {
   );
 }
 
-/** Writes bundles and template copies under `dest`, mirroring the repo layout; returns the plugins whose scripts/ it manages. */
+/** Writes bundles and copies under `dest`, mirroring the repo layout; returns the plugins whose scripts/ it manages. */
 export async function produce(root: string, dest: string): Promise<string[]> {
   const byPlugin = discoverEntries(root);
   for (const [plugin, entries] of byPlugin) {
@@ -73,17 +96,23 @@ export async function produce(root: string, dest: string): Promise<string[]> {
     if (!result.success) throw new Error(`Bundle build failed for ${plugin}:\n  ${result.logs.join("\n  ")}`);
     assertNoCliEntryInChunks(plugin, outdir);
   }
-  for (const [from, to] of TEMPLATE_COPIES) {
-    if (!existsSync(join(root, from))) throw new Error(`Missing template source ${from}`);
+  for (const [from, to] of COPY_TARGETS) {
+    if (!existsSync(join(root, from))) throw new Error(`Missing copy source ${from}`);
+    rmSync(join(dest, to), { recursive: true, force: true });
     mkdirSync(join(dest, to, ".."), { recursive: true });
-    cpSync(join(root, from), join(dest, to));
+    cpSync(join(root, from), join(dest, to), { recursive: true });
   }
   return [...byPlugin.keys()];
 }
 
 /** Returns repo-relative paths whose committed bytes differ from a fresh build in `fresh`, for the managed plugins only. */
 export function findDrift(root: string, fresh: string, plugins: string[]): string[] {
-  const paths = new Set<string>(TEMPLATE_COPIES.map(([, to]) => to));
+  const paths = new Set<string>();
+  for (const [, to] of COPY_TARGETS) {
+    const dirs = [root, fresh].filter((base) => isDir(join(base, to)));
+    if (dirs.length === 0) paths.add(to);
+    for (const base of dirs) for (const file of listFiles(join(base, to))) paths.add(`${to}/${file}`);
+  }
   for (const plugin of plugins) {
     const out = `${PLUGINS}/${plugin}/scripts`;
     for (const base of [root, fresh]) for (const file of listFiles(join(base, out))) paths.add(`${out}/${file}`);
