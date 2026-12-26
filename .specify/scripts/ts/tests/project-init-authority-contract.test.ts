@@ -43,8 +43,7 @@ describe('constitution-driven project init contract', () => {
       ['src/index.ts', '--help'],
       {
       cwd: TS_ROOT,
-      stdout: 'pipe',
-      stderr: 'pipe',
+      stdio: ['ignore', 'pipe', 'pipe'],
       encoding: 'utf-8',
     });
     expect(rootHelp.status).toBe(0);
@@ -55,8 +54,7 @@ describe('constitution-driven project init contract', () => {
       ['src/index.ts', 'sub-workspace', '--help'],
       {
       cwd: TS_ROOT,
-      stdout: 'pipe',
-      stderr: 'pipe',
+      stdio: ['ignore', 'pipe', 'pipe'],
       encoding: 'utf-8',
     });
     expect(subWorkspaceHelp.status).toBe(0);
@@ -99,7 +97,7 @@ describe('constitution-driven project init contract', () => {
     const skill = readSpecify('plugins/tdk-inception/skills/tdk-constitution/SKILL.md');
 
     const canonicalSection = section(skill, '### Arc42 And Typed Memory Templates');
-    const templateTargets = [
+    const templateTargets: ReadonlyArray<readonly [source: string, target: string]> = [
       ['arc42-readme-template.md.tpl', 'arc42/README.md'],
       ['arc42-summary-template.md.tpl', 'arc42/01-introduction-and-goals.md'],
       ['decision-record-template.md.tpl', 'decisions/{decision-id}.md'],
@@ -179,7 +177,7 @@ describe('constitution-driven project init contract', () => {
     'conflicting or unknown modes stop',
   ] as const;
 
-  it.each(CONSTITUTION_MODE_TRUTH_TABLE)(
+  it.each([...CONSTITUTION_MODE_TRUTH_TABLE])(
     'documents the constitution init/update/no-flag truth-table row: %s',
     (row) => {
       const skill = readSpecify('plugins/tdk-inception/skills/tdk-constitution/SKILL.md');

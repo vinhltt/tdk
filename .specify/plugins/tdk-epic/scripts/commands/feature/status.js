@@ -24,11 +24,12 @@ import {
 } from "../../chunks/status-erh3503d.js";
 import"../../chunks/status-9va659bz.js";
 import {
+  parseFeatureId,
   resolveDirIgnoreCase,
   isValidBranchRef,
   readGitMap,
   probeSubWorkspaces
-} from "../../chunks/status-12s4cr30.js";
+} from "../../chunks/status-envcsavs.js";
 
 // .specify/scripts/ts/src/commands/feature/status.ts
 import { existsSync as existsSync4, readdirSync as readdirSync2, readFileSync as readFileSync4, statSync as statSync2 } from "node:fs";
@@ -766,21 +767,13 @@ function resolveEffectiveMilestones(specMilestone, subWorkspaces, gitMap) {
   return resolved;
 }
 function resolveFeatureLocation(id, repoRoot, env) {
-  let folder = env.defaultFolder;
-  let ticket = id;
-  if (id.includes("/")) {
-    folder = id.slice(0, id.indexOf("/"));
-    ticket = id.slice(id.indexOf("/") + 1);
-  }
-  const archiveRoot = join4(repoRoot, env.specsRoot, ARCHIVE_DIR);
+  const { folder, ticket, featureDir } = parseFeatureId(id, repoRoot, env.specsRoot, env.defaultFolder);
   if (folder === ARCHIVE_DIR && ticket.includes("/")) {
-    const inner = ticket.slice(0, ticket.indexOf("/"));
-    const innerTicket = ticket.slice(ticket.indexOf("/") + 1);
-    return { folder: inner, ticket: innerTicket, featureDir: resolveDirIgnoreCase(archiveRoot, inner, innerTicket), archived: true };
+    const inner = parseFeatureId(ticket, repoRoot, join4(env.specsRoot, ARCHIVE_DIR), env.defaultFolder);
+    return { folder: inner.folder, ticket: inner.ticket, featureDir: inner.featureDir, archived: true };
   }
-  const featureDir = resolveDirIgnoreCase(join4(repoRoot, env.specsRoot), folder, ticket);
   if (!id.includes("/") && !existsSync4(featureDir)) {
-    const archivedDir = resolveDirIgnoreCase(archiveRoot, env.defaultFolder, ticket);
+    const archivedDir = resolveDirIgnoreCase(join4(repoRoot, env.specsRoot, ARCHIVE_DIR), env.defaultFolder, ticket);
     if (existsSync4(archivedDir))
       return { folder, ticket, featureDir: archivedDir, archived: true };
   }

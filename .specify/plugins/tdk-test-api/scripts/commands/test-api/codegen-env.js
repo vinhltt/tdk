@@ -3,7 +3,7 @@ import {
   parseTestApiArgs,
   setupTestApiEnv,
   findFilesRecursive
-} from "../../chunks/codegen-env-akfpf159.js";
+} from "../../chunks/codegen-env-nyzn0cbk.js";
 
 // .specify/scripts/ts/src/commands/test-api/codegen-env.ts
 import { existsSync } from "node:fs";

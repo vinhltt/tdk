@@ -15,6 +15,7 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { deriveSpecifyConfig, formatTopologyDiff } from '../../src/commands/config/topology/patch';
 import { parseWorkspaceTopology } from '../../src/commands/config/topology/schema';
+import { specifyConfig } from '../helpers/specify-config';
 
 describe('config topology apply dry-run', () => {
   let tempDir: string;
@@ -83,7 +84,7 @@ describe('config topology apply dry-run', () => {
     });
 
     const result = deriveSpecifyConfig(
-      { name: 'demo', subWorkspaces: [] },
+      specifyConfig({ name: 'demo', subWorkspaces: [] }),
       parsed.topology,
       parsed.warnings,
     );
@@ -127,13 +128,13 @@ describe('config topology apply dry-run', () => {
     });
 
     const result = deriveSpecifyConfig(
-      {
+      specifyConfig({
         name: 'brownfield',
         subWorkspaces: [
           { name: 'api', path: 'services/api' },
           { name: 'admin', path: 'apps/admin' },
         ],
-      },
+      }),
       parsed.topology,
       parsed.warnings,
     );
@@ -151,7 +152,7 @@ describe('config topology apply dry-run', () => {
       architecture: { type: 'event-driven' },
       subWorkspaces: [{ name: 'app', path: 'app' }],
     });
-    const result = deriveSpecifyConfig({ name: 'demo' }, parsed.topology, parsed.warnings);
+    const result = deriveSpecifyConfig(specifyConfig({ name: 'demo' }), parsed.topology, parsed.warnings);
 
     expect(result.config.architecture).toBeUndefined();
     expect(result.warnings.join('\n')).toContain('Unsupported architecture type');
@@ -219,10 +220,10 @@ describe('config topology apply dry-run', () => {
       subWorkspaces: [{ name: 'web', path: 'apps/./shared' }],
     });
 
-    const result = deriveSpecifyConfig({
+    const result = deriveSpecifyConfig(specifyConfig({
       name: 'demo',
       subWorkspaces: [{ name: 'admin', path: 'apps/shared' }],
-    }, parsed.topology, parsed.warnings);
+    }), parsed.topology, parsed.warnings);
 
     expect(result.requiresConfirmation).toBe(true);
     expect(JSON.stringify(result.confirmationFindings)).toContain('pathCollision');
@@ -517,8 +518,8 @@ describe('config topology apply dry-run', () => {
 
   it('formats a deterministic patch preview', () => {
     const diff = formatTopologyDiff(
-      { name: 'demo', subWorkspaces: [] },
-      { name: 'demo', subWorkspaces: [{ name: 'app', path: 'apps/app' }] },
+      specifyConfig({ name: 'demo', subWorkspaces: [] }),
+      specifyConfig({ name: 'demo', subWorkspaces: [{ name: 'app', path: 'apps/app' }] }),
     );
 
     expect(diff).toContain('--- .specify/.specify.json (current)');

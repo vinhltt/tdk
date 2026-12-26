@@ -7,8 +7,8 @@ import {
   parseTicketId,
   readTestApiConfig,
   type FeatureEnv,
-  type SpecifyConfig,
 } from '../../src/utils/index';
+import { specifyConfig, type SpecifyConfigInput } from '../helpers/specify-config';
 
 describe('common.test.ts', () => {
   let tempDir: string;
@@ -28,7 +28,7 @@ describe('common.test.ts', () => {
     mkdirSync(specDir);
     const configPath = join(specDir, '.specify.json');
 
-    const config: SpecifyConfig = {
+    const config: SpecifyConfigInput = {
       version: '1.0',
       name: 'test',
       git: { mainBranch: 'develop', prefixList: 'feat,fix' },
@@ -172,7 +172,7 @@ describe('common.test.ts', () => {
   });
 
   it('CM-08-extra: readTestApiConfig with test.api config', () => {
-    const config: SpecifyConfig = {
+    const config = specifyConfig({
       version: '1.0',
       name: 'test',
       test: {
@@ -183,7 +183,7 @@ describe('common.test.ts', () => {
           tokenEnv: 'TEST_TOKEN',
         },
       },
-    };
+    });
 
     const result = readTestApiConfig(config);
 
@@ -195,7 +195,7 @@ describe('common.test.ts', () => {
   });
 
   it('CM-08-extra: readTestApiConfig with snake_case keys', () => {
-    const config: SpecifyConfig = {
+    const config = specifyConfig({
       version: '1.0',
       name: 'test',
       test: {
@@ -206,7 +206,7 @@ describe('common.test.ts', () => {
           token_env: 'AUTH_TOKEN',
         },
       },
-    };
+    });
 
     const result = readTestApiConfig(config);
 

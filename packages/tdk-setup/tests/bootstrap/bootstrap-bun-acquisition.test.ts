@@ -29,6 +29,12 @@ afterEach(() => {
   while (repos.length > 0) cleanup(repos.pop()!);
 });
 
+function requiredEnv(env: Record<string, string>, key: string): string {
+  const value = env[key];
+  if (value === undefined) throw new Error(`installer environment did not record ${key}`);
+  return value;
+}
+
 describeMaintainerTooling('repo-local Bun acquisition', () => {
   test('installs to $REPO_ROOT/.tdk/bun with an isolated installer environment', () => {
     const repo = newRepo();
@@ -45,11 +51,12 @@ describeMaintainerTooling('repo-local Bun acquisition', () => {
 
     // The installer writes shell profiles based on $HOME, $SHELL and
     // $XDG_CONFIG_HOME. All three must point away from the developer's machine.
-    expect(env.HOME).not.toBe(os.homedir());
-    expect(env.HOME).not.toBe(repo.fakeHome);
-    expect(env.HOME.startsWith(repo.root)).toBe(true);
-    expect(path.basename(env.SHELL)).not.toMatch(/^(bash|zsh|fish)$/);
-    expect(env.XDG_CONFIG_HOME.startsWith(repo.root)).toBe(true);
+    const home = requiredEnv(env, 'HOME');
+    expect(home).not.toBe(os.homedir());
+    expect(home).not.toBe(repo.fakeHome);
+    expect(home.startsWith(repo.root)).toBe(true);
+    expect(path.basename(requiredEnv(env, 'SHELL'))).not.toMatch(/^(bash|zsh|fish)$/);
+    expect(requiredEnv(env, 'XDG_CONFIG_HOME').startsWith(repo.root)).toBe(true);
 
     expect(fs.existsSync(repo.bunBin)).toBe(true);
     expect(snapshotRealHome()).toEqual(homeBefore);

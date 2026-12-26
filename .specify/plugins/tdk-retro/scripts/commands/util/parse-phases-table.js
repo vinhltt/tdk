@@ -5,7 +5,7 @@ import {
   parsePhasesTable,
   validateDependencies
 } from "../../chunks/status-6bpj2xdx.js";
-import"../../chunks/status-fpsyx8gq.js";
+import"../../chunks/status-mbrpfqep.js";
 
 // .specify/scripts/ts/src/commands/util/parse-phases-table.ts
 import { readFileSync } from "node:fs";

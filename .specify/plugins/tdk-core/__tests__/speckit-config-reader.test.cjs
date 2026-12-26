@@ -20,8 +20,14 @@ const {
 const DRIVE = path.resolve('/').replace(/\\/g, '/').replace(/\/$/, '');
 const PROJECT = `${DRIVE}/project`;
 
-function makeTempJsonRoot(configOverrides = {}) {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'speckit-test-'));
+function makeTempDir(t, prefix) {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), prefix));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  return dir;
+}
+
+function makeTempJsonRoot(t, configOverrides = {}) {
+  const root = makeTempDir(t, 'speckit-test-');
   const specifyDir = path.join(root, '.specify');
   fs.mkdirSync(specifyDir, { recursive: true });
   const config = {
@@ -39,8 +45,8 @@ function makeTempJsonRoot(configOverrides = {}) {
 }
 
 // Test 1: json-only workspace → loadSpeckitConfig returns parsed config
-test('loadSpeckitConfig parses .specify.json correctly', () => {
-  const root = makeTempJsonRoot();
+test('loadSpeckitConfig parses .specify.json correctly', (t) => {
+  const root = makeTempJsonRoot(t);
   const config = loadSpeckitConfig(root);
   assert.equal(config.name, 'test-project');
   assert.equal(config.git.mainBranch, 'main');
@@ -50,8 +56,8 @@ test('loadSpeckitConfig parses .specify.json correctly', () => {
 });
 
 // Test 2: yaml-only workspace → error with Case A message (returns defaults)
-test('loadSpeckitConfig with yaml-only returns defaults and writes stderr', () => {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'speckit-yaml-'));
+test('loadSpeckitConfig with yaml-only returns defaults and writes stderr', (t) => {
+  const root = makeTempDir(t, 'speckit-yaml-');
   const specifyDir = path.join(root, '.specify');
   fs.mkdirSync(specifyDir, { recursive: true });
   fs.writeFileSync(path.join(specifyDir, '.specify.yaml'), 'name: test');
@@ -62,8 +68,8 @@ test('loadSpeckitConfig with yaml-only returns defaults and writes stderr', () =
 });
 
 // Test 3: neither exists → returns defaults
-test('loadSpeckitConfig returns defaults when neither json nor yaml exists', () => {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'speckit-empty-'));
+test('loadSpeckitConfig returns defaults when neither json nor yaml exists', (t) => {
+  const root = makeTempDir(t, 'speckit-empty-');
   const config = loadSpeckitConfig(root);
   assert.equal(config.name, path.basename(root));
   assert.equal(config.docs.path, '.specify/configurations');
@@ -72,23 +78,23 @@ test('loadSpeckitConfig returns defaults when neither json nor yaml exists', () 
 });
 
 // Test 4: camelCase key access
-test('loadSpeckitConfig returns camelCase keys from json', () => {
-  const root = makeTempJsonRoot({ prefixList: 'SAMPLE', mainBranch: 'master' });
+test('loadSpeckitConfig returns camelCase keys from json', (t) => {
+  const root = makeTempJsonRoot(t, { prefixList: 'SAMPLE', mainBranch: 'master' });
   const config = loadSpeckitConfig(root);
   // Top-level overrides via deepMerge
   assert.equal(config.git.mainBranch, 'main'); // nested key from fixture
 });
 
 // Test 5: findSpecifyConfig returns root when json exists
-test('findSpecifyConfig returns root dir when .specify.json exists', () => {
-  const root = makeTempJsonRoot();
+test('findSpecifyConfig returns root dir when .specify.json exists', (t) => {
+  const root = makeTempJsonRoot(t);
   const result = findSpecifyConfig(root);
   assert.equal(result, root);
 });
 
 // Test 6: findSpecifyConfig throws when yaml-only
-test('findSpecifyConfig throws with migrate instruction for yaml-only workspace', () => {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'speckit-yaml-'));
+test('findSpecifyConfig throws with migrate instruction for yaml-only workspace', (t) => {
+  const root = makeTempDir(t, 'speckit-yaml-');
   const specifyDir = path.join(root, '.specify');
   fs.mkdirSync(specifyDir, { recursive: true });
   fs.writeFileSync(path.join(specifyDir, '.specify.yaml'), 'name: test');
@@ -96,8 +102,8 @@ test('findSpecifyConfig throws with migrate instruction for yaml-only workspace'
 });
 
 // Test 7: findSpecifyConfig throws when neither exists
-test('findSpecifyConfig throws when no config found', () => {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'speckit-none-'));
+test('findSpecifyConfig throws when no config found', (t) => {
+  const root = makeTempDir(t, 'speckit-none-');
   assert.throws(() => findSpecifyConfig(root), { message: /\.specify\.json not found/ });
 });
 
@@ -171,8 +177,8 @@ test('canonicalizePath leaves relative and non-string input unchanged', () => {
   assert.equal(canonicalizePath(undefined), undefined);
 });
 
-test('loadSpeckitConfig keeps memory.path so getMemoryPath can read it', () => {
-  const root = makeTempJsonRoot({ memory: { path: '../shared-memory', allowExternal: true } });
+test('loadSpeckitConfig keeps memory.path so getMemoryPath can read it', (t) => {
+  const root = makeTempJsonRoot(t, { memory: { path: '../shared-memory', allowExternal: true } });
   const config = loadSpeckitConfig(root);
   assert.equal(getMemoryPath(config), path.resolve(root, '../shared-memory'));
 });
@@ -188,8 +194,8 @@ test('getSubWorkspaceRulesPath keys the rules directory by name, not path', () =
 });
 
 // Test 10: deepMerge preserves nested defaults
-test('loadSpeckitConfig merges partial json with defaults', () => {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'speckit-partial-'));
+test('loadSpeckitConfig merges partial json with defaults', (t) => {
+  const root = makeTempDir(t, 'speckit-partial-');
   const specifyDir = path.join(root, '.specify');
   fs.mkdirSync(specifyDir, { recursive: true });
   // Partial config — only name, missing git/specs/etc

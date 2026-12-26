@@ -185,7 +185,7 @@ function buildNamingSection(config) {
   return [
     '## Naming',
     `- Spec folder: ${normalizePath(path.posix.join(config.specs.root, config.specs.defaultFolder))}/{ticket-id}/`,
-    '- Ticket format: {prefix}-{number} (e.g. CD-001, tdk-1)',
+    '- Ticket format: {prefix}-{number} (e.g. SAMPLE-001, tdk-1)',
     `- Ticket regex: ${config.specs.ticketFormat || '(not configured)'}`
   ];
 }

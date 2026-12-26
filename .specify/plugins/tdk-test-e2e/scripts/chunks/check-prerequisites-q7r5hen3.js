@@ -1,5 +1,15 @@
 import { createRequire } from "node:module";
+var __defProp = Object.defineProperty;
 var __commonJS = (cb, mod) => () => (mod || cb((mod = { exports: {} }).exports, mod), mod.exports);
+var __exportCjs = (target, getters, setters) => {
+  for (var name in getters)
+    __defProp(target, name, {
+      get: getters[name],
+      set: setters[name],
+      enumerable: true,
+      configurable: true
+    });
+};
 var __require = /* @__PURE__ */ createRequire(import.meta.url);
 
 // .specify/scripts/ts/node_modules/yaml/dist/nodes/identity.js
@@ -10913,182 +10923,9 @@ function parseConfig(configPath) {
     return { config: null, error: `parse_error:${msg}` };
   }
 }
-function findSubWorkspace(config, name) {
-  return config.subWorkspaces?.find((sw) => sw.name === name);
-}
-function subWorkspaceDocsDir(workspaceRoot, docsPath, subWorkspaceName) {
-  return resolve(workspaceRoot, docsPath, "sub-workspaces", subWorkspaceName);
-}
-function autoDetectSubWorkspace(config, workspaceRoot, cwd) {
-  const currentDir = resolve(cwd ?? process.cwd());
-  let bestMatch = null;
-  let bestDepth = -1;
-  for (const sw of config.subWorkspaces ?? []) {
-    const swPath = resolve(workspaceRoot, sw.path);
-    const normCwd = currentDir.replace(/\\/g, "/");
-    const normSwPath = swPath.replace(/\\/g, "/");
-    if (normCwd === normSwPath || normCwd.startsWith(normSwPath + "/")) {
-      const depth = normSwPath.split("/").length;
-      if (depth > bestDepth) {
-        bestMatch = sw.name;
-        bestDepth = depth;
-      }
-    }
-  }
-  return bestMatch;
-}
-function findModule(sw, name) {
-  return sw.modules?.find((m) => m.name === name);
-}
-function autoDetectModule(sw, swRoot, cwd) {
-  const currentDir = resolve(cwd ?? process.cwd());
-  let bestMatch = null;
-  let bestDepth = -1;
-  for (const mod of sw.modules ?? []) {
-    const modPath = resolve(swRoot, mod.path);
-    const normCwd = currentDir.replace(/\\/g, "/");
-    const normModPath = modPath.replace(/\\/g, "/");
-    if (normCwd === normModPath || normCwd.startsWith(normModPath + "/")) {
-      const depth = normModPath.split("/").length;
-      if (depth > bestDepth) {
-        bestMatch = mod.name;
-        bestDepth = depth;
-      }
-    }
-  }
-  return bestMatch;
-}
-function validateModules(config) {
-  const warnings = [];
-  const swNameRegex = /^[a-zA-Z0-9._-]+$/;
-  for (const sw of config.subWorkspaces ?? []) {
-    if (!swNameRegex.test(sw.name)) {
-      warnings.push(`Sub-workspace name "${sw.name}" contains special characters. Recommended: alphanumeric, dots, hyphens only.`);
-    }
-    const names = new Set;
-    const paths = new Set;
-    for (const mod of sw.modules ?? []) {
-      if (names.has(mod.name)) {
-        warnings.push(`Duplicate module name '${mod.name}' in sub-workspace '${sw.name}'`);
-      }
-      names.add(mod.name);
-      const normPath = normalize(mod.path);
-      if (paths.has(normPath)) {
-        warnings.push(`Overlapping module path '${mod.path}' in sub-workspace '${sw.name}'`);
-      }
-      paths.add(normPath);
-    }
-  }
-  return warnings;
-}
-function findDuplicateSubWorkspaceNames(config) {
-  const pathsByName = Object.create(null);
-  for (const sub of config.subWorkspaces ?? [])
-    (pathsByName[sub.name] ??= []).push(sub.path);
-  const duplicates = Object.create(null);
-  for (const [name, paths] of Object.entries(pathsByName)) {
-    if (paths.length > 1)
-      duplicates[name] = paths;
-  }
-  return duplicates;
-}
-function detectConfig(opts = {}) {
-  const configPath = findConfigFile(opts.configAnchor ?? opts.cwd);
-  const emptyResult = {
-    configFound: false,
-    workspaceRoot: "",
-    workspaceName: "",
-    docsPath: "",
-    memoryPath: ".specify/memory",
-    subWorkspaces: [],
-    docsSyncBackup: true,
-    docsSyncExclude: [],
-    rulesFiles: [],
-    inlineRules: [],
-    metadata: {},
-    commands: {},
-    specsRoot: ".specify",
-    defaultFolder: "feature",
-    warnings: []
-  };
-  if (!configPath)
-    return emptyResult;
-  const workspaceRoot = dirname(dirname(configPath));
-  const { config, error } = parseConfig(configPath);
-  if (error || !config) {
-    return { ...emptyResult, configFound: false, error: error ?? "unknown_error", workspaceRoot };
-  }
-  const warnings = validateModules(config);
-  const duplicates = findDuplicateSubWorkspaceNames(config);
-  if (Object.keys(duplicates).length > 0) {
-    return {
-      ...emptyResult,
-      workspaceRoot,
-      subWorkspaces: config.subWorkspaces ?? [],
-      error: "duplicate_sub_workspace_names",
-      duplicateSubWorkspaceNames: duplicates,
-      warnings
-    };
-  }
-  const result = {
-    configFound: true,
-    workspaceRoot,
-    workspaceName: config.name,
-    docsPath: config.docs?.path ?? ".specify/configurations",
-    memoryPath: config.memory?.path ?? ".specify/memory",
-    subWorkspaces: config.subWorkspaces ?? [],
-    docsSyncBackup: config.docs?.sync?.backup ?? true,
-    docsSyncExclude: config.docs?.sync?.exclude ?? [],
-    rulesFiles: config.docs?.rules ?? [],
-    inlineRules: Array.isArray(config.rules) ? config.rules : [],
-    metadata: config.metadata ?? {},
-    commands: config.commands ?? {},
-    specsRoot: config.specs?.root ?? ".specify",
-    defaultFolder: config.specs?.defaultFolder ?? "feature",
-    warnings
-  };
-  let swName = opts.subWorkspace ?? autoDetectSubWorkspace(config, workspaceRoot, opts.cwd);
-  if (swName) {
-    const sw = findSubWorkspace(config, swName);
-    if (!sw) {
-      result.error = "sub_workspace_not_found";
-      result.requestedSubWorkspace = swName;
-      result.availableSubWorkspaces = (config.subWorkspaces ?? []).map((s) => s.name);
-      return result;
-    }
-    const swRoot = resolve(workspaceRoot, sw.path);
-    const swDocsPath = subWorkspaceDocsDir(workspaceRoot, result.docsPath, sw.name);
-    result.targetSubWorkspace = {
-      name: sw.name,
-      path: sw.path,
-      root: swRoot,
-      docsPath: swDocsPath,
-      modules: (sw.modules ?? []).map((m) => ({ name: m.name, path: m.path, root: resolve(swRoot, m.path) })),
-      hasModules: sw.hasModules ?? (sw.modules?.length ?? 0) > 0
-    };
-    let modName = opts.module ?? autoDetectModule(sw, swRoot, opts.cwd);
-    if (opts.module && !modName)
-      modName = opts.module;
-    if (modName) {
-      const mod = findModule(sw, modName);
-      if (!mod) {
-        result.error = "module_not_found";
-        result.requestedModule = modName;
-        result.availableModules = (sw.modules ?? []).map((m) => m.name);
-        return result;
-      }
-      result.targetModule = {
-        name: mod.name,
-        path: mod.path,
-        root: resolve(swRoot, mod.path)
-      };
-    }
-  }
-  return result;
-}
 // .specify/scripts/ts/src/utils/feature.ts
 import { readdirSync, statSync } from "node:fs";
-import { join as join2, resolve as resolve2, relative as relative2 } from "node:path";
+import { isAbsolute, join as join2, resolve as resolve2, relative as relative2, win32 } from "node:path";
 function parseFeatureId(featureId, repoRoot, specsRoot, defaultFolder) {
   if (!featureId) {
     throw new Error("Feature ID is required");
@@ -11104,13 +10941,13 @@ function parseFeatureId(featureId, repoRoot, specsRoot, defaultFolder) {
     ticket = featureId;
   }
   for (const component of [folder, ticket]) {
-    if (component.includes("..") || component.startsWith("/") || component.includes("\x00")) {
+    if (component.includes("..") || component.includes("\x00") || component.includes(":") || component.startsWith("/") || component.startsWith("\\") || win32.isAbsolute(component)) {
       throw new Error(`Invalid feature ID component: '${component}' (path traversal detected)`);
     }
   }
   const featureDir = resolveDirIgnoreCase(resolve2(repoRoot, specsRoot), folder, ticket);
   const rel = relative2(resolve2(repoRoot), featureDir);
-  if (rel.startsWith("..")) {
+  if (rel.startsWith("..") || isAbsolute(rel)) {
     throw new Error(`Feature dir escapes repo root: '${featureDir}'`);
   }
   return { folder, ticket, featureDir, branchName: `${folder}/${ticket}` };
@@ -11150,13 +10987,16 @@ function isDirEntry(parent, entry) {
     return false;
   }
 }
+// .specify/scripts/ts/src/utils/common.ts
+import { resolve as resolve3, join as join3 } from "node:path";
+
 // .specify/scripts/ts/src/utils/path-within.ts
-import { relative as relative3, isAbsolute, sep } from "node:path";
+import { relative as relative3, isAbsolute as isAbsolute2, sep } from "node:path";
 function isWithin(ancestor, descendant) {
   if (ancestor === descendant)
     return true;
   const rel = relative3(ancestor, descendant);
-  return rel !== "" && !rel.startsWith("..") && !isAbsolute(rel);
+  return rel !== "" && !rel.startsWith("..") && !isAbsolute2(rel);
 }
 
 // .specify/scripts/ts/src/utils/git-env.ts
@@ -11224,52 +11064,6 @@ function loadFeatureEnv(configPath) {
     validationHook: config.validation?.hook ?? FEATURE_ENV_DEFAULTS.validationHook
   };
 }
-function readTestApiConfig(config) {
-  const defaults = {
-    found: false,
-    outputDir: "tests/api",
-    authStrategy: "bearer",
-    baseUrlEnv: "API_BASE_URL",
-    tokenEnv: "API_TOKEN"
-  };
-  const testApi = config?.test?.api;
-  if (!testApi)
-    return defaults;
-  return {
-    found: true,
-    outputDir: testApi.outputDir ?? testApi.output_dir ?? defaults.outputDir,
-    authStrategy: testApi.authStrategy ?? testApi.auth_strategy ?? defaults.authStrategy,
-    baseUrlEnv: testApi.baseUrlEnv ?? testApi.base_url_env ?? defaults.baseUrlEnv,
-    tokenEnv: testApi.tokenEnv ?? testApi.token_env ?? defaults.tokenEnv
-  };
-}
-function resolveSkillWorkspace(opts) {
-  const repoRoot = opts.repoRoot ?? getRepoRoot();
-  const result = { workspaceRoot: repoRoot, outputRoot: repoRoot, targetRoot: "" };
-  if (!opts.configJson)
-    return result;
-  const configFound = opts.configJson.configFound;
-  if (!configFound)
-    return result;
-  const declaredRoot = opts.configJson.workspaceRoot;
-  if (declaredRoot !== undefined && declaredRoot !== null && String(declaredRoot) !== "") {
-    const declared = realpathOrSelf(String(declaredRoot));
-    if (!isWithin(declared, realpathOrSelf(repoRoot))) {
-      throw new Error(`config_workspace_root_conflict:config declares workspaceRoot ${String(declaredRoot)} ` + `which does not contain the resolved artifact host ${repoRoot}`);
-    }
-    result.workspaceRoot = String(declaredRoot);
-  } else {
-    result.workspaceRoot = repoRoot;
-  }
-  const target = opts.configJson.targetSubWorkspace;
-  if (target?.root) {
-    result.targetRoot = target.root;
-    result.outputRoot = target.root;
-  } else {
-    result.outputRoot = result.workspaceRoot;
-  }
-  return result;
-}
 function getRepoRoot() {
   const ctx = createResolveContext();
   const envRaw = process.env.CLAUDE_PROJECT_DIR;
@@ -11300,6 +11094,26 @@ function getRepoRoot() {
   } catch {
     return process.cwd();
   }
+}
+function getFeaturePaths(featureDir, repoRoot, taskId) {
+  let hasGit = false;
+  try {
+    runGit(["rev-parse", "--show-toplevel"], { cwd: repoRoot });
+    hasGit = true;
+  } catch {}
+  return {
+    repoRoot,
+    taskId,
+    hasGit,
+    featureDir,
+    featureSpec: join3(featureDir, "spec.md"),
+    implPlan: join3(featureDir, "plan.md"),
+    tasks: join3(featureDir, "tasks.md"),
+    research: join3(featureDir, "research.md"),
+    dataModel: join3(featureDir, "data-model.md"),
+    quickstart: join3(featureDir, "quickstart.md"),
+    contractsDir: join3(featureDir, "contracts")
+  };
 }
 // .specify/scripts/ts/node_modules/yaml/dist/index.js
 var composer = require_composer();
@@ -11354,85 +11168,4 @@ function formatAgentJson(value) {
 function writeAgentJson(value) {
   process.stdout.write(formatAgentJson(value));
 }
-// .specify/scripts/ts/src/commands/test-api/test-api-shared-setup.ts
-import { join as join3 } from "node:path";
-import { existsSync as existsSync2, readdirSync as readdirSync2 } from "node:fs";
-function parseTestApiArgs(argv) {
-  const result = { featureId: "", force: false };
-  for (let i = 0;i < argv.length; i++) {
-    const arg = argv[i];
-    if (arg === "--sub-workspace") {
-      result.subWorkspace = argv[++i];
-    } else if (arg === "--openapi") {
-      result.openapi = argv[++i];
-    } else if (arg === "--url") {
-      result.url = argv[++i];
-    } else if (arg === "--force") {
-      result.force = true;
-    } else if (!result.featureId) {
-      result.featureId = arg;
-    }
-  }
-  return result;
-}
-function setupTestApiEnv(args) {
-  if (!args.featureId) {
-    process.stderr.write(`Error: Feature ID required
-`);
-    process.exit(1);
-  }
-  const featureId = args.featureId.toLowerCase();
-  const repoRoot = getRepoRoot();
-  const configResult = detectConfig({
-    configAnchor: repoRoot,
-    cwd: process.cwd(),
-    subWorkspace: args.subWorkspace
-  });
-  if (configResult.error) {
-    process.stderr.write(`Error: ${configResult.error}
-`);
-    if (configResult.availableSubWorkspaces?.length) {
-      process.stderr.write(`Available sub-workspaces: ${configResult.availableSubWorkspaces.join(", ")}
-`);
-    }
-    process.exit(1);
-  }
-  const workspace = resolveSkillWorkspace({
-    subWorkspaceName: args.subWorkspace,
-    configJson: configResult,
-    repoRoot
-  });
-  const configPath = findConfigFile(repoRoot);
-  const { config } = configPath ? parseConfig(configPath) : { config: null };
-  const env = loadFeatureEnv(configPath ?? undefined);
-  const feature = parseFeatureId(featureId, repoRoot, env.specsRoot, env.defaultFolder);
-  const testApi = readTestApiConfig(config ?? undefined);
-  return {
-    workspaceRoot: workspace.workspaceRoot,
-    outputRoot: workspace.outputRoot,
-    featureId,
-    featureDir: feature.featureDir,
-    apiTestDir: join3(workspace.outputRoot, testApi.outputDir),
-    testApi,
-    forceMode: args.force
-  };
-}
-function findFilesRecursive(dir, pattern) {
-  if (!existsSync2(dir))
-    return [];
-  const results = [];
-  try {
-    const entries = readdirSync2(dir, { withFileTypes: true });
-    for (const entry of entries) {
-      const fullPath = join3(dir, entry.name);
-      if (entry.isDirectory()) {
-        results.push(...findFilesRecursive(fullPath, pattern));
-      } else if (pattern.test(entry.name)) {
-        results.push(fullPath);
-      }
-    }
-  } catch {}
-  return results.sort();
-}
-
-export { getRepoRoot, writeAgentJson, parseTestApiArgs, setupTestApiEnv, findFilesRecursive };
+export { __commonJS, __exportCjs, __require, findConfigFile, parseFeatureId, resolveDirIgnoreCase, isWithin, loadFeatureEnv, getRepoRoot, getFeaturePaths, writeAgentJson };

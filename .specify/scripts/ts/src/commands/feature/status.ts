@@ -18,7 +18,7 @@ import {
 } from './feature-lifecycle-status';
 import { deriveRetroStatus } from './feature-retro-status';
 import { ARCHIVE_DIR } from './archive-incoming-references';
-import { resolveDirIgnoreCase } from '../../utils/feature';
+import { parseFeatureId, resolveDirIgnoreCase } from '../../utils/feature';
 import { repoRelativePath } from '../../utils/path-within';
 import {
   collectReviewSummary, collectTestEvidence, readMemoryStatus, type TestMode,
@@ -313,24 +313,18 @@ function resolveEffectiveMilestones(
 function resolveFeatureLocation(id: string, repoRoot: string, env: FeatureEnv): {
   folder: string; ticket: string; featureDir: string; archived: boolean;
 } {
-  let folder = env.defaultFolder;
-  let ticket = id;
-  if (id.includes('/')) {
-    folder = id.slice(0, id.indexOf('/'));
-    ticket = id.slice(id.indexOf('/') + 1);
-  }
+  // The id is user input: parseFeatureId rejects path traversal and keeps the directory in the repo.
+  const { folder, ticket, featureDir } = parseFeatureId(id, repoRoot, env.specsRoot, env.defaultFolder);
 
-  const archiveRoot = join(repoRoot, env.specsRoot, ARCHIVE_DIR);
   if (folder === ARCHIVE_DIR && ticket.includes('/')) {
-    const inner = ticket.slice(0, ticket.indexOf('/'));
-    const innerTicket = ticket.slice(ticket.indexOf('/') + 1);
-    return { folder: inner, ticket: innerTicket, featureDir: resolveDirIgnoreCase(archiveRoot, inner, innerTicket), archived: true };
+    // `<folder>/<ticket>` is an id of its own, rooted in the archive, so it gets the same checks.
+    const inner = parseFeatureId(ticket, repoRoot, join(env.specsRoot, ARCHIVE_DIR), env.defaultFolder);
+    return { folder: inner.folder, ticket: inner.ticket, featureDir: inner.featureDir, archived: true };
   }
 
-  const featureDir = resolveDirIgnoreCase(join(repoRoot, env.specsRoot), folder, ticket);
   // The archive is only a fallback: an archived copy never decides the lookup of an active feature.
   if (!id.includes('/') && !existsSync(featureDir)) {
-    const archivedDir = resolveDirIgnoreCase(archiveRoot, env.defaultFolder, ticket);
+    const archivedDir = resolveDirIgnoreCase(join(repoRoot, env.specsRoot, ARCHIVE_DIR), env.defaultFolder, ticket);
     if (existsSync(archivedDir)) return { folder, ticket, featureDir: archivedDir, archived: true };
   }
   return { folder, ticket, featureDir, archived: false };

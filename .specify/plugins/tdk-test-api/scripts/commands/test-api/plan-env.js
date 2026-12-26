@@ -3,7 +3,7 @@ import {
   writeAgentJson,
   parseTestApiArgs,
   setupTestApiEnv
-} from "../../chunks/codegen-env-akfpf159.js";
+} from "../../chunks/codegen-env-nyzn0cbk.js";
 
 // .specify/scripts/ts/src/commands/test-api/plan-env.ts
 import { existsSync, mkdirSync, readdirSync } from "node:fs";

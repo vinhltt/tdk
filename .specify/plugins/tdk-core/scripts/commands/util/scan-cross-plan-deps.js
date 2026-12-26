@@ -8,7 +8,7 @@ import"../../chunks/archive-mhg8t2za.js";
 import {
   extractFrontmatter
 } from "../../chunks/archive-f7h76mtf.js";
-import"../../chunks/archive-xgrrnbgp.js";
+import"../../chunks/archive-h02zt37q.js";
 import {
   formatAgentJson,
   writeAgentJson

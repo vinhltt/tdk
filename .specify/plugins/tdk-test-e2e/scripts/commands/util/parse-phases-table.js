@@ -1,6 +1,6 @@
 import {
   writeAgentJson
-} from "../../chunks/check-prerequisites-5jjdssea.js";
+} from "../../chunks/check-prerequisites-q7r5hen3.js";
 
 // .specify/scripts/ts/src/commands/util/parse-phases-table.ts
 import { readFileSync } from "node:fs";

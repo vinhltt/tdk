@@ -16,7 +16,7 @@ import {
 import {
   parseFeatureId,
   resolveDirIgnoreCase
-} from "../../chunks/status-fpsyx8gq.js";
+} from "../../chunks/status-mbrpfqep.js";
 
 // .specify/scripts/ts/src/commands/util/check-prerequisites.ts
 import { existsSync, readdirSync, realpathSync, statSync } from "node:fs";

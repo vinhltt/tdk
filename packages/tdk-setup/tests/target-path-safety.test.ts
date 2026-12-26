@@ -3,7 +3,7 @@ import * as fs from 'node:fs';
 import * as path from 'node:path';
 import { emptyHarnessManifest } from '../src/manifest-store';
 import { harnessAllowedRoots, validateHarnessTargetPath, validateInstallPlanTargets } from '../src/target-path-safety';
-import { makeConsumer } from './fixtures';
+import { makeConsumer, makeTempDir } from './fixtures';
 import type { InstallPlan } from '../src/types';
 
 function validateClaude(consumerRoot: string, targetPath: string): string {
@@ -78,7 +78,7 @@ describe('harness target path safety', () => {
 
   test('rejects a symlinked top-level allowed root before writes can follow it', () => {
     const consumer = makeConsumer();
-    const outside = fs.mkdtempSync(path.join(consumer.root, '..', 'tdk-outside-'));
+    const outside = makeTempDir('tdk-outside-');
     fs.rmSync(path.join(consumer.root, '.claude'), { recursive: true });
     fs.symlinkSync(outside, path.join(consumer.root, '.claude'));
 
@@ -87,7 +87,7 @@ describe('harness target path safety', () => {
 
   test('rejects nested symlink ancestors and symlink leaves', () => {
     const consumer = makeConsumer();
-    const outside = fs.mkdtempSync(path.join(consumer.root, '..', 'tdk-outside-'));
+    const outside = makeTempDir('tdk-outside-');
     const nested = path.join(consumer.root, '.claude', 'skills');
     fs.symlinkSync(outside, nested);
 
@@ -111,7 +111,7 @@ describe('harness target path safety', () => {
   ]) {
     test(`rejects ${scenario.name} symlink ancestors without touching outside files`, () => {
       const consumer = makeConsumer();
-      const outside = fs.mkdtempSync(path.join(consumer.root, '..', 'tdk-outside-'));
+      const outside = makeTempDir('tdk-outside-');
       const sentinel = path.join(outside, 'sentinel.txt');
       const link = path.join(consumer.root, scenario.link);
       fs.writeFileSync(sentinel, 'unchanged', 'utf-8');
@@ -138,7 +138,7 @@ describe('harness target path safety', () => {
   ]) {
     test(`rejects a symlinked ${scenario.name} with no outside mutation`, () => {
       const consumer = makeConsumer();
-      const outside = fs.mkdtempSync(path.join(consumer.root, '..', 'tdk-state-outside-'));
+      const outside = makeTempDir('tdk-state-outside-');
       const sentinel = path.join(outside, 'sentinel.txt');
       const link = path.join(consumer.root, scenario.link);
       fs.writeFileSync(sentinel, 'unchanged', 'utf-8');

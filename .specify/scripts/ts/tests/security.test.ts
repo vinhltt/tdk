@@ -7,9 +7,9 @@ import {
   detectConfig,
   validateModules,
   parseTicketId,
-  type SpecifyConfig,
   type FeatureEnv,
 } from '../src/utils/index';
+import { specifyConfig } from './helpers/specify-config';
 
 describe('security.test.ts', () => {
   let tempDir: string;
@@ -72,7 +72,7 @@ describe('security.test.ts', () => {
   });
 
   it('S-04: validateModules invalid names → warning', () => {
-    const config: SpecifyConfig = {
+    const config = specifyConfig({
       version: '1.0',
       name: 'test',
       subWorkspaces: [
@@ -84,7 +84,7 @@ describe('security.test.ts', () => {
           ],
         },
       ],
-    };
+    });
 
     // Zod schema should reject invalid module names
     expect(() => {
@@ -173,7 +173,7 @@ describe('security.test.ts', () => {
 
   it('S-extra: Module path with null bytes → rejected by Zod', () => {
     // Zod should reject invalid paths at parse time
-    const config: SpecifyConfig = {
+    const config = specifyConfig({
       version: '1.0',
       name: 'test',
       subWorkspaces: [
@@ -185,7 +185,7 @@ describe('security.test.ts', () => {
           ],
         },
       ],
-    };
+    });
 
     const warnings = validateModules(config);
     // Should complete without throwing

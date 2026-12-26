@@ -26,7 +26,8 @@ interface Fixture {
   target: string;
   cwd: string;
   prefix?: string;
-  skills: Record<string, string>;
+  /** SKILL.md text per plugin; tdk-core is always part of the payload. */
+  skills: Record<string, string> & { "tdk-core": string };
 }
 
 interface CommandResult {
@@ -110,7 +111,7 @@ function fixture(selection: string[] = [], prefix?: string): Fixture {
   temporaryRoots.push(root);
   const f: Fixture = {
     root, source: join(root, "source with spaces"), target: join(root, "consumer with spaces"),
-    cwd: join(root, "unrelated cwd"), prefix, skills: {},
+    cwd: join(root, "unrelated cwd"), prefix, skills: { "tdk-core": "" },
   };
   for (const dir of [f.source, f.target, f.cwd]) mkdirSync(dir, { recursive: true });
   cpSync(join(TDK_ROOT, "distribute.sh"), join(f.source, "distribute.sh"));
@@ -204,10 +205,12 @@ function expectRunnableInstallHints(f: Fixture, text: string, plugins: string[])
 function expectRunnableOmpHint(f: Fixture, text: string): void {
   const commands = commandLines(text, "bun ", " convert-flat ");
   expect(commands, text).toHaveLength(1);
-  expect(commands[0]).toEndWith("--harness omp --dry-run");
+  const [command] = commands;
+  if (command === undefined) throw new Error(`no convert-flat hint in:\n${text}`);
+  expect(command).toEndWith("--harness omp --dry-run");
   const before = harnessSnapshot(f);
   expectSuccess(Bun.spawnSync({
-    cmd: [BASH, "-c", commands[0]], cwd: f.cwd, stdin: "ignore", stdout: "pipe", stderr: "pipe",
+    cmd: [BASH, "-c", command], cwd: f.cwd, stdin: "ignore", stdout: "pipe", stderr: "pipe",
   }));
   expect(harnessSnapshot(f)).toEqual(before);
 }

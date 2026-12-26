@@ -10,7 +10,7 @@ import {
   getRepoRoot,
   getFeaturePaths,
   writeAgentJson
-} from "../../chunks/check-prerequisites-5jjdssea.js";
+} from "../../chunks/check-prerequisites-q7r5hen3.js";
 
 // .specify/scripts/ts/node_modules/commander/lib/error.js
 var require_error = __commonJS(function(exports) {

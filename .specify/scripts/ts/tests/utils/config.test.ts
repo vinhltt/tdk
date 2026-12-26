@@ -12,8 +12,8 @@ import {
   validateModules,
   validatePathContainment,
   detectConfig,
-  type SpecifyConfig,
 } from '../../src/utils/index';
+import { specifyConfig, type SpecifyConfigInput } from '../helpers/specify-config';
 import { SpecifyConfigSchema } from '../../src/utils/types';
 
 const TDK_CONFIG_PATH = resolve(import.meta.dir, '../../../../.specify.json');
@@ -77,7 +77,7 @@ describe('config.test.ts', () => {
     const specDir = join(tempDir, '.specify');
     mkdirSync(specDir);
     const configPath = join(specDir, '.specify.json');
-    const config: SpecifyConfig = {
+    const config: SpecifyConfigInput = {
       version: '1.0',
       name: 'test-workspace',
       specs: { root: '.specify', defaultFolder: 'feature' },
@@ -126,7 +126,7 @@ describe('config.test.ts', () => {
       vault: 'Team Vault_1.0-a',
       onUnavailable: 'ask',
     });
-    for (const onUnavailable of ['ask', 'fallback', 'fail']) {
+    for (const onUnavailable of ['ask', 'fallback', 'fail'] as const) {
       expect(memoryOf({ backend: 'obsidian-cli', vault: 'v', onUnavailable })?.reader).toEqual({
         backend: 'obsidian-cli',
         vault: 'v',
@@ -249,14 +249,14 @@ describe('config.test.ts', () => {
   // --- findSubWorkspace tests ---
 
   it('C-08: findSubWorkspace by name → correct sw', () => {
-    const config: SpecifyConfig = {
+    const config = specifyConfig({
       version: '1.0',
       name: 'test',
       subWorkspaces: [
         { name: 'backend', path: 'backend' },
         { name: 'frontend', path: 'frontend' },
       ],
-    };
+    });
 
     const sw = findSubWorkspace(config, 'backend');
     expect(sw?.name).toBe('backend');
@@ -264,25 +264,25 @@ describe('config.test.ts', () => {
   });
 
   it('C-09: findSubWorkspace not found → undefined', () => {
-    const config: SpecifyConfig = {
+    const config = specifyConfig({
       version: '1.0',
       name: 'test',
       subWorkspaces: [{ name: 'backend', path: 'backend' }],
-    };
+    });
 
     const sw = findSubWorkspace(config, 'nonexistent');
     expect(sw).toBeUndefined();
   });
 
   it('C-10: autoDetectSubWorkspace CWD inside sw → sw name', () => {
-    const config: SpecifyConfig = {
+    const config = specifyConfig({
       version: '1.0',
       name: 'test',
       subWorkspaces: [
         { name: 'backend', path: 'backend' },
         { name: 'frontend', path: 'frontend' },
       ],
-    };
+    });
 
     const backendDir = join(tempDir, 'backend', 'src');
     mkdirSync(backendDir, { recursive: true });
@@ -292,25 +292,25 @@ describe('config.test.ts', () => {
   });
 
   it('C-11: autoDetectSubWorkspace CWD at root → null', () => {
-    const config: SpecifyConfig = {
+    const config = specifyConfig({
       version: '1.0',
       name: 'test',
       subWorkspaces: [{ name: 'backend', path: 'backend' }],
-    };
+    });
 
     const result = autoDetectSubWorkspace(config, tempDir, tempDir);
     expect(result).toBeNull();
   });
 
   it('C-12: autoDetectSubWorkspace prefix safety: "backend/" NOT match "backend-v2/"', () => {
-    const config: SpecifyConfig = {
+    const config = specifyConfig({
       version: '1.0',
       name: 'test',
       subWorkspaces: [
         { name: 'backend', path: 'backend' },
         { name: 'backend-v2', path: 'backend-v2' },
       ],
-    };
+    });
 
     const backendDir = join(tempDir, 'backend', 'src');
     mkdirSync(backendDir, { recursive: true });
@@ -392,7 +392,7 @@ describe('config.test.ts', () => {
   // --- validateModules tests ---
 
   it('C-20: validateModules duplicate names → warning', () => {
-    const config: SpecifyConfig = {
+    const config = specifyConfig({
       version: '1.0',
       name: 'test',
       subWorkspaces: [
@@ -405,14 +405,14 @@ describe('config.test.ts', () => {
           ],
         },
       ],
-    };
+    });
 
     const warnings = validateModules(config);
     expect(warnings.some(w => w.includes('Duplicate module name'))).toBe(true);
   });
 
   it('C-21: validateModules overlapping paths → warning', () => {
-    const config: SpecifyConfig = {
+    const config = specifyConfig({
       version: '1.0',
       name: 'test',
       subWorkspaces: [
@@ -425,7 +425,7 @@ describe('config.test.ts', () => {
           ],
         },
       ],
-    };
+    });
 
     const warnings = validateModules(config);
     expect(warnings.some(w => w.includes('Overlapping module path'))).toBe(true);
