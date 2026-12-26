@@ -2,7 +2,7 @@
 name: tdk-sub-workspace-init
 description: "Initialize a new sub-workspace configuration in the current directory"
 metadata:
-  version: "1.0.0"
+  version: "1.3.0"
 ---
 
 ## Purpose

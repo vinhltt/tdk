@@ -4,7 +4,7 @@ description: "Codebase navigation skill (S4 hierarchical 2-tier). Pre-process a 
 user-invocable: true
 argument-hint: "[--scope DIR | --from-pack FILE] [--task-hint STR] [--sample-budget N] [--output PATH] [--force-refresh] [--include GLOBS] [--ignore GLOBS]"
 metadata:
-  version: "4.3.1"
+  version: "5.3.0"
   author: "VinhLTT"
   category: utility
 ---

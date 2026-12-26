@@ -2,7 +2,7 @@
 name: tdk-config-index
 description: "Generate or update the Document Manager index for workspace and sub-workspace docs."
 metadata:
-  version: "1.2.1"
+  version: "1.3.0"
 ---
 
 # /tdk-config-index - Generate Document Manager Index

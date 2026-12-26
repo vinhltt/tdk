@@ -6,7 +6,7 @@ compatibility: "Requires a TDK feature, active or archived, with spec.md and a p
 user-invocable: true
 license: MIT
 metadata:
-  version: "0.2.0"
+  version: "0.3.0"
   category: "Testing"
   requires:
     - tdk-validate-task-id (tdk-utils)

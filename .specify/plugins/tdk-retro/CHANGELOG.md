@@ -4,6 +4,14 @@ All notable changes to this plugin will be documented in this file.
 
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), Semver.
 
+## [1.6.0] - 2026-12-26
+
+### Added
+- The plugin bundles the prerequisite, status, phase table and phase-delegate scripts its skills call
+
+### Changed
+- Skills load scripts, templates and shared docs from this plugin, so a repo needs only `.specify/.specify.json`
+
 ## [1.5.4] - 2026-12-25
 
 ### Changed

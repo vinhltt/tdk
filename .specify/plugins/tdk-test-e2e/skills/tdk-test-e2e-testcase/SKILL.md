@@ -6,7 +6,7 @@ compatibility: "Requires viewpoints.md from /tdk-test-e2e-viewpoint and the feat
 user-invocable: true
 license: MIT
 metadata:
-  version: "0.2.0"
+  version: "0.3.0"
   category: "Testing"
   requires:
     - tdk-test-e2e-viewpoint (tdk-test-e2e)

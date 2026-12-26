@@ -4,7 +4,7 @@ description: "Recommend skills and agents for one selected sub-workspace from ar
 user-invocable: true
 argument-hint: "--sub-workspace <name> [--no-community-search] [--auto]"
 metadata:
-  version: "3.2.3"
+  version: "3.3.0"
   author: "VinhLTT"
   category: scaffold
 ---

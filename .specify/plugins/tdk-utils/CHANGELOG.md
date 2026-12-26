@@ -4,6 +4,15 @@ All notable changes to this plugin will be documented in this file.
 
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), Semver.
 
+## [5.3.0] - 2026-12-26
+
+### Added
+- The plugin bundles the scout script `tdk-scout` calls
+
+### Changed
+- Skills load scripts, templates and shared docs from this plugin, so a repo needs only `.specify/.specify.json`
+- `tdk-skill-guide` and `tdk-setup-guide` read guides from the public docs site, and `tdk-setup-guide` checks for Node 22
+
 ## [5.2.2] - 2026-12-25
 
 ### Changed

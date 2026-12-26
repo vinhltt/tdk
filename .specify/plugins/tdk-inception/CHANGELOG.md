@@ -4,6 +4,18 @@ All notable changes to this plugin will be documented in this file.
 
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), Semver.
 
+## [1.3.0] - 2026-12-26
+
+### Added
+- Skills ship the templates, shared skill docs and cross-skill references they read under their own `references/templates/` and `references/shared/`
+- The plugin bundles the config index, config diff, topology apply, scout, sub-workspace docs and splicer scripts its skills call
+
+### Changed
+- Skills load scripts, templates and shared docs from this plugin, so a repo needs only `.specify/.specify.json`
+- `tdk-sub-workspace-docs` hands `tdk-docs-writer` an absolute `splicerScript` path that the agent runs with `node`
+- `tdk-sub-workspace-init` creates `rules.md` with a heading instead of copying a template
+- `tdk-constitution` writes template amendments to the project override under `.specify/templates/`
+
 ## [1.2.3] - 2026-12-24
 
 ### Changed

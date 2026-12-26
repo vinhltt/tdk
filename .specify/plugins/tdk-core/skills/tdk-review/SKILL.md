@@ -6,7 +6,7 @@ compatibility: "Requires a task with plan.md and at least one phase with status 
 user-invocable: true
 license: MIT
 metadata:
-  version: "14.7.2"
+  version: "15.0.0"
   category: "Analysis & Review"
   requires:
     - tdk-implement (phases marked done)

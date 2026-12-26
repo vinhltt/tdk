@@ -4,6 +4,14 @@ All notable changes to this plugin will be documented in this file.
 
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), Semver.
 
+## [0.3.0] - 2026-12-26
+
+### Added
+- The plugin bundles the prerequisite and phase table scripts its skills call
+
+### Changed
+- Skills load scripts, templates and shared docs from this plugin, so a repo needs only `.specify/.specify.json`
+
 ## [0.2.0] - 2026-12-13
 
 Still Beta. Smoke-tested on one sample shop app with Playwright 1.65.2 and the Playwright CLI.

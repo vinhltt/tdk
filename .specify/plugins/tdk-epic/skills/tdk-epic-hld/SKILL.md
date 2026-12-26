@@ -3,7 +3,7 @@ name: tdk-epic-hld
 description: "Turn epic PRD artifacts into parent high-level design context before /tdk-task-breakdown. Use after /tdk-epic-prd; child specs do not run HLD by default."
 argument-hint: "<epic-id> [--force] [--review | --no-review]"
 metadata:
-  version: "1.0.4"
+  version: "1.1.0"
 ---
 
 # tdk-epic-hld

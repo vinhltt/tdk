@@ -2,7 +2,7 @@
 name: tdk-test-api-plan
 description: "Generate API test plan from endpoints discovered via OpenAPI specs, codebase scouting, or manual input."
 metadata:
-  version: 1.2.1
+  version: 1.3.0
 ---
 
 # /tdk-test-api-plan - API Test Plan Generator

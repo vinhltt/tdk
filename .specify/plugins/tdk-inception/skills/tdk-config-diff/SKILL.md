@@ -2,7 +2,7 @@
 name: tdk-config-diff
 description: "Compare Workspace and Sub-Workspace Docs."
 metadata:
-  version: "1.2.1"
+  version: "1.3.0"
 ---
 
 # /tdk-config-diff - Compare Workspace and Sub-Workspace Docs

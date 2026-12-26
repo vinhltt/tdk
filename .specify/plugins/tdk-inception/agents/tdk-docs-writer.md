@@ -4,7 +4,7 @@ description: "Generates 5 arc42-lite sub-workspace doc files (README, architectu
 tools: Read, Write, Edit, Bash, Glob
 model: haiku
 metadata:
-  version: "1.1.0"
+  version: "1.3.0"
   author: "VinhLTT"
 ---
 

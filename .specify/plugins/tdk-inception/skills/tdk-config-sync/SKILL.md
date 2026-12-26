@@ -2,7 +2,7 @@
 name: tdk-config-sync
 description: "Synchronize documentation files between workspace and sub-workspaces."
 metadata:
-  version: "1.2.1"
+  version: "1.3.0"
 ---
 
 # /tdk-config-sync - Sync Documentation Between Workspace and Sub-Workspaces

@@ -3,7 +3,7 @@ name: tdk-epic-prd
 description: "EPIC-ONLY product alignment and slice-map step after tdk-discovery; writes tracker-neutral epic PRD artifacts without minting requirements"
 argument-hint: "<epic-id> [--force] [--interview] [--review | --no-review]"
 metadata:
-  version: "1.0.4"
+  version: "1.1.0"
 ---
 
 # tdk-epic-prd

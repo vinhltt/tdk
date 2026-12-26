@@ -3,7 +3,7 @@ name: tdk-workflow-config-apply
 description: "Interactively review and apply guarded .specify/.specify.json changes derived from workspace layout proposal JSON."
 argument-hint: "[(no flags)|--dry-run|--reconcile|--yes --expect-hash <hash>] [--topology <path>]"
 metadata:
-  version: "1.2.1"
+  version: "1.3.0"
 ---
 
 # tdk-workflow-config-apply

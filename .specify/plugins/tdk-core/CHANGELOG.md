@@ -4,6 +4,19 @@ All notable changes to this plugin will be documented in this file.
 
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), Semver.
 
+## [15.0.0] - 2026-12-26
+
+### Added
+- Skills ship the templates, shared skill docs and cross-skill references they read under their own `references/templates/` and `references/shared/`
+
+### Changed
+- Skills load scripts, templates and shared docs from this plugin, so a repo needs only `.specify/.specify.json`
+- Agent spawns use plugin-qualified names, and Tier 1 readiness binds them through the agent catalog or to the bare project agent of that exact name
+- `tdk-review` builds `review-scope.js` and `review-write-report.js` for Node 22
+
+### Removed
+- The `scripts/index.js` umbrella bundle; skills call each command entry directly
+
 ## [14.7.4] - 2026-12-26
 
 ### Changed

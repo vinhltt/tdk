@@ -4,7 +4,7 @@ description: "Init or update arc42-lite documentation for one or all configured 
 user-invocable: true
 argument-hint: "[--sub-workspace NAME | --all] [--force]"
 metadata:
-  version: "1.1.4"
+  version: "1.3.0"
   author: "VinhLTT"
   category: docs
 ---

@@ -4,6 +4,16 @@ All notable changes to this plugin will be documented in this file.
 
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), Semver.
 
+## [3.3.0] - 2026-12-26
+
+### Added
+- Skills ship the templates, shared skill docs and cross-skill references they read under their own `references/templates/` and `references/shared/`
+- The plugin bundles the `delegate` and `phase-delegates` routing scripts its skills call
+
+### Changed
+- Skills load scripts, templates and shared docs from this plugin, so a repo needs only `.specify/.specify.json`
+- Skills pass `--template` to `delegate.js`, which exits 1 with `template_missing` when no route file, project override or template exists
+
 ## [3.2.3] - 2026-12-22
 
 ### Changed

@@ -4,7 +4,7 @@ description: "This skill should be used when the user asks to \"bootstrap the pr
 user-invocable: true
 argument-hint: "[brief|file] [--brownfield|--greenfield] [--quick]"
 metadata:
-  version: "1.2.3"
+  version: "1.3.0"
   author: "VinhLTT"
   category: architecture-workflow
   requires:
