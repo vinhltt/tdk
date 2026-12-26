@@ -32,6 +32,14 @@ afterAll(cleanupPolyrepoFixtures);
 /** Resolved once, so a test that replaces PATH still starts the same bash. */
 const BASH = Bun.which('bash') ?? 'bash';
 
+/**
+ * The skill leaves its `mktemp -d` FETCH_TMP for the agent to read after `wait`. Each harness here
+ * reads it in the same script, so it owns the directory: this EXIT trap removes it however the
+ * script ends. `rm` is resolved once and handed over as TDK_TEST_RM, so a replaced PATH still has it.
+ */
+const FETCH_TMP_CLEANUP = `trap '[ -z "\${FETCH_TMP:-}" ] || "$TDK_TEST_RM" -rf "$FETCH_TMP"' EXIT\n`;
+const FETCH_TMP_CLEANUP_ENV = { TDK_TEST_RM: Bun.which('rm') ?? 'rm' };
+
 /** Pull the Step 3e fetch block out of the skill so the test cannot drift from it. */
 function extractFetchBlock(): string {
   const source = readFileSync(TDK_PLAN_SKILL, 'utf-8');
@@ -101,7 +109,7 @@ done
   const gitLogger = gitArgsLog === undefined
     ? ''
     : `git() { printf '%q ' "$@" >> ${JSON.stringify(gitArgsLog)}; printf '\\n' >> ${JSON.stringify(gitArgsLog)}; command git "$@"; }\n`;
-  const script = `PROJECT_DIR=${JSON.stringify(fx.host)}\n${gitLogger}${block}\n${reader}`;
+  const script = `${FETCH_TMP_CLEANUP}PROJECT_DIR=${JSON.stringify(fx.host)}\n${gitLogger}${block}\n${reader}`;
   const inheritedPath = pathPrefix === undefined ? process.env['PATH'] : `${pathPrefix}:${process.env['PATH'] ?? ''}`;
   const out = execFileSync(BASH, ['-c', script], {
     encoding: 'utf-8',
@@ -110,6 +118,7 @@ done
       ...process.env,
       PATH: options.path ?? inheritedPath,
       GIT_TERMINAL_PROMPT: '0',
+      ...FETCH_TMP_CLEANUP_ENV,
     },
   });
 
@@ -376,9 +385,14 @@ describe('Step 3e seeds each repository from its own default branch', () => {
         /^\s*AFFECTED_MILESTONES=\(\.\.\.\).*$/m,
         'AFFECTED_MILESTONES=("" "")',
       );
-    execFileSync('bash', ['-c', `PROJECT_DIR=${JSON.stringify(fx.host)}\n${block}`], {
+    execFileSync('bash', ['-c', `${FETCH_TMP_CLEANUP}PROJECT_DIR=${JSON.stringify(fx.host)}\n${block}`], {
       stdio: 'ignore',
-      env: { ...process.env, PATH: `${shimDir}:${process.env['PATH'] ?? ''}`, GIT_TERMINAL_PROMPT: '0' },
+      env: {
+        ...process.env,
+        PATH: `${shimDir}:${process.env['PATH'] ?? ''}`,
+        GIT_TERMINAL_PROMPT: '0',
+        ...FETCH_TMP_CLEANUP_ENV,
+      },
     });
 
     expect(readFileSync(log, 'utf-8').split('\n').filter(Boolean)).toHaveLength(2);
@@ -687,14 +701,16 @@ describe('AC3: base commit comes from each repository own milestone', () => {
       subs: [{ name: 'api', path: 'apps/api', defaultBranch: 'main', milestone: 'epic-1', pushMilestone: false }],
     });
     const api = fx.subs['api']!;
+    const milestoneCommit = api.milestoneCommit;
+    if (milestoneCommit === null) throw new Error('the fixture created no epic-1 milestone commit');
     const base = resolveBase(api.root, 'epic-1', 'main');
 
     expect(base.kind).toBe('local');
-    expect(base.commit).toBe(api.milestoneCommit);
+    expect(base.commit).toBe(milestoneCommit);
 
     // kind=local must not require the fetch, so the branch can actually be created.
     expect(git(api.root, ['branch', '--', 'feature/sample-001', base.commit as string]).ok).toBe(true);
-    expect(git(api.root, ['rev-parse', 'feature/sample-001^{commit}']).out).toBe(api.milestoneCommit);
+    expect(git(api.root, ['rev-parse', 'feature/sample-001^{commit}']).out).toBe(milestoneCommit);
   });
 
   it('a tag sharing the milestone name does not become the base', () => {

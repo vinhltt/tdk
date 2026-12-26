@@ -9,11 +9,13 @@
 
 import { describe, expect, test } from 'bun:test';
 import * as fs from 'node:fs';
-import * as os from 'node:os';
 import * as path from 'node:path';
 import { createHash } from 'node:crypto';
 import { writeFixtureMarketplace } from './fixture-marketplace';
 import { describeMaintainerTooling } from './maintainer-tooling-platform';
+import { useTempDirs } from './helpers/temp-dirs';
+
+const tempDir = useTempDirs();
 
 interface FixtureConsumer {
   root: string;
@@ -26,7 +28,7 @@ function sha256(value: string): string {
 }
 
 function makeConsumer(prefix = 'tdk-harness-'): FixtureConsumer {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), prefix));
+  const root = tempDir(prefix);
   const scriptsDir = path.join(root, '.specify', 'scripts', 'ts');
   const pluginRoot = path.join(root, '.specify', 'plugins', 'tdk-core');
   fs.mkdirSync(scriptsDir, { recursive: true });
@@ -244,7 +246,7 @@ describeMaintainerTooling('codex distribute payload', () => {
     prepareDistributeSource(sourceRoot);
 
     // Dir B: fresh empty consumer (just needs to exist as a directory)
-    const consumerRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'tdk-dist-consumer-'));
+    const consumerRoot = tempDir('tdk-dist-consumer-');
 
     // Run distribute.sh from Dir A → Dir B
     const distribute = runDistribute(sourceRoot, consumerRoot, ['--yes', '--no-delete']);
@@ -308,7 +310,7 @@ describeMaintainerTooling('codex distribute payload', () => {
       return;
     }
 
-    const sourceRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'tdk-dist-brand-src-'));
+    const sourceRoot = tempDir('tdk-dist-brand-src-');
     const specifyRoot = path.join(sourceRoot, '.specify');
 
     const setupText = [
@@ -386,7 +388,7 @@ describeMaintainerTooling('codex distribute payload', () => {
     fs.chmodSync(path.join(specifyRoot, 'setup.sh'), 0o755);
     prepareDistributeSource(sourceRoot);
 
-    const plainConsumerRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'tdk-dist-brand-plain-'));
+    const plainConsumerRoot = tempDir('tdk-dist-brand-plain-');
     const plain = runDistribute(sourceRoot, plainConsumerRoot, ['--yes', '--no-delete']);
     expect(
       plain.exitCode,
@@ -423,7 +425,7 @@ describeMaintainerTooling('codex distribute payload', () => {
     expect(fs.existsSync(path.join(plainConsumerRoot, '.specify', 'docs', 'assets', 'diagram.svg'))).toBe(true);
     expect(fs.existsSync(path.join(plainConsumerRoot, '.specify', 'docs', 'assets', 'tdk-diagram.svg'))).toBe(true);
 
-    const brandedConsumerRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'tdk-dist-brand-branded-'));
+    const brandedConsumerRoot = tempDir('tdk-dist-brand-branded-');
     const branded = runDistribute(sourceRoot, brandedConsumerRoot, ['--prefix', 'sample', '--yes', '--no-delete']);
     expect(
       branded.exitCode,
