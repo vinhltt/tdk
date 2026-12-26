@@ -2,11 +2,11 @@
 name: tdk-archive
 description: "Close out and archive a done or cancelled TDK spec. Use when the user says 'archive <task-id>', 'close out spec', 'wrap up the feature', or wants to ingest or retry memory rows of an already archived spec ('/tdk-archive --ingest'). Drafts close-out.md from the spec's artifacts, archives the folder with feature/archive.ts, and optionally ingests memory candidates through /tdk-memory-update. Never runs git or edits project memory directly."
 argument-hint: "<task-id> [--auto-upmem] | --ingest [task-id]"
-compatibility: "Requires a spec whose derived status is done or cancelled and a clean feature dir (artifacts committed). Memory ingest needs an initialised tdk-memory; archiving works without it. Needs preinstalled Bun and .specify/scripts/ts."
+compatibility: "Requires a spec whose derived status is done or cancelled and a clean feature dir (artifacts committed). Memory ingest needs an initialised tdk-memory; archiving works without it. Needs Node 22 or newer."
 user-invocable: true
 license: MIT
 metadata:
-  version: "14.6.9"
+  version: "15.0.0"
   category: "Lifecycle"
   requires:
     - tdk-validate-task-id, tdk-load-project-context (tdk-utils)
@@ -50,8 +50,8 @@ Accepted: `<task-id> [--auto-upmem]` (archive) or `--ingest [task-id]` (ingest).
 ## Step 2: Resolve the task
 
 1. `tdk-validate-task-id` with host `/tdk-archive` -> `TASK_ID`.
-2. Fix the project root before running any script: the workspace directory of the active harness/session that holds `.specify/.specify.json` (it also has `.specify/scripts/ts`). Ask the user when it cannot be identified confidently; never guess it and never pass the placeholder literally. This is `<agent-resolved-project-root>` in the wrapper of Step 3, used by every script in this skill.
-3. Resolve before loading any context: `(cd "$PROJECT_DIR/.specify/scripts/ts" && bun src/commands/util/check-prerequisites.ts {TASK_ID} --paths-only --json --allow-archived)`, run through the project-root wrapper shown in Step 3 with the root from sub-step 2. The script is under `src/commands/util/`, not beside `archive.ts`. An error (not found, ambiguous, reserved folder) -> STOP. `archived: true` -> STOP; print the next step per [Next step](#next-step) for this spec (`STATUS_ID="archive/<taskId>"`), without its tracker handoff, which only follows Step 6 or a single-spec Ingest. Otherwise keep `featureDir` as `FEATURE_DIR` and `taskId` (canonical `<folder>/<ticket>`) as the canonical task id used everywhere below.
+2. Fix the project root before running any script: the workspace directory of the active harness/session that holds `.specify/.specify.json`. Ask the user when it cannot be identified confidently; never guess it and never pass the placeholder literally. This is `<agent-resolved-project-root>` in the wrapper of Step 3, used by every script in this skill.
+3. Resolve before loading any context: `(cd "$PROJECT_DIR" && node "${CLAUDE_PLUGIN_ROOT}/scripts/commands/util/check-prerequisites.js" {TASK_ID} --paths-only --json --allow-archived)`, run through the project-root wrapper shown in Step 3 with the root from sub-step 2. The script is under `commands/util/`, not beside `archive.js`. An error (not found, ambiguous, reserved folder) -> STOP. `archived: true` -> STOP; print the next step per [Next step](#next-step) for this spec (`STATUS_ID="archive/<taskId>"`), without its tracker handoff, which only follows Step 6 or a single-spec Ingest. Otherwise keep `featureDir` as `FEATURE_DIR` and `taskId` (canonical `<folder>/<ticket>`) as the canonical task id used everywhere below.
 4. `tdk-load-project-context` with `require_feature_dir=false` (sub-step 3 already resolved the directory, and the default would fail an archived id before the hint above) -> `featureEnv.specsRoot`, `featureEnv.mainBranch`, `TRACKER_CONFIG`, `TRACKER_CONFIG_ERROR`; the project root stays the one from sub-step 2.
 
 ## Step 3: Preflight with `--check`
@@ -61,11 +61,11 @@ Run `--check` before anything is written. Pass the project root from Step 2 as a
 ```bash
 bash -lc '
 PROJECT_DIR="${1}"
-if [ -z "$PROJECT_DIR" ] || [ ! -d "$PROJECT_DIR/.specify/scripts/ts" ]; then
+if [ -z "$PROJECT_DIR" ] || [ ! -f "$PROJECT_DIR/.specify/.specify.json" ]; then
   echo "Invalid project root: $PROJECT_DIR" >&2
   exit 1
 fi
-(cd "$PROJECT_DIR/.specify/scripts/ts" && bun src/commands/feature/archive.ts {TASK_ID} --check)
+(cd "$PROJECT_DIR" && node "${CLAUDE_PLUGIN_ROOT}/scripts/commands/feature/archive.js" {TASK_ID} --check)
 ' -- "<agent-resolved-project-root>"
 ```
 
@@ -82,7 +82,7 @@ Load: references/close-out-drafting.md, then fill `templates/close-out-template.
 
 ## Step 5: Archive
 
-Run the same wrapper with `(cd "$PROJECT_DIR/.specify/scripts/ts" && bun src/commands/feature/archive.ts {TASK_ID})`, no `--check`. Apply repeats every guard of the check, so a change made since Step 3 still fails closed. On failure: STOP and report; `close-out.md` stays in the active dir. A rerun reaches Step 4 again, finds that file, and keeps it without asking when it is identical to the new draft, otherwise shows the diff and asks. On success the JSON `to` is the archived directory.
+Run the same wrapper with `(cd "$PROJECT_DIR" && node "${CLAUDE_PLUGIN_ROOT}/scripts/commands/feature/archive.js" {TASK_ID})`, no `--check`. Apply repeats every guard of the check, so a change made since Step 3 still fails closed. On failure: STOP and report; `close-out.md` stays in the active dir. A rerun reaches Step 4 again, finds that file, and keeps it without asking when it is identical to the new draft, otherwise shows the diff and asks. On success the JSON `to` is the archived directory.
 
 ## Step 6: Report
 
@@ -107,12 +107,12 @@ The next step comes from the `/tdk-status` ladder, never from this skill. Every 
 ```bash
 bash -lc '
 PROJECT_DIR="${1}"
-if [ -z "$PROJECT_DIR" ] || [ ! -d "$PROJECT_DIR/.specify/scripts/ts" ]; then
+if [ -z "$PROJECT_DIR" ] || [ ! -f "$PROJECT_DIR/.specify/.specify.json" ]; then
   echo "Invalid project root: $PROJECT_DIR" >&2
   exit 1
 fi
 STATUS_ID="archive/{TASK_ID}"
-(cd "$PROJECT_DIR/.specify/scripts/ts" && bun src/commands/feature/status.ts "$STATUS_ID")
+(cd "$PROJECT_DIR" && node "${CLAUDE_PLUGIN_ROOT}/scripts/commands/feature/status.js" "$STATUS_ID")
 ' -- "<agent-resolved-project-root>"
 ```
 
@@ -134,6 +134,16 @@ Tracker handoff (after the report above):
 ## Restore
 
 There is no un-archive command. For a manual restore see [references/manual-restore.md](references/manual-restore.md).
+
+## Scripts and templates
+
+In `references/*.md`, `<tdk-script:REL>` mean the path in this table; substitute it before running or printing a command. Run every script from the project root (`cd "$PROJECT_DIR"`) with Node 22 or newer, never from the script directory.
+
+| Placeholder | Path |
+|---|---|
+| `<tdk-script:commands/util/check-prerequisites.js>` | `${CLAUDE_PLUGIN_ROOT}/scripts/commands/util/check-prerequisites.js` |
+| `<tdk-script:commands/util/parse-phases-table.js>` | `${CLAUDE_PLUGIN_ROOT}/scripts/commands/util/parse-phases-table.js` |
+| `<tdk-script:commands/util/update-phase-status.js>` | `${CLAUDE_PLUGIN_ROOT}/scripts/commands/util/update-phase-status.js` |
 
 ## Required Reference Load Contract
 

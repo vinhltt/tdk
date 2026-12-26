@@ -16,7 +16,7 @@ create `research/`.
 
 ## Subagent Delegation
 
-Spawn `N` `researcher` subagents in parallel, one per independent unresolved
+Spawn `N` `tdk-utils:researcher` subagents in parallel, one per independent unresolved
 research topic.
 
 - `N` = number of distinct unresolved technical questions or approach areas.
@@ -41,7 +41,7 @@ Wait for all researcher reports before continuing to design. If any researcher r
 **Project memory** (file-backed knowledge):
 
 When the carried Memory status block is `ready`, read memory through
-`/tdk-memory-query` in the main session, or through `tdk-memory-agent` with
+`/tdk-memory-query` in the main session, or through `tdk-memory:tdk-memory-agent` with
 `mode: load` and `memory_root` set to the block's `root`. When the block's `reader` is not `file`, also pass `reader: <that value>` as a control line before `===END-CONTROL===`.
 Never read memory
 files directly or name the memory path; the query returns the routing, domain,
@@ -49,7 +49,7 @@ and typed-entity evidence. Search metadata never establishes identity or
 binding eligibility. Skip project memory research when the block is
 `uninitialized`, `error`, or absent.
 
-**AI Docs Manager** — `tdk-memory-query` skill OR ask `tdk-memory-agent` agent. Reads project memory based on feature domain.
+**AI Docs Manager** — `tdk-memory-query` skill OR ask `tdk-memory:tdk-memory-agent` agent. Reads project memory based on feature domain.
 
 **Obsidian Brain** — modes:
 - Detective: semantic search → grep → infer relations
@@ -76,7 +76,7 @@ required repository questions.
 
 Route durable decisions, quality constraints, domain rules, and other typed
 facts through the memory route above (`tdk-memory-query` skill or
-`tdk-memory-agent` agent), not a flat engineering-memory file.
+`tdk-memory:tdk-memory-agent` agent), not a flat engineering-memory file.
 
 Before phase design, identify the existing patterns the implementation must
 match: architecture boundaries, error handling, state management, API shape,

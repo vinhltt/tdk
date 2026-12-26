@@ -2,7 +2,7 @@
 name: tdk-retro-propose
 description: "Read retro-feedback.md and propose concrete technical or memory learning deltas. Writes learning-delta.md."
 metadata:
-  version: "1.5.2"
+  version: "1.6.0"
   category: "TDK Retro"
   requires:
     - tdk-retro-collect
@@ -30,23 +30,31 @@ Transform collected feedback into up to 10 new reviewable learning delta entries
 - `../_shared/archived-spec-handling.md`
 - `../_shared/prior-learning-lookup.md`
 
+### Scripts and templates
+
+In the `../_shared/*.md` references, `<tdk-script:REL>` means the path in this table; substitute it before running a command. Run every script from the project root (`cd "$PROJECT_DIR"`) with Node 22 or newer, never from the script directory.
+
+| Placeholder | Path |
+|---|---|
+| `<tdk-script:commands/feature/status.js>` | `${CLAUDE_PLUGIN_ROOT}/scripts/commands/feature/status.js` |
+
 ## Step 1: Resolve Feature Directory
 
 Parse `$ARGUMENTS` as the raw task id (`{task_id}`). The canonical `TASK_ID` comes from the script output below.
 
 ```bash
 PROJECT_DIR="${1}"
-if [ -z "$PROJECT_DIR" ] || [ ! -d "$PROJECT_DIR/.specify/scripts/ts" ]; then
+if [ -z "$PROJECT_DIR" ] || [ ! -f "$PROJECT_DIR/.specify/.specify.json" ]; then
   echo "Invalid project root: $PROJECT_DIR"
   echo 'Ask the user for the project root and re-run with: -- "<agent-resolved-project-root>"'
   exit 1
 fi
-(cd "$PROJECT_DIR/.specify/scripts/ts" && bun src/commands/util/check-prerequisites.ts {task_id} --paths-only --json --allow-archived)
+(cd "$PROJECT_DIR" && node "${CLAUDE_PLUGIN_ROOT}/scripts/commands/util/check-prerequisites.js" {task_id} --paths-only --json --allow-archived)
 ```
 
 Store `FEATURE_DIR`, `TASK_ID` (the JSON `taskId`), and `ARCHIVED` (the JSON `archived`) from the output. Follow `../_shared/archived-spec-handling.md`: use `TASK_ID`, never the raw argument, in the `learning-delta.md` heading and every command printed to the user; `Source feedback` is `{FEATURE_DIR}/retro-feedback.md`. When `ARCHIVED` is `true`, write only `learning-delta.md`.
 
-Fixture fallback: if path resolution fails and `$PROJECT_DIR/.specify/examples/specs/{raw argument}/` exists, use that path as `FEATURE_DIR` and the raw argument as `TASK_ID`. Do not require `plan.md`; this skill only requires `retro-feedback.md`.
+Fixture fallback: this is an optional fixture fallback. If path resolution fails and `$PROJECT_DIR/.specify/examples/specs/{raw argument}/` exists, use that path as `FEATURE_DIR` and the raw argument as `TASK_ID`. Do not require `plan.md`; this skill only requires `retro-feedback.md`.
 
 ## Step 2: Read Feedback
 
@@ -67,12 +75,12 @@ Resolve the route once per path: once for each `subWorkspaces[].path` in `.speci
 ```bash
 PROJECT_DIR="${1}"
 ROUTE_PATH="${2:-.}"
-if [ -z "$PROJECT_DIR" ] || [ ! -d "$PROJECT_DIR/.specify/scripts/ts" ]; then
+if [ -z "$PROJECT_DIR" ] || [ ! -f "$PROJECT_DIR/.specify/.specify.json" ]; then
   echo "Invalid project root: $PROJECT_DIR"
   echo 'Ask the user for the project root and re-run with: -- "<agent-resolved-project-root>"'
   exit 1
 fi
-(cd "$PROJECT_DIR/.specify/scripts/ts" && bun src/index.ts routing phase-delegates resolve --project-root "$PROJECT_DIR" --domain test --path "$ROUTE_PATH")
+(cd "$PROJECT_DIR" && node "${CLAUDE_PLUGIN_ROOT}/scripts/commands/routing/phase-delegates.js" resolve --project-root "$PROJECT_DIR" --domain test --path "$ROUTE_PATH")
 ```
 
 The first call that fails stops the loop: record `routing: NOT CHECKED ({reason})` and continue with the fallback globs. For this step, that overrides the non-zero-exit rule in `../_shared/script-command-contract.md`. Drop the `skills[]` and `agents[]` of earlier calls: the whole route set is unknown. `state: missing` and `state: present-empty` are not failures; the project simply has no test route.

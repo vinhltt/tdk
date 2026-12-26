@@ -3,7 +3,7 @@ name: tdk-workflow-config-apply
 description: "Interactively review and apply guarded .specify/.specify.json changes derived from workspace layout proposal JSON."
 argument-hint: "[(no flags)|--dry-run|--reconcile|--yes --expect-hash <hash>] [--topology <path>]"
 metadata:
-  version: "1.2.1"
+  version: "1.3.0"
 ---
 
 # tdk-workflow-config-apply
@@ -102,7 +102,7 @@ bash -lc '
 PROJECT_DIR="${1}"
 TOPOLOGY_PATH="${2}"
 RECONCILE_MODE="${3}"
-if [ -z "$PROJECT_DIR" ] || [ ! -d "$PROJECT_DIR/.specify/scripts/ts" ]; then
+if [ -z "$PROJECT_DIR" ] || [ ! -f "$PROJECT_DIR/.specify/.specify.json" ]; then
   echo "Invalid project root: $PROJECT_DIR" >&2
   exit 1
 fi
@@ -114,7 +114,7 @@ EXTRA_ARGS=()
 if [ "$RECONCILE_MODE" = "yes" ]; then
   EXTRA_ARGS+=(--reconcile)
 fi
-(cd "$PROJECT_DIR/.specify/scripts/ts" && bun src/index.ts config topology apply --dry-run --topology "$TOPOLOGY_ARG" "${EXTRA_ARGS[@]}")
+(cd "$PROJECT_DIR" && node "${CLAUDE_PLUGIN_ROOT}/scripts/commands/config/topology/apply.js" --dry-run --topology "$TOPOLOGY_ARG" "${EXTRA_ARGS[@]}")
 ' -- "<agent-resolved-project-root>" "{TOPOLOGY_PATH}" "{yes|no}"
 ```
 
@@ -181,7 +181,7 @@ EXTRA_ARGS=()
 if [ "$ACCEPT_OVERWRITES" = "yes" ]; then
   EXTRA_ARGS+=(--accept-overwrites)
 fi
-(cd "$PROJECT_DIR/.specify/scripts/ts" && bun src/index.ts config topology apply --topology "$TOPOLOGY_ARG" --yes --expect-hash "$PLAN_HASH" "${EXTRA_ARGS[@]}")
+(cd "$PROJECT_DIR" && node "${CLAUDE_PLUGIN_ROOT}/scripts/commands/config/topology/apply.js" --topology "$TOPOLOGY_ARG" --yes --expect-hash "$PLAN_HASH" "${EXTRA_ARGS[@]}")
 ' -- "<agent-resolved-project-root>" "{TOPOLOGY_PATH}" "{PLAN_HASH}" "{yes|no}"
 ```
 

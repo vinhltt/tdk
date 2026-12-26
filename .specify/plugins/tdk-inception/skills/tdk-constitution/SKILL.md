@@ -2,7 +2,7 @@
 name: tdk-constitution
 description: "Create or update the project constitution and constitution-owned project knowledge artifacts from interactive or provided principle inputs"
 metadata:
-  version: "1.2.2"
+  version: "1.3.0"
 ---
 
 ## Error Handling
@@ -128,7 +128,7 @@ constitution write. Then apply the migration and report-stub policy below.
 
 #### Auto mode
 `--auto` is valid only with `--init` (any other combination stops) and never asks or waits: for each question take the non-writing branch and list it under `Needs review` in the completion report — legacy constitution: write nothing and give the `git mv`; markerless or legacy file: keep it; README conflicts: keep constitution and memory authority and list each conflict with its source; unknown `RATIFICATION_DATE`: `TODO(RATIFICATION_DATE)`; ambiguous version bump: the lowest bump with its reason.
-Consistency propagation only reports under `--auto`: list template deltas as pending in the Sync Impact Report and edit nothing under `.specify/templates/`. The project root is the session working directory; never ask for it. Never start the tdk-memory-init interview under `--auto`; domains come only from the caller.
+Consistency propagation only reports under `--auto`: list template deltas as pending in the Sync Impact Report and create or edit no template override under `$PROJECT_DIR/.specify/templates/`. The project root is the session working directory; never ask for it. Never start the tdk-memory-init interview under `--auto`; domains come only from the caller.
 A script error stops this skill and returns the error line to the caller instead of waiting for the user. Any other question: take the non-writing branch, report it, continue.
 
 ### Project Init Contract
@@ -286,13 +286,19 @@ Follow this execution flow:
    - Ensure Governance section lists amendment procedure, versioning policy, and compliance review expectations.
 
 4. Consistency propagation checklist (convert prior checklist into active validations):
-   - Read `.specify/templates/plan-template.md.tpl` and ensure any "Constitution Check" or rules align with updated principles.
-   - Read `.specify/templates/spec-template.md.tpl` for scope/requirements alignment—update if constitution
+   - `$PROJECT_DIR` is the project root (the session working directory). Read each template from the
+     consumer override when it exists, else from this skill's copy; never write into the plugin:
+     - plan: `$PROJECT_DIR/.specify/templates/plan-template.md.tpl`, else `${CLAUDE_SKILL_DIR}/references/templates/plan-template.md.tpl`
+     - spec: `$PROJECT_DIR/.specify/templates/spec-template.md.tpl`, else `${CLAUDE_SKILL_DIR}/references/templates/spec-template.md.tpl`
+     A template missing from both places is an error: stop and name it. When a template needs a change,
+     the only write target is the consumer override `$PROJECT_DIR/.specify/templates/<same file name>`:
+     edit it when it exists, otherwise create it from this skill's copy, then apply the change.
+   - Read the plan template and ensure any "Constitution Check" or rules align with updated principles.
+   - Read the spec template for scope/requirements alignment—update if constitution
      adds/removes mandatory sections or constraints.
      9-section format: Problem Statement, Scope Boundary, Impact Surface, Evaluated Approaches,
      User Requirements & Testing, Functional Requirements, Success Criteria,
      Risks & Mitigations, Unresolved Questions, + Clarifications.
-   - Read each command file in `.specify/templates/commands/*.md` (including this one) to verify no outdated references (agent-specific names like CLAUDE only) remain when generic guidance is required.
    - Read any runtime guidance docs (e.g., `README.md`, `docs/quickstart.md`, or agent-specific guidance files if present). Treat them as human-facing context, not as authority over memory.
    - Validate project knowledge artifacts under `<memoryRoot>`:
      `arc42/01-introduction-and-goals.md`, `arc42/02-constraints.md`,

@@ -2,7 +2,7 @@
 name: tdk-implement
 description: "Execute phases from plan.md: all remaining phases in parallel waves by default, stopping at an unfinished blocker; in row order with --serial; or exactly one with --phase NN. Use only when the user explicitly asks to implement a task or phase; pass a phase the user names as --phase NN, and --serial only when asked to run phases one at a time. Do not use when the user only asks what a phase contains, its status, or its dependencies; read the files and answer instead."
 metadata:
-  version: "14.6.9"
+  version: "15.0.0"
 ---
 
 ## Error Handling
@@ -33,7 +33,7 @@ This skill reads plan.md and executes phases using the `## Phases` table as the 
 - **Phase validation**: validates every phase contract before status mutation;
   spike phases require executable evidence and a user decision gate
 - **F3 crash recovery**: detects stale `in_progress` rows at startup. Every mode requires an explicit recovery choice before any status mutation, then continues in that mode
-- **Counsel on failure**: when a phase fails during execution, consults the `tdk-counsel` agent once and folds its diagnosis into the failure report before handing the recovery decision back to the user; never blocks recovery when the consult is unavailable
+- **Counsel on failure**: when a phase fails during execution, consults the `tdk-core:tdk-counsel` agent once and folds its diagnosis into the failure report before handing the recovery decision back to the user; never blocks recovery when the consult is unavailable
 - **Branch preflight**: on polyrepo projects, `tdk-branch-preflight` places every affected sub-workspace repository on the agreed feature branch at Step 6A; `--no-branch` skips every Git step, and `--worktree` asks for a worktree even when the main checkout is free
 - **Parallel by default**: the default mode runs waves, `--serial` and `--phase NN` stay serial, and no invocation locks the repository — do not run two TDK commands on the same `TASK_ID` concurrently, and two different `TASK_ID`s sharing one working root of a sub-workspace repository are equally unsupported as a concurrent run — give the second task a worktree (`--worktree`, or the busy-repository route)
 
@@ -46,7 +46,9 @@ Load: `references/routing-preflight.md`
 Use this reference for `delegate-routing.md` loading and delegate drift handling before status mutation.
 
 Load: `references/phase-execution.md`
-Use this reference for row-order execution, delegate skill and delegate agent parsing/running, generic implementation, failure escalation via `tdk-counsel`, and completion reporting.
+Use this reference for row-order execution, delegate skill and delegate agent parsing/running, generic implementation, failure escalation via `tdk-core:tdk-counsel`, and completion reporting.
+
+Agent names are plugin-qualified (`<plugin>:<agent>`); if the runtime lists the agent without the plugin prefix, use the bare name.
 
 Load: `references/parallel-phase-orchestration.md`
 Load this progressive reference only when `PARALLEL_MODE` is true. It owns wave selection,
@@ -76,7 +78,7 @@ on a legacy plan do not introduce a new requirement.
 Run the shipped verifier with the host's resolved project root:
 
 ```bash
-bun "<agent-resolved-project-root>/.specify/scripts/ts/src/commands/util/memory-gate.ts" implement "<FEATURE_DIR>/plan.md"
+(cd "<agent-resolved-project-root>" && node "${CLAUDE_PLUGIN_ROOT}/scripts/commands/util/memory-gate.js" implement "<FEATURE_DIR>/plan.md")
 ```
 
 `allow` permits the documented states; `block` or a verifier failure STOPs;
@@ -120,15 +122,32 @@ Before any direct TDK TypeScript script call, resolve the project root at the ag
 ```bash
 bash -lc '
 PROJECT_DIR="${1}"
-if [ -z "$PROJECT_DIR" ] || [ ! -d "$PROJECT_DIR/.specify/scripts/ts" ]; then
+if [ -z "$PROJECT_DIR" ] || [ ! -f "$PROJECT_DIR/.specify/.specify.json" ]; then
   echo "Invalid project root: $PROJECT_DIR" >&2
   exit 1
 fi
-(cd "$PROJECT_DIR/.specify/scripts/ts" && bun src/commands/...)
+(cd "$PROJECT_DIR" && node "<tdk-script:REL>" ARGS)
 ' -- "<agent-resolved-project-root>"
 ```
 
-Do not run TDK scripts by changing into the scripts directory with a relative path.
+Invoke scripts from the resolved root with `(cd "$PROJECT_DIR" && node "<tdk-script:REL>" ARGS)`, taking the path from **Scripts and templates** below. Do not run TDK scripts from the script directory.
+
+### Scripts and templates
+
+In `references/*.md`, `<tdk-script:REL>` means the path in this table; substitute it before running a command. Run every script from the project root (`cd "$PROJECT_DIR"`) with Node 22 or newer, never from the script directory.
+
+| Placeholder | Path |
+|---|---|
+| `<tdk-script:commands/routing/phase-delegates.js>` | `${CLAUDE_PLUGIN_ROOT}/scripts/commands/routing/phase-delegates.js` |
+| `<tdk-script:commands/feature/status.js>` | `${CLAUDE_PLUGIN_ROOT}/scripts/commands/feature/status.js` |
+| `<tdk-script:commands/util/check-phase-write-disjointness.js>` | `${CLAUDE_PLUGIN_ROOT}/scripts/commands/util/check-phase-write-disjointness.js` |
+| `<tdk-script:commands/util/check-prerequisites.js>` | `${CLAUDE_PLUGIN_ROOT}/scripts/commands/util/check-prerequisites.js` |
+| `<tdk-script:commands/util/memory-gate.js>` | `${CLAUDE_PLUGIN_ROOT}/scripts/commands/util/memory-gate.js` |
+| `<tdk-script:commands/util/parse-phases-table.js>` | `${CLAUDE_PLUGIN_ROOT}/scripts/commands/util/parse-phases-table.js` |
+| `<tdk-script:commands/util/transition-phase-status.js>` | `${CLAUDE_PLUGIN_ROOT}/scripts/commands/util/transition-phase-status.js` |
+| `<tdk-script:commands/util/update-phase-frontmatter-status.js>` | `${CLAUDE_PLUGIN_ROOT}/scripts/commands/util/update-phase-frontmatter-status.js` |
+| `<tdk-script:commands/util/update-phase-status.js>` | `${CLAUDE_PLUGIN_ROOT}/scripts/commands/util/update-phase-status.js` |
+| `<tdk-script:commands/util/validate-phase-file.js>` | `${CLAUDE_PLUGIN_ROOT}/scripts/commands/util/validate-phase-file.js` |
 
 ### Step 1: Check Prerequisites
 
@@ -216,7 +235,7 @@ until approval or a replan updates the graph.
 
 ### Step 8: Completion Summary
 
-After all phases, report executed/skipped counts, then print the next step per `references/phase-execution.md` Completion Summary: run the `src/commands/feature/status.ts` collector last and print its `recommendation.primary` (and `recommendation.alternative`) verbatim, falling back to `/tdk-status {task_id}` only. Never suggest a lifecycle step of your own. Print it, apply the tracker handoff below, then end the run; never execute the printed command in this invocation. The tracker handoff is the only skill this run may invoke after its report.
+After all phases, report executed/skipped counts, then print the next step per `references/phase-execution.md` Completion Summary: run the `commands/feature/status.js` collector last and print its `recommendation.primary` (and `recommendation.alternative`) verbatim, falling back to `/tdk-status {task_id}` only. Never suggest a lifecycle step of your own. Print it, apply the tracker handoff below, then end the run; never execute the printed command in this invocation. The tracker handoff is the only skill this run may invoke after its report.
 
 Tracker handoff (after the report above):
 - When `tracker` is present in the project config (TRACKER_CONFIG or TRACKER_CONFIG_ERROR is set) and `tdk-tracker-sync` is in the live skill catalog, print `Tracker: /tdk-tracker-sync {TASK_ID}`. Otherwise print nothing about trackers. Do not check or report the declaration here; `/tdk-tracker-sync` does that.

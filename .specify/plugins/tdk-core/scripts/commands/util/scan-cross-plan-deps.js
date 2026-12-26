@@ -1,21 +1,22 @@
 import {
   Command
-} from "../../chunks/archive-rbv83yyc.js";
+} from "../../chunks/archive-9bfxwfw1.js";
 import {
   findConfigFile
-} from "../../chunks/archive-9yq52g7m.js";
-import"../../chunks/archive-1tx9m5kt.js";
+} from "../../chunks/archive-s5btvtqv.js";
+import"../../chunks/archive-mhg8t2za.js";
 import {
   extractFrontmatter
-} from "../../chunks/archive-5c0e0018.js";
+} from "../../chunks/archive-f7h76mtf.js";
+import"../../chunks/archive-h02zt37q.js";
 import {
   formatAgentJson,
   writeAgentJson
-} from "../../chunks/archive-trfgj95w.js";
+} from "../../chunks/archive-72qhnr8f.js";
 import {
   loadFeatureEnv,
   getRepoRoot
-} from "../../chunks/archive-7pr27nyj.js";
+} from "../../chunks/archive-g3aphvrc.js";
 
 // .specify/scripts/ts/src/commands/util/scan-cross-plan-deps.ts
 import { readFileSync as readFileSync2, writeFileSync as writeFileSync2, renameSync, existsSync, statSync, readdirSync, mkdirSync } from "node:fs";

@@ -4,7 +4,7 @@ description: "Generates 5 arc42-lite sub-workspace doc files (README, architectu
 tools: Read, Write, Edit, Bash, Glob
 model: haiku
 metadata:
-  version: "1.1.0"
+  version: "1.3.0"
   author: "VinhLTT"
 ---
 
@@ -26,9 +26,9 @@ The caller must provide:
 
 - `mode` - one of `init`, `update`, or `force`.
 - `packedFile` - absolute path to the repomix pack for this sub-workspace.
-- `templatesDir` - absolute path to `.specify/templates/sub-workspace-docs/`.
+- `templates` - array of the 5 absolute template paths (`README.md.tpl`, `architecture.md.tpl`, `interfaces.md.tpl`, `data-flow.md.tpl`, `engineering.md.tpl`), already resolved by the caller.
 - `outputDir` - absolute path to `<docsPath>/sub-workspaces/<name>/`.
-- `splicerCli` - command for `bun .specify/scripts/ts/src/lib/auto-gen-markers-cli.ts`.
+- `splicerScript` - absolute path of the AUTO-GEN marker splicer CLI bundled with the tdk-inception plugin (`scripts/lib/auto-gen-markers-cli.js`), already resolved by the caller. Run it as `node "<splicerScript>" parse <file>` and `node "<splicerScript>" splice <file> <replacements.json>`.
 
 Optional:
 
@@ -60,10 +60,10 @@ If any mandatory input is missing or unreadable, emit `BLOCKED` and stop.
 
 ### `init` or `force`
 
-For each of the 5 templates in `templatesDir`:
+For each of the 5 templates in `templates`:
 
 1. Read the template.
-2. Parse AUTO-GEN sections inline or through `splicerCli parse`.
+2. Parse AUTO-GEN sections inline or through `node "<splicerScript>" parse`.
 3. Generate each section from `packedFile`, using `scoutReport` only as a discovery aid.
 4. Replace the placeholder body inside each AUTO-GEN section.
 5. Write to `outputDir/<template name without .tpl>`.
@@ -75,9 +75,9 @@ For each expected file:
 1. If the file is absent from `existingFiles`, treat this single file as `init`.
 2. Read the existing file.
 3. If it has no AUTO-GEN markers, emit a `LEGACY_NO_MARKERS` warning and skip that file.
-4. Parse existing sections through `splicerCli parse`.
+4. Parse existing sections through `node "<splicerScript>" parse`.
 5. Regenerate section bodies from source evidence and `userFeedback`.
-6. Splice replacements through `splicerCli splice`.
+6. Splice replacements through `node "<splicerScript>" splice`.
 7. Write the spliced content back to the same file.
 
 ## Self-Check
@@ -121,7 +121,7 @@ reason: <one-line reason>
 | Condition | Action |
 |---|---|
 | `packedFile` missing or empty | `BLOCKED` - `reason: packedFile unreadable or empty` |
-| `templatesDir` missing or has fewer than 5 templates | `BLOCKED` - list what was found |
+| `templates` missing, has fewer than 5 entries, or an entry is unreadable | `BLOCKED` - list what was found |
 | Splicer CLI exits non-zero | `DONE_WITH_CONCERNS` - record the affected file and retain the old body |
 | `scoutReport` omitted, missing, or unreadable | Continue from `packedFile` alone; emit `DONE` with the Rule 10 warning. Never `BLOCKED` - scout is advisory |
 | `outputDir` not writable | `BLOCKED` - surface OS error |

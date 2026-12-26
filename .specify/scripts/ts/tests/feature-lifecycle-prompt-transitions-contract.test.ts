@@ -5,7 +5,7 @@ import { resolve } from 'node:path';
 const CORE = resolve(import.meta.dir, '../../../plugins/tdk-core/skills');
 const read = (path: string): string => readFileSync(resolve(CORE, path), 'utf-8');
 
-const GATE_COMMAND = 'bun src/commands/util/validate-specification-quality-gate.ts';
+const REFERENCE_GATE_COMMAND = '(cd "$PROJECT_DIR" && node "<tdk-script:commands/util/validate-specification-quality-gate.js>"';
 const PLAN_GATE_COMMAND = 'node "${CLAUDE_PLUGIN_ROOT}/scripts/commands/util/validate-specification-quality-gate.js"';
 const RECONCILE_COMMAND =
   '(cd "$PROJECT_DIR" && node "<tdk-script:commands/util/update-phase-status.js>" --reconcile-root "$FEATURE_DIR/plan.md")';
@@ -15,7 +15,7 @@ const RECONCILE_COMMAND =
 describe('pre-plan spec lifecycle transitions', () => {
   it('tdk-specify sets draft/ready from the gate verdict with the legacy checklist fallback', () => {
     const workflow = read('tdk-specify/references/spec-generation-and-validation-workflow.md');
-    expect(workflow).toContain(`${GATE_COMMAND} "{SPEC_FILE}" --legacy-checklist "{FEATURE_DIR}/checklists/requirements.md" --json`);
+    expect(workflow).toContain(`${REFERENCE_GATE_COMMAND} "{SPEC_FILE}" --legacy-checklist "{FEATURE_DIR}/checklists/requirements.md" --json`);
     expect(workflow).toContain('`allowed: true` → `ready`, otherwise `draft`');
     expect(workflow).toContain('is `draft` or `ready` (legacy `Draft` included)');
     expect(read('tdk-specify/SKILL.md')).toContain('Then set the spec frontmatter `status:` to `ready`');
@@ -23,7 +23,7 @@ describe('pre-plan spec lifecycle transitions', () => {
 
   it('tdk-clarify keeps planned-or-later status and warns on a failing gate', () => {
     const clarify = read('tdk-clarify/SKILL.md');
-    expect(clarify).toContain(`${GATE_COMMAND} "{FEATURE_SPEC}" --legacy-checklist "{FEATURE_DIR}/checklists/requirements.md" --json`);
+    expect(clarify).toContain(`(cd "$PROJECT_DIR" && ${PLAN_GATE_COMMAND} "{FEATURE_SPEC}" --legacy-checklist "{FEATURE_DIR}/checklists/requirements.md" --json`);
     expect(clarify).toContain('`planned` or later: keep the value');
     expect(clarify).toContain('spec status stays `<status>` because a plan exists');
   });

@@ -4,7 +4,7 @@ description: "Reconcile approved automation recommendations with canonical .clau
 user-invocable: true
 argument-hint: "[<path-to-automation-recommendation.md>] [--dry-run] [--skills-only] [--agents-only] [--task <TASK_ID>] [--auto]"
 metadata:
-  version: "3.2.3"
+  version: "3.3.0"
   author: "VinhLTT"
   category: scaffold
   requires:
@@ -29,7 +29,7 @@ Handle source artifacts and a reviewable proposal only; do not install, convert,
 - A recommendation exists in a supported path and contains reviewed recommendations.
 - Resolve the absolute consumer `PROJECT_ROOT` from session/project context, not the TDK checkout's cwd.
 - Canonical targets are `.claude/skills/<name>/SKILL.md` and `.claude/agents/<name>.md`.
-  `.specify/plugins/` is release-owned: install copies only plugin-manifest-listed files, so unlisted custom scaffolds there are not installed.
+  TDK plugin folders are release-owned: install copies only plugin-manifest-listed files, so never write custom scaffolds into a TDK plugin; they would not be installed.
   Generate OMP projections only through existing `convert-flat --harness omp`; never dual-write `.omp/`.
 
 ## Args
@@ -86,6 +86,14 @@ Conflicting rows/requirements require clarification before writing that artifact
 For older recommendations without Artifacts rows, extract the same inventory from the recommended items and routing intent.
 Apply kind filters to this inventory and to new proposal intent; report excluded artifacts as `skipped`.
 A recommendation source path is evidence, never permission to write outside the canonical targets.
+
+## Scripts and templates
+
+In `references/*.md`, `<tdk-script:REL>` means the path in this table; substitute it before running a command. Run every script from the consumer root with Node 22 or newer.
+
+| Placeholder | Path |
+|---|---|
+| `<tdk-script:commands/routing/phase-delegates.js>` | `${CLAUDE_PLUGIN_ROOT}/scripts/commands/routing/phase-delegates.js` |
 
 ## Read Structural Exemplars
 
@@ -220,13 +228,13 @@ Report unowned `.omp/skills` or `.omp/agents` targets as conflicts; user decides
 Never add `--force` automatically. If `.specify/state/harness-install/omp.json` exists, say `A TDK-managed OMP conversion exists`;
 it is only an ownership marker, not harness identity or readiness evidence. Its absence proves nothing.
 
-**Route file present** — print the consumer's existing routing CLI sequence:
+**Route file present** — print the routing CLI sequence:
 
 ```bash
-bun "<consumer-root>/.specify/scripts/ts/src/index.ts" routing delegate diff --project-root "<consumer-root>" --proposal "<proposal>"
+(cd "<consumer-root>" && node "${CLAUDE_PLUGIN_ROOT}/scripts/commands/routing/delegate.js" diff --project-root "<consumer-root>" --proposal "<proposal>" --template "${CLAUDE_SKILL_DIR}/references/templates/delegate-routing-template.tpl")
 # Review operations, reasons, warnings, and from → to; approve this diff's approvalDigest.
-bun "<consumer-root>/.specify/scripts/ts/src/index.ts" routing delegate register --project-root "<consumer-root>" --proposal "<proposal>" --approval <approvalDigest> --yes
-bun "<consumer-root>/.specify/scripts/ts/src/index.ts" routing delegate verify --project-root "<consumer-root>" --proposal "<proposal>"
+(cd "<consumer-root>" && node "${CLAUDE_PLUGIN_ROOT}/scripts/commands/routing/delegate.js" register --project-root "<consumer-root>" --proposal "<proposal>" --approval <approvalDigest> --yes --template "${CLAUDE_SKILL_DIR}/references/templates/delegate-routing-template.tpl")
+(cd "<consumer-root>" && node "${CLAUDE_PLUGIN_ROOT}/scripts/commands/routing/delegate.js" verify --project-root "<consumer-root>" --proposal "<proposal>")
 ```
 
 `approvalDigest` comes only from the reviewed diff, never a generated/fabricated value.
@@ -234,7 +242,7 @@ Proposal or route bytes changed → rerun diff and review; `approval_required` /
 Verify's `scope: "route-equality"` proves route equality only, not source/runtime/phase readiness.
 
 **Route file missing** — print: the route file must exist at the resolved absolute path before registration.
-User opts in by copying `.specify/templates/plan/delegate-routing-template.tpl` there and creating its parent directory.
+User opts in by copying the routing template there and creating its parent directory: print the consumer override `<specs.root>/templates/plan/delegate-routing-template.tpl` (default `.specify/templates/plan/delegate-routing-template.tpl`) when it exists, else `${CLAUDE_SKILL_DIR}/references/templates/delegate-routing-template.tpl`; missing both is an error.
 There is no `init` action. Then rerun diff → review → register with its new approval digest → verify.
 `status: "missing"` from diff is this same condition.
 
@@ -285,7 +293,7 @@ Compute a four-label readiness row **per delegate** from current files/read-only
 | `source ready` | `ready` only for present, reconciled canonical source (`created`, `reused`, `patched`); kept outcomes are `not ready`. Planned writes are not present evidence. |
 | `runtime installed` | Report Claude and OMP separately: Claude's actual canonical target present; OMP's matching native target present after conversion. Missing target is `missing`; unreadable/unknown conversion or binding is `not checked`. Presence is not a successful load receipt. |
 | `route matches` | Run read-only `routing delegate verify` for this run's written/current proposal; `ready` only for matching operations in an `ok` result. Mismatch is `not ready`; missing/unknown/preview-only proposal is `not checked`. |
-| `phase delegates current` | With `--task`, run read-only `routing phase-delegates check --project-root "<consumer-root>" --plan "<resolved-plan.md>"` via the resolved consumer CLI; `ready` only for present routing and no drift in relevant `todo` phases. Show drift/exclusions; missing opt-out/error/unresolved plan is `not checked`. Without `--task`, always `not checked`. |
+| `phase delegates current` | With `--task`, run read-only `node "${CLAUDE_PLUGIN_ROOT}/scripts/commands/routing/phase-delegates.js" check --project-root "<consumer-root>" --plan "<resolved-plan.md>"` from the consumer root; `ready` only for present routing and no drift in relevant `todo` phases. Show drift/exclusions; missing opt-out/error/unresolved plan is `not checked`. Without `--task`, always `not checked`. |
 
 Unknown is `not checked`, never ready. Kept artifacts never receive an overall ready claim even if route equality holds.
 Without `--task`, include hint `/tdk-plan <TASK_ID> --refresh-routing`; no todo phase using a delegate means `not checked (no eligible phase)`.

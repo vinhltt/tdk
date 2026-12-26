@@ -2,7 +2,7 @@
 name: tdk-config-diff
 description: "Compare Workspace and Sub-Workspace Docs."
 metadata:
-  version: "1.2.1"
+  version: "1.3.0"
 ---
 
 # /tdk-config-diff - Compare Workspace and Sub-Workspace Docs
@@ -38,11 +38,11 @@ If no sub-workspace specified:
 # Add --detailed when needed.
 bash -lc '
 PROJECT_DIR="${1}"
-if [ -z "$PROJECT_DIR" ] || [ ! -d "$PROJECT_DIR/.specify/scripts/ts" ]; then
+if [ -z "$PROJECT_DIR" ] || [ ! -f "$PROJECT_DIR/.specify/.specify.json" ]; then
   echo "Invalid project root: $PROJECT_DIR" >&2
   exit 1
 fi
-(cd "$PROJECT_DIR/.specify/scripts/ts" && bun src/commands/config/diff.ts --sub-workspace {SUB_WORKSPACE_NAME})
+(cd "$PROJECT_DIR" && node "${CLAUDE_PLUGIN_ROOT}/scripts/commands/config/diff.js" --sub-workspace {SUB_WORKSPACE_NAME})
 ' -- "<agent-resolved-project-root>"
 ```
 

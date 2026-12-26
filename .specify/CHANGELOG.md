@@ -6,6 +6,30 @@ will be documented in this file.
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
+## [1.147.0] - 2026-12-26
+
+### Added
+- **[Plugins]** Each skill ships the templates, shared skill docs and cross-skill references it reads under its own `references/templates/` and `references/shared/`
+- **[Scripts]** `delegate-routing diff` and `register` take `--template <path>` and exit 1 with `template_missing` when no route file, project override or template exists
+- **[Claude Agent Config]** `build-plugin-bundles.ts` generates the per-skill template and shared copies from a copy table, and `--check` fails on a stale, missing or edited copy
+
+### Changed
+- **[Plugins]** Self-contained plugins for marketplace installs
+  - Skills in tdk-core, tdk-epic, tdk-inception, tdk-retro, tdk-scaffold, tdk-test-api, tdk-test-e2e and tdk-utils load scripts, templates and shared docs from their own plugin, so a repo needs only `.specify/.specify.json`
+  - Agent spawns use plugin-qualified names such as `tdk-utils:tdk-code-reviewer`, and Tier 1 readiness binds them through the agent catalog or to the bare project agent of that exact name
+  - A project override under `<specs.root>/templates/` still wins over the copied template
+- **[tdk-core]** `tdk-review` builds `review-scope.js` and `review-write-report.js` for Node 22
+- **[tdk-inception]** Sub-workspace skills
+  - `tdk-sub-workspace-docs` hands `tdk-docs-writer` an absolute `splicerScript` path that the agent runs with `node`
+  - `tdk-sub-workspace-init` creates `rules.md` with a heading instead of copying a template
+- **[tdk-inception]** `tdk-constitution` writes template amendments to the project override under `.specify/templates/`
+- **[tdk-utils]** `tdk-skill-guide` and `tdk-setup-guide` read guides from the public docs site, and `tdk-setup-guide` checks for Node 22
+- **[Templates]** Template comments point at the skill's `references/shared/` copy or the public docs site instead of toolkit paths
+- **[Claude Agent Config]** `/tdk-bump` tells the maintainer to restage bundles and every `references/templates` and `references/shared` copy when the bundle check fails
+
+### Removed
+- **[tdk-core]** The `scripts/index.js` umbrella bundle; skills call each command entry such as `commands/routing/delegate.js` directly
+
 ## [1.146.10] - 2026-12-26
 
 ### Added

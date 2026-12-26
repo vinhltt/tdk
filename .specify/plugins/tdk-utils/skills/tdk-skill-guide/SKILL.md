@@ -2,7 +2,7 @@
 name: tdk-skill-guide
 description: "Interactive guide for TDK skills and commands. Shows usage, scenarios, tips, and skill discovery. Use when asking 'how to use /tdk-*', 'what skills are available', 'show scenario', 'find a skill for X', 'tdk guide', 'tdk help'."
 metadata:
-  version: 2.2.6
+  version: 5.3.0
 ---
 
 # TDK Skill Guide
@@ -11,62 +11,47 @@ Interactive guide for discovering and using TDK skills in the marketplace.
 
 ## Critical Constraint
 
-**DO NOT hallucinate or invent information.** All responses MUST be sourced from existing files:
-- Skill info → `SKILL.md` files in `.specify/plugins/*/skills/*/`
-- Skill summaries and command details → `.specify/docs/en/guides/skills-guide.md`
-- Scenarios → `.specify/docs/en/guides/scenarios/*.md`
-- Setup → `.specify/docs/en/guides/setup/`
+**DO NOT hallucinate or invent information.** All responses MUST be sourced from:
+- Skill info → the session's installed-skill catalog: each skill's name, description and argument hint as the runtime lists them
+- Skill summaries and command details → the TDK skills guide, `https://vinhltt.github.io/tdk-docs/tdk-skills-guide/`
+- Scenarios → the scenario pages of the public docs site, `https://vinhltt.github.io/tdk-docs/scenarios/<slug>/`
+- Setup → `https://vinhltt.github.io/tdk-docs/setup/installation/`
 
 If information is not found in these sources, respond: "No documentation found for this topic." Never fabricate usage examples, parameters, or workflows.
 
 ## Tool Strategy
 
-**CRITICAL — Vault Path Rule:** Smart-obsidian vault root = `.specify/`. All paths passed to MCP tools MUST be relative to vault root — NEVER prefix with `.specify/`.
-- CORRECT: `get_vault_file("docs/en/guides/skills-guide.md")`
-- CORRECT: `list_vault_files("plugins")`
-- WRONG: `get_vault_file(".specify/docs/en/guides/skills-guide.md")` ← double-prefix, 404
-- WRONG: `list_vault_files("")` or `list_vault_files("/")` ← empty path, 404
+TDK guides are not installed in the project; they live on the public docs site `https://vinhltt.github.io/tdk-docs/`. Never read skill files of other plugins from disk; take skill names and descriptions from the session's skill catalog.
 
-**Always prefer smart-obsidian MCP tools.** Fall back to built-in tools (Glob, Grep, Read) only when MCP is unavailable or returns errors.
+| Task | Tool |
+|------|------|
+| List installed TDK skills | The session's skill catalog (names starting with `tdk-`, or plugin-qualified `tdk-<plugin>:<skill>`) |
+| Read a guide or scenario page | `WebFetch` on the page URL |
+| List scenarios | `WebFetch` `https://vinhltt.github.io/tdk-docs/` and read the Scenarios section of its navigation |
+| Find a keyword in a page | `WebFetch` the page with a prompt that asks for the passages naming the keyword |
 
-### Primary Tools (smart-obsidian MCP)
+Known pages:
 
-| Task | Tool | Why |
-|------|------|-----|
-| Find skill files by name/pattern | `search_vault_simple(query)` | Fast filename + content search |
-| Semantic/fuzzy search across vault | `search_vault_smart(query)` | Understands context, ranks by relevance |
-| Read matched file content | `get_vault_file(path)` | Read any file in vault |
-| List all files in a dir | `list_vault_files(path)` | Browse scenarios, skills |
-| Find keyword in specific file | `search_vault_simple(query)` with path context | Scoped search within vault |
+| Page | URL |
+|------|-----|
+| Overview and guide index | `https://vinhltt.github.io/tdk-docs/` |
+| TDK skills guide | `https://vinhltt.github.io/tdk-docs/tdk-skills-guide/` |
+| Epic start guide | `https://vinhltt.github.io/tdk-docs/epic-start-guide/` |
+| Document flow | `https://vinhltt.github.io/tdk-docs/document-flow/` |
+| Scenarios | `https://vinhltt.github.io/tdk-docs/scenarios/<NN-slug>/`, for example `https://vinhltt.github.io/tdk-docs/scenarios/01-full-feature-development/` |
+| Setup | `https://vinhltt.github.io/tdk-docs/setup/installation/` |
 
-### Fallback Tools (when MCP unavailable)
+### Site Availability Check
 
-| Task | Fallback Tool |
-|------|---------------|
-| Find skill files by name | `Glob` `.specify/plugins/*/skills/*/SKILL.md` |
-| Find keyword in specific file | `Grep` on target file |
-| Read matched file content | `Read` |
-| List all files in a dir | `Glob` with directory pattern |
+When the first page fetch fails, answer from the skill catalog alone for the rest of the session, say that the guides could not be fetched, and give the user the page URL to open. Do not retry the site after a failure.
 
-### MCP Availability Check
+### Preferred flow per mode
 
-Before first tool call, attempt one smart-obsidian call (e.g., `get_server_info()`). If it fails, switch to fallback tools for the remainder of the session. Do not retry MCP after a failure.
-
-### Preferred flow per mode (smart-obsidian)
-
-- **Overview**: `get_vault_file("docs/en/guides/skills-guide.md")` → `list_vault_files("plugins")` → `get_vault_file` each SKILL.md for name+description
-- **Skill Detail**: `search_vault_simple(skill-name)` → `get_vault_file` matched SKILL.md → `search_vault_simple` in skills-guide.md
-- **Search**: `search_vault_smart(keyword)` → filter by path → `get_vault_file` top results
-- **Tips**: `search_vault_smart(skill-name + "tips OR gotchas OR best practices")` → `get_vault_file` relevant sections
-- **Scenario**: `list_vault_files("docs/en/guides/scenarios")` → `get_vault_file` matched file
-
-### Preferred flow per mode (fallback)
-
-- **Overview**: `Read` `.specify/docs/en/guides/skills-guide.md` → `Glob` `.specify/plugins/*/skills/*/SKILL.md` → `Read` each
-- **Skill Detail**: `Glob` exact match → `Read` SKILL.md → `Grep` skills-guide.md
-- **Search**: `Grep` across SKILL.md files + skills-guide.md + scenarios
-- **Tips**: `Grep` skills-guide.md for tips/gotchas
-- **Scenario**: `Glob` scenarios dir → `Read` matched file
+- **Overview**: fetch the overview page → fetch the skills guide → list skills from the skill catalog
+- **Skill Detail**: find the skill in the skill catalog → fetch the skills guide for its section
+- **Search**: match the keyword in the skill catalog → fetch the skills guide and the matching scenario pages
+- **Tips**: fetch the skills guide for tips and gotchas of the skill
+- **Scenario**: list scenarios from the site navigation → fetch the matched page
 
 ## Usage
 
@@ -92,15 +77,12 @@ Parse `$ARGUMENTS` to determine mode:
 
 ## Mode: Overview (no args)
 
-1. `get_vault_file("docs/en/index.md")` — display the quick start + guide index
-   - Fallback: `Read` `.specify/docs/en/index.md`
-2. `get_vault_file("docs/en/guides/skills-guide.md")` — display the skill directory summary and category groups
-   - Fallback: `Read` `.specify/docs/en/guides/skills-guide.md`
-3. `list_vault_files("plugins")` → filter for `SKILL.md` files → `get_vault_file` each for name+description
-   - Fallback: `Glob` `.specify/plugins/*/skills/*/SKILL.md` → `Read` each
+1. Fetch `https://vinhltt.github.io/tdk-docs/` — display the quick start + guide index
+2. Fetch `https://vinhltt.github.io/tdk-docs/tdk-skills-guide/` — display the skill directory summary and category groups
+3. List TDK skills from the session's skill catalog with name + description
 4. Group skills by user-facing workflow area, not by package id. Derive the
-   area from the skill descriptions and package folder, but do not display
-   package ids as headings:
+   area from the skill descriptions and the skills guide's categories, but do
+   not display package ids as headings:
 
    ```markdown
    ## Available Skills
@@ -116,23 +98,19 @@ Parse `$ARGUMENTS` to determine mode:
    | ... |
    ```
 
-5. End with: "Use `/tdk-skill-guide <skill-name>` for detailed usage, `/tdk-skill-guide scenario <N>` for workflow examples, or read `docs/en/guides/skills-guide.md` for contact-card summaries."
+5. End with: "Use `/tdk-skill-guide <skill-name>` for detailed usage, `/tdk-skill-guide scenario <N>` for workflow examples, or read https://vinhltt.github.io/tdk-docs/tdk-skills-guide/ for contact-card summaries."
 
 ## Mode: Skill Detail (`<skill-name>`)
 
-1. `search_vault_simple(skill-name)` → find matching `SKILL.md` in `plugins/`
-   - Fallback: `Glob` `.specify/plugins/*/skills/{skill-name}/SKILL.md`
+1. Find the skill in the session's skill catalog
    - Try exact match first, then fuzzy (e.g., "specify" matches "tdk-specify")
    - If multiple matches, list them and ask user to pick
 
-2. `get_vault_file(matched-path)` — extract name, description, and full content
-   - Fallback: `Read` matched file
+2. Take its name, description and argument hint from the catalog
 
-3. `search_vault_simple(skill-name)` scoped to `docs/en/guides/skills-guide.md` — extract summary, modes, options, use case, and relevant usage section
-   - Fallback: `Grep` `.specify/docs/en/guides/skills-guide.md` for skill name
+3. Fetch `https://vinhltt.github.io/tdk-docs/tdk-skills-guide/` — extract the skill's summary, modes, options, use case, and relevant usage section
 
-4. `search_vault_smart(skill-name)` scoped to `docs/en/guides/scenarios/` — list related scenarios
-   - Fallback: `Grep` `.specify/docs/en/guides/scenarios/*.md` for skill name
+4. List related scenarios: the scenario pages that name the skill (fetch the scenario list, then the pages that look related)
 
 5. Present combined output:
    ```markdown
@@ -141,42 +119,35 @@ Parse `$ARGUMENTS` to determine mode:
    **Description:** Create feature specification from natural language
 
    ### Usage
-   [from SKILL.md]
+   [from the skill catalog and the skills guide]
 
    ### Tips & Details
-   [from skills-guide.md sections]
+   [from skills guide sections]
 
    ### Related Scenarios
-   - [01 - Full Feature Development](guides/scenarios/01-full-feature-development.md)
-   - [02 - Quick Specification](guides/scenarios/02-quick-specification.md)
+   - [01 - Full Feature Development](https://vinhltt.github.io/tdk-docs/scenarios/01-full-feature-development/)
+   - [02 - Quick Specification](https://vinhltt.github.io/tdk-docs/scenarios/02-quick-specification/)
    ```
 
 ## Mode: Scenario (`scenario <N>` or `scenario <keyword>`)
 
-1. `list_vault_files("docs/en/guides/scenarios")` → find matching file
-   - If `<N>` is a number: match `{N}-*.md`
-   - If `<keyword>`: `search_vault_smart(keyword)` scoped to scenarios
-   - Fallback: `Glob` `.specify/docs/en/guides/scenarios/*.md` + `Grep` for keyword
-2. `get_vault_file(matched-path)` — read scenario content
-   - Fallback: `Read` matched file
+1. Fetch `https://vinhltt.github.io/tdk-docs/` and read the Scenarios section of its navigation → find the matching page
+   - If `<N>` is a number: match the page whose slug starts with `{N}-` (two digits, e.g. `01-`)
+   - If `<keyword>`: match the scenario titles, then fetch candidate pages
+2. Fetch the matched page — read scenario content
 3. If no match: list all available scenarios
 4. Display the scenario content with a header note:
    ```
-   > Scenario from .specify/docs/en/guides/scenarios/
+   > Scenario from https://vinhltt.github.io/tdk-docs/scenarios/
    ```
 
 ## Mode: Search (`search <keyword>`)
 
-Search across all sources using `search_vault_smart(keyword)`:
+Search across all sources:
 
-1. **Skill names & descriptions**: results from `plugins/*/skills/*/SKILL.md`
-2. **TDK skills guide**: results from `docs/en/guides/skills-guide.md`
-3. **Scenarios**: results from `docs/en/guides/scenarios/*.md`
-
-Fallback (MCP unavailable):
-1. `Grep` SKILL.md files for keyword
-2. `Grep` `.specify/docs/en/guides/skills-guide.md`
-3. `Grep` `.specify/docs/en/guides/scenarios/*.md`
+1. **Skill names & descriptions**: matches in the session's skill catalog
+2. **TDK skills guide**: passages in `https://vinhltt.github.io/tdk-docs/tdk-skills-guide/` that name the keyword
+3. **Scenarios**: scenario pages whose title or content names the keyword
 
 Present results grouped by source:
 
@@ -187,32 +158,30 @@ Present results grouped by source:
 - **/tdk-specify** — Create feature spec from natural language
 
 ### TDK Skills Guide
-- Line 142: "Use /tdk-specify to kick off the workflow..."
+- "Use /tdk-specify to kick off the workflow..."
 
 ### Skill Directory
 - **/tdk-plan** — modes and use cases
 
 ### Scenarios
-- **01-full-feature-development.md** — mentions keyword in step 3
-- **02-quick-specification.md** — mentions keyword in overview
+- **01-full-feature-development** — mentions keyword in step 3
+- **02-quick-specification** — mentions keyword in overview
 ```
 
 ## Mode: Tips (`tips <skill-name>`)
 
 Extract best practices and gotchas from existing docs only:
 
-1. Find the skill's `SKILL.md` (same as Skill Detail mode — use `search_vault_simple`)
-2. `search_vault_smart(skill-name + "tips OR best practices OR gotchas")` — extract relevant sections from skills-guide.md
-   - Fallback: `Grep` `skills-guide.md` for skill name
-3. `search_vault_smart(skill-name)` scoped to `docs/en/guides/scenarios/` — extract usage patterns (what comes before/after)
-   - Fallback: `Grep` `scenarios/*.md` for skill name
+1. Find the skill in the skill catalog (same as Skill Detail mode)
+2. Fetch `https://vinhltt.github.io/tdk-docs/tdk-skills-guide/` — extract tips, best practices and gotchas for the skill
+3. Fetch the scenario pages that name the skill — extract usage patterns (what comes before/after)
 4. Present:
 
 ```markdown
 ## Tips for /tdk-specify
 
 ### Best Practices
-[extracted from skills-guide.md tips section]
+[extracted from skills guide tips section]
 
 ### Common Workflow Patterns
 - Usually preceded by: feature description in natural language
@@ -220,7 +189,7 @@ Extract best practices and gotchas from existing docs only:
 [extracted from scenarios]
 
 ### Gotchas
-[extracted from skills-guide.md or SKILL.md warnings]
+[extracted from the skills guide or the skill's catalog description]
 ```
 
 **If no tips/gotchas found in docs:** respond "No specific tips documented for this skill yet. See `/tdk-skill-guide <skill-name>` for general usage."
@@ -229,8 +198,8 @@ Extract best practices and gotchas from existing docs only:
 
 | Case | Action |
 |------|--------|
-| MCP unavailable / error | Switch to fallback tools (Glob, Grep, Read) for all remaining calls. No retry. |
+| Site fetch fails | Answer from the skill catalog only, name the page URL for the user to open. No retry. |
 | Skill not found | "Skill '<name>' not found. Did you mean: [list close matches]?" |
-| Scenario number out of range | "Scenarios available: 01-15. Use `/tdk-skill-guide` for full list." |
+| Scenario number not found | "Scenarios available: [list from the site navigation]. Use `/tdk-skill-guide` for full list." |
 | No search results | "No results for '<keyword>'. Try broader terms or `/tdk-skill-guide` for overview." |
-| Guides dir missing | "Guides not found at `.specify/docs/en/guides/`. Run setup first: see `.specify/docs/en/guides/setup/setup-guide.md`" |
+| No TDK skills in the catalog | "No TDK skills are installed in this session. See https://vinhltt.github.io/tdk-docs/setup/installation/" |

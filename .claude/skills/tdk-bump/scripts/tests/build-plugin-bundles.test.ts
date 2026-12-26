@@ -5,6 +5,7 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { describeMaintainerTooling } from './maintainer-tooling-platform';
+import { COPY_TARGETS } from "../build-plugin-bundles";
 
 const SCRIPT = resolve(import.meta.dir, "..", "build-plugin-bundles.ts");
 const NODE22 = process.env.TDK_NODE22_BIN ?? "node";
@@ -14,10 +15,9 @@ const HELLO = ".specify/scripts/ts/src/commands/util/hello.ts";
 const BUNDLE = `${PLUGIN}/scripts/commands/util/hello.js`;
 const UTILS_SKILL = ".specify/plugins/tdk-utils/skills/sample/SKILL.md";
 const UTILS_BUNDLE = ".specify/plugins/tdk-utils/scripts/commands/util/ping.js";
-const COPIES = [
-  `${PLUGIN}/skills/tdk-plan/references/templates/plan-template.md.tpl`,
-  `${PLUGIN}/skills/tdk-plan/references/templates/delegate-routing-template.tpl`,
-];
+const FILE_COPY = `${PLUGIN}/skills/tdk-plan/references/templates/plan-template.md.tpl`;
+const OTHER_COPY = `${PLUGIN}/skills/tdk-plan/references/templates/delegate-routing-template.tpl`;
+const DIR_COPY = ".specify/plugins/tdk-epic/skills/tdk-epic-hld/references/templates/high-level-design";
 
 let repo: string;
 
@@ -47,8 +47,10 @@ beforeEach(() => {
   put(UTILS_SKILL, skillRef("commands/util/ping"));
   put(".specify/scripts/ts/src/commands/util/ping.ts", 'import { greet } from "../../lib/greet";\nprocess.stdout.write(greet("ping"));\n');
   put(".specify/scripts/ts/src/lib/greet.ts", 'export const greet = (name: string) => `hello ${name}\\n`;\n');
-  put(".specify/templates/plan-template.md.tpl", "# plan template\n");
-  put(".specify/templates/plan/delegate-routing-template.tpl", "routing template\n");
+  for (const [from] of COPY_TARGETS) {
+    if (from.endsWith("/")) put(`${from}top.md`, `${from}\n`), put(`${from}nested/deep.md`, "deep\n");
+    else put(from, `${from}\n`);
+  }
 });
 
 afterEach(() => {
@@ -56,14 +58,17 @@ afterEach(() => {
 });
 
 describeMaintainerTooling("build-plugin-bundles", () => {
-  test("build writes each plugin's own bundle and both template copies", async () => {
+  test("build writes each plugin's own bundle and every table copy, directories recursively", async () => {
     const result = await run();
     expect(result.exitCode).toBe(0);
     expect(existsSync(join(repo, BUNDLE))).toBe(true);
     expect(existsSync(join(repo, UTILS_BUNDLE))).toBe(true);
     expect(existsSync(join(repo, BUNDLE.replace("tdk-core", "tdk-utils")))).toBe(false);
-    expect(readFileSync(join(repo, COPIES[0]!), "utf8")).toBe("# plan template\n");
-    expect(readFileSync(join(repo, COPIES[1]!), "utf8")).toBe("routing template\n");
+    for (const [from, to] of COPY_TARGETS) {
+      if (!from.endsWith("/")) expect(readFileSync(join(repo, to), "utf8")).toBe(`${from}\n`);
+    }
+    expect(readFileSync(join(repo, FILE_COPY), "utf8")).toBe(".specify/templates/plan-template.md.tpl\n");
+    expect(readFileSync(join(repo, DIR_COPY, "nested/deep.md"), "utf8")).toBe("deep\n");
   });
 
   test("built bundle runs under Node 22", async () => {
@@ -126,12 +131,32 @@ describeMaintainerTooling("build-plugin-bundles", () => {
 
   test("--check lists a drifted template copy and leaves the committed files untouched", async () => {
     await run();
-    writeFileSync(join(repo, COPIES[0]!), "stale\n");
+    writeFileSync(join(repo, FILE_COPY), "stale\n");
     const result = await run("--check");
     expect(result.exitCode).toBe(1);
-    expect(result.stderr).toContain(COPIES[0]!);
-    expect(result.stderr).not.toContain(COPIES[1]!);
-    expect(readFileSync(join(repo, COPIES[0]!), "utf8")).toBe("stale\n");
+    expect(result.stderr).toContain(FILE_COPY);
+    expect(result.stderr).not.toContain(OTHER_COPY);
+    expect(readFileSync(join(repo, FILE_COPY), "utf8")).toBe("stale\n");
+  });
+
+  test("--check flags a stale file inside an owned copy directory and a missing copy; a build removes the stale file", async () => {
+    await run();
+    put(`${DIR_COPY}/old.md`, "removed upstream\n");
+    rmSync(join(repo, OTHER_COPY));
+    const result = await run("--check");
+    expect(result.exitCode).toBe(1);
+    expect(result.stderr).toContain(`${DIR_COPY}/old.md`);
+    expect(result.stderr).toContain(OTHER_COPY);
+    await run();
+    expect(existsSync(join(repo, DIR_COPY, "old.md"))).toBe(false);
+    expect((await run("--check")).exitCode).toBe(0);
+  });
+
+  test("fails with a clear message when a copy table source is missing", async () => {
+    rmSync(join(repo, ".specify/templates/spec-template.md.tpl"));
+    const result = await run();
+    expect(result.exitCode).toBe(1);
+    expect(result.stderr).toContain("Missing copy source .specify/templates/spec-template.md.tpl");
   });
 
   test("fails with a clear message when a referenced entry has no source", async () => {

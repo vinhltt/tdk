@@ -2,7 +2,7 @@
 name: tdk-test-api-gen-code-playwright-ts
 description: "Generate Playwright TypeScript API test code from testcase files and execution manifest."
 metadata:
-  version: 1.2.1
+  version: 1.3.0
 ---
 
 # /tdk-test-api-gen-code-playwright-ts - Playwright TS API Test Code Generator
@@ -71,8 +71,10 @@ tests/api/
 
 **Run environment script**:
 
+Run from the project root (the directory that holds `.specify/.specify.json`) with Node 22 or newer.
+
 ```bash
-bun .specify/scripts/ts/src/commands/test-api/codegen-env.ts <feature-id> [--sub-workspace {NAME}] [--force]
+(cd "<project-root>" && node "${CLAUDE_PLUGIN_ROOT}/scripts/commands/test-api/codegen-env.js" <feature-id> [--sub-workspace {NAME}] [--force])
 ```
 
 Parse JSON output -> Store all fields.

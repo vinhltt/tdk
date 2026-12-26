@@ -1,43 +1,45 @@
 import {
   Command
-} from "../../chunks/archive-rbv83yyc.js";
+} from "../../chunks/archive-9bfxwfw1.js";
 import {
   findConfigFile,
   detectConfig,
   runGit
-} from "../../chunks/archive-9yq52g7m.js";
-import"../../chunks/archive-1tx9m5kt.js";
+} from "../../chunks/archive-s5btvtqv.js";
+import"../../chunks/archive-mhg8t2za.js";
 import {
   parsePhasesTable
-} from "../../chunks/archive-pwm4dy5h.js";
-import"../../chunks/archive-3b8e74a8.js";
-import {
-  ARCHIVE_DIR
-} from "../../chunks/archive-7z45320v.js";
+} from "../../chunks/archive-qz17esa4.js";
+import"../../chunks/archive-vqy6sb2v.js";
 import {
   readOptionalFile,
   readStoredStatuses,
   deriveFeatureLifecycleStatus,
   statusMismatchWarnings
-} from "../../chunks/archive-8p4zydx3.js";
-import"../../chunks/archive-f4ey7ee6.js";
+} from "../../chunks/archive-0a99nvzv.js";
+import"../../chunks/archive-n9neeh70.js";
+import {
+  ARCHIVE_DIR
+} from "../../chunks/archive-pazs0g4b.js";
 import {
   extractFrontmatter
-} from "../../chunks/archive-5c0e0018.js";
+} from "../../chunks/archive-f7h76mtf.js";
 import {
   parseFeatureId,
   resolveDirIgnoreCase,
   isValidBranchRef,
   readGitMap,
-  probeSubWorkspaces,
+  probeSubWorkspaces
+} from "../../chunks/archive-h02zt37q.js";
+import {
   formatAgentJson,
   writeAgentJson
-} from "../../chunks/archive-trfgj95w.js";
+} from "../../chunks/archive-72qhnr8f.js";
 import {
   repoRelativePath,
   loadFeatureEnv,
   getRepoRoot
-} from "../../chunks/archive-7pr27nyj.js";
+} from "../../chunks/archive-g3aphvrc.js";
 
 // .specify/scripts/ts/src/commands/feature/status.ts
 import { existsSync as existsSync3, readdirSync as readdirSync2, readFileSync as readFileSync2, statSync as statSync2 } from "node:fs";

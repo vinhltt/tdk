@@ -7,7 +7,7 @@ description: "Manage Git worktrees for sub-workspace repositories of a polyrepo 
   Also invoked by tdk-branch-preflight when it finds a busy repository.
   Operates on sub-workspace repositories only, never on the root workspace repository."
 metadata:
-  version: "4.5.4"
+  version: "5.3.0"
   category: "Git"
   input_format: "Mode (create|list|cleanup|reset), task ID, optional --repo <sub-workspace-name>; PROJECT_DIR from the caller when delegated"
   output_format: "Worktree records written to git-map.md, or a status report per repository"
@@ -37,7 +37,7 @@ builder-local worktree tooling that operates on the toolkit repository itself.
 - Confirm before every branch or worktree creation. Never create silently. When delegated, the confirmation
   already happened in the batched preflight prompt — do not ask twice; when invoked directly, ask here.
 - Every removal — worktree or branch — goes through an explicit confirmation.
-- Prompt-driven only. Do not add scripts under `.specify/scripts/`.
+- Prompt-driven only. Do not add TDK CLI scripts for it.
 - Use generic prefixes such as `sample` in all examples.
 
 ### Path Anchoring

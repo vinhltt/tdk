@@ -36,7 +36,7 @@ describe('status preflight skill contract', () => {
 
   it('tdk-implement runs the status collector before execution', () => {
     expect(implementSkill).toContain('### Step 2: Status Preflight');
-    expect(implementContract).toContain('src/commands/feature/status.ts {TASK_ID}');
+    expect(implementContract).toContain('(cd "$PROJECT_DIR" && node "<tdk-script:commands/feature/status.js>" {TASK_ID})');
     expect(implementContract).toContain('Do NOT invoke `/tdk-status`');
   });
 

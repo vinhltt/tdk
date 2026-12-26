@@ -18,7 +18,7 @@ Load project routing at Step 0.1b, then use the shared `routing phase-delegates`
    Do not read routes out of the legacy file and do not rename it automatically.
 6. Then, for generation runs only (`--red-team` / `--validate` never reach Step 0.1b), **AskUserQuestion**:
    - Question: "No delegate-routing file found. Do you have custom skills or agents to assign per sub-workspace?"
-   - Option A: "Yes, I want to create one" → show the template path (the consumer override `.specify/templates/plan/delegate-routing-template.tpl` when it exists, else `<tdk-template:delegate-routing-template.tpl>`) + instructions: copy it to `{docs.path}/custom-workflow/delegate-routing.md`, add your `/skill` and `@agent` delegates, then re-run `/tdk-plan`. **STOP** — do not proceed with plan generation until file exists.
+   - Option A: "Yes, I want to create one" → show the template path (the consumer override `<specs.root>/templates/plan/delegate-routing-template.tpl` (default `.specify/templates/plan/delegate-routing-template.tpl`) when it exists, else `<tdk-template:delegate-routing-template.tpl>`) + instructions: copy it to `{docs.path}/custom-workflow/delegate-routing.md`, add your `/skill` and `@agent` delegates, then re-run `/tdk-plan`. **STOP** — do not proceed with plan generation until file exists.
    - Option B: "No, skip delegate routing" → set `SKILL_ROUTING = empty`, proceed without injection.
 
 **Never auto-create the routing file.** User must consciously opt in.
@@ -113,7 +113,7 @@ An indented fence is conservatively **container-ambiguous** when its opener has 
 
 Instead, these modes inline-load the routing file inside their own workflows:
 - **Red-team (Phase 06)**: re-read `{docs.path}/custom-workflow/delegate-routing.md` into `SKILL_ROUTING` so reviewers can assess delegate-assignment quality per phase.
-- **Validate (Phase 07)**: load the routing file and pass it to `tdk-counsel` as evidence; questions still come only from `validate-question-framework.md`.
+- **Validate (Phase 07)**: load the routing file and pass it to `tdk-core:tdk-counsel` as evidence; questions still come only from `validate-question-framework.md`.
 
 This is a lightweight exact-path read (not full Step 0.1b) — parse the file if present, skip silently if the exact resolved file is missing. Do not AskUserQuestion and do not use Search/Grep/Glob for this inline load.
 
@@ -149,7 +149,7 @@ Draft all invocation-new, rewritten, or appended phase bodies **without** delega
 2. Run a selected-phase check:
 
    ```bash
-   (cd "$PROJECT_DIR" && node "<tdk-script:index.js>" routing phase-delegates check --project-root "$PROJECT_DIR" --plan "$FEATURE_DIR/plan.md" --phase <N> [--phase <M> ...])
+   (cd "$PROJECT_DIR" && node "<tdk-script:commands/routing/phase-delegates.js>" check --project-root "$PROJECT_DIR" --plan "$FEATURE_DIR/plan.md" --phase <N> [--phase <M> ...])
    ```
 
    Replace the selector notation with the actual repeated arguments for `S`. The resolver reads current route/config/plan/phase bytes itself; do not re-read `SKILL_ROUTING` to compute delegates or skip the check merely because the Step 0.1b map was empty.
@@ -157,7 +157,7 @@ Draft all invocation-new, rewritten, or appended phase bodies **without** delega
 4. For present routing, apply the checked injection using the **identical normalized S**:
 
    ```bash
-   (cd "$PROJECT_DIR" && node "<tdk-script:index.js>" routing phase-delegates apply --project-root "$PROJECT_DIR" --plan "$FEATURE_DIR/plan.md" --snapshot <snapshotDigest> --allow-in-progress-plan --phase <N> [--phase <M> ...])
+   (cd "$PROJECT_DIR" && node "<tdk-script:commands/routing/phase-delegates.js>" apply --project-root "$PROJECT_DIR" --plan "$FEATURE_DIR/plan.md" --snapshot <snapshotDigest> --allow-in-progress-plan --phase <N> [--phase <M> ...])
    ```
 
    Use only the digest from that selected check. Generation owns these selected provisional `todo` drafts; `--allow-in-progress-plan` permits an append when an older phase is already `in_progress`, never modification of that older phase or any existing `blocked` phase. The resolver remains strictly todo-only. A `stale` result permits exactly one fresh check and apply with the same S and new digest, while preserving the drafts' final-status intent. A second `stale` or any other resolver failure rolls back and STOPs, including a failure after partial apply.
@@ -202,7 +202,7 @@ Use only for `/tdk-plan <TASK_ID> --refresh-routing`, immediately after project 
 5. Ask one **AskUserQuestion**: `Apply refresh to N todo phases?` Only an affirmative answer authorizes:
 
    ```bash
-   (cd "$PROJECT_DIR" && node "<tdk-script:index.js>" routing phase-delegates apply --project-root "$PROJECT_DIR" --plan "$FEATURE_DIR/plan.md" --snapshot <selected-check-digest> --phase <N> [--phase <M> ...])
+   (cd "$PROJECT_DIR" && node "<tdk-script:commands/routing/phase-delegates.js>" apply --project-root "$PROJECT_DIR" --plan "$FEATURE_DIR/plan.md" --snapshot <selected-check-digest> --phase <N> [--phase <M> ...])
    ```
 
    Pass the **identical normalized S** from the approved selected check. Never pass `--allow-in-progress-plan` for this action. A decline/cancel ends with no writes.

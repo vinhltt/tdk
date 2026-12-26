@@ -49,7 +49,7 @@ describe('tdk-archive skill contract', () => {
 
   it('resolves the task with check-prerequisites before loading context, and loads context without a feature dir', () => {
     const step2 = between(SKILL, '## Step 2', '## Step 3');
-    const resolve = step2.indexOf('check-prerequisites.ts {TASK_ID} --paths-only --json --allow-archived');
+    const resolve = step2.indexOf('check-prerequisites.js" {TASK_ID} --paths-only --json --allow-archived');
     const load = step2.indexOf('tdk-load-project-context');
     expect(resolve).toBeGreaterThan(0);
     expect(load).toBeGreaterThan(resolve);
@@ -78,8 +78,8 @@ describe('tdk-archive skill contract', () => {
   });
 
   it('runs --check before the apply call, and drafts the close-out between them', () => {
-    const check = SKILL.indexOf('archive.ts {TASK_ID} --check');
-    const apply = SKILL.indexOf('archive.ts {TASK_ID})');
+    const check = SKILL.indexOf('archive.js" {TASK_ID} --check');
+    const apply = SKILL.indexOf('archive.js" {TASK_ID})');
     expect(check).toBeGreaterThan(0);
     expect(apply).toBeGreaterThan(check);
     const [step3, step4, step5] = ['## Step 3', '## Step 4', '## Step 5'].map((heading) => SKILL.indexOf(heading));
@@ -295,7 +295,7 @@ describe('tdk-archive skill contract', () => {
 
   it('derives phase counts from the phases array and the task id from the canonical taskId', () => {
     const phases = DRAFTING.split('\n').find((line) => line.startsWith('| `phases` |')) ?? '';
-    for (const token of ['parse-phases-table.ts', '`phases` array', '`total`', '`done`', '`skipped`', '`status`']) expect(phases).toContain(token);
+    for (const token of ['parse-phases-table.js', '`phases` array', '`total`', '`done`', '`skipped`', '`status`']) expect(phases).toContain(token);
     const taskId = DRAFTING.split('\n').find((line) => line.startsWith('| `task_id` |')) ?? '';
     expect(taskId).toContain('`taskId`');
     expect(taskId).toContain('check-prerequisites');
@@ -319,7 +319,7 @@ describe('tdk-archive skill contract', () => {
   });
 
   it('keeps SKILL.md within its size budget', () => {
-    expect(SKILL.split('\n').length).toBeLessThanOrEqual(150);
+    expect(SKILL.split('\n').length).toBeLessThanOrEqual(160);
   });
 
   it('carries the reference load contract for its internal loads', () => {

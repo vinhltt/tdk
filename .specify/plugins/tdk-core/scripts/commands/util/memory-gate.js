@@ -1,11 +1,13 @@
 import {
-  __require,
   $parse
-} from "../../chunks/archive-1tx9m5kt.js";
+} from "../../chunks/archive-mhg8t2za.js";
 import {
   realpathOrSelf,
   runGit
-} from "../../chunks/archive-9yq52g7m.js";
+} from "../../chunks/archive-s5btvtqv.js";
+import {
+  __require
+} from "../../chunks/archive-trqrc1pr.js";
 
 // .specify/scripts/ts/src/commands/util/memory-gate.ts
 import { existsSync, lstatSync, readFileSync, statSync } from "node:fs";

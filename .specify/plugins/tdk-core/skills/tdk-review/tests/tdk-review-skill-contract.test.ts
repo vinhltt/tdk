@@ -107,7 +107,7 @@ describe('tdk-review skill contract', () => {
 
   it('spawns no subagent in quick mode and one core reviewer per unit with every lens of the mode otherwise', () => {
     expect(MODES).toMatch(/\|\s*`--quick`\s*\|[^\n]*Routed agents are not dispatched[^\n]*No subagent/);
-    expect(MODES).toMatch(/\|\s*standard\s*\|[^\n]*`@tdk-code-reviewer`[^\n]*`LENSES=spec,quality`[^\n]*routed agent/);
+    expect(MODES).toMatch(/\|\s*standard\s*\|[^\n]*`@tdk-utils:tdk-code-reviewer`[^\n]*`LENSES=spec,quality`[^\n]*routed agent/);
     expect(MODES).toMatch(/\|\s*`--deep`\s*\|[^\n]*`LENSES=spec,quality,security,reliability`/);
   });
 
@@ -163,7 +163,7 @@ describe('tdk-review skill contract', () => {
   it('retries once, in one message, and turns what is still uncovered into a file coverage gap that caps the verdict', () => {
     expect(AFTER_DISPATCH).toMatch(/one round, sent in one message/);
     expect(AFTER_DISPATCH).toMatch(/A failed core invocation reruns with the same input/);
-    expect(AFTER_DISPATCH).toMatch(/Uncovered files: `@tdk-code-reviewer` with the same `LENSES` and an `ONLY_PATHS` of their exact paths/);
+    expect(AFTER_DISPATCH).toMatch(/Uncovered files: `@tdk-utils:tdk-code-reviewer` with the same `LENSES` and an `ONLY_PATHS` of their exact paths/);
     for (const token of ['`filesReviewed`', '`<path>: generated, not reviewed`', '`<lens>: <path>: <reason>`', '`retry`', '**file coverage gap**']) {
       expect(AFTER_DISPATCH).toContain(token);
     }
@@ -176,13 +176,13 @@ describe('tdk-review skill contract', () => {
   });
 
   it('reads the --specialist declaration from the canonical agent file and falls back to the core reviewer once', () => {
-    for (const token of ['`review_contract: full`', '`metadata`', '`<project-root>/.claude/agents/<name>.md`', 'OMP and Codex', 'first declaring agent in resolver order', "core reviewer's exact input", 'replaces `@tdk-code-reviewer`', 'still run alongside']) {
+    for (const token of ['`review_contract: full`', '`metadata`', '`<project-root>/.claude/agents/<name>.md`', 'OMP and Codex', 'first declaring agent in resolver order', "core reviewer's exact input", 'replaces `@tdk-utils:tdk-code-reviewer`', 'still run alongside']) {
       expect(SPECIALIST).toContain(token);
     }
     // The default runs the core reviewer plus routed agents; only the flag reads declarations.
     expect(SPECIALIST).toMatch(/^With the flag, in standard and deep mode/m);
     expect(SPECIALIST).toMatch(/runs as without the flag, with a note/);
-    expect(AFTER_DISPATCH).toMatch(/replacing agent that failed, was skipped or missed a spec row: `@tdk-code-reviewer` reruns its unit with the core reviewer's input, marked `fallback`/);
+    expect(AFTER_DISPATCH).toMatch(/replacing agent that failed, was skipped or missed a spec row: `@tdk-utils:tdk-code-reviewer` reruns its unit with the core reviewer's input, marked `fallback`/);
     expect(AFTER_DISPATCH).toMatch(/A replacing agent is never invoked again/);
     expect(AFTER_DISPATCH).toMatch(/`requirement_ref` of none of its `lens: spec` findings/);
     // The fallback needs the core reviewer, so its readiness STOP holds with the flag too.
@@ -272,6 +272,12 @@ describe('tdk-review skill contract', () => {
   it('skips a reviewer that fails readiness with a reason code instead of running it in the main session', () => {
     expect(READINESS).toMatch(/Never fall back to running it in the main session/);
     for (const code of ['agent-not-found', 'skill-not-found', 'no-loader', 'unverified']) expect(READINESS).toContain(code);
+  });
+
+  it('lets Tier 1 bind a plugin-qualified reviewer to the bare project agent when the catalog lacks it', () => {
+    expect(read('references/shared/phase-execution.md').replace(/\s+/g, ' ')).toContain(
+      'when no catalog entry or file has the qualified name, to a project or user agent file, or a catalog entry, named exactly the bare name after the colon (project scope, then user, then catalog), never to another plugin\'s agent',
+    );
   });
 
   it('stops on a same-second collision and never retries', () => {

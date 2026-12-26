@@ -8,7 +8,7 @@ Always pass the agent-resolved project root as the first shell argument before d
 
 ```bash
 PROJECT_DIR="${1}"
-if [ -z "$PROJECT_DIR" ] || [ ! -d "$PROJECT_DIR/.specify/scripts/ts" ]; then
+if [ -z "$PROJECT_DIR" ] || [ ! -f "$PROJECT_DIR/.specify/.specify.json" ]; then
   echo "Invalid project root: $PROJECT_DIR"
   echo 'Ask the user for the project root and re-run with: -- "<agent-resolved-project-root>"'
   exit 1
@@ -17,10 +17,10 @@ fi
 
 ## TDK Script Calls
 
-Run scripts from `.specify/scripts/ts` in a subshell:
+Run bundled scripts with Node from `PROJECT_DIR` in a subshell. The script path is the `tdk-script` placeholder that the consuming `SKILL.md` maps in its Scripts and templates table; a `SKILL.md` writes the plugin-root script path from that table directly:
 
 ```bash
-(cd "$PROJECT_DIR/.specify/scripts/ts" && bun src/commands/<path>.ts ...)
+(cd "$PROJECT_DIR" && node "<script path from the SKILL.md table>" ...)
 ```
 
 ## Langfuse Calls
@@ -33,7 +33,7 @@ Langfuse uses project `.env`, so run from `PROJECT_DIR`:
 
 ## Rules
 
-- Do not use `cd .specify/scripts/ts`.
+- Do not `cd` into the script directory.
 - Do not discover project root from shell environment variables or git state.
 - Do not mutate the parent terminal working directory.
 - If a script exits non-zero, stop the current skill step and report the exact error.

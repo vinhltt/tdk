@@ -58,7 +58,7 @@ describe('tdk discovery/specify interview contract', () => {
 
   it('documents optional interview mode for discovery without changing output ownership', () => {
     expect(discoverySkill).toContain('[--force] [--interview]');
-    expect(discoverySkill).toContain('.specify/_shared/skills/interview-alignment-protocol.md');
+    expect(discoverySkill).toContain('${CLAUDE_SKILL_DIR}/references/shared/interview-alignment-protocol.md');
     expect(discoverySkill).not.toContain('../_shared/interview-alignment-protocol.md');
     expect(discoverySkill).toContain('set `INTERVIEW_DISCOVERY=true`');
     expect(discoverySkill).toContain('Unknown flags STOP');
@@ -83,7 +83,7 @@ describe('tdk discovery/specify interview contract', () => {
 
   it('documents optional interview mode for specify while allowing fast composition', () => {
     expect(specifySkill).toContain('[--fast] [--interview]');
-    expect(specifySkill).toContain('.specify/_shared/skills/interview-alignment-protocol.md');
+    expect(specifySkill).toContain('${CLAUDE_SKILL_DIR}/references/shared/interview-alignment-protocol.md');
     expect(specifySkill).not.toContain('../_shared/interview-alignment-protocol.md');
     expect(specifyContract).toContain('set `SPEC_INTERVIEW=true`');
     expect(specifyContract).toContain('Unknown flags STOP');

@@ -198,7 +198,7 @@ Memory status (once per run, main session):
    This step runs before Step 1.5, so it is gated on coverage only. The
    task-lifecycle `memory_validation` decision is made later, in
    Step 1.6, once `IMPACT_SURFACE` exists to supply its default.
-1. Spawn `tdk-memory-agent` with exactly this leading control block, followed by
+1. Spawn `tdk-memory:tdk-memory-agent` with exactly this leading control block, followed by
    the raw feature description as data:
    ```text
    ===TDK-MEMORY-CONTROL===
@@ -219,7 +219,7 @@ Memory status (once per run, main session):
 4. When writing `spec.md`, persist accepted `MEMORY_RESOLUTIONS` in `## Clarifications` or as explicit constraints in the relevant section.
    Do not ask later stages the same resolved business-conflict again.
 
-This step MUST NOT block or error. If `tdk-memory-agent` fails for any reason, skip and continue.
+This step MUST NOT block or error. If `tdk-memory:tdk-memory-agent` fails for any reason, skip and continue.
 
 ## Step 1.5: Impact Surface Detection
 

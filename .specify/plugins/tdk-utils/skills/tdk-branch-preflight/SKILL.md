@@ -7,7 +7,7 @@ description: "Ensure every affected sub-workspace repository stands on the agree
   NOT user-invocable."
 user-invocable: false
 metadata:
-  version: "5.0.1"
+  version: "5.3.0"
   category: "Git"
   input_format: "PROJECT_DIR (agent-resolved absolute project root), TASK_ID (validated), FEATURE_DIR, PROJECT_CONTEXT, TARGET_ROWS, WORKTREE_MODE (boolean, default false), host skill name"
   output_format: "GIT_MAP (sub-workspace to branch/worktree records) or STOP with a per-repository status report"
@@ -29,7 +29,7 @@ the host skill.
   The three roles are defined in `references/git-map-contract.md`; the identity gate that enforces this
   is in step 3, and a path that fails it is a STOP, not a warning.
 - Confirm before every branch or worktree creation. Never create silently.
-- Prompt-driven only. Do not add scripts under `.specify/scripts/`.
+- Prompt-driven only. Do not add TDK CLI scripts for it.
 - Use generic prefixes such as `sample` in all examples.
 
 ### Input Contract

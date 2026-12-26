@@ -1,8 +1,10 @@
-// @bun
+import { createRequire } from "node:module";
+var __require = /* @__PURE__ */ createRequire(import.meta.url);
+
 // review-write-report.ts
-import { readFileSync } from "fs";
-import { basename, join as join2, resolve } from "path";
-import { parseArgs } from "util";
+import { readFileSync } from "node:fs";
+import { basename, join as join2, resolve } from "node:path";
+import { parseArgs } from "node:util";
 
 // ../../../../../scripts/ts/src/utils/agent-output.ts
 function formatAgentJson(value) {
@@ -14,7 +16,7 @@ function writeAgentJson(value) {
 }
 
 // ../../../../../scripts/ts/src/utils/create-new-file.ts
-import * as fs from "fs";
+import * as fs from "node:fs";
 function createNewFile(path, body, mode) {
   let existing;
   try {
@@ -425,11 +427,11 @@ function sanitizeReviewText(value) {
 }
 
 // reviews-dir-guard.ts
-import { lstatSync as lstatSync2, mkdirSync, realpathSync } from "fs";
-import { join } from "path";
+import { lstatSync as lstatSync2, mkdirSync, realpathSync } from "node:fs";
+import { join } from "node:path";
 
 // ../../../../../scripts/ts/src/utils/path-within.ts
-import { relative, isAbsolute } from "path";
+import { relative, isAbsolute, sep } from "node:path";
 function isWithin(ancestor, descendant) {
   if (ancestor === descendant)
     return true;
@@ -497,7 +499,7 @@ function writeReviewReport(projectRoot, featureDirectory, slug, body, now = new 
   const failure = createNewFile(path, fillReportFileName(text, basename(path)), 420);
   return failure ? { ok: false, error: failure } : { ok: true, path, redactions };
 }
-if (import.meta.main) {
+if (__require.main == __require.module) {
   let values;
   try {
     values = parseArgs({

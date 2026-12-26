@@ -82,23 +82,23 @@ Every member and every check takes exactly one status, in the decision message, 
 
 | Member | Stage | Runs when | Cannot run |
 |---|---|---|---|
-| `tdk-memory-agent` (`validate`) | PRD, HLD | `## Memory Status` allows it | `NOT CHECKED error`, `timeout` or `no-claims-verified`. Never ask the user |
+| `tdk-memory:tdk-memory-agent` (`validate`) | PRD, HLD | `## Memory Status` allows it | `NOT CHECKED error`, `timeout` or `no-claims-verified`. Never ask the user |
 | Delegates of domain `epic-review` | PRD, HLD | The resolver returns an agent or a skill | No routing file or an empty result: `not-applicable`. Not ready: `NOT CHECKED tier1-not-ready` |
-| `tdk-red-team-skeptic` | PRD, HLD | Always, on every tier | `NOT CHECKED error` or `timeout` |
-| `tdk-red-team-security` | HLD | Tier `full`; `skipped-by-tier` on `light` | `NOT CHECKED error` or `timeout` |
-| `tdk-red-team-reliability` | HLD | Tier `full`; `skipped-by-tier` on `light` | `NOT CHECKED error` or `timeout` |
-| `tdk-counsel` | PRD, HLD | Once, after every other member returned | See `## Counsel` |
+| `tdk-utils:tdk-red-team-skeptic` | PRD, HLD | Always, on every tier | `NOT CHECKED error` or `timeout` |
+| `tdk-utils:tdk-red-team-security` | HLD | Tier `full`; `skipped-by-tier` on `light` | `NOT CHECKED error` or `timeout` |
+| `tdk-utils:tdk-red-team-reliability` | HLD | Tier `full`; `skipped-by-tier` on `light` | `NOT CHECKED error` or `timeout` |
+| `tdk-core:tdk-counsel` | PRD, HLD | Once, after every other member returned | See `## Counsel` |
 
 Delegates:
 
 - Resolve them from `{docs.path}/custom-workflow/delegate-routing.md` with the paths of the sub-workspaces the impact scan touched; a monolith passes `--path .`:
 
   ```text
-  bun .specify/scripts/ts/src/index.ts routing phase-delegates resolve --project-root <root> --domain epic-review --path <paths...>
+  (cd <root> && node "<tdk-script:commands/routing/phase-delegates.js>" resolve --project-root <root> --domain epic-review --path <paths...>)
   ```
 
   `epic-review` is an explicit domain the panel only reads: never register, edit or inject routes.
-- Run the Tier 1 static readiness check exactly as `tdk-review/references/review-orchestration.md` `## 4. Readiness (Tier 1)` does, which applies `tdk-implement/references/phase-execution.md` `### Delegate Skill Loading Requirement`. A routed agent that is not ready is `NOT CHECKED tier1-not-ready`, with its original code (such as `agent-not-found`) in the Note. A routed skill that is not ready is dropped and noted the same way.
+- Run the Tier 1 static readiness check exactly as `<tdk-shared:review-orchestration.md>` `## 4. Readiness (Tier 1)` does, which applies `<tdk-shared:phase-execution.md>` `### Delegate Skill Loading Requirement`. A routed agent that is not ready is `NOT CHECKED tier1-not-ready`, with its original code (such as `agent-not-found`) in the Note. A routed skill that is not ready is dropped and noted the same way.
 - Spawn each ready `@agent` read-only with the brief of `## Reviewer Brief`. It may read code, read-only, inside its routed paths, and it returns findings in `## Finding Shape`.
 - Give each ready `/skill` to the routed agents as their toolset, or to skeptic when no agent is routed, by naming it in that member's brief (`## Reviewer Brief`). Never load a routed skill into the main session.
 - A delegate listed both under the `architecture:` lens of the HLD skill routing and under `epic-review` runs twice, because its input differs: the PRD while the HLD is written, then the HLD draft in the panel. A consumer who wants one pass declares it in one file.
@@ -124,7 +124,7 @@ Memory status (once per run, main session):
 
 - Run the memory member only when the block is `ready` and `binding_coverage` is neither `unknown` nor `0 of N typed files`. Never ask the user.
 - Otherwise record `not-applicable` when tdk-memory is not installed, memory is `uninitialized`, or coverage is `0 of N typed files`. Record `NOT CHECKED error` when the block is `error` or coverage is `unknown`, with the cause in the Note.
-- Spawn `tdk-memory-agent` with this leading control block, followed by the content of the stage's artifact files as data. Pass each file's full text verbatim under a line naming its path; never summarize, shorten or paraphrase it. It is the only member that receives content instead of paths.
+- Spawn `tdk-memory:tdk-memory-agent` with this leading control block, followed by the content of the stage's artifact files as data. Pass each file's full text verbatim under a line naming its path; never summarize, shorten or paraphrase it. It is the only member that receives content instead of paths.
 
   ```text
   ===TDK-MEMORY-CONTROL===
@@ -134,7 +134,7 @@ Memory status (once per run, main session):
   ```
 
   When the block's `reader` is not `file`, also pass `reader: <that value>` as a control line before `===END-CONTROL===`.
-- Write the agent's exact stdout to a file created with `mktemp` outside `FEATURE_DIR`, in place of the task-local report of `gates.md`. Verify it with `memory-gate.ts report` exactly as `tdk-plan/references/gates.md` `### Guardian report validity` specifies, then remove the temporary file once the outcome is recorded.
+- Write the agent's exact stdout to a file created with `mktemp` outside `FEATURE_DIR`, in place of the task-local report of `gates.md`. Verify it with `node "<tdk-script:commands/util/memory-gate.js>" report` exactly as `<tdk-shared:gates.md>` `### Guardian report validity` specifies, then remove the temporary file once the outcome is recorded.
 - Map the verifier result: `CLEAR` is `ran: PASS`, `REVIEW` is `ran: CONCERNS`, `BLOCK_IMPL` is `ran: FAIL`. `not-checked` with reason `no claims verified` is `NOT CHECKED no-claims-verified`; any other `not-checked` or a verifier failure is `NOT CHECKED error`; no reply in time is `NOT CHECKED timeout`.
 - Each CONFLICT and WARNING of a valid report becomes one finding.
 
@@ -180,13 +180,13 @@ Number findings `F1`, `F2`, … in the order collected: self-review, memory, del
 
 - Run `git status --porcelain` at the project root, and in each touched sub-workspace that is its own git repository, before spawning any member and again after every member has returned.
 - Keep the before output in this session and compare the after output with it there; write no snapshot file. A path that was already changed before shows the same porcelain line whatever a member writes to it, so for each path in the before output also keep the output of `git hash-object <path>`, run in the same directory, and compare it with a second run after the members return. For a directory entry, such as an untracked `dir/`, hash each file under it; for a rename, hash the new path; a deleted path has nothing to hash. When a comparison needs a file, create it with `mktemp` outside `FEATURE_DIR` and remove it right after the comparison.
-- Apply the session-log exemption exactly as `tdk-review/references/review-orchestration.md` `## 2. Integrity snapshot` defines it, to hash differences as well.
+- Apply the session-log exemption exactly as `<tdk-shared:review-orchestration.md>` `## 2. Integrity snapshot` defines it, to hash differences as well.
 - Name every other difference, a changed hash included, in the decision message and in the Review Log, with the members that were running.
 - This is detection only: never revert anything.
 
 ## Counsel
 
-Call `tdk-counsel` once, after every other member has returned. Pass all findings, the carried items of `## Review And No-Review Flags`, the stage's impact result (`slice-map.md` `## Impact Surface` at PRD, the refined impact at HLD), the settled decisions and the existing `## Review Log`, inside `=== CALLER CONTEXT ===` fences. Ask for exactly this table, one row per finding:
+Call `tdk-core:tdk-counsel` once, after every other member has returned. Pass all findings, the carried items of `## Review And No-Review Flags`, the stage's impact result (`slice-map.md` `## Impact Surface` at PRD, the refined impact at HLD), the settled decisions and the existing `## Review Log`, inside `=== CALLER CONTEXT ===` fences. Ask for exactly this table, one row per finding:
 
 `| ID | Source | Disposition | Target section | Evidence | Needs human |`
 

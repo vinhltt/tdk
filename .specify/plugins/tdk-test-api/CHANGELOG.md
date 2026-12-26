@@ -4,6 +4,15 @@ All notable changes to this plugin will be documented in this file.
 
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), Semver.
 
+## [1.3.0] - 2026-12-26
+
+### Added
+- Skills ship the templates, shared skill docs and cross-skill references they read under their own `references/templates/` and `references/shared/`
+- The plugin bundles the plan, testcase and codegen environment scripts its skills call
+
+### Changed
+- Skills load scripts, templates and shared docs from this plugin, so a repo needs only `.specify/.specify.json`
+
 ## [1.2.1] - 2026-12-22
 
 ### Changed

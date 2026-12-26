@@ -4,7 +4,7 @@ description: "This skill should be used when the user asks to hand off or preser
 user-invocable: true
 argument-hint: "[task-id | issue-url | focus] [--kind continuation|spec|investigation|feature|upstream-bug] [--slug <slug>]"
 metadata:
-  version: "5.2.2"
+  version: "5.3.0"
   author: "VinhLTT"
   category: utility
 ---
@@ -57,7 +57,7 @@ Resolve the bundled helper relative to the directory containing this loaded `SKI
 <loaded-skill-root>/scripts/handoff-export.js
 ```
 
-Require preinstalled Bun and this bundled helper before capture export. No consumer `.specify/scripts/ts` tree or npm dependencies are required. The renderer requires Bun's built-in `Bun.markdown.render` and `Bun.markdown.html`; an older runtime missing either capability is an actionable **STOP**, not permission to update Bun automatically. Report the missing runtime/capability/bundle and ask for provisioning outside this invocation. No dependency installation, build, bootstrap, package-manager fallback, alternate artifact writer, or use of another plugin's private runtime resources is allowed. No AK runtime dependency exists. The skill's location never selects the capture host.
+Require preinstalled Bun and this bundled helper before capture export. No consumer TDK script tree or npm dependencies are required. The renderer requires Bun's built-in `Bun.markdown.render` and `Bun.markdown.html`; an older runtime missing either capability is an actionable **STOP**, not permission to update Bun automatically. Report the missing runtime/capability/bundle and ask for provisioning outside this invocation. No dependency installation, build, bootstrap, package-manager fallback, alternate artifact writer, or use of another plugin's private runtime resources is allowed. No AK runtime dependency exists. The skill's location never selects the capture host.
 
 ## Collect only necessary read-only evidence
 

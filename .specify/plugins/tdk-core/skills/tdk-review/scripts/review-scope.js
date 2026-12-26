@@ -1,6 +1,6 @@
-// @bun
+import { createRequire } from "node:module";
 var __commonJS = (cb, mod) => () => (mod || cb((mod = { exports: {} }).exports, mod), mod.exports);
-var __require = import.meta.require;
+var __require = /* @__PURE__ */ createRequire(import.meta.url);
 
 // node_modules/yaml/dist/nodes/identity.js
 var require_identity = __commonJS(function(exports) {
@@ -3433,15 +3433,15 @@ var require_errors = __commonJS(function(exports) {
     let lineStr = src.substring(lc.lineStarts[line - 1], lc.lineStarts[line]).replace(/[\n\r]+$/, "");
     if (ci >= 60 && lineStr.length > 80) {
       const trimStart = Math.min(ci - 39, lineStr.length - 79);
-      lineStr = "\u2026" + lineStr.substring(trimStart);
+      lineStr = "…" + lineStr.substring(trimStart);
       ci -= trimStart - 1;
     }
     if (lineStr.length > 80)
-      lineStr = lineStr.substring(0, 79) + "\u2026";
+      lineStr = lineStr.substring(0, 79) + "…";
     if (line > 1 && /^ *$/.test(lineStr.substring(0, ci))) {
       let prev = src.substring(lc.lineStarts[line - 2], lc.lineStarts[line - 1]);
       if (prev.length > 80)
-        prev = prev.substring(0, 79) + `\u2026
+        prev = prev.substring(0, 79) + `…
 `;
       lineStr = prev + lineStr;
     }
@@ -4496,8 +4496,8 @@ var require_resolve_flow_scalar = __commonJS(function(exports) {
     r: "\r",
     t: "\t",
     v: "\v",
-    N: "\x85",
-    _: "\xA0",
+    N: "",
+    _: " ",
     L: "\u2028",
     P: "\u2029",
     " ": " ",
@@ -6944,10 +6944,10 @@ var require_public_api = __commonJS(function(exports) {
 });
 
 // review-scope.ts
-import { randomBytes } from "crypto";
-import { existsSync as existsSync3, lstatSync as lstatSync2, mkdirSync as mkdirSync2, readdirSync, readFileSync as readFileSync3, realpathSync as realpathSync4, rmSync, unlinkSync, writeFileSync } from "fs";
-import { dirname as dirname2, isAbsolute as isAbsolute3, join as join4, posix, relative as relative4, resolve as resolve2 } from "path";
-import { parseArgs } from "util";
+import { randomBytes } from "node:crypto";
+import { existsSync as existsSync3, lstatSync as lstatSync2, mkdirSync as mkdirSync2, readdirSync, readFileSync as readFileSync3, realpathSync as realpathSync4, rmSync, unlinkSync, writeFileSync } from "node:fs";
+import { dirname as dirname2, isAbsolute as isAbsolute3, join as join4, posix, relative as relative4, resolve as resolve2 } from "node:path";
+import { parseArgs } from "node:util";
 
 // ../../../../../scripts/ts/src/utils/agent-output.ts
 function formatAgentJson(value) {
@@ -6959,8 +6959,8 @@ function writeAgentJson(value) {
 }
 
 // ../../../../../scripts/ts/src/utils/config.ts
-import { readFileSync, existsSync, realpathSync } from "fs";
-import { resolve, relative, dirname, join, normalize } from "path";
+import { readFileSync, existsSync, realpathSync } from "node:fs";
+import { resolve, relative, dirname, join, normalize } from "node:path";
 
 // node_modules/zod/v3/helpers/util.js
 var util;
@@ -10845,7 +10845,7 @@ var SpecifyConfigSchema = objectType({
     timeout: numberType().default(30).describe("Validation hook timeout in seconds."),
     failBehavior: enumType(["exit", "warn"]).default("exit").describe("Behavior when validation fails.")
   }).optional().describe("Validation hook settings."),
-  tracker: stringType().min(1).optional().catch(undefined).describe('Free-text declaration of the issue-tracker integration, for example "use skill gh-community:gh-cli \u2014 repo sample-org/sample-repo".'),
+  tracker: stringType().min(1).optional().catch(undefined).describe('Free-text declaration of the issue-tracker integration, for example "use skill gh-community:gh-cli — repo sample-org/sample-repo".'),
   test: recordType(unknownType()).optional().describe("tdk-test-api plugin settings."),
   logLevel: enumType([
     "Trace",
@@ -10892,7 +10892,7 @@ function autoDetectSubWorkspace(config, workspaceRoot, cwd) {
 }
 
 // ../../../../../scripts/ts/src/utils/path-within.ts
-import { relative as relative2, isAbsolute } from "path";
+import { relative as relative2, isAbsolute, sep } from "node:path";
 function isWithin(ancestor, descendant) {
   if (ancestor === descendant)
     return true;
@@ -10901,8 +10901,8 @@ function isWithin(ancestor, descendant) {
 }
 
 // reviews-dir-guard.ts
-import { lstatSync, mkdirSync, realpathSync as realpathSync2 } from "fs";
-import { join as join2 } from "path";
+import { lstatSync, mkdirSync, realpathSync as realpathSync2 } from "node:fs";
+import { join as join2 } from "node:path";
 function ensureRealDirectory(path, container) {
   try {
     let info = lstatSync(path, { throwIfNoEntry: false });
@@ -10929,7 +10929,7 @@ function prepareReviewsDir(projectRoot, featureDir) {
 }
 
 // ../../../../../scripts/ts/src/utils/git-env.ts
-import { execFileSync } from "child_process";
+import { execFileSync } from "node:child_process";
 var GIT_REPOSITORY_ENV_OVERRIDES = [
   "GIT_DIR",
   "GIT_WORK_TREE",
@@ -10959,8 +10959,8 @@ function runGit(args, opts = {}) {
 }
 
 // ../../../../../scripts/ts/src/utils/git-map.ts
-import { existsSync as existsSync2, readFileSync as readFileSync2, realpathSync as realpathSync3 } from "fs";
-import { join as join3, isAbsolute as isAbsolute2, relative as relative3 } from "path";
+import { existsSync as existsSync2, readFileSync as readFileSync2, realpathSync as realpathSync3 } from "node:fs";
+import { join as join3, isAbsolute as isAbsolute2, relative as relative3 } from "node:path";
 
 // node_modules/yaml/dist/index.js
 var composer = require_composer();
@@ -11191,10 +11191,10 @@ function rowStateOf(map, sub, repositoryRoot) {
 }
 function classifySubWorkspaceRepo(workspaceRoot, repositoryRoot) {
   try {
-    const top = realpathSync3(runGit(["-C", repositoryRoot, "rev-parse", "--show-toplevel"]));
-    if (top === realpathSync3(repositoryRoot))
+    const top = realpathSync3.native(runGit(["-C", repositoryRoot, "rev-parse", "--show-toplevel"]));
+    if (top === realpathSync3.native(repositoryRoot))
       return { kind: "own", top };
-    const workspaceReal = realpathSync3(workspaceRoot);
+    const workspaceReal = realpathSync3.native(workspaceRoot);
     if (top !== workspaceReal && isWithin(workspaceReal, top))
       return { kind: "inner", top };
     return { kind: "plain", top };
@@ -11217,11 +11217,11 @@ function isRegisteredWorktree(repositoryRoot, workingRoot, repoCommonDir) {
   } catch {
     return false;
   }
-  const target = realpathSync3(workingRoot);
+  const target = realpathSync3.native(workingRoot);
   return listed.split(`
 `).filter((line) => line.startsWith("worktree ")).some((line) => {
     try {
-      return realpathSync3(line.slice("worktree ".length)) === target;
+      return realpathSync3.native(line.slice("worktree ".length)) === target;
     } catch {
       return false;
     }
@@ -11232,10 +11232,10 @@ var INNER_WORKTREE_NOTES = {
   "not-registered": "worktree path is not a worktree of this repository"
 };
 function innerWorktreeRoot(workspaceRoot, subWorkspaces, top, subRoot, worktreeRoot) {
-  const realTop = realpathSync3(top);
+  const realTop = realpathSync3.native(top);
   const hasOwnSub = subWorkspaces.some((sub) => {
     try {
-      return realpathSync3(join3(workspaceRoot, sub.path)) === realTop;
+      return realpathSync3.native(join3(workspaceRoot, sub.path)) === realTop;
     } catch {
       return false;
     }
@@ -11244,7 +11244,7 @@ function innerWorktreeRoot(workspaceRoot, subWorkspaces, top, subRoot, worktreeR
     return { ok: false, reason: "no-own-sub" };
   let realWorktree;
   try {
-    realWorktree = realpathSync3(worktreeRoot);
+    realWorktree = realpathSync3.native(worktreeRoot);
   } catch {
     return { ok: false, reason: "not-registered" };
   }
@@ -11256,12 +11256,12 @@ function innerWorktreeRoot(workspaceRoot, subWorkspaces, top, subRoot, worktreeR
   } catch {}
   if (!registered)
     return { ok: false, reason: "not-registered" };
-  const prefix = relative3(realTop, realpathSync3(subRoot)).replace(/\\/g, "/");
+  const prefix = relative3(realTop, realpathSync3.native(subRoot)).replace(/\\/g, "/");
   return { ok: true, top: realTop, prefix };
 }
 function commonDirOf(root) {
   const reported = runGit(["-C", root, "rev-parse", "--git-common-dir"]);
-  return realpathSync3(isAbsolute2(reported) ? reported : join3(root, reported));
+  return realpathSync3.native(isAbsolute2(reported) ? reported : join3(root, reported));
 }
 
 // ../../../../../scripts/ts/src/utils/phase-delegates.ts
@@ -11352,7 +11352,7 @@ var LEGACY_STATUS_ALIASES = {
   completed: "done"
 };
 function isEmptyCell(cell) {
-  return /^[\u2014\u2013-]$/.test(cell);
+  return /^[—–-]$/.test(cell);
 }
 function tokenizeDependencyCell(cell) {
   if (!cell || isEmptyCell(cell))
@@ -11481,7 +11481,7 @@ function parsePhasesTable(md) {
     } else {
       errors.push({
         line: lineNum,
-        message: `unknown status '${statusRaw}' (did you mean 'done'? legacy vocab \u2014 re-run /tdk-plan option (a) \u0111\u1EC3 migrate)`
+        message: `unknown status '${statusRaw}' (did you mean 'done'? legacy vocab — re-run /tdk-plan option (a) để migrate)`
       });
       status = "todo";
     }
@@ -12081,7 +12081,7 @@ function main(argv) {
     }
   }
 }
-if (import.meta.main)
+if (__require.main == __require.module)
   main(process.argv.slice(2));
 export {
   ReviewScopeError,

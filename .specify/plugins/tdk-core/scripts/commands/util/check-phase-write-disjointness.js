@@ -1,21 +1,23 @@
 import {
   Command
-} from "../../chunks/archive-rbv83yyc.js";
-import"../../chunks/archive-9yq52g7m.js";
-import {
-  __require
-} from "../../chunks/archive-1tx9m5kt.js";
+} from "../../chunks/archive-9bfxwfw1.js";
+import"../../chunks/archive-s5btvtqv.js";
+import"../../chunks/archive-mhg8t2za.js";
 import {
   findNearestExistingAncestor,
   checkWriteAuthorization,
   validateOneAccessPath
-} from "../../chunks/archive-wrv1q6yd.js";
-import"../../chunks/archive-yeyth31e.js";
+} from "../../chunks/archive-qv0cgfkd.js";
+import"../../chunks/archive-ypyrhsav.js";
+import"../../chunks/archive-h02zt37q.js";
 import {
   formatAgentJson,
   writeAgentJson
-} from "../../chunks/archive-trfgj95w.js";
-import"../../chunks/archive-7pr27nyj.js";
+} from "../../chunks/archive-72qhnr8f.js";
+import"../../chunks/archive-g3aphvrc.js";
+import {
+  __require
+} from "../../chunks/archive-trqrc1pr.js";
 
 // .specify/scripts/ts/src/commands/util/check-phase-write-disjointness.ts
 import { readFileSync as readFileSync2, realpathSync } from "node:fs";

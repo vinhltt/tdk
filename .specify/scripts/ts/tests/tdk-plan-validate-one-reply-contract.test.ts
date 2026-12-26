@@ -39,7 +39,7 @@ describe('tdk-plan --validate one-reply contract', () => {
     const tableHeader = '| # | letter | reason | file:line | needs-human |';
     const fence = '=== CALLER CONTEXT ===';
 
-    expect(workflow).toContain('Consult `tdk-counsel` once');
+    expect(workflow).toContain('Consult `tdk-core:tdk-counsel` once');
     expect(workflow).toContain(tableHeader);
     expect(workflow).toContain('The counsel must not choose option D');
     expect(workflow).toContain('Retry the consult once with a stricter format prompt');
@@ -53,7 +53,7 @@ describe('tdk-plan --validate one-reply contract', () => {
     expect(fenceIndex).toBeGreaterThanOrEqual(0);
     expect(tableIndex).toBeLessThan(fenceIndex);
     // The judge is a shadow of the counsel here: it never edits a recommendation and has no fallback.
-    expect(workflow).toContain('There is no fallback here, because `tdk-counsel` already answered');
+    expect(workflow).toContain('There is no fallback here, because `tdk-core:tdk-counsel` already answered');
     expect(workflow).toContain('The judge never changes a letter, a source, a `(needs your call)` mark, or the `**Counsel:**` line.');
   });
 

@@ -114,7 +114,7 @@ describe('architecture workflow foundation contracts', () => {
     expect(topology).toContain('`--yes` without `--expect-hash` exits 1');
     expect(topology).toContain('automation apply remains explicit: `--yes --expect-hash <planHash>`');
     expect(topology).toContain('existing JSON `.specify/.specify.json` is required');
-    expect(topology).toContain('bun src/index.ts config topology apply');
+    expect(topology).toContain('node "${CLAUDE_PLUGIN_ROOT}/scripts/commands/config/topology/apply.js"');
     expect(topology).toContain('.specify/configurations/workspace-layout/workspace-layout-proposal.json');
     expect(topology).toContain('.specify/configurations/workspace-topology/workspace-topology.json');
     expect(topology).toContain('workspace-layout-proposal.json` is the authoring proposal');

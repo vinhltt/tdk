@@ -2,7 +2,7 @@
 name: tdk-test-api-generate-testcase
 description: "Generate per-endpoint test case files and execution manifest from API test plan."
 metadata:
-  version: 1.2.1
+  version: 1.3.0
 ---
 
 # /tdk-test-api-generate-testcase - API Test Case Generator
@@ -30,7 +30,7 @@ If testcase files already exist AND user provides an update description:
 ## Input
 
 - `api-test-plan.md` — from `/tdk-test-api-plan` (required)
-- `.specify/templates/test/api-test/api-testcases-template.md.tpl` — template structure
+- Template structure: `<project-root>/.specify/templates/test/api-test/api-testcases-template.md.tpl` when it exists (project override), else `${CLAUDE_SKILL_DIR}/references/templates/api-testcases-template.md.tpl`. Missing both is an error
 
 ---
 
@@ -48,7 +48,7 @@ Creates in `{output_dir}/{resource}/`:
 |-------|--------|
 | `api-test-plan.md` not found | STOP: "Run `/tdk-test-api-plan {feature-id}` first" |
 | Plan missing required sections | STOP with list of missing sections |
-| Template not found | STOP: "Template missing. Check `.specify/templates/test/api-test/api-testcases-template.md.tpl`" |
+| Template not found | STOP: "Template missing. Check `<project-root>/.specify/templates/test/api-test/api-testcases-template.md.tpl` or `${CLAUDE_SKILL_DIR}/references/templates/api-testcases-template.md.tpl`" |
 
 ---
 
@@ -58,8 +58,10 @@ Creates in `{output_dir}/{resource}/`:
 
 **Run environment script**:
 
+Run from the project root (the directory that holds `.specify/.specify.json`) with Node 22 or newer.
+
 ```bash
-bun .specify/scripts/ts/src/commands/test-api/testcase-env.ts <feature-id> [--sub-workspace {NAME}] [--force]
+(cd "<project-root>" && node "${CLAUDE_PLUGIN_ROOT}/scripts/commands/test-api/testcase-env.js" <feature-id> [--sub-workspace {NAME}] [--force])
 ```
 
 Parse JSON output -> Store all fields.
@@ -112,7 +114,7 @@ For each unique resource (from endpoint paths):
 **Process one endpoint at a time** (per-endpoint focused prompt for quality).
 
 For each endpoint:
-1. Read `api-testcases-template.md.tpl`
+1. Read the template named in Input (project override first)
 2. Determine applicable test categories from plan's priority matrix
 3. Generate test cases by category:
 
@@ -233,7 +235,7 @@ Cap: ~15 test cases per endpoint. Focus on P1/P2 priority.
 |-------|----------|
 | api-test-plan.md not found | Run `/tdk-test-api-plan` first |
 | Plan validation failed | Fix plan sections, re-run |
-| Template missing | Check `.specify/templates/` |
+| Template missing | Check `<project-root>/.specify/templates/test/api-test/api-testcases-template.md.tpl` or `${CLAUDE_SKILL_DIR}/references/templates/api-testcases-template.md.tpl` |
 | Endpoint with no clear action | Default to "custom" action |
 
 ---

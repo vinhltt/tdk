@@ -3,7 +3,7 @@ name: tdk-specify
 description: "Create spec.md from a feature or child-slice description, or replay --interview against existing spec.md. Supports --fast, memory, and an embedded quality gate."
 argument-hint: "<id> [<desc>] [--fast] [--interview]"
 metadata:
-  version: "14.7.1"
+  version: "15.0.0"
 ---
 
 # tdk-specify
@@ -39,7 +39,22 @@ Load references only when their step is reached:
 - `references/spec-generation-and-validation-workflow.md` for Steps 2, 2.5, 3, 5, and 6.
 - `references/spec-writing-principles.md` before Step 2 for YAGNI/KISS/DRY and embedded brainstorming.
 - `references/spec-quality-guidelines.md` before Step 2 and Step 5 for section/checklist requirements.
-- `.specify/_shared/skills/interview-alignment-protocol.md` when `--interview` is set.
+- `${CLAUDE_SKILL_DIR}/references/shared/interview-alignment-protocol.md` when `--interview` is set.
+
+Agent names are plugin-qualified (`<plugin>:<agent>`); if the runtime lists the agent without the plugin prefix, use the bare name.
+
+### Scripts and templates
+
+In `references/*.md`, `<tdk-script:REL>`, `<tdk-template:NAME>` and `<tdk-shared:NAME>` mean the path in this table; substitute it before running a command or loading a file. Run every script from the project root (`cd "$PROJECT_DIR"`) with Node 22 or newer, never from the script directory.
+
+| Placeholder | Path |
+|---|---|
+| `<tdk-script:commands/util/validate-specification-quality-gate.js>` | `${CLAUDE_PLUGIN_ROOT}/scripts/commands/util/validate-specification-quality-gate.js` |
+| `<tdk-template:spec-template.md.tpl>` | `${CLAUDE_SKILL_DIR}/references/templates/spec-template.md.tpl` |
+| `<tdk-shared:interview-alignment-protocol.md>` | `${CLAUDE_SKILL_DIR}/references/shared/interview-alignment-protocol.md` |
+| `<tdk-shared:embedded-brainstorm.md>` | `${CLAUDE_SKILL_DIR}/references/shared/embedded-brainstorm.md` |
+
+The spec template is the consumer override `$PROJECT_DIR/.specify/templates/spec-template.md.tpl` when it exists, else `${CLAUDE_SKILL_DIR}/references/templates/spec-template.md.tpl`. When neither file exists, STOP with an error; never write the spec from an empty template.
 
 ## Boundary Declaration
 
@@ -127,7 +142,7 @@ the caller-owned `mode: validate` control header from the workflow, store `MEMOR
 accepted `MEMORY_RESOLUTIONS`, and set `memory_context_loaded` in Step 2. This
 step MUST NOT block or error.
 
-### Step 1: Load `.specify/templates/spec-template.md.tpl` to understand required sections.
+### Step 1: Load the spec template (see [Scripts and templates](#scripts-and-templates)) to understand required sections.
 
 If `SPEC_REPLAY_INTERVIEW=true`, skip this step.
 
@@ -161,7 +176,7 @@ Non-interactive uses the default; never blocks.
 Follow `references/spec-generation-and-validation-workflow.md` Step 2.
 
 Normal creation writes the 9-section spec plus `## Clarifications` using
-`.specify/templates/spec-template.md.tpl`. Replay skips spec generation, reads
+the spec template. Replay skips spec generation, reads
 current `spec.md`, then continues to Step 2.5. Emit frontmatter with `title`,
 `status`, `feature_branch`, `milestone_branch`, `created`, `input`, `memory_context_loaded`,
 `memory_validation` (emit only when Step 1.6 produced a decision; omit the key otherwise), and
@@ -201,7 +216,7 @@ when empty or absent.
 ### Step 2.5: Optional Interview Alignment Gate
 
 Follow `references/spec-generation-and-validation-workflow.md` Step 2.5 and
-load `.specify/_shared/skills/interview-alignment-protocol.md`.
+load `${CLAUDE_SKILL_DIR}/references/shared/interview-alignment-protocol.md`.
 
 Run after draft `spec.md` is written for creation, or after current `spec.md` is
 read for `SPEC_REPLAY_INTERVIEW=true`. Ask 4-6 artifact-grounded questions;

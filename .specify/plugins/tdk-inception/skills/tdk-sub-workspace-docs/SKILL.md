@@ -4,7 +4,7 @@ description: "Init or update arc42-lite documentation for one or all configured 
 user-invocable: true
 argument-hint: "[--sub-workspace NAME | --all] [--force]"
 metadata:
-  version: "1.1.4"
+  version: "1.3.0"
   author: "VinhLTT"
   category: docs
 ---
@@ -37,7 +37,7 @@ The skill reads code evidence, scout output, and `workspace-dependency-policy.md
 
 - `.specify/.specify.json` exists with configured `subWorkspaces[]`.
 - `repomix` is installed globally: `npm install -g repomix`.
-- `bun` is available.
+- Node 22 or newer is available; the bundled scripts run with `node`.
 - Use `<agent-resolved-project-root>` from the active coding harness/session. Ask the user for the project root if it cannot be identified confidently.
 
 ## Args
@@ -50,12 +50,12 @@ The skill reads code evidence, scout output, and `workspace-dependency-policy.md
 
 ## Steps
 
-1. Locate project root from the active session and `cd` there.
+1. Locate project root from the active session, set `PROJECT_DIR` to it, and `cd` there.
 
 2. Run the TypeScript resolver:
 
    ```bash
-   bun .specify/scripts/ts/src/index.ts sub-workspace docs <flags>
+   (cd "$PROJECT_DIR" && node "${CLAUDE_PLUGIN_ROOT}/scripts/commands/sub-workspace/docs.js" <flags>)
    ```
 
    Parse the last stdout line as JSON. On `{ ok: false, error, code }`, surface the error and stop.
@@ -68,7 +68,7 @@ The skill reads code evidence, scout output, and `workspace-dependency-policy.md
    - Run scout:
 
      ```bash
-     bun .specify/scripts/ts/src/index.ts scout --from-pack "<target.packedFile>" --task-hint "arc42-lite sub-workspace docs" --output ".specify/cache/tdk-scout/<target.name>.md"
+     (cd "$PROJECT_DIR" && node "${CLAUDE_PLUGIN_ROOT}/scripts/commands/scout/index.js" --from-pack "<target.packedFile>" --task-hint "arc42-lite sub-workspace docs" --output ".specify/cache/tdk-scout/<target.name>.md")
      ```
 
      Check the exit status. Scout is advisory here, so a non-zero exit degrades this
@@ -76,20 +76,32 @@ The skill reads code evidence, scout output, and `workspace-dependency-policy.md
      `scoutReport` from the payload below, and continue to the next target. Never abort
      the run — one sub-workspace that scout cannot navigate must not stop the others.
 
-   - Spawn `tdk-docs-writer` with (omit the `scoutReport` line entirely when scout failed):
+   - Spawn `tdk-inception:tdk-docs-writer` with (omit the `scoutReport` line entirely when scout failed):
 
      ```json
      {
        "mode": "<target.mode>",
        "packedFile": "<target.packedFile>",
        "scoutReport": ".specify/cache/tdk-scout/<target.name>.md",
-       "templatesDir": "<absolute path to .specify/templates/sub-workspace-docs/>",
+       "templates": [<the 5 resolved template paths>],
        "outputDir": "<target.outputDir>",
-       "splicerCli": "bun .specify/scripts/ts/src/lib/auto-gen-markers-cli.ts",
+       "splicerScript": "<absolute path of ${CLAUDE_PLUGIN_ROOT}/scripts/lib/auto-gen-markers-cli.js with $(pwd) replaced by the project root>",
        "userFeedback": "<optional user feedback>",
        "existingFiles": <target.existingFiles>
      }
      ```
+
+     Resolve each of the 5 templates (`README.md.tpl`, `architecture.md.tpl`, `interfaces.md.tpl`, `data-flow.md.tpl`, `engineering.md.tpl`) to an
+     absolute path: the consumer override `$PROJECT_DIR/.specify/templates/sub-workspace-docs/<file>`
+     when it exists, else this skill's copy:
+
+     - `${CLAUDE_SKILL_DIR}/references/templates/sub-workspace-docs/README.md.tpl`
+     - `${CLAUDE_SKILL_DIR}/references/templates/sub-workspace-docs/architecture.md.tpl`
+     - `${CLAUDE_SKILL_DIR}/references/templates/sub-workspace-docs/interfaces.md.tpl`
+     - `${CLAUDE_SKILL_DIR}/references/templates/sub-workspace-docs/data-flow.md.tpl`
+     - `${CLAUDE_SKILL_DIR}/references/templates/sub-workspace-docs/engineering.md.tpl`
+
+     A template missing from both places is an error: stop and name it.
 
      `existingFiles` is an array taken whole from the resolver envelope for this
      target — it reflects which managed files actually exist in `outputDir`. Do
@@ -127,6 +139,7 @@ The skill reads code evidence, scout output, and `workspace-dependency-policy.md
 
 ## Notes
 
+- Agent names are plugin-qualified (`<plugin>:<agent>`); if the runtime lists the agent without the plugin prefix, use the bare name.
 - Sequential per target. Do not parallelize because cache paths are shared.
 - This creates source-grounded docs only. It does not create PRDs, roadmaps, implementation plans, source code, or runtime config.
 - `interfaces.md` should use `workspace-dependency-policy.md` as stronger context when the policy exists.

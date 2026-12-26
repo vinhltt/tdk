@@ -3,7 +3,7 @@ name: tdk-epic-prd
 description: "EPIC-ONLY product alignment and slice-map step after tdk-discovery; writes tracker-neutral epic PRD artifacts without minting requirements"
 argument-hint: "<epic-id> [--force] [--interview] [--review | --no-review]"
 metadata:
-  version: "1.0.4"
+  version: "1.1.0"
 ---
 
 # tdk-epic-prd
@@ -42,11 +42,44 @@ Feature-sized work skips epic PRD and starts at `/tdk-specify`.
 Load before writing any epic PRD file:
 - `references/epic-prd-output-contract.md`
 - `references/epic-prd-quality-guidelines.md`
-- `.specify/_shared/skills/interview-alignment-protocol.md` when `--interview` is set
-- `.specify/_shared/skills/epic-review-panel.md` on every run, `--no-review`
+- `${CLAUDE_SKILL_DIR}/references/shared/interview-alignment-protocol.md` when `--interview` is set
+- `${CLAUDE_SKILL_DIR}/references/shared/epic-review-panel.md` on every run, `--no-review`
   included: Step 5.2 runs its `## Memory Status` block, Step 5.7 follows it for
   the review panel, and its `## Review Log` defines the session that
   `--no-review` still writes
+
+Agent names are plugin-qualified (`<plugin>:<agent>`); if the runtime lists the agent without the plugin prefix, use the bare name.
+
+### Scripts and templates
+
+In `references/*.md`, including the copies under `references/shared/`,
+`<tdk-script:REL>`, `<tdk-template:NAME>` and `<tdk-shared:NAME>` mean the
+path in this table; substitute it before reading a file or running a command.
+Run every script from the project root with Node 22 or newer, never from the
+script directory.
+
+| Placeholder | Path |
+|---|---|
+| `<tdk-script:commands/routing/phase-delegates.js>` | `${CLAUDE_PLUGIN_ROOT}/scripts/commands/routing/phase-delegates.js` |
+| `<tdk-script:commands/util/memory-gate.js>` | `${CLAUDE_PLUGIN_ROOT}/scripts/commands/util/memory-gate.js` |
+| `<tdk-script:commands/feature/status.js>` | `${CLAUDE_PLUGIN_ROOT}/scripts/commands/feature/status.js` |
+| `<tdk-script:commands/util/update-phase-frontmatter-status.js>` | `${CLAUDE_PLUGIN_ROOT}/scripts/commands/util/update-phase-frontmatter-status.js` |
+| `<tdk-script:commands/util/update-phase-status.js>` | `${CLAUDE_PLUGIN_ROOT}/scripts/commands/util/update-phase-status.js` |
+| `<tdk-script:commands/util/validate-phase-file.js>` | `${CLAUDE_PLUGIN_ROOT}/scripts/commands/util/validate-phase-file.js` |
+| `<tdk-shared:epic-review-panel.md>` | `${CLAUDE_SKILL_DIR}/references/shared/epic-review-panel.md` |
+| `<tdk-shared:review-orchestration.md>` | `${CLAUDE_SKILL_DIR}/references/shared/review-orchestration.md` |
+| `<tdk-shared:phase-execution.md>` | `${CLAUDE_SKILL_DIR}/references/shared/phase-execution.md` |
+| `<tdk-shared:gates.md>` | `${CLAUDE_SKILL_DIR}/references/shared/gates.md` |
+| `<tdk-shared:code-reviewer-agent.md>` | `${CLAUDE_SKILL_DIR}/references/shared/code-reviewer-agent.md` |
+| `<tdk-template:epic-prd/epic-prd.md.tpl>` | `${CLAUDE_SKILL_DIR}/references/templates/epic-prd/epic-prd.md.tpl` |
+| `<tdk-template:epic-prd/prd.md.tpl>` | `${CLAUDE_SKILL_DIR}/references/templates/epic-prd/prd.md.tpl` |
+| `<tdk-template:epic-prd/slice-map.md.tpl>` | `${CLAUDE_SKILL_DIR}/references/templates/epic-prd/slice-map.md.tpl` |
+| `<tdk-template:epic-prd/open-questions.md.tpl>` | `${CLAUDE_SKILL_DIR}/references/templates/epic-prd/open-questions.md.tpl` |
+
+Templates: for each template file, read the consumer override
+`<project root>/.specify/templates/epic-prd/<same file>` when it exists, else the
+plugin copy in this table. When neither exists, stop with an error; never write
+from an empty template.
 
 Confirmation stops: Step 5.2 (the impact table, its rerun after an interview
 mismatch included) and Step 5.7 (the third-session question and the panel
@@ -228,7 +261,8 @@ epic-prd/slice-map.md
 epic-prd/open-questions.md
 ```
 
-Use templates from `.specify/templates/epic-prd/`. Derive content only from
+Use the templates of `### Scripts and templates` (consumer override first).
+Derive content only from
 discovery artifacts, project context, memory/constitution context when already
 available, explicit user input from the optional interview, and the carried
 Blocking Questions.
@@ -250,7 +284,7 @@ Run the two-pass self-review in `references/epic-prd-quality-guidelines.md`
 
 ### Step 5.2 - Impact Scan
 
-Run the `## Memory Status` block of `.specify/_shared/skills/epic-review-panel.md`
+Run the `## Memory Status` block of `${CLAUDE_SKILL_DIR}/references/shared/epic-review-panel.md`
 once for this run; Step 5.7 reuses its result. Then scan impact as
 `references/epic-prd-quality-guidelines.md` `## Impact Scan` describes, from docs
 and config only.
@@ -285,7 +319,7 @@ If `INTERVIEW_PRD=true`, run the interview after draft PRD artifacts exist for
 creation, or after the current artifacts are loaded for
 `PRD_REPLAY_INTERVIEW=true`, and before validation:
 
-1. Load `.specify/_shared/skills/interview-alignment-protocol.md`.
+1. Load `${CLAUDE_SKILL_DIR}/references/shared/interview-alignment-protocol.md`.
 2. Read `epic-prd.md`, `epic-prd/prd.md`, `epic-prd/slice-map.md`, and `epic-prd/open-questions.md`.
 3. When `high-level-design.md` exists in `FEATURE_DIR`, read the
    `| Slice | Blocking item | Proposal |` table in its `## Readiness Gate`. Ask
@@ -334,7 +368,7 @@ confirmation rule and with this run's `## Memory Status` result.
 ### Step 5.7 - Review Panel
 
 Run this step whenever `## When The Panel Runs` of
-`.specify/_shared/skills/epic-review-panel.md` says the panel runs for this run,
+`${CLAUDE_SKILL_DIR}/references/shared/epic-review-panel.md` says the panel runs for this run,
 `--no-review` included: the flag changes what this step writes, not whether it
 runs.
 

@@ -89,7 +89,7 @@ describe('tdk-plan reference contract', () => {
     expect(outputContract).toContain('research/');
     expect(outputContract).toContain('yyMMdd-HHmmss-{slug}.md');
     expect(outputContract).not.toContain('researcher-NN-{topic}.md');
-    expect(researchPhase).toContain('Spawn `N` `researcher` subagents in parallel');
+    expect(researchPhase).toContain('Spawn `N` `tdk-utils:researcher` subagents in parallel');
     expect(researchPhase).toContain('{FEATURE_DIR}/research/yyMMdd-HHmmss-{slug}.md');
     expect(researchPhase).toContain('do not');
     expect(researchPhase).toContain('create a top-level `research.md`');

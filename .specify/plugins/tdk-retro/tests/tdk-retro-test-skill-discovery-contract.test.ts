@@ -28,7 +28,7 @@ const expectAll = (text: string, phrases: string[]): void => {
 const WARNING_LINE =
   '`Consumer test skills: none resolved; test-like skills found: {paths}. Add them to the test route in delegate-routing.md to enable T4.`';
 const RESOLVE_COMMAND =
-  '(cd "$PROJECT_DIR/.specify/scripts/ts" && bun src/index.ts routing phase-delegates resolve --project-root "$PROJECT_DIR" --domain test --path "$ROUTE_PATH")';
+  '(cd "$PROJECT_DIR" && node "${CLAUDE_PLUGIN_ROOT}/scripts/commands/routing/phase-delegates.js" resolve --project-root "$PROJECT_DIR" --domain test --path "$ROUTE_PATH")';
 
 describe('consumer skill discovery order', () => {
   it('makes the test route the first source and resolves it through the tdk-core resolver', () => {
@@ -121,7 +121,7 @@ describe('tdk-retro-propose discovery step', () => {
       '../_shared/consumer-skill-discovery.md',
       'PROJECT_DIR="${1}"',
       'ROUTE_PATH="${2:-.}"',
-      '[ -z "$PROJECT_DIR" ] || [ ! -d "$PROJECT_DIR/.specify/scripts/ts" ]',
+      '[ -z "$PROJECT_DIR" ] || [ ! -f "$PROJECT_DIR/.specify/.specify.json" ]',
       RESOLVE_COMMAND,
       'Never put several paths in one call',
       'record `routing: NOT CHECKED ({reason})`',

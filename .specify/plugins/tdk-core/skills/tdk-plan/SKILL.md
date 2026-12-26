@@ -2,7 +2,7 @@
 name: tdk-plan
 description: "Execute the implementation planning workflow using the plan template to generate design artifacts."
 metadata:
-  version: "14.7.4"
+  version: "15.0.0"
 ---
 
 ## Error Handling
@@ -117,7 +117,7 @@ In `references/*.md`, `<tdk-script:REL>` and `<tdk-template:NAME>` mean the path
 
 | Placeholder | Path |
 |---|---|
-| `<tdk-script:index.js>` | `${CLAUDE_PLUGIN_ROOT}/scripts/index.js` |
+| `<tdk-script:commands/routing/phase-delegates.js>` | `${CLAUDE_PLUGIN_ROOT}/scripts/commands/routing/phase-delegates.js` |
 | `<tdk-script:commands/feature/status.js>` | `${CLAUDE_PLUGIN_ROOT}/scripts/commands/feature/status.js` |
 | `<tdk-script:commands/feature/archive.js>` | `${CLAUDE_PLUGIN_ROOT}/scripts/commands/feature/archive.js` |
 | `<tdk-script:commands/util/setup-plan.js>` | `${CLAUDE_PLUGIN_ROOT}/scripts/commands/util/setup-plan.js` |
@@ -134,6 +134,8 @@ In `references/*.md`, `<tdk-script:REL>` and `<tdk-template:NAME>` mean the path
 | `<tdk-script:commands/util/validate-phase-file.js>` | `${CLAUDE_PLUGIN_ROOT}/scripts/commands/util/validate-phase-file.js` |
 | `<tdk-template:plan-template.md.tpl>` | `${CLAUDE_SKILL_DIR}/references/templates/plan-template.md.tpl` |
 | `<tdk-template:delegate-routing-template.tpl>` | `${CLAUDE_SKILL_DIR}/references/templates/delegate-routing-template.tpl` |
+
+Agent names are plugin-qualified (`<plugin>:<agent>`); if the runtime lists the agent without the plugin prefix, use the bare name.
 
 ### Step 0.1 — Load Project Context
 **Inline.** <!-- script invocation -->
@@ -499,7 +501,7 @@ Load: `references/gates.md` <!-- semantics in same file as Step 0.memory -->
 Evaluate coverage, fast mode, task decision, and fallback in that order. Zero
 binding coverage can skip; unknown coverage cannot silently bypass requested
 validation. Follow the persistent gate-state and authorization contract.
-Otherwise spawn `tdk-memory-agent` using the caller-owned `mode: validate` control
+Otherwise spawn `tdk-memory:tdk-memory-agent` using the caller-owned `mode: validate` control
 header from `references/gates.md`. Validate the complete Guardian Report before
 acting on `BLOCK_IMPL` / `REVIEW` / `CLEAR`. Preserve NOT CHECKED semantics and
 persistent gate state; do not weaken the plan blocking gate.
@@ -516,7 +518,7 @@ Skip if `MODE in {default, fast}` AND `--red-team` not set. Otherwise spawn the 
 
 ### Step 4.7 — Validation Interview
 Load: `references/validate-workflow.md`
-Skip if `MODE == "fast"`. Otherwise ask `Run validation interview? [y/N]` first (`N` ends the step; the `--validate` action never asks it, see Step 1.7). Then check for a legacy `(in-progress)` session from an older TDK version and offer Discard or Cancel in chat. Generate questions via the template framework, biasing toward `USER_CONTENT` as validation focus when non-empty. Consult `tdk-counsel` once for recommended answers, ask every question in one chat message, and read one reply (at most one repair prompt). Then write `## Validation Log` and phase markers once. Bumps `validation_session: N` only when it writes. Judge consult per the reference, which first skips it silently when no judge can be called; otherwise activation follows `tdk-judge` (`JUDGE_FLAG == judge` counts as `--judge`); never with `--no-judge`.
+Skip if `MODE == "fast"`. Otherwise ask `Run validation interview? [y/N]` first (`N` ends the step; the `--validate` action never asks it, see Step 1.7). Then check for a legacy `(in-progress)` session from an older TDK version and offer Discard or Cancel in chat. Generate questions via the template framework, biasing toward `USER_CONTENT` as validation focus when non-empty. Consult `tdk-core:tdk-counsel` once for recommended answers, ask every question in one chat message, and read one reply (at most one repair prompt). Then write `## Validation Log` and phase markers once. Bumps `validation_session: N` only when it writes. Judge consult per the reference, which first skips it silently when no judge can be called; otherwise activation follows `tdk-judge` (`JUDGE_FLAG == judge` counts as `--judge`); never with `--no-judge`.
 
 ### Step 4.9 — Tracker Handoff
 **Inline.** <!-- terminal output -->
@@ -543,7 +545,7 @@ This contract applies only to internal `references/*.md` loads. Project-specific
 | Command | Reference | Purpose |
 |---------|-----------|---------|
 | `/tdk-plan <ID> --red-team` | `references/red-team-workflow.md` | Spawn 3 hostile personas (skeptic + security + reliability), adjudicate findings, apply session-prefixed markers. |
-| `/tdk-plan <ID> --validate` | `references/validate-workflow.md` | Template-based questions across 8 categories (3 tdk-prioritized + 5 ck-plan) with tdk-counsel recommendations, asked in one message and confirmed in one reply. |
+| `/tdk-plan <ID> --validate` | `references/validate-workflow.md` | Template-based questions across 8 categories (3 tdk-prioritized + 5 ck-plan) with `tdk-core:tdk-counsel` recommendations, asked in one message and confirmed in one reply. |
 | `/tdk-plan <ID> --migrate-artifacts` | `references/migrate-artifacts-workflow.md` | Review and explicitly approve legacy artifact migration; skip generation. |
 | `/tdk-plan <ID> --refresh-routing` | `references/delegate-routing-injection.md` | Preview and explicitly approve resolver-only delegate refresh for drifted todo phases; refuse active plans. |
 
