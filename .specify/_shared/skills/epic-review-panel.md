@@ -94,7 +94,7 @@ Delegates:
 - Resolve them from `{docs.path}/custom-workflow/delegate-routing.md` with the paths of the sub-workspaces the impact scan touched; a monolith passes `--path .`:
 
   ```text
-  (cd <root> && node "<tdk-script:index.js>" routing phase-delegates resolve --project-root <root> --domain epic-review --path <paths...>)
+  (cd <root> && node "<tdk-script:commands/routing/phase-delegates.js>" resolve --project-root <root> --domain epic-review --path <paths...>)
   ```
 
   `epic-review` is an explicit domain the panel only reads: never register, edit or inject routes.

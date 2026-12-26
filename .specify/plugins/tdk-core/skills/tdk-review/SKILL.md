@@ -125,6 +125,6 @@ In `references/*.md`, `<tdk-script:REL>` and `<tdk-shared:NAME>` mean the path i
 
 | Placeholder | Path |
 |---|---|
-| `<tdk-script:index.js>` | `${CLAUDE_PLUGIN_ROOT}/scripts/index.js` |
+| `<tdk-script:commands/routing/phase-delegates.js>` | `${CLAUDE_PLUGIN_ROOT}/scripts/commands/routing/phase-delegates.js` |
 | `<tdk-shared:phase-execution.md>` | `${CLAUDE_SKILL_DIR}/references/shared/phase-execution.md` |
 | `<tdk-shared:tdk-code-reviewer.md>` | `${CLAUDE_SKILL_DIR}/references/shared/tdk-code-reviewer.md` |

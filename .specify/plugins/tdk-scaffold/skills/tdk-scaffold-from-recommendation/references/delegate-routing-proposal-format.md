@@ -59,7 +59,7 @@ Never write the durable `delegate-routing.md`; proposal → diff → review → 
 The deterministic routing resolver owns the only keyword table. Run its domains action with the actual combined Purpose/Trigger text:
 
 ```bash
-(cd "<consumer-root>" && node "<tdk-script:index.js>" routing phase-delegates domains --text "<purpose + trigger>")
+(cd "<consumer-root>" && node "<tdk-script:commands/routing/phase-delegates.js>" domains --text "<purpose + trigger>")
 ```
 
 Resolve and shell-quote the absolute consumer root and text; parse its `ok` / ordered `domains` JSON result.

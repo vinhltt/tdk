@@ -138,7 +138,7 @@ In `references/*.md`, `<tdk-script:REL>` means the path in this table; substitut
 
 | Placeholder | Path |
 |---|---|
-| `<tdk-script:index.js>` | `${CLAUDE_PLUGIN_ROOT}/scripts/index.js` |
+| `<tdk-script:commands/routing/phase-delegates.js>` | `${CLAUDE_PLUGIN_ROOT}/scripts/commands/routing/phase-delegates.js` |
 | `<tdk-script:commands/feature/status.js>` | `${CLAUDE_PLUGIN_ROOT}/scripts/commands/feature/status.js` |
 | `<tdk-script:commands/util/check-phase-write-disjointness.js>` | `${CLAUDE_PLUGIN_ROOT}/scripts/commands/util/check-phase-write-disjointness.js` |
 | `<tdk-script:commands/util/check-prerequisites.js>` | `${CLAUDE_PLUGIN_ROOT}/scripts/commands/util/check-prerequisites.js` |

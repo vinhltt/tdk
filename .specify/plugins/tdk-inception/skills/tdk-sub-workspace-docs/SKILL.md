@@ -55,7 +55,7 @@ The skill reads code evidence, scout output, and `workspace-dependency-policy.md
 2. Run the TypeScript resolver:
 
    ```bash
-   (cd "$PROJECT_DIR" && node "${CLAUDE_PLUGIN_ROOT}/scripts/index.js" sub-workspace docs <flags>)
+   (cd "$PROJECT_DIR" && node "${CLAUDE_PLUGIN_ROOT}/scripts/commands/sub-workspace/docs.js" <flags>)
    ```
 
    Parse the last stdout line as JSON. On `{ ok: false, error, code }`, surface the error and stop.
@@ -68,7 +68,7 @@ The skill reads code evidence, scout output, and `workspace-dependency-policy.md
    - Run scout:
 
      ```bash
-     (cd "$PROJECT_DIR" && node "${CLAUDE_PLUGIN_ROOT}/scripts/index.js" scout --from-pack "<target.packedFile>" --task-hint "arc42-lite sub-workspace docs" --output ".specify/cache/tdk-scout/<target.name>.md")
+     (cd "$PROJECT_DIR" && node "${CLAUDE_PLUGIN_ROOT}/scripts/commands/scout/index.js" --from-pack "<target.packedFile>" --task-hint "arc42-lite sub-workspace docs" --output ".specify/cache/tdk-scout/<target.name>.md")
      ```
 
      Check the exit status. Scout is advisory here, so a non-zero exit degrades this

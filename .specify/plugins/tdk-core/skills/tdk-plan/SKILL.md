@@ -117,7 +117,7 @@ In `references/*.md`, `<tdk-script:REL>` and `<tdk-template:NAME>` mean the path
 
 | Placeholder | Path |
 |---|---|
-| `<tdk-script:index.js>` | `${CLAUDE_PLUGIN_ROOT}/scripts/index.js` |
+| `<tdk-script:commands/routing/phase-delegates.js>` | `${CLAUDE_PLUGIN_ROOT}/scripts/commands/routing/phase-delegates.js` |
 | `<tdk-script:commands/feature/status.js>` | `${CLAUDE_PLUGIN_ROOT}/scripts/commands/feature/status.js` |
 | `<tdk-script:commands/feature/archive.js>` | `${CLAUDE_PLUGIN_ROOT}/scripts/commands/feature/archive.js` |
 | `<tdk-script:commands/util/setup-plan.js>` | `${CLAUDE_PLUGIN_ROOT}/scripts/commands/util/setup-plan.js` |

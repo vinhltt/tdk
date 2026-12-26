@@ -67,7 +67,7 @@ script directory.
 
 | Placeholder | Path |
 |---|---|
-| `<tdk-script:index.js>` | `${CLAUDE_PLUGIN_ROOT}/scripts/index.js` |
+| `<tdk-script:commands/routing/phase-delegates.js>` | `${CLAUDE_PLUGIN_ROOT}/scripts/commands/routing/phase-delegates.js` |
 | `<tdk-script:commands/util/memory-gate.js>` | `${CLAUDE_PLUGIN_ROOT}/scripts/commands/util/memory-gate.js` |
 | `<tdk-shared:epic-review-panel.md>` | `${CLAUDE_SKILL_DIR}/references/shared/epic-review-panel.md` |
 | `<tdk-shared:review-orchestration.md>` | `${CLAUDE_SKILL_DIR}/references/shared/review-orchestration.md` |
