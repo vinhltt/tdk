@@ -1,7 +1,7 @@
 {
   "algorithm": "sha256",
   "tdk_version": "1.146.9",
-  "generated_at": "2026-12-26T03:57:37Z",
+  "generated_at": "2026-12-26T03:57:43Z",
   "plugins": {
     "tdk-core": {
       "version": "14.7.3",
@@ -208,7 +208,7 @@
         "skills/tdk-epic-hld/references/shared/epic-review-panel.md": "9eb91526304db60079f5dffb8e067db4013b2a7c5d8eb7d3a3c4636c7c6338b2",
         "skills/tdk-epic-hld/references/shared/gates.md": "5ab3e3864a8594b3f8abf22261c64cca72de8a4e2043fec05b21393294442ee0",
         "skills/tdk-epic-hld/references/shared/phase-execution.md": "020702c2111140c9e2fc9aa930c55ea945739c79116f11cc0ed0ed7f5c5f39f5",
-        "skills/tdk-epic-hld/references/shared/review-orchestration.md": "86f8a817a3404ba3497eeb49cd08cae5e11595070a9887ab1ffc104e18bc18ea",
+        "skills/tdk-epic-hld/references/shared/review-orchestration.md": "e7af33633353133c74168ec50464dc106192b9eda08f90f6f700fcdbcb67c634",
         "skills/tdk-epic-hld/references/templates/high-level-design/data-flow.md.tpl": "a112c02f546b113bb02c3fb6d2d1ea0df85ae362dc6ec39b04895f1b75dadcc3",
         "skills/tdk-epic-hld/references/templates/high-level-design/decisions-and-risks.md.tpl": "f3b3d02364e5ff38812d9fdc31ca95a3698b05b5d2bd913d826cb72d76b9aa3d",
         "skills/tdk-epic-hld/references/templates/high-level-design/high-level-design-skill-routing-template.tpl": "c5762d28d77f7afdb140d712b3700368a2311c7c3d9947af4747107a62850fd8",
@@ -223,7 +223,7 @@
         "skills/tdk-epic-prd/references/shared/gates.md": "5ab3e3864a8594b3f8abf22261c64cca72de8a4e2043fec05b21393294442ee0",
         "skills/tdk-epic-prd/references/shared/interview-alignment-protocol.md": "e6a65271ab9b581b18834d9a5a8fb5c565707c88e41e6860c89ca0ba200c5316",
         "skills/tdk-epic-prd/references/shared/phase-execution.md": "020702c2111140c9e2fc9aa930c55ea945739c79116f11cc0ed0ed7f5c5f39f5",
-        "skills/tdk-epic-prd/references/shared/review-orchestration.md": "86f8a817a3404ba3497eeb49cd08cae5e11595070a9887ab1ffc104e18bc18ea",
+        "skills/tdk-epic-prd/references/shared/review-orchestration.md": "e7af33633353133c74168ec50464dc106192b9eda08f90f6f700fcdbcb67c634",
         "skills/tdk-epic-prd/references/templates/epic-prd/epic-prd.md.tpl": "04e85a023558157469c08c5beaa85929cc5a4b5a6acd2db6a226f15dd6d934a2",
         "skills/tdk-epic-prd/references/templates/epic-prd/open-questions.md.tpl": "2d46ed5e2825e865c1a6b446245c31fe950423e1f2b0efece92a3b387ee6d0aa",
         "skills/tdk-epic-prd/references/templates/epic-prd/prd.md.tpl": "f76d79229445755ded1ed5a7942107245cf254cb5fec086cf5a2264cf36aa0f1",

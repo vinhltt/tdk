@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "tdkVersion": "1.146.9",
   "algorithm": "sha256",
-  "generatedAt": "2026-12-26T03:57:37.883Z",
+  "generatedAt": "2026-12-26T03:57:43.972Z",
   "rules": {
     "source": "distribute.json",
     "ship": [
@@ -226,7 +226,7 @@
       "mode": "0644"
     },
     ".specify/plugins/manifest.json": {
-      "sha256": "e9f5f32296a33d26e173fb98d4ed726c4ea643a2298b11e56cd6e8b2d47f0679",
+      "sha256": "b4ad6a158dd8adab500dd3abe99a32450631b55574ab87618be863a2813e67ae",
       "size": 70738,
       "mode": "0644"
     },
@@ -926,8 +926,8 @@
       "mode": "0644"
     },
     ".specify/plugins/tdk-epic/skills/tdk-epic-hld/references/shared/review-orchestration.md": {
-      "sha256": "86f8a817a3404ba3497eeb49cd08cae5e11595070a9887ab1ffc104e18bc18ea",
-      "size": 16339,
+      "sha256": "e7af33633353133c74168ec50464dc106192b9eda08f90f6f700fcdbcb67c634",
+      "size": 16381,
       "mode": "0644"
     },
     ".specify/plugins/tdk-epic/skills/tdk-epic-hld/references/templates/high-level-design/data-flow.md.tpl": {
@@ -1001,8 +1001,8 @@
       "mode": "0644"
     },
     ".specify/plugins/tdk-epic/skills/tdk-epic-prd/references/shared/review-orchestration.md": {
-      "sha256": "86f8a817a3404ba3497eeb49cd08cae5e11595070a9887ab1ffc104e18bc18ea",
-      "size": 16339,
+      "sha256": "e7af33633353133c74168ec50464dc106192b9eda08f90f6f700fcdbcb67c634",
+      "size": 16381,
       "mode": "0644"
     },
     ".specify/plugins/tdk-epic/skills/tdk-epic-prd/references/templates/epic-prd/epic-prd.md.tpl": {
