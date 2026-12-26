@@ -105,7 +105,8 @@ describe('TDK review domain scaffold contracts', () => {
   });
 
   it('points the reviewer variant at the shipped reviewer inputs and schema instead of inventing one', () => {
-    expect(reviewerVariant).toContain('tdk-utils/agents/tdk-code-reviewer.md');
+    expect(reviewerVariant).toContain('`tdk-utils:tdk-code-reviewer`');
+    expect(reviewerVariant).not.toContain('tdk-utils/agents/');
     for (const input of ['TASK_ID', 'LENSES', 'MATERIAL', 'ONLY_PATHS']) expect(reviewerVariant).toContain(input);
     for (const field of ['lenses', 'requirement_ref', 'evidence', 'notChecked', 'filesReviewed', 'invalid_lens', 'empty_or_malformed_input']) {
       expect(reviewerVariant).toContain(field);
@@ -115,7 +116,7 @@ describe('TDK review domain scaffold contracts', () => {
 
   it('makes a generated reviewer read the change and apply the lenses the way the shipped reviewer does', () => {
     expect(reviewerVariant).toMatch(
-      /Copy the `## Reading the change` and `## Lens checklists` sections of `tdk-utils\/agents\/tdk-code-reviewer\.md` verbatim/,
+      /Copy the `## Reading the change` and `## Lens checklists` sections of the example below verbatim/,
     );
     expect(section(shippedReviewer, '## Reading the change')).toContain('filesReviewed');
     expect(section(shippedReviewer, '## Lens checklists')).toContain('is outside this review');

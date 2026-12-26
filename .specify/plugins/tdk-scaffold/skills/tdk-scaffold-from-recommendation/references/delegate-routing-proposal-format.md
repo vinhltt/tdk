@@ -59,10 +59,10 @@ Never write the durable `delegate-routing.md`; proposal → diff → review → 
 The deterministic routing resolver owns the only keyword table. Run its domains action with the actual combined Purpose/Trigger text:
 
 ```bash
-bun "<consumer-root>/.specify/scripts/ts/src/index.ts" routing phase-delegates domains --text "<purpose + trigger>"
+(cd "<consumer-root>" && node "<tdk-script:index.js>" routing phase-delegates domains --text "<purpose + trigger>")
 ```
 
-Resolve and shell-quote the absolute consumer CLI and text; parse its `ok` / ordered `domains` JSON result.
+Resolve and shell-quote the absolute consumer root and text; parse its `ok` / ordered `domains` JSON result.
 Emit a separate entry for each returned domain in resolver order; do not infer domains from a second prose table.
 If the resolver is unavailable or errors, report that exact prerequisite; keep derived entries unresolved instead of guessing.
 Use frontmatter `sub_workspace`, or `global` when absent.
