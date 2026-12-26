@@ -1017,7 +1017,7 @@ Agent dùng transport đầu tiên đã khai báo mà session này gọi trực 
 - **Provider API:** lời gọi trực tiếp dựng từ skill chính thức và live docs của provider, bằng client đã có sẵn như `curl`, khi skill đó đã được load và biến chứa key đã được set.
 - **Tool đã khai báo:** một MCP tool hoặc CLI mà khai báo nêu tên.
 
-Agent không bao giờ cài package, mở một CLI coding-agent khác, hay ghi request ra file. Khi lời gọi đã được thực hiện, lỗi sẽ làm kết quả thành unavailable; agent không chuyển sang transport tiếp theo.
+Agent không bao giờ cài package, mở một CLI coding-agent khác, hay ghi request ra file bên trong project. Khi lời gọi đã được thực hiện, agent không chuyển sang transport tiếp theo, dù kết quả trả về là gì.
 
 #### Cài đặt với `/tdk-judge setup`
 
