@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "tdkVersion": "1.146.9",
   "algorithm": "sha256",
-  "generatedAt": "2026-12-26T03:57:43.972Z",
+  "generatedAt": "2026-12-26T04:48:32.132Z",
   "rules": {
     "source": "distribute.json",
     "ship": [
@@ -226,8 +226,8 @@
       "mode": "0644"
     },
     ".specify/plugins/manifest.json": {
-      "sha256": "b4ad6a158dd8adab500dd3abe99a32450631b55574ab87618be863a2813e67ae",
-      "size": 70738,
+      "sha256": "3c9bcba04111b4943d276b91f97c768c708016a4748a583d7c339b013b196e70",
+      "size": 72298,
       "mode": "0644"
     },
     ".specify/plugins/tdk-core/.claude-plugin/interface.json": {
@@ -586,8 +586,8 @@
       "mode": "0644"
     },
     ".specify/plugins/tdk-core/skills/tdk-implement/references/phase-execution.md": {
-      "sha256": "020702c2111140c9e2fc9aa930c55ea945739c79116f11cc0ed0ed7f5c5f39f5",
-      "size": 39320,
+      "sha256": "677e11ffb60f5b17c43ed5cf37d36314de739033b9975c0e768dc2758933364d",
+      "size": 39471,
       "mode": "0644"
     },
     ".specify/plugins/tdk-core/skills/tdk-implement/references/project-and-phase-contract.md": {
@@ -611,8 +611,8 @@
       "mode": "0644"
     },
     ".specify/plugins/tdk-core/skills/tdk-plan/references/delegate-routing-injection.md": {
-      "sha256": "cbab54eb0aae230fd5affbad7a1e493a9e216049781f973444e3f649f2770bb5",
-      "size": 26509,
+      "sha256": "b145d496c8606407431b3592f4e3ed8581f1d1b7337dbd9ac2214c9c83614a82",
+      "size": 26579,
       "mode": "0644"
     },
     ".specify/plugins/tdk-core/skills/tdk-plan/references/design-phase.md": {
@@ -666,8 +666,8 @@
       "mode": "0644"
     },
     ".specify/plugins/tdk-core/skills/tdk-plan/references/templates/plan-template.md.tpl": {
-      "sha256": "48c82b4a1b625e77a2397d2312fa825ea6282d4ee1596b12a51503c83ccc56f9",
-      "size": 4835,
+      "sha256": "1901c7515d7e0fef7f5618eeb3b0417257beb1ce73bf59a7bf6b8927d37d2648",
+      "size": 4765,
       "mode": "0644"
     },
     ".specify/plugins/tdk-core/skills/tdk-plan/references/validate-question-framework.md": {
@@ -681,8 +681,8 @@
       "mode": "0644"
     },
     ".specify/plugins/tdk-core/skills/tdk-review/SKILL.md": {
-      "sha256": "242ff8cf7b6e78be385ea24a93a63ed097da939e92862e9dafc9420f15a6e14d",
-      "size": 11281,
+      "sha256": "7ebdf3115026bae350c89b3ff4cf71a1b4d0e68d80481810463aad3c8e27debc",
+      "size": 11921,
       "mode": "0644"
     },
     ".specify/plugins/tdk-core/skills/tdk-review/references/report-contract.md": {
@@ -701,8 +701,8 @@
       "mode": "0644"
     },
     ".specify/plugins/tdk-core/skills/tdk-review/references/shared/phase-execution.md": {
-      "sha256": "020702c2111140c9e2fc9aa930c55ea945739c79116f11cc0ed0ed7f5c5f39f5",
-      "size": 39320,
+      "sha256": "677e11ffb60f5b17c43ed5cf37d36314de739033b9975c0e768dc2758933364d",
+      "size": 39471,
       "mode": "0644"
     },
     ".specify/plugins/tdk-core/skills/tdk-review/scripts/RUNTIME-LICENSE.txt": {
@@ -806,7 +806,7 @@
       "mode": "0644"
     },
     ".specify/plugins/tdk-core/skills/tdk-specify/references/templates/spec-template.md.tpl": {
-      "sha256": "cee3316273380c4f8ec1e8b9e5006a8ef13a70fb54275123c5b30480148688f0",
+      "sha256": "0f66c3708eaf85084cc3ffae4551522831d8788d5ab518fddec833e77e72f213",
       "size": 7277,
       "mode": "0644"
     },
@@ -840,19 +840,74 @@
       "size": 2260,
       "mode": "0644"
     },
-    ".specify/plugins/tdk-epic/scripts/chunks/phase-delegates-7fjxx2cx.js": {
-      "sha256": "177f033712c35b0f30477eb9caa54d0ea3f531335883d199c90a8e13d8ae1dcc",
-      "size": 354499,
+    ".specify/plugins/tdk-epic/scripts/chunks/status-12s4cr30.js": {
+      "sha256": "f333f2ee17320c3d27b90466fc991d8a95e5a3f5c0e7cbdb997abbf60c8271ff",
+      "size": 14339,
+      "mode": "0644"
+    },
+    ".specify/plugins/tdk-epic/scripts/chunks/status-9va659bz.js": {
+      "sha256": "f065d9b47499ed1fae8a2499c071256c01bdb9104c5398368f74251443dd78e0",
+      "size": 2667,
+      "mode": "0644"
+    },
+    ".specify/plugins/tdk-epic/scripts/chunks/status-br39yb94.js": {
+      "sha256": "81c1044b1fd3584f248906d4ada6c6ae995d0ba1d4072fb2d6657986af3b3b47",
+      "size": 76260,
+      "mode": "0644"
+    },
+    ".specify/plugins/tdk-epic/scripts/chunks/status-erh3503d.js": {
+      "sha256": "d0141378c1dce1e75c92e0154c9145433ae954b634c8b393e50c5be302e7ec0c",
+      "size": 2819,
+      "mode": "0644"
+    },
+    ".specify/plugins/tdk-epic/scripts/chunks/status-q2edcj72.js": {
+      "sha256": "7763c3443cdf9b67b2144aa93ac471e2048c02189bb58a7b8518aa753a7c4cb5",
+      "size": 234671,
+      "mode": "0644"
+    },
+    ".specify/plugins/tdk-epic/scripts/chunks/status-s5btvtqv.js": {
+      "sha256": "119a602a664c313a82b3c2feabb354a537701d61fea0d57ea7ce1172858c395c",
+      "size": 127534,
+      "mode": "0644"
+    },
+    ".specify/plugins/tdk-epic/scripts/chunks/status-sthke2es.js": {
+      "sha256": "02b9811ece0f84c85412a842b97344175837050cd4fd9a7c538331d1183c0cf1",
+      "size": 1986,
+      "mode": "0644"
+    },
+    ".specify/plugins/tdk-epic/scripts/chunks/status-vj1sr72g.js": {
+      "sha256": "7074fb858d13da2b1e1d4395074c30d52b9a8efe710a969b81fd7816e75cd48c",
+      "size": 10629,
+      "mode": "0644"
+    },
+    ".specify/plugins/tdk-epic/scripts/commands/feature/status.js": {
+      "sha256": "58e6cdf321604b615a8d478073c60e7de701548ed67ca99e508d2cc8f219465b",
+      "size": 38698,
       "mode": "0644"
     },
     ".specify/plugins/tdk-epic/scripts/commands/routing/phase-delegates.js": {
-      "sha256": "61008cf53fc65dc232c4e0d7cf0c426796f0668356d436881a944c8cad7c9499",
-      "size": 116596,
+      "sha256": "259625dfdc565b381fc63addada50a4d96fb1dd0658bf13eed64f1ebcdf2a0be",
+      "size": 33794,
       "mode": "0644"
     },
     ".specify/plugins/tdk-epic/scripts/commands/util/memory-gate.js": {
-      "sha256": "4ec22b7b6bac3199166c77997473d47b05c0e6ee495c7a8ee1d2c3b7ad6c9e1d",
-      "size": 17573,
+      "sha256": "b44626a9d8a84b55d9bc401f740891dc9e77f445f41ba1bf8438b67aac9261cd",
+      "size": 17614,
+      "mode": "0644"
+    },
+    ".specify/plugins/tdk-epic/scripts/commands/util/update-phase-frontmatter-status.js": {
+      "sha256": "43a6324149601f73d82ca2343eea36b31f95487526fcca77b0f45037306f06cb",
+      "size": 1296,
+      "mode": "0644"
+    },
+    ".specify/plugins/tdk-epic/scripts/commands/util/update-phase-status.js": {
+      "sha256": "85d526cd630090a2b2200b7a6692cfca302f657a4e841f246720999390e0a818",
+      "size": 4592,
+      "mode": "0644"
+    },
+    ".specify/plugins/tdk-epic/scripts/commands/util/validate-phase-file.js": {
+      "sha256": "54e698af1eca2e1a843a676158e843bdbb48fb71c6ba39baaf28726bc8da87fc",
+      "size": 21481,
       "mode": "0644"
     },
     ".specify/plugins/tdk-epic/skills/tdk-discovery/SKILL.md": {
@@ -891,8 +946,8 @@
       "mode": "0644"
     },
     ".specify/plugins/tdk-epic/skills/tdk-epic-hld/SKILL.md": {
-      "sha256": "a2473e1d98735fbfe1f9ae877b1a4da5247f30ef2c569f9c1941e1d92818ab3d",
-      "size": 18791,
+      "sha256": "f891502a3531043b882cbf58fadb54338714a804050305efc2f0e81ce06bd3f6",
+      "size": 19410,
       "mode": "0644"
     },
     ".specify/plugins/tdk-epic/skills/tdk-epic-hld/references/high-level-design-lenses.md": {
@@ -910,6 +965,11 @@
       "size": 2636,
       "mode": "0644"
     },
+    ".specify/plugins/tdk-epic/skills/tdk-epic-hld/references/shared/code-reviewer-agent.md": {
+      "sha256": "f4c9a0fba197299da94da4343b0cc3b49c225d7113bd0453c29728f0df297b63",
+      "size": 8601,
+      "mode": "0644"
+    },
     ".specify/plugins/tdk-epic/skills/tdk-epic-hld/references/shared/epic-review-panel.md": {
       "sha256": "9eb91526304db60079f5dffb8e067db4013b2a7c5d8eb7d3a3c4636c7c6338b2",
       "size": 32080,
@@ -921,8 +981,8 @@
       "mode": "0644"
     },
     ".specify/plugins/tdk-epic/skills/tdk-epic-hld/references/shared/phase-execution.md": {
-      "sha256": "020702c2111140c9e2fc9aa930c55ea945739c79116f11cc0ed0ed7f5c5f39f5",
-      "size": 39320,
+      "sha256": "677e11ffb60f5b17c43ed5cf37d36314de739033b9975c0e768dc2758933364d",
+      "size": 39471,
       "mode": "0644"
     },
     ".specify/plugins/tdk-epic/skills/tdk-epic-hld/references/shared/review-orchestration.md": {
@@ -946,8 +1006,8 @@
       "mode": "0644"
     },
     ".specify/plugins/tdk-epic/skills/tdk-epic-hld/references/templates/high-level-design/high-level-design.md.tpl": {
-      "sha256": "c8a51004132041b0258094f3678ca306ffbbc5ea374cb905f53015faf7d5da3b",
-      "size": 2536,
+      "sha256": "951264797bba08b9e66b5a54ccc1dd4010b70d9d2c67b834afda5ce14952cef5",
+      "size": 2642,
       "mode": "0644"
     },
     ".specify/plugins/tdk-epic/skills/tdk-epic-hld/references/templates/high-level-design/project-and-technical-overview.md.tpl": {
@@ -966,8 +1026,8 @@
       "mode": "0644"
     },
     ".specify/plugins/tdk-epic/skills/tdk-epic-prd/SKILL.md": {
-      "sha256": "6c4894a2587697ba8bfc582d0fbb03ce206f51b573fd99164c3dfa8269f8f472",
-      "size": 20602,
+      "sha256": "0a4edde122c77fa8f954f1e178fcc13220030f11977373c294929d6c4280bf11",
+      "size": 21221,
       "mode": "0644"
     },
     ".specify/plugins/tdk-epic/skills/tdk-epic-prd/references/epic-prd-output-contract.md": {
@@ -978,6 +1038,11 @@
     ".specify/plugins/tdk-epic/skills/tdk-epic-prd/references/epic-prd-quality-guidelines.md": {
       "sha256": "8f758f05b621f1b035f0a9b495e961ec7e6bca4507d5b55361e9a5c99fe59f0e",
       "size": 5903,
+      "mode": "0644"
+    },
+    ".specify/plugins/tdk-epic/skills/tdk-epic-prd/references/shared/code-reviewer-agent.md": {
+      "sha256": "f4c9a0fba197299da94da4343b0cc3b49c225d7113bd0453c29728f0df297b63",
+      "size": 8601,
       "mode": "0644"
     },
     ".specify/plugins/tdk-epic/skills/tdk-epic-prd/references/shared/epic-review-panel.md": {
@@ -996,8 +1061,8 @@
       "mode": "0644"
     },
     ".specify/plugins/tdk-epic/skills/tdk-epic-prd/references/shared/phase-execution.md": {
-      "sha256": "020702c2111140c9e2fc9aa930c55ea945739c79116f11cc0ed0ed7f5c5f39f5",
-      "size": 39320,
+      "sha256": "677e11ffb60f5b17c43ed5cf37d36314de739033b9975c0e768dc2758933364d",
+      "size": 39471,
       "mode": "0644"
     },
     ".specify/plugins/tdk-epic/skills/tdk-epic-prd/references/shared/review-orchestration.md": {
@@ -1006,8 +1071,8 @@
       "mode": "0644"
     },
     ".specify/plugins/tdk-epic/skills/tdk-epic-prd/references/templates/epic-prd/epic-prd.md.tpl": {
-      "sha256": "04e85a023558157469c08c5beaa85929cc5a4b5a6acd2db6a226f15dd6d934a2",
-      "size": 1166,
+      "sha256": "55c28dd5000b38fa6428cc0d0b154222264da9364220d27515a20e11a169b364",
+      "size": 1219,
       "mode": "0644"
     },
     ".specify/plugins/tdk-epic/skills/tdk-epic-prd/references/templates/epic-prd/open-questions.md.tpl": {
@@ -1061,8 +1126,8 @@
       "mode": "0644"
     },
     ".specify/plugins/tdk-inception/agents/tdk-docs-writer.md": {
-      "sha256": "7bbbf7f75ba687a457ed6bb8e8e9309d7f9f2c24256012c21b4b95223ea326e4",
-      "size": 7147,
+      "sha256": "491a5ac86a4c3247628d22287059051a25d3e94190d9f41796ac18cba56574d0",
+      "size": 7297,
       "mode": "0644"
     },
     ".specify/plugins/tdk-inception/scripts/chunks/diff-1q4nf3wh.js": {
@@ -1221,12 +1286,12 @@
       "mode": "0644"
     },
     ".specify/plugins/tdk-inception/skills/tdk-constitution/references/templates/plan-template.md.tpl": {
-      "sha256": "48c82b4a1b625e77a2397d2312fa825ea6282d4ee1596b12a51503c83ccc56f9",
-      "size": 4835,
+      "sha256": "1901c7515d7e0fef7f5618eeb3b0417257beb1ce73bf59a7bf6b8927d37d2648",
+      "size": 4765,
       "mode": "0644"
     },
     ".specify/plugins/tdk-inception/skills/tdk-constitution/references/templates/spec-template.md.tpl": {
-      "sha256": "cee3316273380c4f8ec1e8b9e5006a8ef13a70fb54275123c5b30480148688f0",
+      "sha256": "0f66c3708eaf85084cc3ffae4551522831d8788d5ab518fddec833e77e72f213",
       "size": 7277,
       "mode": "0644"
     },
@@ -1286,8 +1351,8 @@
       "mode": "0644"
     },
     ".specify/plugins/tdk-inception/skills/tdk-sub-workspace-docs/SKILL.md": {
-      "sha256": "28db404a9cf5d4a86e2550eccb664948fff8ea9f905ead2bf00f9c6cab3f2bcb",
-      "size": 6458,
+      "sha256": "214f439eca3a4142c76035ba8fade90363ae1dc7d8e873f6e3576240b54dcf44",
+      "size": 6515,
       "mode": "0644"
     },
     ".specify/plugins/tdk-inception/skills/tdk-sub-workspace-docs/evals/evals.json": {
@@ -1941,8 +2006,8 @@
       "mode": "0644"
     },
     ".specify/plugins/tdk-scaffold/skills/tdk-delegate-routing/SKILL.md": {
-      "sha256": "c51cf487490322e517384181fbaf1df0ad5c9638bdf83ea528409656604651b3",
-      "size": 6612,
+      "sha256": "747b8778675f74ace3a4fe04e77a7ef67bdb2eb3b71fee15061f3261adb47274",
+      "size": 6752,
       "mode": "0644"
     },
     ".specify/plugins/tdk-scaffold/skills/tdk-delegate-routing/references/delegate-routing-file-contract.md": {
@@ -1966,8 +2031,8 @@
       "mode": "0644"
     },
     ".specify/plugins/tdk-scaffold/skills/tdk-delegate-routing/references/workflow-review-register.md": {
-      "sha256": "5faaf76cfe8a61d4ccf25c0785e737dc93c6f97cf920855c37bf4f3388c3c443",
-      "size": 3740,
+      "sha256": "1e7e711cc7b7cb746e624ce65b6aafd2cc40d4dce58e11a0165a115bf67229ab",
+      "size": 3810,
       "mode": "0644"
     },
     ".specify/plugins/tdk-scaffold/skills/tdk-golden-path-scaffold/SKILL.md": {
@@ -2026,8 +2091,8 @@
       "mode": "0644"
     },
     ".specify/plugins/tdk-scaffold/skills/tdk-scaffold-from-recommendation/SKILL.md": {
-      "sha256": "cdc354862fbbb5d8ce82358855df7615875a03f7ac346e52aeb966eac05a3bbe",
-      "size": 24262,
+      "sha256": "d6158a95e3c49c4d4d8ee47ce6b25f946356068ad43a2241963f2219db39bcb4",
+      "size": 24332,
       "mode": "0644"
     },
     ".specify/plugins/tdk-scaffold/skills/tdk-scaffold-from-recommendation/references/agent-output-pattern.md": {
@@ -2671,8 +2736,8 @@
       "mode": "0644"
     },
     ".specify/plugins/tdk-utils/skills/tdk-scout/SKILL.md": {
-      "sha256": "7b6d20171faf2a38c31b96b1119c637e96b0d5cc3b3da0996fee9263139ee825",
-      "size": 11039,
+      "sha256": "e651682896efc2626538466cf84b7bf06497cb7d3a25e9836a6ca665d8b0f595",
+      "size": 11079,
       "mode": "0644"
     },
     ".specify/plugins/tdk-utils/skills/tdk-setup-guide/SKILL.md": {
@@ -3446,8 +3511,8 @@
       "mode": "0644"
     },
     ".specify/templates/epic-prd/epic-prd.md.tpl": {
-      "sha256": "04e85a023558157469c08c5beaa85929cc5a4b5a6acd2db6a226f15dd6d934a2",
-      "size": 1166,
+      "sha256": "55c28dd5000b38fa6428cc0d0b154222264da9364220d27515a20e11a169b364",
+      "size": 1219,
       "mode": "0644"
     },
     ".specify/templates/epic-prd/open-questions.md.tpl": {
@@ -3481,8 +3546,8 @@
       "mode": "0644"
     },
     ".specify/templates/high-level-design/high-level-design.md.tpl": {
-      "sha256": "c8a51004132041b0258094f3678ca306ffbbc5ea374cb905f53015faf7d5da3b",
-      "size": 2536,
+      "sha256": "951264797bba08b9e66b5a54ccc1dd4010b70d9d2c67b834afda5ce14952cef5",
+      "size": 2642,
       "mode": "0644"
     },
     ".specify/templates/high-level-design/project-and-technical-overview.md.tpl": {
@@ -3531,8 +3596,8 @@
       "mode": "0644"
     },
     ".specify/templates/plan-template.md.tpl": {
-      "sha256": "48c82b4a1b625e77a2397d2312fa825ea6282d4ee1596b12a51503c83ccc56f9",
-      "size": 4835,
+      "sha256": "1901c7515d7e0fef7f5618eeb3b0417257beb1ce73bf59a7bf6b8927d37d2648",
+      "size": 4765,
       "mode": "0644"
     },
     ".specify/templates/plan/delegate-routing-template.tpl": {
@@ -3571,7 +3636,7 @@
       "mode": "0644"
     },
     ".specify/templates/spec-template.md.tpl": {
-      "sha256": "cee3316273380c4f8ec1e8b9e5006a8ef13a70fb54275123c5b30480148688f0",
+      "sha256": "0f66c3708eaf85084cc3ffae4551522831d8788d5ab518fddec833e77e72f213",
       "size": 7277,
       "mode": "0644"
     },
