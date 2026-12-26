@@ -276,7 +276,7 @@ describe('tdk-review skill contract', () => {
 
   it('lets Tier 1 bind a plugin-qualified reviewer to the bare project agent when the catalog lacks it', () => {
     expect(read('references/shared/phase-execution.md').replace(/\s+/g, ' ')).toContain(
-      'when neither the catalog nor a file has the qualified name, check the bare name after the colon the same way (project scope, then user, then catalog)',
+      'when no catalog entry or file has the qualified name, to a project or user agent file, or a catalog entry, named exactly the bare name after the colon (project scope, then user, then catalog), never to another plugin\'s agent',
     );
   });
 
