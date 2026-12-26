@@ -12,7 +12,7 @@ describe('discoverPluginInventory', () => {
     writeBasicPlugin(consumer);
 
     const inventory = discoverPluginInventory(consumer.root, ['tdk-core']);
-    const targets = inventory.plugins[0].files.map((file) => file.targetRelativePath).sort();
+    const targets = inventory.plugins[0]!.files.map((file) => file.targetRelativePath).sort();
 
     expect(targets).toContain('.claude/skills/demo/SKILL.md');
     expect(targets).toContain('.claude/agents/demo.md');

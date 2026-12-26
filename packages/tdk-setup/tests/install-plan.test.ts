@@ -4,7 +4,7 @@ import * as path from 'node:path';
 import { discoverPluginInventory } from '../src/plugin-discovery';
 import { emptyHarnessManifest } from '../src/manifest-store';
 import { buildClaudeInstallPlan } from '../src/install-plan';
-import { makeConsumer, sha256, writeBasicPlugin, writeHookOnlyPlugin, writeMultiPluginManifest, writePluginFile, writePrefixedSkillPlugin } from './fixtures';
+import { makeConsumer, makeTempDir, sha256, writeBasicPlugin, writeHookOnlyPlugin, writeMultiPluginManifest, writePluginFile, writePrefixedSkillPlugin } from './fixtures';
 import { discoverPrefixRewritePlugins } from '../src/plugin-discovery';
 
 const TDK_ROOT = path.resolve(import.meta.dir, '../../..');
@@ -500,7 +500,7 @@ describe('prefix migration install-level', () => {
     test(`rejects a symlinked ${scenario.name} before planning a write`, () => {
       const consumer = makeConsumer();
       writeBasicPlugin(consumer);
-      const outside = fs.mkdtempSync(path.join(consumer.root, '..', 'tdk-claude-outside-'));
+      const outside = makeTempDir('tdk-claude-outside-');
       const sentinel = path.join(outside, 'sentinel.txt');
       const link = path.join(consumer.root, scenario.link);
       fs.writeFileSync(sentinel, 'unchanged', 'utf-8');

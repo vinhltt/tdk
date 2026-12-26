@@ -57,12 +57,12 @@ function verifyInstalledMemoryRuntime(consumer: FixtureConsumer, prefix: string)
     const content = fs.readFileSync(path.join(consumer.root, '.claude/skills', document), 'utf-8');
     const commands = [...content.matchAll(/^node\s+"([^"\n]+\.cjs)"\s+(?:hash|validate)\b/gm)];
     if (commands.length === 0) throw new Error(`No memory runtime command in installed ${document}`);
-    for (const command of commands) runtimeRefs.add(command[1]);
+    for (const command of commands) runtimeRefs.add(command[1]!);
   }
   expect([...runtimeRefs]).toEqual([
     `$(pwd)/.claude/skills/${prefix}memory-checksum/scripts/memory-manifest.cjs`,
   ]);
-  const runtime = [...runtimeRefs][0].replace('$(pwd)', consumer.root);
+  const runtime = [...runtimeRefs][0]!.replace('$(pwd)', consumer.root);
   const memoryRoot = path.join(consumer.root, 'docs', 'brain');
   const note = '# Invoice\nAmount: 12500 VND.\n';
   const index = '# Memory\n[[data-model/invoice]]\n';
@@ -197,7 +197,7 @@ describe('runtime asset transform regressions', () => {
     fs.rmSync(pluginRoot(consumer, 'tdk-utils'), { recursive: true, force: true });
     verifyInstalledMemoryRuntime(consumer, 'tdk-');
 
-    const expectations = [
+    const expectations: ReadonlyArray<readonly [string, string]> = [
       ['skills/brainstorming/SKILL.md', 'skills/brainstorming/scripts/brainstorm.py'],
       ['skills/shard-doc/SKILL.md', 'skills/shard-doc/scripts/shard_doc.py'],
     ];
