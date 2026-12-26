@@ -37,7 +37,7 @@ const REQUIRED: Record<string, string[]> = {
   'members and wiring': [
     '--domain epic-review', 'delegate-routing.md', '### Delegate Skill Loading Requirement', 'no-subagent-tool',
     'Never run a member in the main session as a fallback.', 'git status --porcelain', '=== REVIEWED MATERIAL ===',
-    '=== CALLER CONTEXT ===', 'memory-gate.ts', 'REVIEW_MODE: epic',
+    '=== CALLER CONTEXT ===', 'commands/util/memory-gate.js', 'REVIEW_MODE: epic',
   ],
 };
 const FORBIDDEN = ['.specify/memory', 'memory.path', 'memory-index.md', 'memory.yaml', '../_shared/'];

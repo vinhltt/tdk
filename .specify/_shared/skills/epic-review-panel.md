@@ -94,7 +94,7 @@ Delegates:
 - Resolve them from `{docs.path}/custom-workflow/delegate-routing.md` with the paths of the sub-workspaces the impact scan touched; a monolith passes `--path .`:
 
   ```text
-  bun .specify/scripts/ts/src/index.ts routing phase-delegates resolve --project-root <root> --domain epic-review --path <paths...>
+  (cd <root> && node "<tdk-script:index.js>" routing phase-delegates resolve --project-root <root> --domain epic-review --path <paths...>)
   ```
 
   `epic-review` is an explicit domain the panel only reads: never register, edit or inject routes.
@@ -134,7 +134,7 @@ Memory status (once per run, main session):
   ```
 
   When the block's `reader` is not `file`, also pass `reader: <that value>` as a control line before `===END-CONTROL===`.
-- Write the agent's exact stdout to a file created with `mktemp` outside `FEATURE_DIR`, in place of the task-local report of `gates.md`. Verify it with `memory-gate.ts report` exactly as `tdk-plan/references/gates.md` `### Guardian report validity` specifies, then remove the temporary file once the outcome is recorded.
+- Write the agent's exact stdout to a file created with `mktemp` outside `FEATURE_DIR`, in place of the task-local report of `gates.md`. Verify it with `node "<tdk-script:commands/util/memory-gate.js>" report` exactly as `tdk-plan/references/gates.md` `### Guardian report validity` specifies, then remove the temporary file once the outcome is recorded.
 - Map the verifier result: `CLEAR` is `ran: PASS`, `REVIEW` is `ran: CONCERNS`, `BLOCK_IMPL` is `ran: FAIL`. `not-checked` with reason `no claims verified` is `NOT CHECKED no-claims-verified`; any other `not-checked` or a verifier failure is `NOT CHECKED error`; no reply in time is `NOT CHECKED timeout`.
 - Each CONFLICT and WARNING of a valid report becomes one finding.
 

@@ -23,7 +23,7 @@ Trigger: `/tdk-epic-hld <epic-id> [--force] [--review | --no-review]`
   It never bypasses the epic PRD readiness gates.
 - `--review` runs the review panel on the existing HLD set without regenerating
   it, as `## Review And No-Review Flags` in
-  `.specify/_shared/skills/epic-review-panel.md` defines.
+  `${CLAUDE_SKILL_DIR}/references/shared/epic-review-panel.md` defines.
 - `--no-review` skips only the review panel, as the same section of that
   reference defines; self-review and impact refinement still run.
 
@@ -51,9 +51,35 @@ Load before generating any artifact:
 - `references/high-level-design-output-contract.md`
 - `references/high-level-design-lenses.md`
 - `references/high-level-design-skill-routing.md`
-- `.specify/_shared/skills/epic-review-panel.md` on every run, `--no-review`
+- `${CLAUDE_SKILL_DIR}/references/shared/epic-review-panel.md` on every run, `--no-review`
   included, because it also defines the gate and the Review Log written when the
   panel is skipped
+
+### Scripts and templates
+
+In `references/*.md`, including `references/shared/epic-review-panel.md`,
+`<tdk-script:REL>`, `<tdk-template:NAME>` and `<tdk-shared:NAME>` mean the
+path in this table; substitute it before reading a file or running a command.
+Run every script from the project root with Node 22 or newer, never from the
+script directory.
+
+| Placeholder | Path |
+|---|---|
+| `<tdk-script:index.js>` | `${CLAUDE_PLUGIN_ROOT}/scripts/index.js` |
+| `<tdk-script:commands/util/memory-gate.js>` | `${CLAUDE_PLUGIN_ROOT}/scripts/commands/util/memory-gate.js` |
+| `<tdk-shared:epic-review-panel.md>` | `${CLAUDE_SKILL_DIR}/references/shared/epic-review-panel.md` |
+| `<tdk-template:high-level-design/high-level-design.md.tpl>` | `${CLAUDE_SKILL_DIR}/references/templates/high-level-design/high-level-design.md.tpl` |
+| `<tdk-template:high-level-design/requirement-overview.md.tpl>` | `${CLAUDE_SKILL_DIR}/references/templates/high-level-design/requirement-overview.md.tpl` |
+| `<tdk-template:high-level-design/project-and-technical-overview.md.tpl>` | `${CLAUDE_SKILL_DIR}/references/templates/high-level-design/project-and-technical-overview.md.tpl` |
+| `<tdk-template:high-level-design/data-flow.md.tpl>` | `${CLAUDE_SKILL_DIR}/references/templates/high-level-design/data-flow.md.tpl` |
+| `<tdk-template:high-level-design/screen-flow.md.tpl>` | `${CLAUDE_SKILL_DIR}/references/templates/high-level-design/screen-flow.md.tpl` |
+| `<tdk-template:high-level-design/decisions-and-risks.md.tpl>` | `${CLAUDE_SKILL_DIR}/references/templates/high-level-design/decisions-and-risks.md.tpl` |
+| `<tdk-template:high-level-design/high-level-design-skill-routing-template.tpl>` | `${CLAUDE_SKILL_DIR}/references/templates/high-level-design/high-level-design-skill-routing-template.tpl` |
+
+Templates: for each template file, read the consumer override
+`<project root>/.specify/templates/high-level-design/<same file>` when it exists, else the
+plugin copy in this table. When neither exists, stop with an error; never write
+from an empty template.
 
 ## Execution Steps
 
@@ -193,8 +219,8 @@ When `REVIEW_HLD=true`, skip this step: `--review` never regenerates content.
 Write the generated content only after Step 6 has chosen update or overwrite
 and has read the old `## Review Log`.
 
-Generate the six artifacts from the templates under
-`.specify/templates/high-level-design/`, following the contract:
+Generate the six artifacts from the templates of `### Scripts and templates`
+(consumer override first), following the contract:
 
 - Use epic PRD slice keys and source artifact references for traceability.
 - Do not cite or mint `UR-*`, `FR-*`, `SC-*`, or `FS-*`.
@@ -266,7 +292,7 @@ When `NO_REVIEW_HLD=true`, skip the panel: write the session and the gate in
 `high-level-design.md` as `## Review And No-Review Flags` in the panel
 reference defines, then continue with Step 6.5.
 
-Otherwise run the panel of `.specify/_shared/skills/epic-review-panel.md` for
+Otherwise run the panel of `${CLAUDE_SKILL_DIR}/references/shared/epic-review-panel.md` for
 stage `hld`:
 
 - Reviewed material: the six HLD artifacts. The four epic PRD files from Step 1
@@ -371,7 +397,7 @@ is then handled as Step 6.3 handles the reply to the panel decision.
 - [ ] `references/high-level-design-output-contract.md` was loaded
 - [ ] `references/high-level-design-lenses.md` was loaded
 - [ ] `references/high-level-design-skill-routing.md` was loaded
-- [ ] `.specify/_shared/skills/epic-review-panel.md` was loaded
+- [ ] `${CLAUDE_SKILL_DIR}/references/shared/epic-review-panel.md` was loaded
 - [ ] `## Readiness Gate` in `high-level-design.md` has a `Verdict:` line
 - [ ] `## Review Log` in `high-level-design.md` has this run's session
 - [ ] Only `{FEATURE_DIR}/index.md`, `high-level-design.md`, and the five contracted detail artifacts under `high-level-design/` were written

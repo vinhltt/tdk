@@ -63,7 +63,7 @@ describe('tdk-epic-hld routing contract', () => {
     expect(planRoutingTemplate).toContain(
       'Per-project delegate mappings for `/tdk-plan` phase generation.',
     );
-    expect(skill).toContain('.specify/_shared/skills/epic-review-panel.md');
+    expect(skill).toContain('${CLAUDE_SKILL_DIR}/references/shared/epic-review-panel.md');
     for (const literal of ['delegate-routing.md', '--domain epic-review']) expect(panel).toContain(literal);
   });
 
