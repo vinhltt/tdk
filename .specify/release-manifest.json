@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
-  "tdkVersion": "1.146.9",
+  "tdkVersion": "1.146.10",
   "algorithm": "sha256",
-  "generatedAt": "2026-12-26T05:56:51.264Z",
+  "generatedAt": "2026-12-26T05:58:51.157Z",
   "rules": {
     "source": "distribute.json",
     "ship": [
@@ -226,8 +226,8 @@
       "mode": "0644"
     },
     ".specify/plugins/manifest.json": {
-      "sha256": "69c412e114b00c793f1c8e1d5eba9570f8ceddb653161acc614aeaa67361e676",
-      "size": 59870,
+      "sha256": "117584b609abc1b4db7ab54eb28cd248662d25c5fb91134652257f47b2fda4a9",
+      "size": 59871,
       "mode": "0644"
     },
     ".specify/plugins/tdk-core/.claude-plugin/interface.json": {
@@ -236,23 +236,23 @@
       "mode": "0644"
     },
     ".specify/plugins/tdk-core/.claude-plugin/plugin.json": {
-      "sha256": "fa54b0274d6d13d8fd5d015d59625a458b9599684f45cf22b216d677afee0f49",
+      "sha256": "391cccc4f461187d3fe3a9cb473f96919ec4ef02a3b750b4baebdb142777e46b",
       "size": 191,
       "mode": "0644"
     },
     ".specify/plugins/tdk-core/.codex-plugin/plugin.json": {
-      "sha256": "348f5d916bc9f5e3abcf3c0c57b50a0da8efb361730d6616763abd9cd2e8cead",
+      "sha256": "f27a17e22b8a4e18736c0f418f580771f91ee8ca832c10ba056af5ef0455657a",
       "size": 181,
       "mode": "0644"
     },
     ".specify/plugins/tdk-core/.cursor-plugin/plugin.json": {
-      "sha256": "348f5d916bc9f5e3abcf3c0c57b50a0da8efb361730d6616763abd9cd2e8cead",
+      "sha256": "f27a17e22b8a4e18736c0f418f580771f91ee8ca832c10ba056af5ef0455657a",
       "size": 181,
       "mode": "0644"
     },
     ".specify/plugins/tdk-core/CHANGELOG.md": {
-      "sha256": "8bc2dfa2cf0ab8d51a1caac89392afbc5d29ab3b9c5aeead4a93f9019414a5fd",
-      "size": 65568,
+      "sha256": "1c7ac94906f3a5dc43c83ec0dc7a32ca7c93d889f386a7704cf9b9d3f4a04c8e",
+      "size": 65757,
       "mode": "0644"
     },
     ".specify/plugins/tdk-core/agents/tdk-counsel.md": {
@@ -556,7 +556,7 @@
       "mode": "0644"
     },
     ".specify/plugins/tdk-core/skills/tdk-plan/SKILL.md": {
-      "sha256": "b5cd246993d69d42999a13c3aaf3832301bacaacdada6ca5c0ca5893429dec6f",
+      "sha256": "c49de750cfd1221b64f450a1ea3131bf4381d17bfcaf625a2d6ead1a0a875f1c",
       "size": 42536,
       "mode": "0644"
     },
