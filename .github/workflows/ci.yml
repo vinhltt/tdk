@@ -73,6 +73,16 @@ jobs:
           test -n "$pin" && test -n "$repo"
           git fetch --no-tags --depth=1 "$repo" "$pin"
 
+      # Every test step below writes its temporary files to one empty directory, so the check after
+      # them can tell whether a suite left anything behind. TMPDIR is read on Linux and macOS,
+      # TMP and TEMP on Windows; cygpath gives Windows a path both Git Bash and native tools accept.
+      - name: Give the test steps their own temporary directory
+        run: |
+          dir="$RUNNER_TEMP/test-tmp"
+          if command -v cygpath >/dev/null 2>&1; then dir=$(cygpath -m "$dir"); fi
+          mkdir -p "$dir"
+          { echo "TEST_TMP=$dir"; echo "TMPDIR=$dir"; echo "TMP=$dir"; echo "TEMP=$dir"; } >> "$GITHUB_ENV"
+
       - name: Test toolkit scripts (.specify/scripts/ts)
         if: ${{ !cancelled() }}
         working-directory: .specify/scripts/ts
@@ -136,6 +146,17 @@ jobs:
         if: ${{ !cancelled() }}
         working-directory: .claude/skills/tdk-bump/scripts
         run: bun test
+
+      - name: Check the tests left no temporary files
+        if: ${{ !cancelled() }}
+        run: |
+          leftovers=$(find "$TEST_TMP" -mindepth 1 -maxdepth 1 | sort)
+          if [ -n "$leftovers" ]; then
+            echo "::error::Test suites left $(printf '%s\n' "$leftovers" | wc -l | tr -d ' ') entries in the temporary directory:"
+            printf '%s\n' "$leftovers"
+            exit 1
+          fi
+          echo "No temporary files left behind."
 
       - name: Set up Python
         if: ${{ !cancelled() }}
