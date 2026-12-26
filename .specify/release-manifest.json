@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "tdkVersion": "1.147.0",
   "algorithm": "sha256",
-  "generatedAt": "2026-12-26T10:11:53.472Z",
+  "generatedAt": "2026-12-26T11:00:21.525Z",
   "rules": {
     "source": "distribute.json",
     "ship": [
@@ -146,8 +146,8 @@
       "mode": "0644"
     },
     ".specify/docs/en/guides/skills-guide.md": {
-      "sha256": "11816b313a234fadc2580f0b90239f612260cb6d85e7cb03bb64141542c65768",
-      "size": 141675,
+      "sha256": "65dad773e67d4254cbefb1d037d7d053b3e12d262aee0428c30ac421ef406be6",
+      "size": 142433,
       "mode": "0644"
     },
     ".specify/docs/en/guides/workflow-map.md": {
@@ -216,8 +216,8 @@
       "mode": "0644"
     },
     ".specify/docs/vi/guides/skills-guide.md": {
-      "sha256": "ec3a396bd3e452f8cc3a05fcbb880a51f5abc73a5f3fe4155a420195def47d46",
-      "size": 153114,
+      "sha256": "44ea567a9e01e8f5727a53a440e1fd6cbb1c7db8aee4d4bf382359f610396fc3",
+      "size": 154048,
       "mode": "0644"
     },
     ".specify/docs/vi/guides/workflow-map.md": {
@@ -226,7 +226,7 @@
       "mode": "0644"
     },
     ".specify/plugins/manifest.json": {
-      "sha256": "f677df38015aec68816cd64b48ff1caf5387986a12e74ef81311f6a03bfb549c",
+      "sha256": "3a29bcf295a32d93c782271124087bd335c060ca2e0372744991985c34d22388",
       "size": 59870,
       "mode": "0644"
     },
@@ -521,8 +521,8 @@
       "mode": "0644"
     },
     ".specify/plugins/tdk-core/skills/tdk-clarify/SKILL.md": {
-      "sha256": "d7a9eba31e30e34541cd4172f4d30d5b6d07921f24751a301b67eb9ceaffbea1",
-      "size": 33224,
+      "sha256": "3966e60e8b3ade6ef6a22c62ac979af7ab6b0e266bbe60b9976cf6ffe75ed914",
+      "size": 33239,
       "mode": "0644"
     },
     ".specify/plugins/tdk-core/skills/tdk-consistency-check/SKILL.md": {
@@ -601,8 +601,8 @@
       "mode": "0644"
     },
     ".specify/plugins/tdk-core/skills/tdk-plan/references/red-team-workflow.md": {
-      "sha256": "d25738dd6c7ed61e637311605b981b1030c1162bef1ac9ea93756cb3a3827cb4",
-      "size": 14110,
+      "sha256": "97b21ff69f5200009826c7169d4efcc580399a603761f0685721b12dddd7ae98",
+      "size": 14121,
       "mode": "0644"
     },
     ".specify/plugins/tdk-core/skills/tdk-plan/references/research-phase.md": {
@@ -631,8 +631,8 @@
       "mode": "0644"
     },
     ".specify/plugins/tdk-core/skills/tdk-plan/references/validate-workflow.md": {
-      "sha256": "c3d7bf791b4073f830b6c3cbdb5a1bf1be5464afb317a96eb208b45374046fc1",
-      "size": 20041,
+      "sha256": "574ded61fb0e925854602388b2f547163d041e0ccd94aaed3f89217f1a0f3ce4",
+      "size": 20019,
       "mode": "0644"
     },
     ".specify/plugins/tdk-core/skills/tdk-review/SKILL.md": {
@@ -2236,23 +2236,23 @@
       "mode": "0644"
     },
     ".specify/plugins/tdk-utils/skills/tdk-judge/SKILL.md": {
-      "sha256": "dd23deb23474ab6cc964a9d563223cf5e2224201db7776ff86141ed4b27c1789",
-      "size": 14420,
+      "sha256": "c407a7c35a58b4c01299256707199590752e511249eb691292e52bf05c7cd6c1",
+      "size": 14801,
       "mode": "0644"
     },
     ".specify/plugins/tdk-utils/skills/tdk-judge/references/decision-kinds.md": {
-      "sha256": "e6f6935f46f5c5cba5c211e7527c924869a1671fd2b1b57ff769eff7e9b26268",
-      "size": 8888,
+      "sha256": "a3e245e98a8d9be149ffcc7e76f08b019e89935af0f93d9d8c03cfc4e3f6e1db",
+      "size": 8901,
       "mode": "0644"
     },
     ".specify/plugins/tdk-utils/skills/tdk-judge/references/reading-and-recording.md": {
-      "sha256": "ba160c2a4c15c47692095745667aec3628f9bd066c2ff0d0a2b527ee2a873296",
-      "size": 12364,
+      "sha256": "a5a5c9d071e73c4d3ab29fe3baedd6cdce25775c434990becab8126d33f1ee68",
+      "size": 14823,
       "mode": "0644"
     },
     ".specify/plugins/tdk-utils/skills/tdk-judge/references/setup.md": {
-      "sha256": "c19e8d215ea5acf37c424ca236bd8f5d46d96ee3d40622ec4382d9baa1c1fd7c",
-      "size": 10428,
+      "sha256": "39c4d81fc6cbc5042acf24d57d050f69691a28fe5fbd77b9c5740118ca8d1ae1",
+      "size": 10478,
       "mode": "0644"
     },
     ".specify/plugins/tdk-utils/skills/tdk-load-project-context/SKILL.md": {
