@@ -34,7 +34,7 @@ Select S before checking: the serial phase about to start, or the **whole candid
 1. Run the shared resolver against exactly S, even if `SKILL_ROUTING` was empty:
 
    ```bash
-   (cd "$PROJECT_DIR" && node "<tdk-script:index.js>" routing phase-delegates check --project-root "$PROJECT_DIR" --plan "$FEATURE_DIR/plan.md" --phase <N> [--phase <M> ...])
+   (cd "$PROJECT_DIR" && node "<tdk-script:commands/routing/phase-delegates.js>" check --project-root "$PROJECT_DIR" --plan "$FEATURE_DIR/plan.md" --phase <N> [--phase <M> ...])
    ```
 
    Replace the selector notation with the actual repeated arguments for S. Resolver JSON owns expected/actual skills and agents, domains, anchors, drift, statuses, and `snapshotDigest`. Its `actual` groups use the shared line-based fence scan even when routing is missing; examples inside its recognized fences are not delegate sections, bullets, or boundaries. Execution uses the same scan, not a raw heading search, prose keyword table, or cached routing map. This is not full CommonMark parsing: an indented opener with mismatched closing indentation or no closer can make the scan disagree with a CommonMark reader about later delegate headings, including missing a real section after an unclosed list-item fence. That known read-only/no-op limitation remains; do not claim CommonMark equivalence.
@@ -79,7 +79,7 @@ Immediately before admission, changed agent/skill definitions or a changed dispa
 Apply only an explicitly approved selected check, with **identical normalized S** and its `snapshotDigest`:
 
 ```bash
-(cd "$PROJECT_DIR" && node "<tdk-script:index.js>" routing phase-delegates apply --project-root "$PROJECT_DIR" --plan "$FEATURE_DIR/plan.md" --snapshot <approved-digest> --allow-in-progress-plan --phase <N> [--phase <M> ...])
+(cd "$PROJECT_DIR" && node "<tdk-script:commands/routing/phase-delegates.js>" apply --project-root "$PROJECT_DIR" --plan "$FEATURE_DIR/plan.md" --snapshot <approved-digest> --allow-in-progress-plan --phase <N> [--phase <M> ...])
 ```
 
 Pass `--allow-in-progress-plan` because an earlier wave or F3 recovery may already own an active phase elsewhere in the plan; every explicitly selected phase must still be `todo`. Never reset an existing `blocked` or other non-`todo` phase for routing; generation's provisional draft lifecycle does not apply to preflight or refresh. Keep selected non-drift phases in S: the resolver leaves them untouched. Do not substitute an all-plan check digest, drop selectors, or silently shrink the apply set to only drifted phases.

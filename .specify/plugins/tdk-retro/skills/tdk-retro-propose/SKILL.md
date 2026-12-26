@@ -80,7 +80,7 @@ if [ -z "$PROJECT_DIR" ] || [ ! -f "$PROJECT_DIR/.specify/.specify.json" ]; then
   echo 'Ask the user for the project root and re-run with: -- "<agent-resolved-project-root>"'
   exit 1
 fi
-(cd "$PROJECT_DIR" && node "${CLAUDE_PLUGIN_ROOT}/scripts/index.js" routing phase-delegates resolve --project-root "$PROJECT_DIR" --domain test --path "$ROUTE_PATH")
+(cd "$PROJECT_DIR" && node "${CLAUDE_PLUGIN_ROOT}/scripts/commands/routing/phase-delegates.js" resolve --project-root "$PROJECT_DIR" --domain test --path "$ROUTE_PATH")
 ```
 
 The first call that fails stops the loop: record `routing: NOT CHECKED ({reason})` and continue with the fallback globs. For this step, that overrides the non-zero-exit rule in `../_shared/script-command-contract.md`. Drop the `skills[]` and `agents[]` of earlier calls: the whole route set is unknown. `state: missing` and `state: present-empty` are not failures; the project simply has no test route.

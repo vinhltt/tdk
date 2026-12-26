@@ -28,7 +28,7 @@ const expectAll = (text: string, phrases: string[]): void => {
 const WARNING_LINE =
   '`Consumer test skills: none resolved; test-like skills found: {paths}. Add them to the test route in delegate-routing.md to enable T4.`';
 const RESOLVE_COMMAND =
-  '(cd "$PROJECT_DIR" && node "${CLAUDE_PLUGIN_ROOT}/scripts/index.js" routing phase-delegates resolve --project-root "$PROJECT_DIR" --domain test --path "$ROUTE_PATH")';
+  '(cd "$PROJECT_DIR" && node "${CLAUDE_PLUGIN_ROOT}/scripts/commands/routing/phase-delegates.js" resolve --project-root "$PROJECT_DIR" --domain test --path "$ROUTE_PATH")';
 
 describe('consumer skill discovery order', () => {
   it('makes the test route the first source and resolves it through the tdk-core resolver', () => {

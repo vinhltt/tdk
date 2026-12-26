@@ -149,7 +149,7 @@ Draft all invocation-new, rewritten, or appended phase bodies **without** delega
 2. Run a selected-phase check:
 
    ```bash
-   (cd "$PROJECT_DIR" && node "<tdk-script:index.js>" routing phase-delegates check --project-root "$PROJECT_DIR" --plan "$FEATURE_DIR/plan.md" --phase <N> [--phase <M> ...])
+   (cd "$PROJECT_DIR" && node "<tdk-script:commands/routing/phase-delegates.js>" check --project-root "$PROJECT_DIR" --plan "$FEATURE_DIR/plan.md" --phase <N> [--phase <M> ...])
    ```
 
    Replace the selector notation with the actual repeated arguments for `S`. The resolver reads current route/config/plan/phase bytes itself; do not re-read `SKILL_ROUTING` to compute delegates or skip the check merely because the Step 0.1b map was empty.
@@ -157,7 +157,7 @@ Draft all invocation-new, rewritten, or appended phase bodies **without** delega
 4. For present routing, apply the checked injection using the **identical normalized S**:
 
    ```bash
-   (cd "$PROJECT_DIR" && node "<tdk-script:index.js>" routing phase-delegates apply --project-root "$PROJECT_DIR" --plan "$FEATURE_DIR/plan.md" --snapshot <snapshotDigest> --allow-in-progress-plan --phase <N> [--phase <M> ...])
+   (cd "$PROJECT_DIR" && node "<tdk-script:commands/routing/phase-delegates.js>" apply --project-root "$PROJECT_DIR" --plan "$FEATURE_DIR/plan.md" --snapshot <snapshotDigest> --allow-in-progress-plan --phase <N> [--phase <M> ...])
    ```
 
    Use only the digest from that selected check. Generation owns these selected provisional `todo` drafts; `--allow-in-progress-plan` permits an append when an older phase is already `in_progress`, never modification of that older phase or any existing `blocked` phase. The resolver remains strictly todo-only. A `stale` result permits exactly one fresh check and apply with the same S and new digest, while preserving the drafts' final-status intent. A second `stale` or any other resolver failure rolls back and STOPs, including a failure after partial apply.
@@ -202,7 +202,7 @@ Use only for `/tdk-plan <TASK_ID> --refresh-routing`, immediately after project 
 5. Ask one **AskUserQuestion**: `Apply refresh to N todo phases?` Only an affirmative answer authorizes:
 
    ```bash
-   (cd "$PROJECT_DIR" && node "<tdk-script:index.js>" routing phase-delegates apply --project-root "$PROJECT_DIR" --plan "$FEATURE_DIR/plan.md" --snapshot <selected-check-digest> --phase <N> [--phase <M> ...])
+   (cd "$PROJECT_DIR" && node "<tdk-script:commands/routing/phase-delegates.js>" apply --project-root "$PROJECT_DIR" --plan "$FEATURE_DIR/plan.md" --snapshot <selected-check-digest> --phase <N> [--phase <M> ...])
    ```
 
    Pass the **identical normalized S** from the approved selected check. Never pass `--allow-in-progress-plan` for this action. A decline/cancel ends with no writes.

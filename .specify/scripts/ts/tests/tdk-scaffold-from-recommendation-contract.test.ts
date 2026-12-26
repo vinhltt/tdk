@@ -63,10 +63,10 @@ describe('TDK scaffold-from-recommendation contracts', () => {
     const routingSkill = read(ROUTING_SKILL_PATH);
     const skillsGuide = read(SKILLS_GUIDE_PATH);
     for (const action of ['diff', 'register', 'verify']) {
-      expect(routingSkill).toContain(`routing delegate ${action}`);
+      expect(routingSkill).toContain(`routing/delegate.js" ${action}`);
     }
     for (const removed of ['init', 'inspect', 'check', 'optimize']) {
-      expect(routingSkill).not.toContain(`routing delegate ${removed}`);
+      expect(routingSkill).not.toContain(`routing/delegate.js" ${removed}`);
     }
     for (const reference of [
       'delegate-routing-file-contract.md',
@@ -212,8 +212,8 @@ describe('TDK scaffold routing handoff contracts', () => {
   });
 
   it('prints the diff, register, verify sequence when the route file is present', () => {
-    expect(skill).toContain('routing delegate diff');
-    expect(skill).toContain('routing delegate verify');
+    expect(skill).toContain('routing/delegate.js" diff');
+    expect(skill).toContain('routing/delegate.js" verify');
   });
 
   it('keeps the next step visible in dry-run without writing files', () => {

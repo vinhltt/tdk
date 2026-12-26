@@ -38,7 +38,7 @@ A **session-log entry** is a difference, whatever its status code, whose file `<
 For each slice with a non-empty `files`, pass that slice's `routingPaths`:
 
 ```text
-node "<tdk-script:index.js>" routing phase-delegates resolve --project-root <project-root> --domain review --path <slice.routingPaths...>
+node "<tdk-script:commands/routing/phase-delegates.js>" resolve --project-root <project-root> --domain review --path <slice.routingPaths...>
 ```
 
 Result `{ skills[], agents[] }`, kept under `slice.id` in returned order. Never union or deduplicate delegates across slices: the same agent returned for two slices is two separate assignments. A slice receives exactly what the resolver returns for its own paths (ancestor and root `.` sections and the global fallback included), never a sibling slice's section. `review` is an explicit domain this skill only reads: it never registers, edits, or injects routes (D10). An empty result is normal.

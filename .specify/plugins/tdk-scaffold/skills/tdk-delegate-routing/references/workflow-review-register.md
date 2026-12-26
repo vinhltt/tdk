@@ -9,7 +9,7 @@ Steps:
 2. Diff the proposal:
 
    ```bash
-   (cd <root> && node "<tdk-script:index.js>" routing delegate diff --project-root <root> --proposal <proposal> --template "<tdk-template:delegate-routing-template.tpl>")
+   (cd <root> && node "<tdk-script:commands/routing/delegate.js>" diff --project-root <root> --proposal <proposal> --template "<tdk-template:delegate-routing-template.tpl>")
    ```
 
 3. Review operations, `reason`, and warnings, then ask approval for the exact displayed diff and its `approvalDigest`.
@@ -22,7 +22,7 @@ Steps:
 4. Register only after that diff is approved, passing its exact digest:
 
    ```bash
-   (cd <root> && node "<tdk-script:index.js>" routing delegate register --project-root <root> --proposal <proposal> --approval <approvalDigest> --yes --template "<tdk-template:delegate-routing-template.tpl>")
+   (cd <root> && node "<tdk-script:commands/routing/delegate.js>" register --project-root <root> --proposal <proposal> --approval <approvalDigest> --yes --template "<tdk-template:delegate-routing-template.tpl>")
    ```
 
    Missing `--approval` returns `approval_required`; proposal or route bytes changed returns `stale_approval`, with no route write.
@@ -31,7 +31,7 @@ Steps:
 5. Verify route equality:
 
    ```bash
-   (cd <root> && node "<tdk-script:index.js>" routing delegate verify --project-root <root> --proposal <proposal>)
+   (cd <root> && node "<tdk-script:commands/routing/delegate.js>" verify --project-root <root> --proposal <proposal>)
    ```
 
    Accept `ok: true` with `scope: "route-equality"` only as equality with the proposal.

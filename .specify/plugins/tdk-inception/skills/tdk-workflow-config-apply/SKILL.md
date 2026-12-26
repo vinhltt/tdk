@@ -114,7 +114,7 @@ EXTRA_ARGS=()
 if [ "$RECONCILE_MODE" = "yes" ]; then
   EXTRA_ARGS+=(--reconcile)
 fi
-(cd "$PROJECT_DIR" && node "${CLAUDE_PLUGIN_ROOT}/scripts/index.js" config topology apply --dry-run --topology "$TOPOLOGY_ARG" "${EXTRA_ARGS[@]}")
+(cd "$PROJECT_DIR" && node "${CLAUDE_PLUGIN_ROOT}/scripts/commands/config/topology/apply.js" --dry-run --topology "$TOPOLOGY_ARG" "${EXTRA_ARGS[@]}")
 ' -- "<agent-resolved-project-root>" "{TOPOLOGY_PATH}" "{yes|no}"
 ```
 
@@ -181,7 +181,7 @@ EXTRA_ARGS=()
 if [ "$ACCEPT_OVERWRITES" = "yes" ]; then
   EXTRA_ARGS+=(--accept-overwrites)
 fi
-(cd "$PROJECT_DIR" && node "${CLAUDE_PLUGIN_ROOT}/scripts/index.js" config topology apply --topology "$TOPOLOGY_ARG" --yes --expect-hash "$PLAN_HASH" "${EXTRA_ARGS[@]}")
+(cd "$PROJECT_DIR" && node "${CLAUDE_PLUGIN_ROOT}/scripts/commands/config/topology/apply.js" --topology "$TOPOLOGY_ARG" --yes --expect-hash "$PLAN_HASH" "${EXTRA_ARGS[@]}")
 ' -- "<agent-resolved-project-root>" "{TOPOLOGY_PATH}" "{PLAN_HASH}" "{yes|no}"
 ```
 

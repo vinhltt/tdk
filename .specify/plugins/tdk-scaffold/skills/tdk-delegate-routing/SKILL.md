@@ -25,9 +25,9 @@ Manage the explicit `{docs.path}/custom-workflow/delegate-routing.md` route file
 Resolve the absolute consumer root. If `<root>/.specify/.specify.json` does not exist, stop: not a TDK project. Run every command from that root with Node 22 or newer, never from the script directory. Replace all placeholders with shell-quoted resolved paths:
 
 ```bash
-(cd <root> && node "${CLAUDE_PLUGIN_ROOT}/scripts/index.js" routing delegate diff --project-root <root> --proposal <path> --template "${CLAUDE_SKILL_DIR}/references/templates/delegate-routing-template.tpl")
-(cd <root> && node "${CLAUDE_PLUGIN_ROOT}/scripts/index.js" routing delegate register --project-root <root> --proposal <path> --approval <approvalDigest> --yes --template "${CLAUDE_SKILL_DIR}/references/templates/delegate-routing-template.tpl")
-(cd <root> && node "${CLAUDE_PLUGIN_ROOT}/scripts/index.js" routing delegate verify --project-root <root> --proposal <path>)
+(cd <root> && node "${CLAUDE_PLUGIN_ROOT}/scripts/commands/routing/delegate.js" diff --project-root <root> --proposal <path> --template "${CLAUDE_SKILL_DIR}/references/templates/delegate-routing-template.tpl")
+(cd <root> && node "${CLAUDE_PLUGIN_ROOT}/scripts/commands/routing/delegate.js" register --project-root <root> --proposal <path> --approval <approvalDigest> --yes --template "${CLAUDE_SKILL_DIR}/references/templates/delegate-routing-template.tpl")
+(cd <root> && node "${CLAUDE_PLUGIN_ROOT}/scripts/commands/routing/delegate.js" verify --project-root <root> --proposal <path>)
 ```
 
 `--template` names the routing template shipped with this skill; a consumer override at `.specify/templates/plan/delegate-routing-template.tpl` wins when it exists.
@@ -68,7 +68,7 @@ In `references/*.md`, `<tdk-script:REL>` and `<tdk-template:NAME>` mean the path
 
 | Placeholder | Path |
 |---|---|
-| `<tdk-script:index.js>` | `${CLAUDE_PLUGIN_ROOT}/scripts/index.js` |
+| `<tdk-script:commands/routing/delegate.js>` | `${CLAUDE_PLUGIN_ROOT}/scripts/commands/routing/delegate.js` |
 | `<tdk-template:delegate-routing-template.tpl>` | `${CLAUDE_SKILL_DIR}/references/templates/delegate-routing-template.tpl` |
 
 ## References
