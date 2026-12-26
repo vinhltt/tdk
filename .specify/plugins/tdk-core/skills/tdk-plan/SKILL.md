@@ -417,7 +417,9 @@ appearing for the first time at implement time. Runs after Step 3d, because it r
    prompt inside a step that must never block. Read each repository back through its `.sub` file so a
    result is always attributed to the path that produced it.
 
-   Read the per-repository results only after `wait`. Seeding resolves the triple
+   Read the per-repository results only after `wait`. When Step 3e is done with them, including the one
+   extra fetch a confirmed remote may need, remove the scratch directory with `rm -rf "$FETCH_TMP"`, so a
+   planning run leaves nothing in the temporary directory. Seeding resolves the triple
    `(Base ref, Base commit, kind)` using the **Base resolution** table in
    `tdk-branch-preflight/references/git-map-contract.md` — that table is the single definition, and the
    outcomes below are its tier 3 through tier 6 inputs:

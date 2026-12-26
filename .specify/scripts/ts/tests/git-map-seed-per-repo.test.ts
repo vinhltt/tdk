@@ -965,3 +965,11 @@ describe('RT-H1: reseeding does not undo an implement run', () => {
     expect(reseed(once, incoming)).toEqual(once);
   });
 });
+
+describe('Step 3e scratch directory', () => {
+  it('tells the agent to remove FETCH_TMP once the per-repository results are read', () => {
+    const source = readFileSync(TDK_PLAN_SKILL, 'utf-8');
+    expect(source).toContain('FETCH_TMP=$(mktemp -d)');
+    expect(source).toContain('remove the scratch directory with `rm -rf "$FETCH_TMP"`');
+  });
+});
