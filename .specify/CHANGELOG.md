@@ -6,6 +6,16 @@ will be documented in this file.
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
+## [1.146.12] - 2026-12-26
+
+### Changed
+- **[tdk-utils]** A judge consult keeps the answers it got instead of dropping them all when one is missing
+  - A question without an answer is flagged `no answer` and never reads as no; the record line says `answered <a> of <b>` with the main reason, such as `rate limit`
+  - The judge is unavailable only when no question was answered, no transport is callable, or a chat model answered; when a request already left the session, the record line gives the reason
+  - `/tdk-judge` sends all questions in one call when the declared tool accepts several, and otherwise asks them one at a time and stops after three errors in a row
+- **[tdk-core]** `/tdk-plan` red-team and validate and `/tdk-clarify` keep a partial judge result, and ask `tdk-counsel` for a second opinion only when the judge is unavailable
+- **[Docs]** The skills guide describes partial judge results in English and Vietnamese
+
 ## [1.146.11] - 2026-12-26
 
 ### Added

@@ -2,7 +2,7 @@
 name: tdk-clarify
 description: "Identify underspecified areas in the current feature spec by asking up to 5 highly targeted clarification questions in one message, taking one batched reply, and encoding the answers back into the spec."
 metadata:
-  version: "14.6.9"
+  version: "14.7.6"
 ---
 
 ## Error Handling

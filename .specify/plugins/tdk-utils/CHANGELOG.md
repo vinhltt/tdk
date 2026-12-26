@@ -4,6 +4,13 @@ All notable changes to this plugin will be documented in this file.
 
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), Semver.
 
+## [5.2.4] - 2026-12-26
+
+### Changed
+- `/tdk-judge` shows the answers that came back when only some questions were answered: a missing one is flagged `no answer`, and the record line says `answered <a> of <b>` with the main reason
+- The judge is unavailable only when no question was answered, no transport is callable, or a chat model answered; when a request already left the session, the record line gives the reason
+- `/tdk-judge` sends all questions in one call when the declared tool accepts several, and otherwise asks them one at a time and stops after three errors in a row
+
 ## [5.2.3] - 2026-12-26
 
 ### Changed

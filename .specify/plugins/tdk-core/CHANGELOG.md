@@ -4,6 +4,11 @@ All notable changes to this plugin will be documented in this file.
 
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), Semver.
 
+## [14.7.6] - 2026-12-26
+
+### Changed
+- `/tdk-plan` red-team and validate and `/tdk-clarify` keep a partial judge result, and ask `tdk-counsel` for a second opinion only when the judge is unavailable
+
 ## [14.7.5] - 2026-12-26
 
 ### Changed
