@@ -75,7 +75,7 @@ A separate approximate stderr warning for packs above ~1 MB is advisory, not a f
    ```
    On non-zero exit OR malformed JSON, surface stderr to the user and stop.
 
-5. **Spawn tdk-scout-runner via Task tool.** Use `subagent_type: tdk-scout-runner` and pass the contract verbatim:
+5. **Spawn tdk-scout-runner via Task tool.** Use `subagent_type: tdk-utils:tdk-scout-runner` and pass the contract verbatim. Agent names are plugin-qualified (`<plugin>:<agent>`); if the runtime lists the agent without the plugin prefix, use the bare name.
    ```
    Run the tdk-scout-runner agent.
 
