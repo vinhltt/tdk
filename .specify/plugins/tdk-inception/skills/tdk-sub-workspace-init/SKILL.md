@@ -27,13 +27,10 @@ Create a new `.specify.json` configuration file for the current sub-workspace.
 
 1. Check if `.specify/.specify.json` exists → if yes, ask user to overwrite
 2. If `.specify/.specify.yaml` exists but `.specify.json` does NOT:
-   - Auto-migrate: `bash .specify/scripts/bash/migrate-yaml-to-json.sh`
-   - If migrate succeeds: proceed with `.specify.json`
-   - If migrate fails (migration script unavailable): notify user to migrate manually:
+   - No migration script ships with the plugin. Notify the user to migrate manually and stop:
      ```
-     Migration failed — migration script not available or manual migration required.
-     Run: bash .specify/scripts/bash/setup.sh
-     Then retry: bash .specify/scripts/bash/migrate-yaml-to-json.sh
+     Found .specify/.specify.yaml but .specify/.specify.json is required.
+     Convert .specify/.specify.yaml to .specify/.specify.json by hand, then rerun /tdk-sub-workspace-init.
      ```
    - yaml file preserved on disk as legacy reference
 3. If neither exists: create fresh `.specify.json`

@@ -37,7 +37,7 @@ The skill reads code evidence, scout output, and `workspace-dependency-policy.md
 
 - `.specify/.specify.json` exists with configured `subWorkspaces[]`.
 - `repomix` is installed globally: `npm install -g repomix`.
-- `bun` is available.
+- Node 22 or newer is available; the bundled scripts run with `node`.
 - Use `<agent-resolved-project-root>` from the active coding harness/session. Ask the user for the project root if it cannot be identified confidently.
 
 ## Args
@@ -83,13 +83,25 @@ The skill reads code evidence, scout output, and `workspace-dependency-policy.md
        "mode": "<target.mode>",
        "packedFile": "<target.packedFile>",
        "scoutReport": ".specify/cache/tdk-scout/<target.name>.md",
-       "templatesDir": "<absolute path to .specify/templates/sub-workspace-docs/>",
+       "templates": [<the 5 resolved template paths>],
        "outputDir": "<target.outputDir>",
        "splicerCli": "node \"${CLAUDE_PLUGIN_ROOT}/scripts/lib/auto-gen-markers-cli.js\"",
        "userFeedback": "<optional user feedback>",
        "existingFiles": <target.existingFiles>
      }
      ```
+
+     Resolve each of the 5 templates (`README.md.tpl`, `architecture.md.tpl`, `interfaces.md.tpl`, `data-flow.md.tpl`, `engineering.md.tpl`) to an
+     absolute path: the consumer override `$PROJECT_DIR/.specify/templates/sub-workspace-docs/<file>`
+     when it exists, else this skill's copy:
+
+     - `${CLAUDE_SKILL_DIR}/references/templates/sub-workspace-docs/README.md.tpl`
+     - `${CLAUDE_SKILL_DIR}/references/templates/sub-workspace-docs/architecture.md.tpl`
+     - `${CLAUDE_SKILL_DIR}/references/templates/sub-workspace-docs/interfaces.md.tpl`
+     - `${CLAUDE_SKILL_DIR}/references/templates/sub-workspace-docs/data-flow.md.tpl`
+     - `${CLAUDE_SKILL_DIR}/references/templates/sub-workspace-docs/engineering.md.tpl`
+
+     A template missing from both places is an error: stop and name it.
 
      `existingFiles` is an array taken whole from the resolver envelope for this
      target — it reflects which managed files actually exist in `outputDir`. Do
