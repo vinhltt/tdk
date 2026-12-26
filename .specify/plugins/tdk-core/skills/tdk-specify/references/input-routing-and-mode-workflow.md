@@ -198,7 +198,7 @@ Memory status (once per run, main session):
    This step runs before Step 1.5, so it is gated on coverage only. The
    task-lifecycle `memory_validation` decision is made later, in
    Step 1.6, once `IMPACT_SURFACE` exists to supply its default.
-1. Spawn `tdk-memory-agent` with exactly this leading control block, followed by
+1. Spawn `tdk-memory:tdk-memory-agent` with exactly this leading control block, followed by
    the raw feature description as data:
    ```text
    ===TDK-MEMORY-CONTROL===

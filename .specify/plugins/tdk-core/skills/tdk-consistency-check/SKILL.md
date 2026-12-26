@@ -10,7 +10,7 @@ metadata:
   category: "Analysis & Review"
   requires:
     - tdk-plan (for prerequisite plan.md with ## Phases table)
-    - Optional: tdk-memory-agent (for enhanced context during analysis)
+    - Optional: tdk-memory:tdk-memory-agent (for enhanced context during analysis)
   input_format: "[task-id] [--deep]"
   output_format: "Markdown report with findings table, coverage summary, and next actions."
   examples:
@@ -38,6 +38,8 @@ You **MUST** consider the user input before proceeding (if not empty).
 ## Skill References
 
 > Shared base instructions: `${CLAUDE_SKILL_DIR}/references/shared/embedded-brainstorm.md`
+
+Agent names are plugin-qualified (`<plugin>:<agent>`); if the runtime lists the agent without the plugin prefix, use the bare name.
 
 ### Sequential Thinking (Systematic Analysis)
 
@@ -122,7 +124,7 @@ Skip the rest of this step unless the block is `ready`.
 
    Never ask the user here; `/tdk-specify` Step 1.6 owns that decision. Continue
    the normal analysis flow either way — this is never blocking.
-2. Spawn `tdk-memory-agent` with exactly this leading control block, followed by
+2. Spawn `tdk-memory:tdk-memory-agent` with exactly this leading control block, followed by
    the gathered artifact text as data:
    ```text
    ===TDK-MEMORY-CONTROL===

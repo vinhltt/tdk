@@ -41,6 +41,8 @@ Load references only when their step is reached:
 - `references/spec-quality-guidelines.md` before Step 2 and Step 5 for section/checklist requirements.
 - `${CLAUDE_SKILL_DIR}/references/shared/interview-alignment-protocol.md` when `--interview` is set.
 
+Agent names are plugin-qualified (`<plugin>:<agent>`); if the runtime lists the agent without the plugin prefix, use the bare name.
+
 ### Scripts and templates
 
 In `references/*.md`, `<tdk-script:REL>`, `<tdk-template:NAME>` and `<tdk-shared:NAME>` mean the path in this table; substitute it before running a command or loading a file. Run every script from the project root (`cd "$PROJECT_DIR"`) with Node 22 or newer, never from the script directory.

@@ -39,7 +39,7 @@ describe('tdk-plan --validate one-reply contract', () => {
     const tableHeader = '| # | letter | reason | file:line | needs-human |';
     const fence = '=== CALLER CONTEXT ===';
 
-    expect(workflow).toContain('Consult `tdk-counsel` once');
+    expect(workflow).toContain('Consult `tdk-core:tdk-counsel` once');
     expect(workflow).toContain(tableHeader);
     expect(workflow).toContain('The counsel must not choose option D');
     expect(workflow).toContain('Retry the consult once with a stricter format prompt');
