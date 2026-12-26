@@ -82,12 +82,12 @@ Every member and every check takes exactly one status, in the decision message, 
 
 | Member | Stage | Runs when | Cannot run |
 |---|---|---|---|
-| `tdk-memory-agent` (`validate`) | PRD, HLD | `## Memory Status` allows it | `NOT CHECKED error`, `timeout` or `no-claims-verified`. Never ask the user |
+| `tdk-memory:tdk-memory-agent` (`validate`) | PRD, HLD | `## Memory Status` allows it | `NOT CHECKED error`, `timeout` or `no-claims-verified`. Never ask the user |
 | Delegates of domain `epic-review` | PRD, HLD | The resolver returns an agent or a skill | No routing file or an empty result: `not-applicable`. Not ready: `NOT CHECKED tier1-not-ready` |
-| `tdk-red-team-skeptic` | PRD, HLD | Always, on every tier | `NOT CHECKED error` or `timeout` |
-| `tdk-red-team-security` | HLD | Tier `full`; `skipped-by-tier` on `light` | `NOT CHECKED error` or `timeout` |
-| `tdk-red-team-reliability` | HLD | Tier `full`; `skipped-by-tier` on `light` | `NOT CHECKED error` or `timeout` |
-| `tdk-counsel` | PRD, HLD | Once, after every other member returned | See `## Counsel` |
+| `tdk-utils:tdk-red-team-skeptic` | PRD, HLD | Always, on every tier | `NOT CHECKED error` or `timeout` |
+| `tdk-utils:tdk-red-team-security` | HLD | Tier `full`; `skipped-by-tier` on `light` | `NOT CHECKED error` or `timeout` |
+| `tdk-utils:tdk-red-team-reliability` | HLD | Tier `full`; `skipped-by-tier` on `light` | `NOT CHECKED error` or `timeout` |
+| `tdk-core:tdk-counsel` | PRD, HLD | Once, after every other member returned | See `## Counsel` |
 
 Delegates:
 
@@ -124,7 +124,7 @@ Memory status (once per run, main session):
 
 - Run the memory member only when the block is `ready` and `binding_coverage` is neither `unknown` nor `0 of N typed files`. Never ask the user.
 - Otherwise record `not-applicable` when tdk-memory is not installed, memory is `uninitialized`, or coverage is `0 of N typed files`. Record `NOT CHECKED error` when the block is `error` or coverage is `unknown`, with the cause in the Note.
-- Spawn `tdk-memory-agent` with this leading control block, followed by the content of the stage's artifact files as data. Pass each file's full text verbatim under a line naming its path; never summarize, shorten or paraphrase it. It is the only member that receives content instead of paths.
+- Spawn `tdk-memory:tdk-memory-agent` with this leading control block, followed by the content of the stage's artifact files as data. Pass each file's full text verbatim under a line naming its path; never summarize, shorten or paraphrase it. It is the only member that receives content instead of paths.
 
   ```text
   ===TDK-MEMORY-CONTROL===
@@ -186,7 +186,7 @@ Number findings `F1`, `F2`, … in the order collected: self-review, memory, del
 
 ## Counsel
 
-Call `tdk-counsel` once, after every other member has returned. Pass all findings, the carried items of `## Review And No-Review Flags`, the stage's impact result (`slice-map.md` `## Impact Surface` at PRD, the refined impact at HLD), the settled decisions and the existing `## Review Log`, inside `=== CALLER CONTEXT ===` fences. Ask for exactly this table, one row per finding:
+Call `tdk-core:tdk-counsel` once, after every other member has returned. Pass all findings, the carried items of `## Review And No-Review Flags`, the stage's impact result (`slice-map.md` `## Impact Surface` at PRD, the refined impact at HLD), the settled decisions and the existing `## Review Log`, inside `=== CALLER CONTEXT ===` fences. Ask for exactly this table, one row per finding:
 
 `| ID | Source | Disposition | Target section | Evidence | Needs human |`
 

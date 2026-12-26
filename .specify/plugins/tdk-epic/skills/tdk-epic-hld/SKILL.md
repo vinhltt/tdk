@@ -55,6 +55,8 @@ Load before generating any artifact:
   included, because it also defines the gate and the Review Log written when the
   panel is skipped
 
+Agent names are plugin-qualified (`<plugin>:<agent>`); if the runtime lists the agent without the plugin prefix, use the bare name.
+
 ### Scripts and templates
 
 In `references/*.md`, including `references/shared/epic-review-panel.md`,

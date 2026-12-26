@@ -48,6 +48,8 @@ Load before writing any epic PRD file:
   the review panel, and its `## Review Log` defines the session that
   `--no-review` still writes
 
+Agent names are plugin-qualified (`<plugin>:<agent>`); if the runtime lists the agent without the plugin prefix, use the bare name.
+
 ### Scripts and templates
 
 In `references/*.md`, including `references/shared/epic-review-panel.md`,
