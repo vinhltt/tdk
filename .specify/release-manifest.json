@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
-  "tdkVersion": "1.147.0",
+  "tdkVersion": "1.146.11",
   "algorithm": "sha256",
-  "generatedAt": "2026-12-26T10:11:53.472Z",
+  "generatedAt": "2026-12-26T13:45:11.501Z",
   "rules": {
     "source": "distribute.json",
     "ship": [
@@ -226,8 +226,8 @@
       "mode": "0644"
     },
     ".specify/plugins/manifest.json": {
-      "sha256": "f677df38015aec68816cd64b48ff1caf5387986a12e74ef81311f6a03bfb549c",
-      "size": 59870,
+      "sha256": "cc780a01fafc40ac78041040a0a13df3e604589438d92a750acccfbd9fbdeb1e",
+      "size": 59871,
       "mode": "0644"
     },
     ".specify/plugins/tdk-core/.claude-plugin/interface.json": {
