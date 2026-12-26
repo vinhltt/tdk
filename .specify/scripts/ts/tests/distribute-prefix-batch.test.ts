@@ -91,7 +91,8 @@ function recordsFrom(result: HelperResult): ClassificationRecord[] {
   expect(trailer).toEqual(["end", String(fields.length / 4), "", ""]);
   const records: ClassificationRecord[] = [];
   for (let index = 0; index < fields.length; index += 4) {
-    const [action, rel, sha256, rendered] = fields.slice(index, index + 4);
+    // The length check above guarantees four fields per record, so the defaults never apply.
+    const [action = "", rel = "", sha256 = "", rendered = ""] = fields.slice(index, index + 4);
     expect(["new", "updated", "unchanged"]).toContain(action);
     records.push({ action: action as RecordAction, rel, sha256, rendered });
   }
@@ -328,7 +329,7 @@ describeMaintainerTooling("prefix classification CLI", () => {
 
   test("force uses the supplied manifest paths in order rather than current ship/exclude rules", () => {
     const dirs = sandbox();
-    const paths = [".specify/docs/z-last.md", ".specify/docs/a-first.md", ".specify/release-manifest.json"];
+    const paths = [".specify/docs/z-last.md", ".specify/docs/a-first.md", ".specify/release-manifest.json"] as const;
     for (const rel of paths.slice(0, 2)) put(dirs.source, rel, "tdk-plan TDK\n");
     put(dirs.source, paths[2], '{"files":{}}\n');
     configure(dirs.source, [], [".specify/docs/"]);
@@ -359,7 +360,11 @@ describeMaintainerTooling("prefix classification CLI", () => {
     expect(records.map(record => [record.action, record.rel])).toEqual([
       ["new", scriptRel], ["new", binaryRel], ["new", schemaRel],
     ]);
-    records.forEach((record, index) => expectArtifact(record, dirs.render, expected[index]));
+    records.forEach((record, index) => {
+      const bytes = expected[index];
+      if (bytes === undefined) throw new Error(`no expected bytes for record ${index} (${record.rel})`);
+      expectArtifact(record, dirs.render, bytes);
+    });
   });
 
   for (const [name, bytes] of [

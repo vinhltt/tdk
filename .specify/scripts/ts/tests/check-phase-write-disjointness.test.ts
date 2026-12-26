@@ -24,7 +24,9 @@ import {
   type FilesystemCapabilityResult,
   type PhaseAccessDeclaration,
 } from '../src/commands/util/check-phase-write-disjointness';
+import { useTempDirs } from './helpers/temp-dirs';
 
+const tempDir = useTempDirs();
 let root: string;
 
 function file(relPath: string, contents = 'x'): void {
@@ -383,7 +385,7 @@ describe('checkGitIgnoredWrite', () => {
   describe('submodule paths', () => {
     /** Build `root` as a git repo with an initialized submodule at `sub/`, ignoring `skipme/` inside it. */
     function initRepoWithSubmodule(): void {
-      const upstream = mkdtempSync(join(tmpdir(), 'disjoint-upstream-'));
+      const upstream = tempDir('disjoint-upstream-');
       const commit = (cwd: string, message: string): void => {
         execFileSync('git', ['add', '-A'], { cwd });
         execFileSync('git', ['-c', 'user.email=t@t', '-c', 'user.name=t', 'commit', '-qm', message], { cwd });

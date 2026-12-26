@@ -657,7 +657,7 @@ describe.concurrent('routing phase-delegates matching, anchors and byte preserva
       }
       expect(readFileSync(fixture.plan)).toEqual(planBytes);
       expect(readFileSync(fixture.config)).toEqual(configBytes);
-      if (missing) expect(existsSync(fixture.route)).toBe(false);
+      if (routeBytes === undefined) expect(existsSync(fixture.route)).toBe(false);
       else expect(readFileSync(fixture.route)).toEqual(routeBytes);
     }
     expect(kinds.size).toBe(12);
