@@ -71,8 +71,10 @@ tests/api/
 
 **Run environment script**:
 
+Run from the project root (the directory that holds `.specify/.specify.json`) with Node 22 or newer.
+
 ```bash
-bun .specify/scripts/ts/src/commands/test-api/codegen-env.ts <feature-id> [--sub-workspace {NAME}] [--force]
+(cd "<project-root>" && node "${CLAUDE_PLUGIN_ROOT}/scripts/commands/test-api/codegen-env.js" <feature-id> [--sub-workspace {NAME}] [--force])
 ```
 
 Parse JSON output -> Store all fields.
