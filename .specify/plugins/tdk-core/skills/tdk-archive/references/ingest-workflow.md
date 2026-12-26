@@ -27,11 +27,11 @@ Run `tdk-load-project-context` with `require_feature_dir` false for `featureEnv.
   ```bash
   bash -lc '
   PROJECT_DIR="${1}"
-  if [ -z "$PROJECT_DIR" ] || [ ! -d "$PROJECT_DIR/.specify/scripts/ts" ]; then
+  if [ -z "$PROJECT_DIR" ] || [ ! -f "$PROJECT_DIR/.specify/.specify.json" ]; then
     echo "Invalid project root: $PROJECT_DIR" >&2
     exit 1
   fi
-  (cd "$PROJECT_DIR/.specify/scripts/ts" && bun src/commands/util/check-prerequisites.ts {task_id} --allow-archived --json)
+  (cd "$PROJECT_DIR" && node "<tdk-script:commands/util/check-prerequisites.js>" {task_id} --allow-archived --json)
   ' -- "<agent-resolved-project-root>"
   ```
 

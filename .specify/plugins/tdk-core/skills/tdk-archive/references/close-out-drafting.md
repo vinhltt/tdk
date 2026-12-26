@@ -21,7 +21,7 @@ How `/tdk-archive` fills `templates/close-out-template.md.tpl` from the spec's o
 | `archived_at` | Today, `YYYY-MM-DD` |
 | `archived_from` | `--check` output `archived_from` (`done` or `cancelled`) |
 | `feature_branch` | `git-map.md` frontmatter `feature_branch`; `n/a (git-map.md missing)` when absent |
-| `phases` | Run `src/commands/util/parse-phases-table.ts "{FEATURE_DIR}/plan.md" --json` through the same project-root wrapper as the other scripts. It returns `{phases[], errors[]}` with no counts: count the `phases` array yourself. `total` = its length; `done` and `skipped` = entries whose `status` is that value; other statuses such as `cancelled` count only in `total`. A non-empty `errors` is a script error (STOP) |
+| `phases` | Run `(cd "$PROJECT_DIR" && node "<tdk-script:commands/util/parse-phases-table.js>" "{FEATURE_DIR}/plan.md" --json)` through the same project-root wrapper as the other scripts. It returns `{phases[], errors[]}` with no counts: count the `phases` array yourself. `total` = its length; `done` and `skipped` = entries whose `status` is that value; other statuses such as `cancelled` count only in `total`. A non-empty `errors` is a script error (STOP) |
 | `review_verdict` | `verdict` in the frontmatter of the newest `reviews/*.md` (file names start with a timestamp); `n/a (reviews missing)` when none |
 | `memory_status` | Derived from the Memory candidates table, see [Memory status](#memory-status) |
 

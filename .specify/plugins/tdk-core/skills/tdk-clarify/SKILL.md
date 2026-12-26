@@ -21,7 +21,7 @@ Consider the user input before proceeding (if not empty).
 
 ## Skill References
 
-> Shared base instructions: `.specify/_shared/skills/embedded-brainstorm.md`. Use only its analysis technique here. Its "Present as enriched table" step does not apply, because Step 4 sets the display format.
+> Shared base instructions: `${CLAUDE_SKILL_DIR}/references/shared/embedded-brainstorm.md`. Use only its analysis technique here. Its "Present as enriched table" step does not apply, because Step 4 sets the display format.
 
 ### Embedded Brainstorming (Reasoning Mode)
 
@@ -109,11 +109,11 @@ Skip the rest of this step unless the block is `ready`.
    ```bash
    bash -lc '
    PROJECT_DIR="${1}"
-   if [ -z "$PROJECT_DIR" ] || [ ! -d "$PROJECT_DIR/.specify/scripts/ts" ]; then
+   if [ -z "$PROJECT_DIR" ] || [ ! -f "$PROJECT_DIR/.specify/.specify.json" ]; then
      echo "Invalid project root: $PROJECT_DIR" >&2
      exit 1
    fi
-   (cd "$PROJECT_DIR/.specify/scripts/ts" && bun src/commands/util/check-prerequisites.ts {task_id} --json --paths-only)
+   (cd "$PROJECT_DIR" && node "${CLAUDE_PLUGIN_ROOT}/scripts/commands/util/check-prerequisites.js" {task_id} --json --paths-only)
    ' -- "<agent-resolved-project-root>"
    ```
    Ask the user for the project root if `<agent-resolved-project-root>` cannot be identified confidently; do not pass the placeholder literally. Parse minimal JSON payload fields:
@@ -355,7 +355,7 @@ Skip the rest of this step unless the block is `ready`.
 7. Step 5 is the only write of answers. Do not write them again here.
 
 7.5. Re-run the specification-quality dimensions from
-`.specify/plugins/tdk-core/skills/tdk-specify/references/spec-quality-guidelines.md`
+`../tdk-specify/references/spec-quality-guidelines.md`, relative to the directory containing this `SKILL.md`,
 after the final clarification write, even when no questions were asked or `stop`
 recorded no answers. Replace
 only the heading-bounded `## Specification Quality Gate` block, set `Source` to
@@ -372,7 +372,7 @@ Then set the spec lifecycle status from the gate verdict, using the same
 read-only check `/tdk-plan` Step 0.9 uses:
 
 ```bash
-(cd "$PROJECT_DIR/.specify/scripts/ts" && bun src/commands/util/validate-specification-quality-gate.ts "{FEATURE_SPEC}" --legacy-checklist "{FEATURE_DIR}/checklists/requirements.md" --json)
+(cd "$PROJECT_DIR" && node "${CLAUDE_PLUGIN_ROOT}/scripts/commands/util/validate-specification-quality-gate.js" "{FEATURE_SPEC}" --legacy-checklist "{FEATURE_DIR}/checklists/requirements.md" --json)
 ```
 
 Exit 1 with JSON `allowed: false` is the gate verdict, not a script failure;

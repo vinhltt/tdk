@@ -37,7 +37,7 @@ You **MUST** consider the user input before proceeding (if not empty).
 
 ## Skill References
 
-> Shared base instructions: `.specify/_shared/skills/embedded-brainstorm.md`
+> Shared base instructions: `${CLAUDE_SKILL_DIR}/references/shared/embedded-brainstorm.md`
 
 ### Sequential Thinking (Systematic Analysis)
 
@@ -148,11 +148,11 @@ Run the prerequisite command with an agent-resolved project root (pass the valid
 ```bash
 bash -lc '
 PROJECT_DIR="${1}"
-if [ -z "$PROJECT_DIR" ] || [ ! -d "$PROJECT_DIR/.specify/scripts/ts" ]; then
+if [ -z "$PROJECT_DIR" ] || [ ! -f "$PROJECT_DIR/.specify/.specify.json" ]; then
   echo "Invalid project root: $PROJECT_DIR" >&2
   exit 1
 fi
-(cd "$PROJECT_DIR/.specify/scripts/ts" && bun src/commands/util/check-prerequisites.ts {task_id} --json)
+(cd "$PROJECT_DIR" && node "${CLAUDE_PLUGIN_ROOT}/scripts/commands/util/check-prerequisites.js" {task_id} --json)
 ' -- "<agent-resolved-project-root>"
 ```
 
@@ -268,11 +268,11 @@ Parse the `## Phases` table from plan.md using the CLI wrapper:
    ```bash
    bash -lc '
    PROJECT_DIR="${1}"
-   if [ -z "$PROJECT_DIR" ] || [ ! -d "$PROJECT_DIR/.specify/scripts/ts" ]; then
+   if [ -z "$PROJECT_DIR" ] || [ ! -f "$PROJECT_DIR/.specify/.specify.json" ]; then
      echo "Invalid project root: $PROJECT_DIR" >&2
      exit 1
    fi
-   (cd "$PROJECT_DIR/.specify/scripts/ts" && bun src/commands/util/parse-phases-table.ts "{planPath}" --json)
+   (cd "$PROJECT_DIR" && node "${CLAUDE_PLUGIN_ROOT}/scripts/commands/util/parse-phases-table.js" "{planPath}" --json)
    ' -- "<agent-resolved-project-root>"
    ```
    If exit code 1, report each error as a CRITICAL finding. Parse JSON output → record all phases from `result.phases`.
