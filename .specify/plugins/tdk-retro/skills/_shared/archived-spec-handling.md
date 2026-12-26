@@ -44,12 +44,12 @@ Do not create or edit any other file inside the archive directory (`spec.md`, `p
 
 ```bash
 PROJECT_DIR="${1}"
-if [ -z "$PROJECT_DIR" ] || [ ! -d "$PROJECT_DIR/.specify/scripts/ts" ]; then
+if [ -z "$PROJECT_DIR" ] || [ ! -f "$PROJECT_DIR/.specify/.specify.json" ]; then
   echo "Invalid project root: $PROJECT_DIR"
   echo 'Ask the user for the project root and re-run with: -- "<agent-resolved-project-root>"'
   exit 1
 fi
 STATUS_ID="{TASK_ID}"
 [ "{ARCHIVED}" = "true" ] && STATUS_ID="archive/{TASK_ID}"
-(cd "$PROJECT_DIR/.specify/scripts/ts" && bun src/commands/feature/status.ts "$STATUS_ID")
+(cd "$PROJECT_DIR" && node "<tdk-script:commands/feature/status.js>" "$STATUS_ID")
 ```

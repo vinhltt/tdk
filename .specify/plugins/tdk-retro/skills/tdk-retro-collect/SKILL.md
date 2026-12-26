@@ -29,6 +29,14 @@ Collect evidence-backed signals after a spec implementation. This skill creates 
 - `references/phase-drift-detection.md`
 - `references/langfuse-trace-analysis.md`
 
+### Scripts and templates
+
+In the `../_shared/*.md` references, `<tdk-script:REL>` means the path in this table; substitute it before running a command. Run every script from the project root (`cd "$PROJECT_DIR"`) with Node 22 or newer, never from the script directory.
+
+| Placeholder | Path |
+|---|---|
+| `<tdk-script:commands/feature/status.js>` | `${CLAUDE_PLUGIN_ROOT}/scripts/commands/feature/status.js` |
+
 ## Step 1: Resolve Feature Directory
 
 Parse `$ARGUMENTS` as the raw task id (`{task_id}`). The canonical `TASK_ID` comes from the script output below.
@@ -37,12 +45,12 @@ Run the prerequisite check using the shared script command contract:
 
 ```bash
 PROJECT_DIR="${1}"
-if [ -z "$PROJECT_DIR" ] || [ ! -d "$PROJECT_DIR/.specify/scripts/ts" ]; then
+if [ -z "$PROJECT_DIR" ] || [ ! -f "$PROJECT_DIR/.specify/.specify.json" ]; then
   echo "Invalid project root: $PROJECT_DIR"
   echo 'Ask the user for the project root and re-run with: -- "<agent-resolved-project-root>"'
   exit 1
 fi
-(cd "$PROJECT_DIR/.specify/scripts/ts" && bun src/commands/util/check-prerequisites.ts {task_id} --json --allow-archived)
+(cd "$PROJECT_DIR" && node "${CLAUDE_PLUGIN_ROOT}/scripts/commands/util/check-prerequisites.js" {task_id} --json --allow-archived)
 ```
 
 Store `FEATURE_DIR`, `TASK_ID` (the JSON `taskId`), and `ARCHIVED` (the JSON `archived`) from the output. Follow `../_shared/archived-spec-handling.md`: use `TASK_ID`, never the raw argument, in the `retro-feedback.md` heading and every command printed to the user. When `ARCHIVED` is `true`, write only `retro-feedback.md`.
@@ -63,12 +71,12 @@ On `Stop`, report that nothing was written.
 
 ```bash
 PROJECT_DIR="${1}"
-if [ -z "$PROJECT_DIR" ] || [ ! -d "$PROJECT_DIR/.specify/scripts/ts" ]; then
+if [ -z "$PROJECT_DIR" ] || [ ! -f "$PROJECT_DIR/.specify/.specify.json" ]; then
   echo "Invalid project root: $PROJECT_DIR"
   echo 'Ask the user for the project root and re-run with: -- "<agent-resolved-project-root>"'
   exit 1
 fi
-(cd "$PROJECT_DIR/.specify/scripts/ts" && bun src/commands/util/parse-phases-table.ts "{FEATURE_DIR}/plan.md" --json)
+(cd "$PROJECT_DIR" && node "${CLAUDE_PLUGIN_ROOT}/scripts/commands/util/parse-phases-table.js" "{FEATURE_DIR}/plan.md" --json)
 ```
 
 If parsing fails, stop. Phase drift detection depends on the canonical `## Phases` table.
@@ -152,7 +160,7 @@ Run Langfuse from project root so `--env .env` resolves correctly:
 ```bash
 PROJECT_DIR="${1}"
 FEATURE_DIR="${2}"
-if [ -z "$PROJECT_DIR" ] || [ ! -d "$PROJECT_DIR/.specify/scripts/ts" ]; then
+if [ -z "$PROJECT_DIR" ] || [ ! -f "$PROJECT_DIR/.specify/.specify.json" ]; then
   echo "Invalid project root: $PROJECT_DIR"
   echo 'Ask the user for the project root and re-run with: -- "<agent-resolved-project-root>"'
   exit 1
