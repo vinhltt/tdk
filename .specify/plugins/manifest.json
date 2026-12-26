@@ -1,7 +1,7 @@
 {
   "algorithm": "sha256",
   "tdk_version": "1.146.9",
-  "generated_at": "2026-12-26T03:55:04Z",
+  "generated_at": "2026-12-26T03:56:13Z",
   "plugins": {
     "tdk-core": {
       "version": "14.7.3",
@@ -511,7 +511,7 @@
         "skills/_shared/learning-delta-schema.md": "25f222f0f91bb06c3c8281315753d2653221a005d8f82114909251800256a3b5",
         "skills/_shared/prior-learning-lookup.md": "ece396c03e87750b24b9cb3cd3a47d4b469af1927e652afb369b6412e1fc7035",
         "skills/_shared/retro-feedback-schema.md": "b70df23a0d412facfdd1509c53f2f36682b374282e6c54b6d51c252eebd60b88",
-        "skills/_shared/script-command-contract.md": "3154f243083af76146d8443668cc42af1afce121416afd83e22031169194576e",
+        "skills/_shared/script-command-contract.md": "fc7869dde97b33e10a39b8afaebee966910881f950975dea75ea597fa6b44534",
         "skills/_shared/signal-target-routing.md": "b0d1ff01f2933073edcee2341ee972e65c8a505235926049c006bdbc2a1b0c9f",
         "skills/tdk-retro-apply/SKILL.md": "c6eac1b8c67288a927cf31de15e9afdaccd1cd099f46f2e6e593894807589daf",
         "skills/tdk-retro-apply/references/apply-flow-memory.md": "fe07e4c86028362f57cbade31d72832dbfb9e89b890c7519c620109dc3024f0e",

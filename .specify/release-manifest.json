@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "tdkVersion": "1.146.9",
   "algorithm": "sha256",
-  "generatedAt": "2026-12-26T03:55:04.672Z",
+  "generatedAt": "2026-12-26T03:56:13.740Z",
   "rules": {
     "source": "distribute.json",
     "ship": [
@@ -226,7 +226,7 @@
       "mode": "0644"
     },
     ".specify/plugins/manifest.json": {
-      "sha256": "2236f1e518f1a60986f7df2eceecda1fecaf060ce44d23d4903ecd74611680f4",
+      "sha256": "c4f46e3865131d0ed0882e982702092741c56caf74bd970c727c203a6bd805f8",
       "size": 70736,
       "mode": "0644"
     },
@@ -1851,8 +1851,8 @@
       "mode": "0644"
     },
     ".specify/plugins/tdk-retro/skills/_shared/script-command-contract.md": {
-      "sha256": "3154f243083af76146d8443668cc42af1afce121416afd83e22031169194576e",
-      "size": 1335,
+      "sha256": "fc7869dde97b33e10a39b8afaebee966910881f950975dea75ea597fa6b44534",
+      "size": 1331,
       "mode": "0644"
     },
     ".specify/plugins/tdk-retro/skills/_shared/signal-target-routing.md": {
