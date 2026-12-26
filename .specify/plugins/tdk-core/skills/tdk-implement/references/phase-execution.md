@@ -22,16 +22,16 @@ Execution pseudo-code, ascending `row.number`:
       Error: "phase NN blocked by MM which is status='X' — run phase MM first or mark phase NN skipped"
       skipped blocker satisfies dependency
       On error: report it and STOP. The message is for the user; never run phase MM in this invocation.
-   d1. Run `(cd "$PROJECT_DIR/.specify/scripts/ts" && bun src/commands/util/validate-phase-file.ts "{phasePath}" --plan "{FEATURE_DIR}/plan.md" --phase-number {row.number} --json)`.
+   d1. Run `(cd "$PROJECT_DIR" && node "<tdk-script:commands/util/validate-phase-file.js>" "{phasePath}" --plan "{FEATURE_DIR}/plan.md" --phase-number {row.number} --json)`.
       Validation failure STOPs before status mutation.
    d2. Apply `## Sub-Workspace Branch Context` below when `GIT_MAP` exists.
    e0. Run routing preflight from 7A, then Tier 1 of `### Delegate Skill Loading Requirement` for every actual routed agent.
        Run readiness even when current routing is empty; cancellation or a readiness failure STOPs before status mutation.
-   e. Run: `(cd "$PROJECT_DIR/.specify/scripts/ts" && bun src/commands/util/update-phase-frontmatter-status.ts "{phasePath}" in_progress)` -> phase file FIRST
-      Run: `(cd "$PROJECT_DIR/.specify/scripts/ts" && bun src/commands/util/update-phase-status.ts "{FEATURE_DIR}/plan.md" {row.number} in_progress)` -> plan.md SECOND
+   e. Run: `(cd "$PROJECT_DIR" && node "<tdk-script:commands/util/update-phase-frontmatter-status.js>" "{phasePath}" in_progress)` -> phase file FIRST
+      Run: `(cd "$PROJECT_DIR" && node "<tdk-script:commands/util/update-phase-status.js>" "{FEATURE_DIR}/plan.md" {row.number} in_progress)` -> plan.md SECOND
    f. Execute phase per phase-NN-*.md instructions
-   g. For normal phases, run: `(cd "$PROJECT_DIR/.specify/scripts/ts" && bun src/commands/util/update-phase-frontmatter-status.ts "{phasePath}" done)` -> phase file FIRST
-      Run: `(cd "$PROJECT_DIR/.specify/scripts/ts" && bun src/commands/util/update-phase-status.ts "{FEATURE_DIR}/plan.md" {row.number} done)` -> plan.md SECOND
+   g. For normal phases, run: `(cd "$PROJECT_DIR" && node "<tdk-script:commands/util/update-phase-frontmatter-status.js>" "{phasePath}" done)` -> phase file FIRST
+      Run: `(cd "$PROJECT_DIR" && node "<tdk-script:commands/util/update-phase-status.js>" "{FEATURE_DIR}/plan.md" {row.number} done)` -> plan.md SECOND
       Spike phases follow `## Spike Phase Execution` instead.
 ```
 
@@ -488,7 +488,7 @@ For each implementation phase:
 2. Implement every step described in the phase with actual production code; no mocks, placeholders, or TODOs.
 3. After each file change, run compile/lint check to verify no errors.
 4. Validate against Success Criteria listed in the phase, if any.
-5. Mark phase done by running `(cd "$PROJECT_DIR/.specify/scripts/ts" && bun src/commands/util/update-phase-frontmatter-status.ts "{phasePath}" done)` then `(cd "$PROJECT_DIR/.specify/scripts/ts" && bun src/commands/util/update-phase-status.ts "{FEATURE_DIR}/plan.md" {row.number} done)`.
+5. Mark phase done by running `(cd "$PROJECT_DIR" && node "<tdk-script:commands/util/update-phase-frontmatter-status.js>" "{phasePath}" done)` then `(cd "$PROJECT_DIR" && node "<tdk-script:commands/util/update-phase-status.js>" "{FEATURE_DIR}/plan.md" {row.number} done)`.
 6. Log progress: `"✓ Phase {N}: {name} — complete"`
 
 DO NOT just read the plan and report what it says - you must write code, edit files, and produce working implementation.
@@ -497,7 +497,7 @@ DO NOT just read the plan and report what it says - you must write code, edit fi
 
 Every failure path above ends by leaving the phase `in_progress` and emitting the
 F3 recovery reminder, which hands the decision back to the user. Before emitting
-that reminder, consult the `tdk-counsel` agent **once** for the failed phase, and
+that reminder, consult the `tdk-core:tdk-counsel` agent **once** for the failed phase, and
 fold its recommendation into the failure report.
 
 This applies only to work that failed during execution. A stale `in_progress` row
@@ -512,7 +512,7 @@ Consult at most once per failed phase per run. If the consult itself fails or is
 unavailable, emit the F3 recovery reminder unchanged — counsel is an enrichment,
 never a blocker, and never a substitute for the user's recovery decision.
 
-`tdk-counsel` writes no files and asks no questions. It returns a diagnosis and a
+`tdk-core:tdk-counsel` writes no files and asks no questions. It returns a diagnosis and a
 recommended recovery action; the user still chooses among Retry, Mark done, Mark
 skipped, and Cancel at the F3 gate.
 
@@ -534,11 +534,11 @@ The next step comes from the `/tdk-status` ladder, never from this skill. Run th
 ```bash
 bash -lc '
 PROJECT_DIR="${1}"
-if [ -z "$PROJECT_DIR" ] || [ ! -d "$PROJECT_DIR/.specify/scripts/ts" ]; then
+if [ -z "$PROJECT_DIR" ] || [ ! -f "$PROJECT_DIR/.specify/.specify.json" ]; then
   echo "Invalid project root: $PROJECT_DIR" >&2
   exit 1
 fi
-(cd "$PROJECT_DIR/.specify/scripts/ts" && bun src/commands/feature/status.ts {TASK_ID})
+(cd "$PROJECT_DIR" && node "<tdk-script:commands/feature/status.js>" {TASK_ID})
 ' -- "<agent-resolved-project-root>"
 ```
 

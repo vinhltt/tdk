@@ -90,15 +90,15 @@ Before any direct TDK TypeScript script call, resolve the project root at the ag
 ```bash
 bash -lc '
 PROJECT_DIR="${1}"
-if [ -z "$PROJECT_DIR" ] || [ ! -d "$PROJECT_DIR/.specify/scripts/ts" ]; then
+if [ -z "$PROJECT_DIR" ] || [ ! -f "$PROJECT_DIR/.specify/.specify.json" ]; then
   echo "Invalid project root: $PROJECT_DIR" >&2
   exit 1
 fi
-(cd "$PROJECT_DIR/.specify/scripts/ts" && bun src/commands/<path>.ts ...)
+(cd "$PROJECT_DIR" && node "<tdk-script:REL>" ARGS)
 ' -- "<agent-resolved-project-root>"
 ```
 
-Do not run TDK scripts by changing into the scripts directory with a relative path.
+Take each `<tdk-script:REL>` path from **Scripts and templates** in `SKILL.md`. Run every script from the project root (`cd "$PROJECT_DIR"`) with Node 22 or newer, never from the script directory.
 
 ## Step 1 - Check Prerequisites
 
@@ -107,11 +107,11 @@ Run:
 ```bash
 bash -lc '
 PROJECT_DIR="${1}"
-if [ -z "$PROJECT_DIR" ] || [ ! -d "$PROJECT_DIR/.specify/scripts/ts" ]; then
+if [ -z "$PROJECT_DIR" ] || [ ! -f "$PROJECT_DIR/.specify/.specify.json" ]; then
   echo "Invalid project root: $PROJECT_DIR" >&2
   exit 1
 fi
-(cd "$PROJECT_DIR/.specify/scripts/ts" && bun src/commands/util/check-prerequisites.ts {task_id} --json)
+(cd "$PROJECT_DIR" && node "<tdk-script:commands/util/check-prerequisites.js>" {task_id} --json)
 ' -- "<agent-resolved-project-root>"
 ```
 
@@ -129,11 +129,11 @@ Run the same read-only status collector used by `/tdk-status` before reading pha
 ```bash
 bash -lc '
 PROJECT_DIR="${1}"
-if [ -z "$PROJECT_DIR" ] || [ ! -d "$PROJECT_DIR/.specify/scripts/ts" ]; then
+if [ -z "$PROJECT_DIR" ] || [ ! -f "$PROJECT_DIR/.specify/.specify.json" ]; then
   echo "Invalid project root: $PROJECT_DIR" >&2
   exit 1
 fi
-(cd "$PROJECT_DIR/.specify/scripts/ts" && bun src/commands/feature/status.ts {TASK_ID})
+(cd "$PROJECT_DIR" && node "<tdk-script:commands/feature/status.js>" {TASK_ID})
 ' -- "<agent-resolved-project-root>"
 ```
 
@@ -186,11 +186,11 @@ Run:
 ```bash
 bash -lc '
 PROJECT_DIR="${1}"
-if [ -z "$PROJECT_DIR" ] || [ ! -d "$PROJECT_DIR/.specify/scripts/ts" ]; then
+if [ -z "$PROJECT_DIR" ] || [ ! -f "$PROJECT_DIR/.specify/.specify.json" ]; then
   echo "Invalid project root: $PROJECT_DIR" >&2
   exit 1
 fi
-(cd "$PROJECT_DIR/.specify/scripts/ts" && bun src/commands/util/parse-phases-table.ts "{FEATURE_DIR}/plan.md" --json)
+(cd "$PROJECT_DIR" && node "<tdk-script:commands/util/parse-phases-table.js>" "{FEATURE_DIR}/plan.md" --json)
 ' -- "<agent-resolved-project-root>"
 ```
 
@@ -203,11 +203,11 @@ Phase frontmatter sync CLI, called before plan.md write at every status transiti
 ```bash
 bash -lc '
 PROJECT_DIR="${1}"
-if [ -z "$PROJECT_DIR" ] || [ ! -d "$PROJECT_DIR/.specify/scripts/ts" ]; then
+if [ -z "$PROJECT_DIR" ] || [ ! -f "$PROJECT_DIR/.specify/.specify.json" ]; then
   echo "Invalid project root: $PROJECT_DIR" >&2
   exit 1
 fi
-(cd "$PROJECT_DIR/.specify/scripts/ts" && bun src/commands/util/update-phase-frontmatter-status.ts "{phasePath}" {status})
+(cd "$PROJECT_DIR" && node "<tdk-script:commands/util/update-phase-frontmatter-status.js>" "{phasePath}" {status})
 ' -- "<agent-resolved-project-root>"
 ```
 
@@ -216,11 +216,11 @@ Update phase status in plan.md table:
 ```bash
 bash -lc '
 PROJECT_DIR="${1}"
-if [ -z "$PROJECT_DIR" ] || [ ! -d "$PROJECT_DIR/.specify/scripts/ts" ]; then
+if [ -z "$PROJECT_DIR" ] || [ ! -f "$PROJECT_DIR/.specify/.specify.json" ]; then
   echo "Invalid project root: $PROJECT_DIR" >&2
   exit 1
 fi
-(cd "$PROJECT_DIR/.specify/scripts/ts" && bun src/commands/util/update-phase-status.ts "{FEATURE_DIR}/plan.md" {phaseNumber} {status})
+(cd "$PROJECT_DIR" && node "<tdk-script:commands/util/update-phase-status.js>" "{FEATURE_DIR}/plan.md" {phaseNumber} {status})
 ' -- "<agent-resolved-project-root>"
 ```
 
