@@ -59,7 +59,7 @@ function makeWorkspace(t, {
     subWorkspaces,
     git: {
       mainBranch: 'main',
-      prefixList: 'mrr,cd'
+      prefixList: 'mrr,sample'
     },
     specs: {
       root: '.specify',
@@ -209,7 +209,7 @@ test('dedup does not skip when transcript only has generic heading', (t) => {
 });
 
 test('every mentioned spec receives the session before dedup and without stdout', (t) => {
-  const root = makeWorkspace(t, { ticketIds: ['mrr-2836', 'cd-001'] });
+  const root = makeWorkspace(t, { ticketIds: ['mrr-2836', 'sample-001'] });
   const transcript = makeTranscript(t, root);
 
   const result = runHook(projectRoot, {
@@ -217,17 +217,17 @@ test('every mentioned spec receives the session before dedup and without stdout'
     transcript_path: transcript,
     cwd: root,
     hook_event_name: 'UserPromptSubmit',
-    prompt: 'compare MRR-2836 with cd-001 please'
+    prompt: 'compare MRR-2836 with sample-001 please'
   }, { logRoot: root });
 
   assert.equal(result.status, 0);
   assert.equal(result.stdout.trim(), '');
   assert.deepEqual(sessionIds(root, 'mrr-2836'), ['multi-ticket-session']);
-  assert.deepEqual(sessionIds(root, 'cd-001'), ['multi-ticket-session']);
+  assert.deepEqual(sessionIds(root, 'sample-001'), ['multi-ticket-session']);
 });
 
 test('T17/T23 a multi-ticket prompt probes git once and leaks neither the prompt nor $HOME', (t) => {
-  const root = makeWorkspace(t, { ticketIds: ['mrr-2836', 'cd-001'] });
+  const root = makeWorkspace(t, { ticketIds: ['mrr-2836', 'sample-001'] });
   let branchCalls = 0;
 
   const result = captureMain({
@@ -235,7 +235,7 @@ test('T17/T23 a multi-ticket prompt probes git once and leaks neither the prompt
     transcript_path: '',
     cwd: root,
     hook_event_name: 'UserPromptSubmit',
-    prompt: 'compare MRR-2836 with cd-001 please'
+    prompt: 'compare MRR-2836 with sample-001 please'
   }, {
     getGitBranch: () => { branchCalls += 1; return 'main'; }
   }, { projectRoot: root, cwd: root });
@@ -247,7 +247,7 @@ test('T17/T23 a multi-ticket prompt probes git once and leaks neither the prompt
   assert.match(serialized, /"branch":"main"/);
   assert.equal(serialized.includes('compare MRR-2836'), false, 'no prompt text in the record');
   assert.equal(serialized.includes(os.homedir()), false, 'no absolute home path in the record');
-  assert.deepEqual(sessionIds(root, 'cd-001'), ['single-probe-session']);
+  assert.deepEqual(sessionIds(root, 'sample-001'), ['single-probe-session']);
 });
 
 test('an activity path named through a link to the trusted root is still probed and located', (t) => {
@@ -317,7 +317,7 @@ test('a later prompt adds another association instead of blocking a rebind', (t)
 
 test('a mention of an archived spec appends to its archive sessions.jsonl and creates no active folder', (t) => {
   const root = makeWorkspace(t, { ticketIds: [] });
-  const archivedDir = path.join(root, '.specify', 'archive', 'specs', 'cd-001');
+  const archivedDir = path.join(root, '.specify', 'archive', 'specs', 'sample-001');
   fs.mkdirSync(archivedDir, { recursive: true });
   const transcript = makeTranscript(t, root);
 
@@ -326,14 +326,14 @@ test('a mention of an archived spec appends to its archive sessions.jsonl and cr
     transcript_path: transcript,
     cwd: root,
     hook_event_name: 'UserPromptSubmit',
-    prompt: 'ingest memory for cd-001'
+    prompt: 'ingest memory for sample-001'
   }, { logRoot: root });
 
   assert.equal(result.status, 0);
   const lines = fs.readFileSync(path.join(archivedDir, 'sessions.jsonl'), 'utf-8').split('\n').filter(Boolean);
   assert.deepEqual(lines.map((line) => JSON.parse(line).session), ['archived-session']);
-  assert.equal(fs.existsSync(path.join(root, '.specify', 'specs', 'cd-001')), false);
-  assert.ok(trackerEntries(root).some((entry) => entry.status === 'ok' && entry.ticketId === 'cd-001'));
+  assert.equal(fs.existsSync(path.join(root, '.specify', 'specs', 'sample-001')), false);
+  assert.ok(trackerEntries(root).some((entry) => entry.status === 'ok' && entry.ticketId === 'sample-001'));
 });
 
 test('a mention without a spec folder is logged while valid mentions still record', (t) => {
@@ -357,29 +357,29 @@ test('a mention without a spec folder is logged while valid mentions still recor
 });
 
 test('a failing write target never blocks the other ticket or the injected context', (t) => {
-  const root = makeWorkspace(t, { ticketIds: ['cd-001', 'mrr-2836'] });
+  const root = makeWorkspace(t, { ticketIds: ['sample-001', 'mrr-2836'] });
   // Occupying the first target's session path with a directory makes the real
   // writer throw EISDIR instead of appending.
-  fs.mkdirSync(sessionsPath(root, 'cd-001'), { recursive: true });
+  fs.mkdirSync(sessionsPath(root, 'sample-001'), { recursive: true });
 
   const result = runHook(projectRoot, {
     session_id: 'partial-failure-session',
     transcript_path: '',
     cwd: root,
     hook_event_name: 'UserPromptSubmit',
-    prompt: 'cd-001 and mrr-2836'
+    prompt: 'sample-001 and mrr-2836'
   }, { logRoot: root });
 
   assert.equal(result.status, 0);
   assert.match(result.stdout, /## Session/);
   assert.deepEqual(sessionIds(root, 'mrr-2836'), ['partial-failure-session']);
   assert.ok(trackerEntries(root).some((entry) =>
-    entry.status === 'skip' && entry.note === 'record-error' && entry.ticketId === 'cd-001'
+    entry.status === 'skip' && entry.note === 'record-error' && entry.ticketId === 'sample-001'
   ));
 });
 
 test('Claude payload and serialized OMP envelope record equivalent canonical associations', (t) => {
-  const root = makeWorkspace(t, { ticketIds: ['cd-001'] });
+  const root = makeWorkspace(t, { ticketIds: ['sample-001'] });
   const transcript = makeTranscript(t, root);
   const claudeSessionId = 'claude-harness-session';
   const ompSessionId = 'omp-harness-session';
@@ -389,15 +389,15 @@ test('Claude payload and serialized OMP envelope record equivalent canonical ass
     transcript_path: transcript,
     cwd: root,
     hook_event_name: 'UserPromptSubmit',
-    prompt: 'status of CD-001'
+    prompt: 'status of SAMPLE-001'
   }, { harness: 'claude', logRoot: root });
-  const afterClaude = sessionRecords(root, 'cd-001');
+  const afterClaude = sessionRecords(root, 'sample-001');
 
   const ompResult = runHook(projectRoot, {
     eventName: 'before_agent_start',
     event: {
       type: 'before_agent_start',
-      prompt: 'status of cd-001'
+      prompt: 'status of sample-001'
     },
     context: {
       cwd: root,
@@ -413,7 +413,7 @@ test('Claude payload and serialized OMP envelope record equivalent canonical ass
   assert.deepEqual(afterClaude.map((record) => record.session), [claudeSessionId]);
   assert.equal(afterClaude[0].harness, 'claude');
 
-  const records = sessionRecords(root, 'cd-001');
+  const records = sessionRecords(root, 'sample-001');
   assert.deepEqual(records.map((record) => record.session), [claudeSessionId, ompSessionId]);
   assert.deepEqual(records.map((record) => record.harness), ['claude', 'omp']);
   assert.deepEqual(records.map((record) => record.harnessSource), ['env', 'env']);
@@ -421,8 +421,8 @@ test('Claude payload and serialized OMP envelope record equivalent canonical ass
 
 test('without a prompt ticket the branch of the CWD repository is used', (t) => {
   const root = makeWorkspace(t, {
-    ticketIds: ['cd-001'],
-    rootBranch: 'feature/CD-001',
+    ticketIds: ['sample-001'],
+    rootBranch: 'feature/SAMPLE-001',
     subWorkspaces: []
   });
 
@@ -436,8 +436,8 @@ test('without a prompt ticket the branch of the CWD repository is used', (t) => 
 
   assert.equal(result.status, 0);
   assert.match(result.stdout, /## Session/);
-  assert.deepEqual(sessionIds(root, 'cd-001'), ['root-branch-session']);
-  assert.equal(sessionRecords(root, 'cd-001')[0].source, 'cwd-branch');
+  assert.deepEqual(sessionIds(root, 'sample-001'), ['root-branch-session']);
+  assert.equal(sessionRecords(root, 'sample-001')[0].source, 'cwd-branch');
 });
 
 test('a root session on main never inherits a child repository feature branch', (t) => {
@@ -476,14 +476,14 @@ test('a root session on main never inherits a child repository feature branch', 
 test('a nested activity CWD with its own config cannot override the trusted root', (t) => {
   const root = makeWorkspace(t, { ticketIds: ['mrr-2836'] });
   const nested = path.join(root, 'nested');
-  fs.mkdirSync(path.join(nested, '.specify', 'specs', 'cd-001'), { recursive: true });
+  fs.mkdirSync(path.join(nested, '.specify', 'specs', 'sample-001'), { recursive: true });
   fs.writeFileSync(
     path.join(nested, '.specify', '.specify.json'),
     JSON.stringify({
       version: '1.0',
       name: 'nested-fixture',
       subWorkspaces: [],
-      git: { mainBranch: 'main', prefixList: 'cd' },
+      git: { mainBranch: 'main', prefixList: 'sample' },
       specs: { root: '.specify', defaultFolder: 'specs', ticketFormat: '^([a-zA-Z]+)-([0-9]+)$' }
     })
   );
@@ -493,14 +493,14 @@ test('a nested activity CWD with its own config cannot override the trusted root
     transcript_path: '',
     cwd: nested,
     hook_event_name: 'UserPromptSubmit',
-    prompt: 'compare cd-001 with mrr-2836'
+    prompt: 'compare sample-001 with mrr-2836'
   }, { logRoot: root });
 
   assert.equal(result.status, 0);
   assert.deepEqual(sessionIds(root, 'mrr-2836'), ['nested-session']);
-  assert.equal(fs.existsSync(sessionsPath(nested, 'cd-001')), false);
+  assert.equal(fs.existsSync(sessionsPath(nested, 'sample-001')), false);
   assert.ok(trackerEntries(root).some((entry) =>
-    entry.status === 'skip' && entry.note === 'no-task-folder' && entry.ticketId === 'cd-001'
+    entry.status === 'skip' && entry.note === 'no-task-folder' && entry.ticketId === 'sample-001'
   ));
 });
 

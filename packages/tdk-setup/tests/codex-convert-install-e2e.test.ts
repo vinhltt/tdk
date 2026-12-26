@@ -69,13 +69,13 @@ function writeRealPluginFixture(prefix: string) {
       version: '1.0',
       name: 'codex-e2e',
       subWorkspaces: [],
-      git: { mainBranch: 'main', prefixList: 'CD' },
-      specs: { root: '.specify', defaultFolder: 'specs', ticketFormat: '^CD-\\d+$' },
+      git: { mainBranch: 'main', prefixList: 'SAMPLE' },
+      specs: { root: '.specify', defaultFolder: 'specs', ticketFormat: '^SAMPLE-\\d+$' },
     }, null, 2)}\n`,
     'utf8',
   );
   writePluginDependencyPolicy(consumer);
-  fs.mkdirSync(path.join(consumer.root, '.specify', 'specs', 'cd-001'), { recursive: true });
+  fs.mkdirSync(path.join(consumer.root, '.specify', 'specs', 'sample-001'), { recursive: true });
   return consumer;
 }
 
@@ -217,11 +217,11 @@ describe('codex convert/install e2e', () => {
       transcript_path: path.join(consumer.root, 'missing-transcript.jsonl'),
       cwd: consumer.root,
       hook_event_name: 'UserPromptSubmit',
-      prompt: 'status of CD-001',
+      prompt: 'status of SAMPLE-001',
     });
     expect(promptRun.exitCode, promptRun.stderr.toString()).toBe(0);
 
-    const records = sessionRecords(path.join(consumer.root, '.specify', 'specs', 'cd-001', 'sessions.jsonl'));
+    const records = sessionRecords(path.join(consumer.root, '.specify', 'specs', 'sample-001', 'sessions.jsonl'));
     expect(records.map((record) => record.session)).toEqual(['codex-emitter-session-001']);
     expect(records[0]!.harness).toBe('codex');
     expect(records[0]!.harnessSource).toBe('env');
@@ -262,11 +262,11 @@ describe('codex convert/install e2e', () => {
       transcript_path: path.join(consumer.root, 'missing-transcript.jsonl'),
       cwd: consumer.root,
       hook_event_name: 'UserPromptSubmit',
-      prompt: 'status of CD-001',
+      prompt: 'status of SAMPLE-001',
     });
     expect(promptRun.exitCode, promptRun.stderr.toString()).toBe(0);
 
-    const records = sessionRecords(path.join(consumer.root, '.specify', 'specs', 'cd-001', 'sessions.jsonl'));
+    const records = sessionRecords(path.join(consumer.root, '.specify', 'specs', 'sample-001', 'sessions.jsonl'));
     expect(records.map((record) => record.session)).toEqual(['codex-flat-session-001']);
     expect(records[0]!.harness).toBe('codex');
     expect(records[0]!.harnessSource).toBe('env');

@@ -181,7 +181,7 @@ test('T32/T33/T34 codex is a real dispatch case, not a claude fallthrough', () =
     transcript_path: '/tmp/codex-session.jsonl',
     cwd: '/workspace/project',
     hook_event_name: 'UserPromptSubmit',
-    prompt: 'status of cd-001',
+    prompt: 'status of sample-001',
   };
 
   try {
@@ -195,7 +195,7 @@ test('T32/T33/T34 codex is a real dispatch case, not a claude fallthrough', () =
     assert.equal(explicit.transcriptPath, '/tmp/codex-session.jsonl');
     assert.equal(explicit.cwd, '/workspace/project');
     assert.equal(explicit.eventName, 'UserPromptSubmit');
-    assert.equal(explicit.prompt, 'status of cd-001');
+    assert.equal(explicit.prompt, 'status of sample-001');
 
     // The direct adapter maps the same Claude-shaped payload.
     assert.equal(loadPayloadCodexHarness(JSON.stringify(raw)).harness, 'codex');

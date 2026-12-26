@@ -6,7 +6,7 @@ const path = require('path');
 
 const { recordSession } = require('../lib/session-tracker.cjs');
 
-function makeFixture(t, { withTaskFolder = true, ticketId = 'CD-001' } = {}) {
+function makeFixture(t, { withTaskFolder = true, ticketId = 'SAMPLE-001' } = {}) {
   const cwd = fs.mkdtempSync(path.join(os.tmpdir(), 'session-tracker-'));
   t.after(() => fs.rmSync(cwd, { recursive: true, force: true }));
   const specsRoot = '.specify';
