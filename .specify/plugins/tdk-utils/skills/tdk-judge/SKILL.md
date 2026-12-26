@@ -4,7 +4,7 @@ description: "This skill should be used when a TDK gate (/tdk-plan --validate/--
 user-invocable: true
 argument-hint: "[setup | focus...]"
 metadata:
-  version: "5.1.0"
+  version: "5.2.3"
   author: "VinhLTT"
   category: utility
 ---

@@ -4,6 +4,15 @@ All notable changes to this plugin will be documented in this file.
 
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), Semver.
 
+## [1.0.5] - 2026-12-26
+
+### Changed
+- `/tdk-epic-hld <epic-id> --interview` checks a complete HLD without regenerating it, or interviews a new HLD before the review panel
+- `--interview` asks in at most three turns and accepts `--judge` and `--no-judge` in `/tdk-discovery`, `/tdk-epic-prd` and `/tdk-epic-hld`
+- Interview decisions, pending items and blocking rows are kept by `--force`, later interviews and interrupted runs until you settle them
+- The breakdown box stays unticked while a blocking row exists, the slices differ from the epic PRD, or a stopped run was never reviewed
+- `/tdk-epic-prd --interview` stops when only some of the PRD files exist, and confirms the impact table again only when the interview changed it
+
 ## [1.0.4] - 2026-12-16
 
 ### Added

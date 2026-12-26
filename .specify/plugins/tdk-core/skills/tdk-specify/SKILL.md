@@ -3,7 +3,7 @@ name: tdk-specify
 description: "Create spec.md from a feature or child-slice description, or replay --interview against existing spec.md. Supports --fast, memory, and an embedded quality gate."
 argument-hint: "<id> [<desc>] [--fast] [--interview] [--judge | --no-judge]"
 metadata:
-  version: "14.7.1"
+  version: "14.7.5"
 ---
 
 # tdk-specify

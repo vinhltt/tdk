@@ -3,7 +3,7 @@ name: tdk-discovery
 description: "EPIC-ONLY v1 discovery entry point that creates context-only problem, persona, MVP, and discovery manifest artifacts before tdk-epic-prd, or interviews existing discovery artifacts with --interview"
 argument-hint: "<epic-id> [<brief|file>] [--force] [--interview] [--judge | --no-judge]"
 metadata:
-  version: "1.0.4"
+  version: "1.0.5"
 ---
 
 # tdk-discovery
