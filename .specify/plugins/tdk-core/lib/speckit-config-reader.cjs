@@ -53,7 +53,7 @@ function findSpecifyConfig(startDir) {
   // Check yaml for helpful error
   const yamlPath = path.join(dir, '.specify', '.specify.yaml');
   if (fs.existsSync(yamlPath)) {
-    throw new Error('speckit: found .specify.yaml but .specify.json is required. Run:\n  bash .specify/scripts/bash/migrate-yaml-to-json.sh');
+    throw new Error('speckit: found .specify.yaml but .specify.json is required. Convert .specify/.specify.yaml to .specify/.specify.json (same keys, JSON syntax) and remove the yaml file.');
   }
   throw new Error('speckit: .specify/.specify.json not found.');
 }
