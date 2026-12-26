@@ -49,7 +49,7 @@ Once a call is due (flag, request, or auto-call with a signal), an unavailable o
 | clarify | the spec, constitution, or memory holds a passage that may already answer the question, or the top two options have no clear winner |
 | interview | the question has two or more options |
 
-Call at most **once** per gate run and put every item in that one call. In auto mode, send only the signalled items.
+Consult at most **once** per gate run, and cover every item in that one consult. In auto mode, send only the signalled items.
 
 ## Resolve the transport
 
@@ -65,7 +65,7 @@ Then:
 - Never run an executable that lives inside the repository as a judge transport, whoever declares it.
 - Make HTTP calls with a client that is already present, such as curl. Use an SDK only when the environment already has it. Never install a package into the project.
 - Build the request in place for each call, and never write it to a file inside the project. Map the neutral judgments in `references/decision-kinds.md` to the provider's question types as its official skill and live docs, or the declared tool's docs, describe.
-- No callable transport gives an unavailable result. Once a call is made, its failure, or a sign in the response that a chat model answered (`references/reading-and-recording.md`), makes the result unavailable; do not move on to the next transport.
+- No callable transport gives an unavailable result. Once a call is made, do not move on to the next transport, whatever comes back; `references/reading-and-recording.md` says when the result is partial and when it is unavailable.
 
 ## Credentials
 
@@ -87,11 +87,13 @@ Follow `references/decision-kinds.md` for the calling gate.
 
 ## Call and read the result
 
-Follow `references/reading-and-recording.md` for thresholds, failed calls, the model id, signs that a chat model answered a native call, the token estimate, the fixed output strings, and their output language. Count the items and excerpts sent and estimate their tokens before the call, so the record states what left the session.
+When the transport takes many questions in one call, send all of them in that one call. When it answers one question per call, ask them one after another, or as fast as that tool's own docs allow, and never start several calls at once unless those docs say so; together these calls are the one consult.
+
+Follow `references/reading-and-recording.md` for thresholds, pace and repeats, missing answers, the model id, signs that a chat model answered a native call, the token estimate, the fixed output strings, and their output language. Count the items and excerpts sent and estimate their tokens before the call, so the record states what left the session.
 
 ## Return to the gate
 
-Return either the Judge block (heading, gate table, record line, caveat) or the unavailable result (the unavailable line, with the record line under it when the request already left the session). Clarify and interview have no table and no Judge heading: they get one line per question and the lines printed once per batch, placed as `references/reading-and-recording.md` defines. The fallback belongs to the calling gate, which follows the fallback contract in `references/reading-and-recording.md`; this skill never prints a fallback itself.
+Return either the Judge block (heading, gate table, record line, caveat), also when only some questions were answered, or the unavailable result (the unavailable line, with the record line under it when a request already left the session). Clarify and interview have no table and no Judge heading: they get one line per question and the lines printed once per batch, placed as `references/reading-and-recording.md` defines. The fallback belongs to the calling gate, which follows the fallback contract in `references/reading-and-recording.md`; this skill never prints a fallback itself.
 
 ## Standalone `/tdk-judge`
 
@@ -107,5 +109,5 @@ Return either the Judge block (heading, gate table, record line, caveat) or the 
 ## Additional resources
 
 - **`references/decision-kinds.md`**: neutral judgment kinds, and per gate the state to send, the fields to leave out, the judgments, and the table or line to show.
-- **`references/reading-and-recording.md`**: output language, thresholds and flags, failed calls, model id, chat-model signs, token estimate, the fixed output strings and the standalone setup hint, the clarify and interview layouts, and the fallback contract for calling gates.
+- **`references/reading-and-recording.md`**: output language, thresholds and flags, pace and repeats, missing answers, model id, chat-model signs, token estimate, the fixed output strings and the standalone setup hint, the clarify and interview layouts, and the fallback contract for calling gates.
 - **`references/setup.md`**: the setup status checklist, transport choice, where the user stores the key, the native judge role, where the official skill goes, the declaration, verification, and the steps the agent may do after one confirmation.
