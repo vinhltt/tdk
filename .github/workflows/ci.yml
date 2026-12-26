@@ -77,6 +77,7 @@ jobs:
       # them can tell whether a suite left anything behind. TMPDIR is read on Linux and macOS,
       # TMP and TEMP on Windows; cygpath gives Windows a path both Git Bash and native tools accept.
       - name: Give the test steps their own temporary directory
+        if: ${{ !cancelled() }}
         run: |
           dir="$RUNNER_TEMP/test-tmp"
           if command -v cygpath >/dev/null 2>&1; then dir=$(cygpath -m "$dir"); fi
@@ -150,6 +151,10 @@ jobs:
       - name: Check the tests left no temporary files
         if: ${{ !cancelled() }}
         run: |
+          if [ -z "${TEST_TMP:-}" ]; then
+            echo "::error::The temporary directory was never set up, so there is nothing to check."
+            exit 1
+          fi
           # tsc turns on Node's module compile cache, kept in <tmp>/node-compile-cache and reused across
           # runs; it is a tool cache, not something a test created.
           leftovers=$(find "$TEST_TMP" -mindepth 1 -maxdepth 1 ! -name node-compile-cache | sort)
