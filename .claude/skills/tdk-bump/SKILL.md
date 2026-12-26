@@ -33,7 +33,7 @@ Consumers run `<plugin>/scripts/**.js`, built from `.specify/scripts/ts/src` by 
 
 Build and check the bundles with the Bun version pinned in `.bun-version`; CI installs that same version. Another Bun version emits different bundle bytes, so `--check` fails in CI even when it passes locally. When the pin changes, rebuild the bundles with the new version in the same change.
 
-If either fails, report FAILED and stop. Do not rebuild inside this skill. Tell the maintainer to run `bun .claude/skills/tdk-bump/scripts/build-plugin-bundles.ts`, stage or commit the bundle changes together with the source change (use `git add -A` on `.specify/plugins/*/scripts` and `.specify/plugins/tdk-core/skills/tdk-plan/references/templates` so deleted chunks and the template copies are included), and run `/tdk-bump` again.
+If either fails, report FAILED and stop. Do not rebuild inside this skill. Tell the maintainer to run `bun .claude/skills/tdk-bump/scripts/build-plugin-bundles.ts`, stage or commit the bundle changes together with the source change (use `git add -A -- .specify/plugins/*/scripts .specify/plugins/*/skills/*/references/templates .specify/plugins/*/skills/*/references/shared` so deleted chunks and the template and shared copies are included), and run `/tdk-bump` again.
 
 ## Prerequisite: plugin-bump
 

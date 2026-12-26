@@ -152,7 +152,7 @@ describeMaintainerTooling("build-plugin-bundles", () => {
     expect((await run("--check")).exitCode).toBe(0);
   });
 
-  test("fails before copying when a table source is missing", async () => {
+  test("fails with a clear message when a copy table source is missing", async () => {
     rmSync(join(repo, ".specify/templates/spec-template.md.tpl"));
     const result = await run();
     expect(result.exitCode).toBe(1);
