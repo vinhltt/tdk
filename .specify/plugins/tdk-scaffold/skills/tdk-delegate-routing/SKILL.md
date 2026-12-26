@@ -22,13 +22,15 @@ Manage the explicit `{docs.path}/custom-workflow/delegate-routing.md` route file
 
 ## Commands
 
-Resolve the absolute consumer root and its existing `.specify/scripts/ts/src/index.ts`; run from `.specify/scripts/ts` as below, or print the absolute CLI path so commands work from the consumer root. Replace all placeholders with shell-quoted resolved paths:
+Resolve the absolute consumer root. If `<root>/.specify/.specify.json` does not exist, stop: not a TDK project. Run every command from that root with Node 22 or newer, never from the script directory. Replace all placeholders with shell-quoted resolved paths:
 
 ```bash
-bun src/index.ts routing delegate diff --project-root <root> --proposal <path>
-bun src/index.ts routing delegate register --project-root <root> --proposal <path> --approval <approvalDigest> --yes
-bun src/index.ts routing delegate verify --project-root <root> --proposal <path>
+(cd <root> && node "${CLAUDE_PLUGIN_ROOT}/scripts/index.js" routing delegate diff --project-root <root> --proposal <path> --template "${CLAUDE_SKILL_DIR}/references/templates/delegate-routing-template.tpl")
+(cd <root> && node "${CLAUDE_PLUGIN_ROOT}/scripts/index.js" routing delegate register --project-root <root> --proposal <path> --approval <approvalDigest> --yes --template "${CLAUDE_SKILL_DIR}/references/templates/delegate-routing-template.tpl")
+(cd <root> && node "${CLAUDE_PLUGIN_ROOT}/scripts/index.js" routing delegate verify --project-root <root> --proposal <path>)
 ```
+
+`--template` names the routing template shipped with this skill; a consumer override at `.specify/templates/plan/delegate-routing-template.tpl` wins when it exists.
 
 `approvalDigest` comes from the reviewed `diff`, binding the canonical proposal JSON and route-file bytes.
 Review `from` → `to`, reasons, and warnings before approval; changes invalidate the digest.
@@ -42,7 +44,7 @@ When `diff` reports `status: "missing"`, walk the user through creation instead 
 
 1. Read the project's `.specify/.specify.json` and take `docs.path` (default `.specify/configurations`).
 2. Resolve `{docs.path}/custom-workflow/delegate-routing.md` and **print the resolved absolute path** so the user never has to infer `docs.path`.
-3. Copy `.specify/templates/plan/delegate-routing-template.tpl` to that path, creating the `custom-workflow/` directory if needed.
+3. Copy the routing template to that path, creating the `custom-workflow/` directory if needed: the consumer override `.specify/templates/plan/delegate-routing-template.tpl` when it exists, else `${CLAUDE_SKILL_DIR}/references/templates/delegate-routing-template.tpl`. If neither exists, stop with an error; never create an empty route file.
 4. Let the user edit the copied file, then rerun `diff`.
 
 ## Auto mode
@@ -59,6 +61,15 @@ Under `--auto`, anything else (`update`, `noop`, an `unresolved-artifact` reason
 - Registering entries **from a proposal** must go through diff → review/approval → `register --approval <approvalDigest> --yes` → verify. Never hand-copy proposal entries into the route file.
 - Missing digest (`approval_required`) or changed proposal/route (`stale_approval`) refuses mutation. Rerun diff and request fresh approval; never fabricate a digest or silently retry registration.
 - An approved `create @new` / `reuse @new` executor decision replaces a different `@old`, while skill lists retain their stable union. Preview `replaces @old (explicit)` in the reason; do not silently union two executors or delete the old definition.
+
+## Scripts and templates
+
+In `references/*.md`, `<tdk-script:REL>` and `<tdk-template:NAME>` mean the path in this table; substitute it before running a command. Run every script from the consumer root with Node 22 or newer.
+
+| Placeholder | Path |
+|---|---|
+| `<tdk-script:index.js>` | `${CLAUDE_PLUGIN_ROOT}/scripts/index.js` |
+| `<tdk-template:delegate-routing-template.tpl>` | `${CLAUDE_SKILL_DIR}/references/templates/delegate-routing-template.tpl` |
 
 ## References
 

@@ -9,7 +9,7 @@ Steps:
 2. Diff the proposal:
 
    ```bash
-   bun src/index.ts routing delegate diff --project-root <root> --proposal <proposal>
+   (cd <root> && node "<tdk-script:index.js>" routing delegate diff --project-root <root> --proposal <proposal> --template "<tdk-template:delegate-routing-template.tpl>")
    ```
 
 3. Review operations, `reason`, and warnings, then ask approval for the exact displayed diff and its `approvalDigest`.
@@ -22,7 +22,7 @@ Steps:
 4. Register only after that diff is approved, passing its exact digest:
 
    ```bash
-   bun src/index.ts routing delegate register --project-root <root> --proposal <proposal> --approval <approvalDigest> --yes
+   (cd <root> && node "<tdk-script:index.js>" routing delegate register --project-root <root> --proposal <proposal> --approval <approvalDigest> --yes --template "<tdk-template:delegate-routing-template.tpl>")
    ```
 
    Missing `--approval` returns `approval_required`; proposal or route bytes changed returns `stale_approval`, with no route write.
@@ -31,14 +31,14 @@ Steps:
 5. Verify route equality:
 
    ```bash
-   bun src/index.ts routing delegate verify --project-root <root> --proposal <proposal>
+   (cd <root> && node "<tdk-script:index.js>" routing delegate verify --project-root <root> --proposal <proposal>)
    ```
 
    Accept `ok: true` with `scope: "route-equality"` only as equality with the proposal.
    It does not check source artifacts, harness installation, executor loading, or current plan delegates.
    Report those separately; if an existing plan has routed phases, print `/tdk-plan <TASK_ID> --refresh-routing` rather than mutating it here.
 
-If the route file is missing, stop. `register` will not create it. Resolve `{docs.path}` from `.specify/.specify.json`, print the resolved absolute path, and ask the user to opt in before copying `.specify/templates/plan/delegate-routing-template.tpl` there. Rerun step 1 and obtain a new diff/approval digest after creation; a digest for a missing file cannot authorize the created file.
+If the route file is missing, stop. `register` will not create it. Resolve `{docs.path}` from `.specify/.specify.json`, print the resolved absolute path, and ask the user to opt in before copying the routing template there: the consumer override `.specify/templates/plan/delegate-routing-template.tpl` when it exists, else `<tdk-template:delegate-routing-template.tpl>`; missing both is an error, never an empty file. Rerun step 1 and obtain a new diff/approval digest after creation; a digest for a missing file cannot authorize the created file.
 
 ## Why Dropping The Standalone Conflict Check Loses Nothing
 
