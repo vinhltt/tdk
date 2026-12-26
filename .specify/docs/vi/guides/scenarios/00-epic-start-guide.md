@@ -15,7 +15,7 @@ Gõ các command này trong Claude Code chat, không phải terminal:
 ```text
 /tdk-discovery epic-001 "Broad epic brief"
 /tdk-epic-prd epic-001 --interview
-# Trả lời khi PRD hoặc HLD dừng ở bảng impact hoặc ở bước chốt của review panel.
+# Trả lời khi PRD hoặc HLD dừng ở câu hỏi interview, ở bảng impact hoặc ở bước chốt của review panel.
 /tdk-epic-hld epic-001
 # Breakdown chạy khi Readiness Gate của HLD đã tick ô breakdown.
 /tdk-task-breakdown epic-001
@@ -90,7 +90,7 @@ Kết quả mong đợi:
 - Epic PRD vẫn là product alignment; nó không tạo child requirements hoặc tracker issues.
 - `slice-map.md` có cột `Impact` và `## Impact Surface`, quét chỉ từ docs và config, không bao giờ đọc code. Khi bảng có sub-workspace, module, memory domain hoặc việc đang chạy, command in bảng rồi dừng: trả lời một lần để xác nhận hoặc sửa nhãn. Bảng chỉ có các dòng cố định thì không dừng. Nếu một câu trả lời interview đổi một slice, lần quét chạy lại cho các slice đã đổi.
 - Sau đó một review panel gồm các agent chỉ đọc review bốn file PRD. Counsel đề xuất một disposition cho mỗi finding, và bạn chốt tất cả trong một lần trả lời. Một số mục, như chấp nhận thay đổi tập slice, cần bạn nêu tên mục và đưa lý do. `## Review Log` trong `epic-prd.md` ghi lại session. Khi panel không còn gì cần quyết, command chạy xong mà không dừng.
-- PRD và HLD chỉ dừng chờ trả lời sau khi đã ghi, validate và report các file, nên một lần chạy kết thúc mà không có trả lời vẫn để lại một bộ file hợp lệ. Nếu PRD dừng ở bảng impact thì panel chưa chạy: `## Review Log` ghi session đó, với mọi reviewer chưa kiểm và việc xác nhận bảng đang chờ; `/tdk-epic-prd epic-001 --review` sẽ chạy panel sau.
+- PRD và HLD chỉ dừng ở bảng impact hoặc bước chốt của panel sau khi đã ghi, validate và report các file, nên một lần chạy kết thúc mà không có trả lời vẫn để lại một bộ file hợp lệ. Câu hỏi interview cũng đến sau khi bản nháp mới đã được ghi và validate, nhưng trước report; interview trên các file đã có không ghi gì cho tới câu trả lời cuối của bạn. Nếu PRD dừng ở bảng impact thì panel chưa chạy: `## Review Log` ghi session đó, với mọi reviewer chưa kiểm và việc xác nhận bảng đang chờ; `/tdk-epic-prd epic-001 --review` sẽ chạy panel sau.
 
 Chỉ tiếp tục nếu:
 
@@ -118,6 +118,14 @@ Kết quả mong đợi:
 - HLD tự review bản nháp, tinh chỉnh impact của PRD theo từng slice, rồi chạy review panel. Tầng (tier) quyết định cỡ panel: `full` khi epic chạm từ hai sub-workspace trở lên, một contract hoặc schema dùng chung, một seam vượt ra ngoài epic (sang sub-workspace khác, sang epic hoặc spec đang chạy, hoặc chạm phần do owner hay team khác sở hữu), hoặc bảo mật; còn lại là `light`, bỏ reviewer security và reliability.
 - `## Readiness Gate` trong `high-level-design.md` ghi tier, trạng thái từng kiểm tra và một verdict. PASS tick `Ready for /tdk-task-breakdown` ngay khi panel không còn gì cần quyết. CONCERNS chỉ tick sau khi bạn trả lời xác nhận. FAIL không bao giờ tick. Một mục bạn phải nêu tên còn đang chờ ở PRD cũng giữ ô chưa tick cho tới khi bạn nêu tên nó.
 
+Tùy chọn: kiểm tra các giả định thiết kế bằng interview, ví dụ khi report đếm các giả định bạn chưa xác nhận:
+
+```text
+/tdk-epic-hld epic-001 --interview
+```
+
+Lượt này hỏi về các file HLD hiện có và không generate lại gì. Giả định bạn xác nhận được đánh dấu `assumed (confirmed by user)`. Câu trả lời làm đổi một slice hoặc scope trở thành một dòng chặn, nên verdict chuyển thành FAIL.
+
 Chỉ tiếp tục nếu:
 
 - HLD trace về epic PRD slices mà không mint `UR-*`, `FR-*`, `SC-*`, hoặc child implementation phases.
@@ -125,7 +133,7 @@ Chỉ tiếp tục nếu:
 
 Nếu chưa:
 
-- Với `Verdict: FAIL`, chạy `/tdk-epic-prd epic-001 --interview`. Lượt này hỏi từng dòng chặn trước; sau đó chạy lại `/tdk-epic-hld epic-001`.
+- Với `Verdict: FAIL`, chạy `/tdk-epic-prd epic-001 --interview`. Lượt này hỏi các dòng chặn ngay trong tin nhắn đầu; sau đó chạy lại `/tdk-epic-hld epic-001`. Dòng chặn vẫn ở lại HLD cho tới khi bạn gỡ nó ở đó, khi trả lời bước chốt của panel hoặc bằng cách nêu tên kèm lý do trong `/tdk-epic-hld epic-001 --interview`.
 - Với CONCERNS, trả lời xác nhận đang chờ.
 
 ## Step 4: Generate Child Spec Seeds
@@ -169,8 +177,9 @@ Nếu chưa:
   session trước còn để lại dòng chặn hoặc mục bạn phải nêu tên, ở HLD hoặc còn chờ
   ở PRD. Breakdown sau đó cảnh báo.
 - Lần chạy lại vẫn giữ blocking question cũ của PRD, kể cả với `--force`, dòng chặn
-  của HLD và các mục bạn phải nêu tên ở cả hai stage, đánh dấu `(carried)`. Không
-  lần chạy nào tự bỏ chúng: chỉ bạn gỡ, bằng cách nêu tên kèm lý do, trả lời câu
+  của HLD và các mục bạn phải nêu tên ở cả hai stage, đánh dấu `(carried)`,
+  kể cả khi lần chạy dừng giữa chừng. Nó cũng giữ các quyết định của bạn từ những
+  lần interview trước. Không lần chạy nào tự bỏ chúng: chỉ bạn gỡ, bằng cách nêu tên kèm lý do, trả lời câu
   hỏi của PRD qua `--interview`, hoặc trả lời tin nhắn chốt mà trong đó counsel đề
   nghị gỡ một mục không cần nêu tên. Nêu tên để chấp nhận một thay đổi slice hay
   scope thì dòng chặn vẫn ở lại cho tới khi `/tdk-epic-prd epic-001 --interview`
@@ -306,6 +315,8 @@ Nếu chưa:
 | HLD dừng trước khi ghi files | Epic PRD có blocking questions hoặc catch-all slices | Update hoặc interview epic PRD. |
 | Task breakdown dừng trước khi ghi files | Epic HLD thiếu hoặc parent readiness gates fail | Run `/tdk-epic-hld <id>` và resolve readiness issues. |
 | Gate của HLD ghi `Verdict: FAIL` | Review panel tìm thấy một mục chặn cho một slice | Chạy `/tdk-epic-prd <id> --interview`, rồi chạy lại `/tdk-epic-hld <id>`. |
+| HLD báo còn giả định thiết kế chưa được xác nhận | HLD có giả định ảnh hưởng nhiều slice, một contract dùng chung, phần của team khác, hoặc bảo mật | Chạy `/tdk-epic-hld <id> --interview`. |
+| `/tdk-epic-hld <id> --interview` dừng và liệt kê các file còn thiếu | Chỉ có một phần các file HLD | Chạy `/tdk-epic-hld <id> --force --interview`. |
 | Task breakdown dừng với `Verdict: CONCERNS` | Bước chốt của panel HLD vẫn đang chờ, nên ô breakdown chưa tick | Trả lời xác nhận đang chờ, hoặc chạy `/tdk-epic-hld <id> --review`. |
 | Seed cảm giác quá lớn | Parent slice vẫn gồm nhiều children | Split seed trước child `/tdk-specify`. |
 | Child plan gồm parent-wide work | Child spec scope quá rộng | Re-scope child spec và run planning lại. |
