@@ -357,7 +357,7 @@ Skip the rest of this step unless the block is `ready`.
 7. Step 5 is the only write of answers. Do not write them again here.
 
 7.5. Re-run the specification-quality dimensions from
-`../tdk-specify/references/spec-quality-guidelines.md`, relative to the directory containing this `SKILL.md`,
+`${CLAUDE_SKILL_DIR}/references/shared/spec-quality-guidelines.md`
 after the final clarification write, even when no questions were asked or `stop`
 recorded no answers. Replace
 only the heading-bounded `## Specification Quality Gate` block, set `Source` to

@@ -121,8 +121,10 @@ Run each as `node "<loaded-skill-root>/scripts/<name>.js" ...`. They need Node 2
 
 ### Scripts and templates
 
-In `references/*.md`, `<tdk-script:REL>` means the path in this table; substitute its absolute value before running the command, and run the command as written (see Running commands).
+In `references/*.md`, `<tdk-script:REL>` and `<tdk-shared:NAME>` mean the path in this table; substitute its absolute value before running the command or reading the file, and run the command as written (see Running commands).
 
 | Placeholder | Path |
 |---|---|
 | `<tdk-script:index.js>` | `${CLAUDE_PLUGIN_ROOT}/scripts/index.js` |
+| `<tdk-shared:phase-execution.md>` | `${CLAUDE_SKILL_DIR}/references/shared/phase-execution.md` |
+| `<tdk-shared:tdk-code-reviewer.md>` | `${CLAUDE_SKILL_DIR}/references/shared/tdk-code-reviewer.md` |
