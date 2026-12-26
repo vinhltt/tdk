@@ -124,7 +124,7 @@ describe('tdk-implement skill routing contract', () => {
 
   it('runs read-only routing preflight before the first in_progress status write', () => {
     const routingPreflight = implementContract.indexOf('#### 7A. Routing Preflight');
-    const statusWrite = implementContract.indexOf('update-phase-frontmatter-status.ts "{phasePath}" in_progress');
+    const statusWrite = implementContract.indexOf('update-phase-frontmatter-status.js>" "{phasePath}" in_progress');
 
     expect(routingPreflight).toBeGreaterThanOrEqual(0);
     expect(statusWrite).toBeGreaterThan(routingPreflight);
@@ -248,7 +248,7 @@ describe('tdk-implement skill routing contract', () => {
     for (const [name, text] of [['SKILL.md step 8', serialSummary], ['phase-execution completion block', completion], ['parallel final stop', finalStop]] as const) {
       expect({
         name,
-        collector: text.includes('src/commands/feature/status.ts'),
+        collector: text.includes('commands/feature/status.js'),
         primary: text.includes('recommendation.primary'),
         fallback: text.includes('/tdk-status {task_id}'),
       }).toEqual({ name, collector: true, primary: true, fallback: true });

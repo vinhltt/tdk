@@ -207,6 +207,6 @@ describe('constitution-driven project init contract', () => {
     ]) {
       expect(clause).toContain(text);
     }
-    expect(clause).toMatch(/edit nothing under `\.specify\/templates\/`/);
+    expect(clause).toMatch(/create or edit no template override under `\$PROJECT_DIR\/\.specify\/templates\/`/);
   });
 });

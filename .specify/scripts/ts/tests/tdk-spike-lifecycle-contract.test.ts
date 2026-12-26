@@ -18,7 +18,7 @@ describe('spike phase lifecycle contract', () => {
 
   it('validates every phase before status mutation', () => {
     const execution = read('plugins/tdk-core/skills/tdk-implement/references/phase-execution.md');
-    expect(execution).toContain('validate-phase-file.ts "{phasePath}"');
+    expect(execution).toContain('(cd "$PROJECT_DIR" && node "<tdk-script:commands/util/validate-phase-file.js>" "{phasePath}"');
     expect(execution).toContain('Validation failure STOPs before status mutation');
     expect(execution).toContain('`--require-result`');
   });

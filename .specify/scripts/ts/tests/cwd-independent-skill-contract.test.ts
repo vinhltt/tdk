@@ -99,15 +99,6 @@ function expectNoShellRootDiscovery(skillText: string): void {
   expect(skillText).not.toContain('Cannot resolve project root. Run from a git workspace');
 }
 
-function expectAgentProvidedProjectRoot(skillText: string): void {
-  expectNoShellRootDiscovery(skillText);
-  expect(skillText).toContain('PROJECT_DIR="${1}"');
-  expect(skillText).toContain('[ -z "$PROJECT_DIR" ] || [ ! -d "$PROJECT_DIR/.specify/scripts/ts" ]');
-  expect(skillText).toContain('Invalid project root: $PROJECT_DIR');
-  expect(skillText).toContain(AGENT_PROJECT_ROOT_ARG);
-  expect(skillText).toContain('Ask the user for the project root');
-}
-
 function expectPluginProjectRoot(skillText: string): void {
   expectNoShellRootDiscovery(skillText);
   expect(skillText).toContain('PROJECT_DIR="${1}"');
@@ -128,8 +119,13 @@ function expectReferencePluginCommand(referenceText: string, rel: string, args: 
   expect(referenceText).toContain(`(cd "$PROJECT_DIR" && node "<tdk-script:${rel}>" ${args})`);
 }
 
-function expectSafeScriptCommand(skillText: string, command: string): void {
-  expect(skillText).toContain(`(cd "$PROJECT_DIR/.specify/scripts/ts" && bun ${command})`);
+// Bundled call written as <tdk-script:REL> in references or as the plugin-root variable in SKILL.md.
+function expectSafeScriptCommand(text: string, rel: string, args: string): void {
+  const call = '(cd "$PROJECT_DIR" && node "';
+  const found =
+    text.includes(call + '<tdk-script:' + rel + '>" ' + args + ')') ||
+    text.includes(call + '${CLAUDE_PLUGIN_ROOT}/scripts/' + rel + '" ' + args + ')');
+  expect({ rel, args, found }).toEqual({ rel, args, found: true });
 }
 
 function expectNoFragilePlanCommand(skillText: string): void {
@@ -152,22 +148,22 @@ describe('cwd-independent skill command contract', () => {
   const retroApplySkill = read(RETRO_APPLY_SKILL);
 
   it('tdk-implement receives project root as an agent-provided argument before script calls', () => {
-    expectAgentProvidedProjectRoot(implementContract);
+    expectPluginProjectRoot(implementContract);
   });
 
   it('tdk-implement wraps critical script calls in a PROJECT_DIR subshell', () => {
-    for (const command of [
-      'src/commands/util/check-prerequisites.ts {task_id} --json',
-      'src/commands/feature/status.ts {TASK_ID}',
-      'src/commands/util/parse-phases-table.ts "{FEATURE_DIR}/plan.md" --json',
-      'src/commands/util/update-phase-frontmatter-status.ts "{phasePath}" {status}',
-      'src/commands/util/update-phase-status.ts "{FEATURE_DIR}/plan.md" {phaseNumber} {status}',
-      'src/commands/util/update-phase-frontmatter-status.ts "{phasePath}" in_progress',
-      'src/commands/util/update-phase-status.ts "{FEATURE_DIR}/plan.md" {row.number} in_progress',
-      'src/commands/util/update-phase-frontmatter-status.ts "{phasePath}" done',
-      'src/commands/util/update-phase-status.ts "{FEATURE_DIR}/plan.md" {row.number} done',
-    ]) {
-      expectSafeScriptCommand(implementContract, command);
+    for (const [rel, args] of [
+      ['commands/util/check-prerequisites.js', '{task_id} --json'],
+      ['commands/feature/status.js', '{TASK_ID}'],
+      ['commands/util/parse-phases-table.js', '"{FEATURE_DIR}/plan.md" --json'],
+      ['commands/util/update-phase-frontmatter-status.js', '"{phasePath}" {status}'],
+      ['commands/util/update-phase-status.js', '"{FEATURE_DIR}/plan.md" {phaseNumber} {status}'],
+      ['commands/util/update-phase-frontmatter-status.js', '"{phasePath}" in_progress'],
+      ['commands/util/update-phase-status.js', '"{FEATURE_DIR}/plan.md" {row.number} in_progress'],
+      ['commands/util/update-phase-frontmatter-status.js', '"{phasePath}" done'],
+      ['commands/util/update-phase-status.js', '"{FEATURE_DIR}/plan.md" {row.number} done'],
+    ] as const) {
+      expectSafeScriptCommand(implementContract, rel, args);
     }
   });
 
@@ -227,13 +223,13 @@ describe('cwd-independent skill command contract', () => {
 
   it('retro skills use the same portable script command contract', () => {
     for (const skillText of [retroCollectSkill, retroProposeSkill, retroApplySkill]) {
-      expectAgentProvidedProjectRoot(skillText);
+      expectPluginProjectRoot(skillText);
     }
 
-    expectSafeScriptCommand(retroCollectSkill, 'src/commands/util/check-prerequisites.ts {task_id} --json --allow-archived');
-    expectSafeScriptCommand(retroProposeSkill, 'src/commands/util/check-prerequisites.ts {task_id} --paths-only --json --allow-archived');
-    expectSafeScriptCommand(retroApplySkill, 'src/commands/util/check-prerequisites.ts {task_id} --paths-only --json --allow-archived');
-    expectSafeScriptCommand(retroCollectSkill, 'src/commands/util/parse-phases-table.ts "{FEATURE_DIR}/plan.md" --json');
+    expectSafeScriptCommand(retroCollectSkill, 'commands/util/check-prerequisites.js', '{task_id} --json --allow-archived');
+    expectSafeScriptCommand(retroProposeSkill, 'commands/util/check-prerequisites.js', '{task_id} --paths-only --json --allow-archived');
+    expectSafeScriptCommand(retroApplySkill, 'commands/util/check-prerequisites.js', '{task_id} --paths-only --json --allow-archived');
+    expectSafeScriptCommand(retroCollectSkill, 'commands/util/parse-phases-table.js', '"{FEATURE_DIR}/plan.md" --json');
     // The session id now arrives from the union reader loop, but the portable
     // `cd "$PROJECT_DIR" &&` wrapper is still the contract under test.
     expect(retroCollectSkill).toContain('(cd "$PROJECT_DIR" && langfuse --env .env api traces list --session-id "$session_id")');
@@ -243,7 +239,7 @@ describe('cwd-independent skill command contract', () => {
     for (const skillPath of INCEPTION_SCRIPT_SKILLS) {
       expect(existsSync(skillPath)).toBe(true);
       const skillText = read(skillPath);
-      expectAgentProvidedProjectRoot(skillText);
+      expectPluginProjectRoot(skillText);
       expectNoFragilePlanCommand(skillText);
     }
   });
@@ -251,7 +247,7 @@ describe('cwd-independent skill command contract', () => {
   it('keeps retained core and utils script examples portable', () => {
     for (const skillPath of [...RETAINED_CORE_SCRIPT_SKILLS, ...UTILS_SCRIPT_SKILLS]) {
       const skillText = read(skillPath);
-      expectAgentProvidedProjectRoot(skillText);
+      expectPluginProjectRoot(skillText);
       expectNoFragilePlanCommand(skillText);
     }
   });

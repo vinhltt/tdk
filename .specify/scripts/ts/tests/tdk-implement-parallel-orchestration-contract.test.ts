@@ -51,8 +51,8 @@ describe('tdk-implement parallel orchestration contract', () => {
   it('calls the checker once per wave and writes every status through the one status CLI', () => {
     const parallel = read(referencePath);
     expect(parallel).toContain('Pass the complete candidate array on stdin in exactly one call, never once per phase');
-    expect(parallel).toContain('printf \'%s\' "$ACCESS_SETS_JSON" | bun src/commands/util/check-phase-write-disjointness.ts --project-root "$PROJECT_DIR"');
-    expect(parallel).toContain('bun src/commands/util/transition-phase-status.ts --project-root "$PROJECT_DIR"');
+    expect(parallel).toContain('(cd "$PROJECT_DIR" && printf \'%s\' "$ACCESS_SETS_JSON" | node "<tdk-script:commands/util/check-phase-write-disjointness.js>" --project-root "$PROJECT_DIR")');
+    expect(parallel).toContain('(cd "$PROJECT_DIR" && node "<tdk-script:commands/util/transition-phase-status.js>" --project-root "$PROJECT_DIR"');
     expect(parallel).toContain('--phase 3 --to in_progress');
     expect(parallel).toContain('--wave-id "$WAVE_ID"');
     expect(parallel).toContain('Statuses are exactly `todo`, `in_progress`, `done`, `skipped`,\n`blocked`, and `cancelled`');
@@ -105,7 +105,7 @@ describe('tdk-implement parallel orchestration contract', () => {
 
   it('consults tdk-counsel and points a failed wave at a plain rerun that F3 recovers', () => {
     const parallel = flat(referencePath);
-    expect(parallel).toContain('consult the `tdk-counsel` agent once for each failed phase');
+    expect(parallel).toContain('consult the `tdk-core:tdk-counsel` agent once for each failed phase');
     expect(parallel).toContain('*Counsel Before Escalating a Failed Phase*');
     expect(parallel).toContain('report `/tdk-implement {TASK_ID} {RERUN_FLAGS}` as the recovery path');
     expect(parallel).toContain('The report lists every phase of the wave with its outcome');
