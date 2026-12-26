@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "tdkVersion": "1.146.9",
   "algorithm": "sha256",
-  "generatedAt": "2026-12-26T04:48:32.132Z",
+  "generatedAt": "2026-12-26T04:51:55.951Z",
   "rules": {
     "source": "distribute.json",
     "ship": [
@@ -226,7 +226,7 @@
       "mode": "0644"
     },
     ".specify/plugins/manifest.json": {
-      "sha256": "3c9bcba04111b4943d276b91f97c768c708016a4748a583d7c339b013b196e70",
+      "sha256": "121fe77d08959d9aef9a6142cabd542d1bd7f4a3bfa7fa62fd2f973aa899035b",
       "size": 72298,
       "mode": "0644"
     },
@@ -1351,8 +1351,8 @@
       "mode": "0644"
     },
     ".specify/plugins/tdk-inception/skills/tdk-sub-workspace-docs/SKILL.md": {
-      "sha256": "214f439eca3a4142c76035ba8fade90363ae1dc7d8e873f6e3576240b54dcf44",
-      "size": 6515,
+      "sha256": "c5af5548267d00e1d706b3ab2d786058dd85c851fd0502ba37635c72390eb16d",
+      "size": 6514,
       "mode": "0644"
     },
     ".specify/plugins/tdk-inception/skills/tdk-sub-workspace-docs/evals/evals.json": {
