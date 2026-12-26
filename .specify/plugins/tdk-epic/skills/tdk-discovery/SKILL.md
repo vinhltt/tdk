@@ -1,9 +1,9 @@
 ---
 name: tdk-discovery
 description: "EPIC-ONLY v1 discovery entry point that creates context-only problem, persona, MVP, and discovery manifest artifacts before tdk-epic-prd, or interviews existing discovery artifacts with --interview"
-argument-hint: "<epic-id> [<brief|file>] [--force] [--interview]"
+argument-hint: "<epic-id> [<brief|file>] [--force] [--interview] [--judge | --no-judge]"
 metadata:
-  version: "1.0.4"
+  version: "1.0.5"
 ---
 
 # tdk-discovery
@@ -13,8 +13,8 @@ Create bounded epic discovery context before `/tdk-epic-prd`.
 Triggers:
 
 ```text
-/tdk-discovery <epic-id> <brief|file> [--force] [--interview]
-/tdk-discovery <epic-id> --interview
+/tdk-discovery <epic-id> <brief|file> [--force] [--interview] [--judge | --no-judge]
+/tdk-discovery <epic-id> --interview [--judge | --no-judge]
 ```
 
 ## Boundary Declaration
@@ -100,10 +100,15 @@ Parse flags before resolving the brief:
 
 - If `--force` is present, set `FORCE_DISCOVERY=true`.
 - If `--interview` is present, set `INTERVIEW_DISCOVERY=true`.
+- `--judge` and `--no-judge` set `JUDGE_FLAG` for the interview's judge consult. STOP
+  before any file is read or written when both are present, with
+  `--judge and --no-judge are mutually exclusive.`, or when either is present
+  without `--interview`, with `--judge and --no-judge need --interview.` Never echo
+  `JUDGE_FLAG` or mention its absence.
 - Unknown flags STOP before any file is read or written. Report:
-  `Unknown flag: <flag>. Usage: /tdk-discovery <epic-id> [<brief|file>] [--force] [--interview]`.
-- Strip `--force` and `--interview` from the second argument onward before
-  treating the remaining text as the discovery brief or file path.
+  `Unknown flag: <flag>. Usage: /tdk-discovery <epic-id> [<brief|file>] [--force] [--interview] [--judge | --no-judge]`.
+- Strip `--force` and `--interview` from the second argument onward, and the
+  judge flags with them, before treating the remaining text as the discovery brief or file path.
 
 Use the cleaned second argument onward as the discovery brief. If it points to
 a workspace-local Markdown file, read that file as input. Refuse secret-like,
@@ -139,7 +144,7 @@ Discovery replay interview requires exactly the three discovery detail artifacts
 If the brief is empty and replay is not active, STOP with:
 
 ```text
-Description required. Usage: /tdk-discovery <epic-id> <brief|file> [--force] [--interview]
+Description required. Usage: /tdk-discovery <epic-id> <brief|file> [--force] [--interview] [--judge | --no-judge]
 ```
 
 ### Step 3 - Initialize Discovery Directory
@@ -218,7 +223,7 @@ exist for creation, or after the current artifacts are loaded for
 2. Read `discovery.md`, `discovery/problem.md`, `discovery/personas.md`, and `discovery/mvp-scope.md`.
 3. Build an internal claim map from problem, personas, MVP cutline,
    out-of-scope, risks, and open questions.
-4. Ask 3-5 artifact-grounded questions, one at a time, covering problem, personas, MVP cutline, out-of-scope, and risk/open question.
+4. Ask 3-5 artifact-grounded questions in the turns of the protocol, covering problem, personas, MVP cutline, out-of-scope, and risk/open question. Discovery has no must-settle items, so the interview starts with its open questions. The sources for recommended answers and the judge consult are the brief, project context, memory, and constitution.
 5. For each answer, record classification: `aligned`, `mismatch`, or `unclear`.
 
 Integration rules:
@@ -232,7 +237,10 @@ Integration rules:
 
 Any critical mismatch must be integrated into the artifact or explicitly
 accepted as an open question before continuing. Persist durable decisions only;
-do not store a raw transcript. No `interview.md`, requirement IDs, specs, plans,
+do not store a raw transcript. When an answer changed a discovery file, rerun the
+self-review of Step 4 before Step 5, with the user's answers winning over the
+brief. A replay has no brief to reread, so it runs only the first pass, the
+consistency check. No `interview.md`, requirement IDs, specs, plans,
 tasks, tracker records, or other discovery files may be created.
 
 ### Step 5 - Validate Output

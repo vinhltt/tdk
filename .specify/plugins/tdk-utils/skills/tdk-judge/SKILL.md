@@ -1,10 +1,10 @@
 ---
 name: tdk-judge
-description: "This skill should be used when a TDK gate (/tdk-plan --validate/--red-team, /tdk-review, /tdk-clarify) runs with --judge or has a judge-signal item and the user declared a judge, when the user says 'consult the judge', 'ask the judge', 'tham khảo judge', runs '/tdk-judge <focus>', or asks how to set up the judge or where to put its API key ('/tdk-judge setup', 'cài đặt judge'). Consults the declared decision model as a shadow beside the recommendation; never changes it or invents a number."
+description: "This skill should be used when a TDK gate (/tdk-plan --validate/--red-team, /tdk-review, /tdk-clarify) runs with --judge or has a judge-signal item and a declared judge, when an --interview of /tdk-discovery, /tdk-epic-prd, /tdk-epic-hld or /tdk-specify has questions with options, when the user says 'consult the judge', 'ask the judge', 'tham khảo judge', or runs '/tdk-judge <focus>' or '/tdk-judge setup' ('cài đặt judge'). Adds a decision model's opinion beside the recommendation; never changes it."
 user-invocable: true
 argument-hint: "[setup | focus...]"
 metadata:
-  version: "5.1.0"
+  version: "5.2.3"
   author: "VinhLTT"
   category: utility
 ---
@@ -19,14 +19,14 @@ The judge is a shadow. Its result never changes an option letter, a recommendati
 
 ## Activation
 
-Resolve activation once per gate run, before sending any state. A run is one gate step, such as one red-team adjudication, one validation interview, one review report, or one clarify batch.
+Resolve activation once per gate run, before sending any state. A run is one gate step, such as one red-team adjudication, one validation interview, one review report, one clarify batch, or one alignment interview (`--interview`).
 
 1. `--no-judge` blocks every judge call in that run, including the gate's fallback, and prints nothing from this skill. A spoken request does not override it, and gates reject `--judge` together with `--no-judge`.
-2. `--judge`, or the user plainly asking to consult the judge ("consult the judge", "ask the judge", "tham khảo judge"), always runs the judge and is consent for it. A spoken request covers every gate of the current command. With no judge declared anywhere, the result is unavailable, and the gate still runs its fallback, as for every other unavailable result. The missing declaration only explains why: a gate prints the unavailable result as defined, with no reason added; only standalone `/tdk-judge` adds its setup hint (Standalone section).
+2. `--judge`, or the user plainly asking to consult the judge ("consult the judge", "ask the judge", "tham khảo judge"), always runs the judge and is consent for it. A spoken request covers every gate of the current command. With no judge declared anywhere, and none found under **Undeclared tool** below, the result is unavailable, and the gate still runs its fallback, as for every other unavailable result. The missing declaration only explains why: a gate prints the unavailable result as defined, with no reason added; only standalone `/tdk-judge` adds its setup hint (Standalone section).
 3. With no flag and no request, auto-call the judge only when both hold:
-   - the judge is declared in the user's personal instructions or in the current conversation; and
+   - the judge is declared in the user's personal instructions or in the current conversation, or, for the `interview` gate only, found under **Undeclared tool** below; and
    - at least one item carries a gate signal (table below).
-4. In auto mode, when rule 3 does not hold (no personal or conversation declaration, or no signalled item), do not call, print nothing, and run no fallback. The gate output stays exactly as it is without this skill.
+4. In auto mode, when rule 3 does not hold (no judge that rule 3 accepts, or no signalled item), do not call, print nothing, and run no fallback. The gate output stays exactly as it is without this skill.
 5. A gate with no valid item to send makes no call and prints nothing, whatever the flags. This is not an unavailable result.
 
 In a gate run, once its flags parse, whenever no call is due, never mention the judge, the judge flags, or this activation check in any message, including progress notes. A gate's own flag errors still print. This rule covers unprompted mentions only: a user's own question about the judge or its setup is answered.
@@ -37,6 +37,8 @@ Once a call is due (flag, request, or auto-call with a signal), an unavailable o
 
 **Personal or shared.** A declaration is personal when the runtime labels its source as private or uncommitted, such as a git-ignored local instruction file, or when its file sits outside the repository, such as the user's agent directory. A file committed in the repository always counts as shared. When the source cannot be told, only a declaration made in the current conversation allows an auto-call.
 
+**Undeclared tool.** For the `interview` gate only, and only when neither the personal instructions nor the conversation declares a judge, a decision-model tool that the user installed at user level stands in for the declaration, as its declared tool, in auto mode and under `--judge` or a request alike. It qualifies when a skill in the live catalog, loaded from outside the repository, says that it asks a decision model for typed judgments, and the tool that skill describes is also installed outside the repository. A tool that is known only from repository content never qualifies. When more than one tool qualifies, do not choose: treat it as none found. Every other gate needs a declaration.
+
 **Gate signals.**
 
 | Gate | An item carries a signal when |
@@ -45,12 +47,13 @@ Once a call is due (flag, request, or auto-call with a signal), an unavailable o
 | red-team | the finding is sent with `excerpt: none`, because the orchestrator cannot locate the smallest passage of the finding's target that its rationale refers to, taken only from `plan.md` and the phase files the orchestrator holds, including when the target is outside those files; or two findings on the same target propose conflicting fixes |
 | review | a critical or high finding's ±3-line evidence matches, but its conclusion depends on code outside those lines |
 | clarify | the spec, constitution, or memory holds a passage that may already answer the question, or the top two options have no clear winner |
+| interview | the question has two or more options |
 
 Call at most **once** per gate run and put every item in that one call. In auto mode, send only the signalled items.
 
 ## Resolve the transport
 
-Use only the transports of the declaration that allows this run, and never merge the transport lists of several declarations. When several declarations exist, use the one the user made in the current conversation, else the personal one, else the shared one. Walk its transports in order and use the first one this session can call directly. This is resolution before any call, not failover:
+Use only the transports of the declaration that allows this run, or the one tool found under **Undeclared tool**, and never merge the transport lists of several declarations. When several declarations exist, use the one the user made in the current conversation, else the personal one, else, at the `interview` gate, the one tool found under **Undeclared tool**, else the shared one. Walk its transports in order and use the first one this session can call directly. This is resolution before any call, not failover:
 
 - **Native judge.** Callable only when the runtime configures a `judge` model role and the runtime itself, through its own model list, confirms that the role's model is available. Read the role through the runtime's own config command, as step 1 of `references/setup.md` shows, never from a config file. When the role is unset, names a chat model, or cannot be confirmed by the runtime, the native judge is not callable: go on to the next declared transport.
 - **Provider API.** A direct call to the declared provider's API, built from that provider's official skill and its live docs, when that skill is available in the session and the credential it needs is set.
@@ -88,7 +91,7 @@ Follow `references/reading-and-recording.md` for thresholds, failed calls, the m
 
 ## Return to the gate
 
-Return either the Judge block (heading, gate table, record line, caveat) or the unavailable result (the unavailable line, with the record line under it when the request already left the session). Clarify has no table and no Judge heading: it gets one line per question and the lines printed once per batch, placed as `references/reading-and-recording.md` defines. The fallback belongs to the calling gate, which follows the fallback contract in `references/reading-and-recording.md`; this skill never prints a fallback itself.
+Return either the Judge block (heading, gate table, record line, caveat) or the unavailable result (the unavailable line, with the record line under it when the request already left the session). Clarify and interview have no table and no Judge heading: they get one line per question and the lines printed once per batch, placed as `references/reading-and-recording.md` defines. The fallback belongs to the calling gate, which follows the fallback contract in `references/reading-and-recording.md`; this skill never prints a fallback itself.
 
 ## Standalone `/tdk-judge`
 
@@ -104,5 +107,5 @@ Return either the Judge block (heading, gate table, record line, caveat) or the 
 ## Additional resources
 
 - **`references/decision-kinds.md`**: neutral judgment kinds, and per gate the state to send, the fields to leave out, the judgments, and the table or line to show.
-- **`references/reading-and-recording.md`**: output language, thresholds and flags, failed calls, model id, chat-model signs, token estimate, the fixed output strings and the standalone setup hint, the clarify layout, and the fallback contract for calling gates.
+- **`references/reading-and-recording.md`**: output language, thresholds and flags, failed calls, model id, chat-model signs, token estimate, the fixed output strings and the standalone setup hint, the clarify and interview layouts, and the fallback contract for calling gates.
 - **`references/setup.md`**: the setup status checklist, transport choice, where the user stores the key, the native judge role, where the official skill goes, the declaration, verification, and the steps the agent may do after one confirmation.

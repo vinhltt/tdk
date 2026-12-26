@@ -4,6 +4,12 @@ All notable changes to this plugin will be documented in this file.
 
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), Semver.
 
+## [14.7.5] - 2026-12-26
+
+### Changed
+- `/tdk-specify --interview` asks in turns, with the remaining questions in one message where `yes` accepts the recommended answers
+- `/tdk-specify --interview` accepts `--judge` and `--no-judge`
+
 ## [14.7.4] - 2026-12-26
 
 ### Changed

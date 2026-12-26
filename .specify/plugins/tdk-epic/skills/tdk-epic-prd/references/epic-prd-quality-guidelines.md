@@ -49,6 +49,8 @@ Use these checks before reporting `/tdk-epic-prd` completion.
 - Ask only artifact-grounded questions.
 - Persist durable answers into `prd.md`, `slice-map.md`, `open-questions.md`, or
   `epic-prd.md`.
+- Record decisions that a later `--force` must keep as `(interview)` entries in
+  `epic-prd.md` `## Review Log`.
 - Do not persist raw transcript content.
 - Do not add `interview.md`.
 
@@ -57,7 +59,9 @@ Use these checks before reporting `/tdk-epic-prd` completion.
 Review the four epic PRD files in two passes. The first pass checks consistency
 across `epic-prd.md`, `prd.md`, `slice-map.md`, and `open-questions.md`. The
 second pass rereads the discovery artifacts and checks that no claim from them
-was dropped. Fix objective failures in place. Tell the user only when a pass
+was dropped. A claim the user rejected or changed in an interview, in this run or
+in an `(interview)` entry of `## Review Log`, is not a dropped claim: the user's
+answer wins over discovery. Fix objective failures in place. Tell the user only when a pass
 changes something they already approved. Under `--review`, fix nothing: report
 each failure as a finding for the review panel.
 

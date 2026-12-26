@@ -119,7 +119,7 @@ describe('tdk-epic-prd skill contract', () => {
     expect(step55.indexOf('## Readiness Gate')).toBeGreaterThan(0);
     expect(step55.indexOf('## Readiness Gate')).toBeLessThan(step55.indexOf('3-6 artifact-grounded questions'));
     for (const literal of ['no-subagent-tool', 'tier1-not-ready', '[MUST NAME]']) expect(skill).not.toContain(literal);
-    for (const literal of ['rerun Step 5.2 for the changed slices', 'rerun Step 6 and Step 7']) expect(skill).toContain(literal);
+    for (const literal of ['rerun Step 5.2 for the changed slices', 'rerun Step 6 and Step 7', 'One run has one session.', '`(interview)` entries of the old `## Review Log`']) expect(skill).toContain(literal);
   });
 
   it('adds the review log and impact surface to the PRD contract, templates and quality guide', () => {
@@ -158,7 +158,7 @@ describe('tdk-epic-prd skill contract', () => {
 
     for (const guide of [skillsGuide, readIfExists(VI_SKILLS_GUIDE_PATH)]) {
       expect(guide).toContain('/tdk-epic-prd <epic-id> [--force] [--interview] [--review | --no-review]');
-      expect(guide).toContain('/tdk-epic-hld <epic-id> [--force] [--review | --no-review]');
+      expect(guide).toContain('/tdk-epic-hld <epic-id> [--force] [--interview] [--review | --no-review] [--judge | --no-judge]');
     }
     expect(docsCombined).toContain('epic-prd.md');
     expect(docsCombined).toContain('discovery');

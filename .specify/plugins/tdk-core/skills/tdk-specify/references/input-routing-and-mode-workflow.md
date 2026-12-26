@@ -5,12 +5,16 @@ Use this reference for `/tdk-specify` Steps 0.2, 0.2a, 0.3, 0.memory, and 1.5.
 ## Step 0.2: Check Feature Description & Create Feature Directory
 
 - Extract second argument onwards as description.
-- Before the description-required check, scan only for standalone `--fast` and
-  `--interview` so ID-only replay can be routed safely. This early parse does
+- Before the description-required check, scan only for standalone `--fast`,
+  `--interview` and the judge flags so ID-only replay can be routed safely. This early parse does
   not replace Step 0.3 mode detection for normal creation.
 - Unknown flags STOP before specs are read or written. Report:
-  `Unknown flag: <flag>. Usage: /tdk-specify {task-id} [description] [--fast] [--interview]`.
-- Strip `--fast` and `--interview` from the second argument onward and store the
+  `Unknown flag: <flag>. Usage: /tdk-specify {task-id} [description] [--fast] [--interview] [--judge | --no-judge]`.
+- `--judge` and `--no-judge` set `JUDGE_FLAG` for the interview's judge consult. STOP before specs are
+  read or written when both are present, with `--judge and --no-judge are mutually exclusive.`, or when
+  either is present without `--interview`, with `--judge and --no-judge need --interview.` Never echo
+  `JUDGE_FLAG` or mention its absence.
+- Strip `--fast`, `--interview`, and the judge flags from the second argument onward and store the
   remaining text as the cleaned description.
 
 Determine paths from PROJECT_CONTEXT:
@@ -48,7 +52,7 @@ Route missing-description and replay cases before duplicate-spec handling:
   - If `spec.md` exists, set `SPEC_INTERVIEW=true` and set `SPEC_REPLAY_INTERVIEW=true`; skip duplicate-spec STOP and continue with the existing artifact.
 - If cleaned description is empty and replay is not active, ERROR:
   ```text
-  Description required. Usage: /tdk-specify {task-id} {description} [--fast] [--interview]
+  Description required. Usage: /tdk-specify {task-id} {description} [--fast] [--interview] [--judge | --no-judge]
   ```
 
 Check duplicate spec file:
@@ -143,10 +147,10 @@ Flag parsing:
 
 - Scan `$ARGUMENTS` for standalone `--fast` and `--interview`.
 - If `--fast` found: set `SPEC_MODE = fast`, `MODE_SOURCE = "user-specified"`, strip flag from description.
-- If `--interview` found: set `SPEC_INTERVIEW=true`, strip flag from description.
+- If `--interview` found: set `SPEC_INTERVIEW=true`, strip flag from description. Strip the judge flags as Step 0.2 does.
 - `--fast --interview` is valid; `--interview` does not force full mode or change `SPEC_MODE`.
 - Unknown flags STOP before specs are written. Report:
-  `Unknown flag: <flag>. Usage: /tdk-specify {task-id} [description] [--fast] [--interview]`.
+  `Unknown flag: <flag>. Usage: /tdk-specify {task-id} [description] [--fast] [--interview] [--judge | --no-judge]`.
 - If `--fast` is not found, proceed to auto-detect. Default is full mode.
 
 Auto-detect from cleaned description when no flag:

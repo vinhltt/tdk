@@ -126,7 +126,8 @@ sections only and do not change the allowed output shape.
 After the four artifacts are written, review them in two passes. The first pass checks
 consistency across `discovery.md`, `problem.md`, `personas.md`, and `mvp-scope.md`. The
 second pass rereads the brief and its source files and checks that no claim from them was
-dropped. Fix objective failures in place. Tell the user only when a pass changes something
+dropped. After an interview, an answer of the user wins over the brief: a claim the user
+rejected or changed is not a dropped claim. Fix objective failures in place. Tell the user only when a pass changes something
 they already approved.
 
 A discovery set passes when:
@@ -134,7 +135,7 @@ A discovery set passes when:
 - No template placeholder remains.
 - No item listed under `## Out Of Scope Candidates` appears in `## MVP Cutline` tagged `Must`,
   `Should`, or `Could`. Tagging it `Won't` is expected; the cutline keeps at least one `Won't`.
-- Every durable claim traces to the brief, the brief file, project context (declared
+- Every durable claim traces to the brief, the brief file, an interview answer, project context (declared
   sub-workspaces and modules included), or constitution and memory context already available.
   Move a claim with no trace to the artifact's `## Open Questions` (for `discovery.md`, to
   `problem.md` `## Open Questions`); never delete it.
