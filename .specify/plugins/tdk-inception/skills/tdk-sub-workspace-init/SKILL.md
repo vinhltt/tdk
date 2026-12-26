@@ -97,7 +97,7 @@ Create `.specify/.specify.json`:
 Use DOCS_PATH from workspace config if available, otherwise default to `.specify/configurations`:
 
 1. Create `{DOCS_PATH}/` if not exists
-2. Create `{DOCS_PATH}/rules.md` from template (use `${CLAUDE_SKILL_DIR}/references/templates/rules-template.md`)
+2. Create `{DOCS_PATH}/rules.md` if it does not exist, with a `# {sub_workspace_name} Rules` heading and the line `Add the coding and workflow rules for this sub-workspace here.`
 
 ### Step 7: Output
 
