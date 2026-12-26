@@ -103,7 +103,7 @@ Skip the rest of this step unless the block is `ready`.
    - Note in `spec.md` frontmatter: `memory_context_loaded: true` only when a usable Guardian Report was returned.
    - Note in `spec.md` frontmatter: `memory_context_loaded: false`
 
-**This step MUST NOT block or error.** If `tdk-memory-agent` fails for any reason, skip and continue.
+**This step MUST NOT block or error.** If `tdk-memory:tdk-memory-agent` fails for any reason, skip and continue.
 
 ### Execution Steps
 

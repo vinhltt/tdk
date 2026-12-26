@@ -142,7 +142,7 @@ Skip the rest of this step unless the block is `ready`.
    - `memory_context_loaded: true` only when a usable Guardian Report was returned.
    - Note in analysis report frontmatter: `memory_context_loaded: false`
 
-**This step MUST NOT block or error.** If `tdk-memory-agent` fails for any reason, skip and continue.
+**This step MUST NOT block or error.** If `tdk-memory:tdk-memory-agent` fails for any reason, skip and continue.
 
 ### 1. Initialize Analysis Context
 
