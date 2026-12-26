@@ -82,7 +82,7 @@ ONLY_PATHS ["src/api/", "README.md"]
 
 Each invocation receives, inline: `TASK_ID`, `LENSES` (none for a routed agent running alongside), `MATERIAL <project-root>/<slice.materialFile>`, a part's `PART` block, the spec excerpt (FR and SC IDs with text), each reviewed phase's `Success Criteria`, only that slice's ordered ready skill locators, and the focus text. It carries the material path, never diff text.
 
-A routed agent running alongside, written by the consumer, also gets verbatim the `## Reading the change` section of `<tdk-shared:tdk-code-reviewer.md>` (Read once per run), and is asked for that agent's JSON with `lenses: ["routed"]`, `filesReviewed`, and each finding's `lens` set to the fitting one of the four.
+A routed agent running alongside, written by the consumer, also gets verbatim the `## Reading the change` section of `<tdk-shared:code-reviewer-agent.md>` (the shipped reviewer agent definition) (Read once per run), and is asked for that agent's JSON with `lenses: ["routed"]`, `filesReviewed`, and each finding's `lens` set to the fitting one of the four.
 
 Never give one invocation two slices, nor another slice's skills, routed agents or diff files. Other slices reach a reviewer only as the material's `OTHER_CHANGES`, which name current files, never diffs.
 

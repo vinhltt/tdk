@@ -15,7 +15,8 @@ const TPL = "references/templates";
 const SHARED = "references/shared";
 // [source under .specify/ (trailing "/" = whole directory), consuming "<plugin>/<skill>" list, destination folder under each skill].
 // A destination is <skill>/<folder>/<basename of source>; copied directories are owned: stale files in them are removed and flagged.
-const COPY_TABLE: [source: string, skills: string[], folder: string][] = [
+/** Optional fourth field: destination file name, for sources whose name would be rewritten by a custom-channel prefix. */
+const COPY_TABLE: [source: string, skills: string[], folder: string, name?: string][] = [
   ["templates/plan-template.md.tpl", ["core/tdk-plan", "inception/tdk-constitution"], TPL],
   ["templates/plan/delegate-routing-template.tpl", ["core/tdk-plan", "scaffold/tdk-delegate-routing", "scaffold/tdk-scaffold-from-recommendation"], TPL],
   ["templates/spec-template.md.tpl", ["core/tdk-specify", "inception/tdk-constitution"], TPL],
@@ -27,17 +28,17 @@ const COPY_TABLE: [source: string, skills: string[], folder: string][] = [
   ["_shared/skills/embedded-brainstorm.md", ["core/tdk-specify", "core/tdk-clarify", "core/tdk-consistency-check"], SHARED],
   ["_shared/skills/interview-alignment-protocol.md", ["core/tdk-specify", "epic/tdk-discovery", "epic/tdk-epic-prd"], SHARED],
   ["_shared/skills/epic-review-panel.md", ["epic/tdk-epic-hld", "epic/tdk-epic-prd"], SHARED],
-  ["plugins/tdk-utils/agents/tdk-code-reviewer.md", ["core/tdk-review"], SHARED],
+  ["plugins/tdk-utils/agents/tdk-code-reviewer.md", ["core/tdk-review"], SHARED, "code-reviewer-agent.md"],
   ["plugins/tdk-core/skills/tdk-implement/references/phase-execution.md", ["core/tdk-review", "epic/tdk-epic-hld", "epic/tdk-epic-prd"], SHARED],
   ["plugins/tdk-core/skills/tdk-review/references/review-orchestration.md", ["epic/tdk-epic-hld", "epic/tdk-epic-prd"], SHARED],
   ["plugins/tdk-core/skills/tdk-plan/references/gates.md", ["epic/tdk-epic-hld", "epic/tdk-epic-prd"], SHARED],
   ["plugins/tdk-core/skills/tdk-specify/references/spec-quality-guidelines.md", ["core/tdk-clarify"], SHARED],
 ];
 /** Every [repo-relative source, repo-relative destination] pair of the table. */
-export const COPY_TARGETS: [from: string, to: string][] = COPY_TABLE.flatMap(([source, skills, folder]) =>
+export const COPY_TARGETS: [from: string, to: string][] = COPY_TABLE.flatMap(([source, skills, folder, fileName]) =>
   skills.map((skill): [string, string] => {
     const [plugin, name] = skill.split("/");
-    return [`${SPECIFY}/${source}`, `${PLUGINS}/tdk-${plugin}/skills/${name}/${folder}/${basename(source)}`];
+    return [`${SPECIFY}/${source}`, `${PLUGINS}/tdk-${plugin}/skills/${name}/${folder}/${fileName ?? basename(source)}`];
   }),
 );
 const isDir = (path: string): boolean => existsSync(path) && statSync(path).isDirectory();
