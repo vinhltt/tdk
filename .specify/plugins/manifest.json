@@ -1,7 +1,7 @@
 {
   "algorithm": "sha256",
   "tdk_version": "1.146.9",
-  "generated_at": "2026-12-26T03:41:05Z",
+  "generated_at": "2026-12-26T03:55:04Z",
   "plugins": {
     "tdk-core": {
       "version": "14.7.3",
@@ -344,7 +344,7 @@
         "skills/tdk-module-boundary-policy/SKILL.md": "8b50cb567f7efd772c853228664f1dc95532d7b4ebaf413f4851993bb8ad2a3a",
         "skills/tdk-project-bootstrap/SKILL.md": "cccad346ace2906d1ef140075e3b5843b15cc16dc17248f9d33130f3edfec87b",
         "skills/tdk-project-bootstrap/references/agents-md-contract.md": "45eb34d575e6ed2efa9e8969752e99f1434527a3837b6a06ccf0c357cd859127",
-        "skills/tdk-sub-workspace-docs/SKILL.md": "3951738c6d4ee2c00f7e0db10c28990c10eefae9d196f76bcaa9419f5231c063",
+        "skills/tdk-sub-workspace-docs/SKILL.md": "28db404a9cf5d4a86e2550eccb664948fff8ea9f905ead2bf00f9c6cab3f2bcb",
         "skills/tdk-sub-workspace-docs/evals/evals.json": "fd69ea0d9d6e46c80d3191bfe324aab41ea0966a2d34e4ac0eb722b33856383b",
         "skills/tdk-sub-workspace-docs/references/templates/sub-workspace-docs/README.md.tpl": "10fb0b18c1ca1d07e40864ec155d4779441cf1d565e164b57c5f0f9a7037406b",
         "skills/tdk-sub-workspace-docs/references/templates/sub-workspace-docs/architecture.md.tpl": "a7a4c43eaf03cf5cbcab922d21ba6fe2a294f95c92848b5e217ff67b74934b59",
