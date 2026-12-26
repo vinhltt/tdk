@@ -9,7 +9,7 @@ import { emptyHarnessManifest, loadHarnessManifest, manifestPathFor, saveHarness
 import { sha256Buffer } from '../src/checksum';
 import { defaultInstallSettings, settingsPathFor } from '../src/install-settings';
 import { extractOmpManagedPayload, mergeConfigYaml } from '../src/lib/harness-transform/config-yaml-merge';
-import { makeConsumer } from './fixtures';
+import { makeConsumer, makeTempDir } from './fixtures';
 import type { CodexTargetFile, MigrationReport } from '../src/flat-claude-types';
 import type { HarnessInstallManifest } from '../src/types';
 
@@ -746,7 +746,7 @@ describe('harness convert-flat', () => {
     const userConfig = 'retry:\n  enabled: true\n';
     const targetPath = writeFile(consumer.root, '.omp/config.yml', userConfig);
     writeFile(consumer.root, '.claude/settings.json', JSON.stringify({ effortLevel: 'medium' }));
-    const external = writeFile(consumer.root, '../external-backup-source.txt', 'external\n');
+    const external = writeFile(makeTempDir('tdk-convert-flat-external-'), 'external-backup-source.txt', 'external\n');
     fs.symlinkSync(external, path.join(consumer.root, '.omp/external-link'));
 
     const result = runConvertFlat(consumer.root, ['--parts', 'settings', '--yes'], 'omp');
@@ -1133,7 +1133,7 @@ describe('harness convert-flat', () => {
 
     const manifest = loadHarnessManifest(consumer.root, 'omp');
     expect(manifest.convertedParts).toEqual(['hooks']);
-    expect(manifest.hookTargetPlatform).toBe(process.platform);
+    expect<string | undefined>(manifest.hookTargetPlatform).toBe(process.platform);
     expect(manifest.managedFiles).toHaveLength(5);
     expect(manifest.managedFiles.every((file) => file.part === 'hooks')).toBe(true);
 

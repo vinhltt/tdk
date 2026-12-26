@@ -48,18 +48,18 @@ test('branch fallback probes at most the CWD repository and its own branch', (t)
 
   const workspaceRoot = path.join(fixtureRoot, 'workspace');
   const specsDir = path.join(workspaceRoot, '.specify', 'specs');
-  fs.mkdirSync(path.join(specsDir, 'cd-002'), { recursive: true });
-  fs.mkdirSync(path.join(specsDir, 'cd-003'), { recursive: true });
+  fs.mkdirSync(path.join(specsDir, 'sample-002'), { recursive: true });
+  fs.mkdirSync(path.join(specsDir, 'sample-003'), { recursive: true });
   initRepo(workspaceRoot, 'main');
 
   const active = path.join(workspaceRoot, 'active');
   const idle = path.join(workspaceRoot, 'idle');
-  initRepo(active, 'feature/CD-002');
-  initRepo(idle, 'feature/CD-003');
+  initRepo(active, 'feature/SAMPLE-002');
+  initRepo(idle, 'feature/SAMPLE-003');
 
   const config = {
     subWorkspaces: [{ name: 'active', path: 'active' }, { name: 'idle', path: 'idle' }],
-    git: { prefixList: 'CD' },
+    git: { prefixList: 'SAMPLE' },
     specs: { root: '.specify', defaultFolder: 'specs', ticketFormat: '^([a-z]+)-([0-9]+)$' }
   };
 
@@ -71,7 +71,7 @@ test('branch fallback probes at most the CWD repository and its own branch', (t)
   });
 
   assert.deepEqual(resolution, {
-    associations: [{ ticketId: 'cd-002', source: 'cwd-branch' }],
+    associations: [{ ticketId: 'sample-002', source: 'cwd-branch' }],
     skipped: [],
     reason: null
   });

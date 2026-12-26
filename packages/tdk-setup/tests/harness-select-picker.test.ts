@@ -15,7 +15,7 @@ import * as path from 'node:path';
 import * as os from 'node:os';
 import * as fs from 'node:fs';
 import type { Command } from 'commander';
-import { makeConsumer, writeBasicPlugin, writePluginDependencyPolicy } from './fixtures';
+import { makeConsumer, makeTempDir, writeBasicPlugin, writePluginDependencyPolicy } from './fixtures';
 import * as checkboxPrompt from '../src/checkbox-prompt';
 import * as prompt from '../src/prompt';
 import * as rootResolution from '../src/root-resolution';
@@ -77,7 +77,7 @@ function forceStdinTTY(value: boolean): () => void {
     if (previous) {
       Object.defineProperty(process.stdin, 'isTTY', previous);
     } else {
-      delete (process.stdin as NodeJS.ReadStream & { isTTY?: boolean }).isTTY;
+      Reflect.deleteProperty(process.stdin, 'isTTY');
     }
   };
 }
@@ -139,7 +139,7 @@ describe('harness install picker seam (mocked checkbox-capable terminal)', () =>
 
   test('omitted --harness + capable checkbox + picker returns claude → resolveConsumerRoot IS called', async () => {
     // Set up a minimal consumer fixture so the pipeline can proceed past resolveConsumerRoot
-    consumerRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'tdk-picker-claude-'));
+    consumerRoot = makeTempDir('tdk-picker-claude-');
     fs.mkdirSync(path.join(consumerRoot, '.specify', 'plugins', 'tdk-core'), { recursive: true });
     fs.mkdirSync(path.join(consumerRoot, '.claude'), { recursive: true });
     fs.mkdirSync(path.join(consumerRoot, '.specify', 'scripts', 'ts'), { recursive: true });

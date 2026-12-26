@@ -39,8 +39,8 @@ function touch(...parts: string[]): void {
 
 describe('identifyComponents', () => {
   test('skills: subdirectories under skills/ become skill components', () => {
-    mkdir('skills', 'alpha');
-    mkdir('skills', 'beta');
+    touch('skills', 'alpha', 'SKILL.md');
+    touch('skills', 'beta', 'SKILL.md');
     touch('skills', 'not-a-skill.md'); // file — should be ignored
 
     const result = identifyComponents(tmpDir, 'myplugin');
@@ -48,6 +48,35 @@ describe('identifyComponents', () => {
     expect(Object.keys(result.skills).sort()).toEqual(['alpha', 'beta']);
     expect(Object.keys(result.agents)).toEqual([]);
     expect(Object.keys(result.hooks)).toEqual([]);
+    expect(Object.keys(result.commands)).toEqual([]);
+  });
+
+  test('skills: a hidden directory is not a skill, even with a SKILL.md', () => {
+    mkdir('skills', '.claude'); // empty
+    touch('skills', '.draft', 'SKILL.md');
+
+    const result = identifyComponents(tmpDir, 'myplugin');
+
+    expect(Object.keys(result.skills)).toEqual([]);
+  });
+
+  test('skills: a directory without SKILL.md is not a skill', () => {
+    mkdir('skills', 'empty');
+    touch('skills', 'notes', 'README.md');
+
+    const result = identifyComponents(tmpDir, 'myplugin');
+
+    expect(Object.keys(result.skills)).toEqual([]);
+  });
+
+  test('agents and commands: hidden entries are ignored', () => {
+    touch('agents', '.scratch.md');
+    mkdir('commands', '.claude');
+    touch('commands', '.scratch.md');
+
+    const result = identifyComponents(tmpDir, 'myplugin');
+
+    expect(Object.keys(result.agents)).toEqual([]);
     expect(Object.keys(result.commands)).toEqual([]);
   });
 

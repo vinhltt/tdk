@@ -2,7 +2,7 @@
 // Replaces: parse_feature_id() from common-env.sh
 
 import { readdirSync, statSync, type Dirent } from 'node:fs';
-import { join, resolve, relative } from 'node:path';
+import { isAbsolute, join, resolve, relative, win32 } from 'node:path';
 
 export interface FeatureIdResult {
   folder: string;
@@ -38,9 +38,13 @@ export function parseFeatureId(
     ticket = featureId;
   }
 
-  // Path traversal validation
+  // Path traversal validation. Windows also reads `d:\x`, `d:x` and `\\host\share` as absolute or
+  // drive-relative, so a drive colon or a leading backslash is refused on every OS.
   for (const component of [folder, ticket]) {
-    if (component.includes('..') || component.startsWith('/') || component.includes('\0')) {
+    if (
+      component.includes('..') || component.includes('\0') || component.includes(':')
+      || component.startsWith('/') || component.startsWith('\\') || win32.isAbsolute(component)
+    ) {
       throw new Error(`Invalid feature ID component: '${component}' (path traversal detected)`);
     }
   }
@@ -49,7 +53,8 @@ export function parseFeatureId(
 
   // Verify resolved path stays within repo
   const rel = relative(resolve(repoRoot), featureDir);
-  if (rel.startsWith('..')) {
+  // On Windows, relative() across drives returns the absolute target instead of a '..' path.
+  if (rel.startsWith('..') || isAbsolute(rel)) {
     throw new Error(`Feature dir escapes repo root: '${featureDir}'`);
   }
 

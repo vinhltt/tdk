@@ -4,6 +4,12 @@ All notable changes to this plugin will be documented in this file.
 
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), Semver.
 
+## [14.7.4] - 2026-12-26
+
+### Changed
+- `/tdk-status` refuses feature ids that escape the specs root, and `/tdk-plan` Step 3e removes its fetch scratch directory once the results are read
+- Feature ids are refused when a part holds a drive colon or starts with a backslash, which Windows reads as a drive or UNC path
+
 ## [14.7.3] - 2026-12-25
 
 ### Changed

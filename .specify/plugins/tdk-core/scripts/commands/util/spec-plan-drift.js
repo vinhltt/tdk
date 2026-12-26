@@ -7,7 +7,7 @@ import {
 } from "../../chunks/archive-pwm4dy5h.js";
 import {
   writeAgentJson
-} from "../../chunks/archive-n2ns9kda.js";
+} from "../../chunks/archive-trfgj95w.js";
 import"../../chunks/archive-7pr27nyj.js";
 
 // .specify/scripts/ts/src/commands/util/spec-plan-drift.ts

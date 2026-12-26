@@ -6,6 +6,24 @@ will be documented in this file.
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
+## [1.146.10] - 2026-12-26
+
+### Added
+- **[GitHub Config]** CI points every test step at its own temporary directory and fails when a suite leaves anything in it
+
+### Changed
+- **[tdk-core]**
+  - `/tdk-status` checks a feature id, including the part after `archive/<folder>/`, through the same path traversal guard as the other feature commands, so `../x` and `archive/../x` are refused instead of reading files outside the specs root
+  - `/tdk-plan` Step 3e removes its fetch scratch directory once the results are read, so a planning run leaves nothing in the temporary directory
+  - The project context example ticket reads `SAMPLE-001`
+- **[Scripts]**
+  - Feature ids are refused when a part holds a drive colon or starts with a backslash, which Windows reads as a drive or UNC path
+  - `manifest compute` skips hidden folders and folders without a `SKILL.md` under a plugin's `skills/`, and hidden folders under `agents/` and `commands/`
+  - `bunx tsc --noEmit` also type-checks `tests/`, in `.specify/scripts/ts` and in `packages/tdk-setup`
+  - Toolkit, setup and hook tests remove every temporary directory they create, and the hook tests no longer sweep `specify-rules-*` session files out of the shared temporary directory
+- **[General]**
+  - Root `bun test` runs the toolkit suite with the 30 s per-test timeout CI uses, and `README.md` shows the same timeout for running that suite directly
+
 ## [1.146.9] - 2026-12-25
 
 ### Added

@@ -12,6 +12,18 @@ const hookPath = path.resolve(__dirname, '../hooks/path-rule-injector.cjs');
 let tmpDir;
 let rulesDir;
 
+// A spawned hook keeps per-session state in os.tmpdir(). Each test gives its child processes a
+// temp directory of its own, so the state never lands in the shared system temp directory.
+let hookTmpDir;
+
+function hookTempEnv() {
+  return { TMPDIR: hookTmpDir, TEMP: hookTmpDir, TMP: hookTmpDir };
+}
+
+beforeEach(() => {
+  hookTmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'rule-injector-tmp-'));
+});
+
 function setupWorkspace(rules = [], specifyJson = {}) {
   tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'rule-injector-test-'));
   const specifyDir = path.join(tmpDir, '.specify');
@@ -32,7 +44,7 @@ function runHook(payload, env = {}, cwd = tmpDir) {
     cwd,
     input: JSON.stringify(payload),
     encoding: 'utf-8',
-    env: { ...process.env, CLAUDE_PROJECT_DIR: tmpDir, ...env }
+    env: { ...process.env, CLAUDE_PROJECT_DIR: tmpDir, ...hookTempEnv(), ...env }
   });
 }
 
@@ -49,12 +61,7 @@ afterEach(() => {
   if (tmpDir && fs.existsSync(tmpDir)) {
     fs.rmSync(tmpDir, { recursive: true, force: true });
   }
-  // Clean up session dedup temp files
-  const files = fs.readdirSync(os.tmpdir()).filter(f => f.startsWith('specify-rules-'));
-  for (const f of files) {
-    try { fs.unlinkSync(path.join(os.tmpdir(), f)); } catch { /* ignore */ }
-    try { fs.unlinkSync(path.join(os.tmpdir(), f + '.lock')); } catch { /* ignore */ }
-  }
+  fs.rmSync(hookTmpDir, { recursive: true, force: true });
 });
 
 describe('path-matched rule injection', () => {
@@ -215,7 +222,7 @@ describe('error handling', () => {
   it('exits 0 on empty stdin', () => {
     setupWorkspace([]);
     const result = spawnSync(process.execPath, [hookPath], {
-      cwd: tmpDir, input: '', encoding: 'utf-8'
+      cwd: tmpDir, input: '', encoding: 'utf-8', env: { ...process.env, ...hookTempEnv() }
     });
     assert.equal(result.status, 0);
     assert.equal(result.stdout.trim(), '');
@@ -224,7 +231,7 @@ describe('error handling', () => {
   it('exits 0 on invalid JSON', () => {
     setupWorkspace([]);
     const result = spawnSync(process.execPath, [hookPath], {
-      cwd: tmpDir, input: 'not json', encoding: 'utf-8'
+      cwd: tmpDir, input: 'not json', encoding: 'utf-8', env: { ...process.env, ...hookTempEnv() }
     });
     assert.equal(result.status, 0);
     assert.equal(result.stdout.trim(), '');
@@ -233,7 +240,7 @@ describe('error handling', () => {
   it('exits 0 on missing tool_input', () => {
     setupWorkspace([]);
     const result = spawnSync(process.execPath, [hookPath], {
-      cwd: tmpDir, input: JSON.stringify({ tool_name: 'Read' }), encoding: 'utf-8'
+      cwd: tmpDir, input: JSON.stringify({ tool_name: 'Read' }), encoding: 'utf-8', env: { ...process.env, ...hookTempEnv() }
     });
     assert.equal(result.status, 0);
     assert.equal(result.stdout.trim(), '');

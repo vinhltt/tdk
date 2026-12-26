@@ -26,8 +26,9 @@ afterAll(() => {
 function git(repo: string, args: string[], stdin?: string): string {
   return execFileSync('git', ['-C', repo, ...args], {
     encoding: 'utf-8',
-    stdio: ['pipe', 'pipe', 'pipe'],
-    ...(stdin === undefined ? { stdio: ['ignore', 'pipe', 'pipe'] as const } : { input: stdin }),
+    ...(stdin === undefined
+      ? { stdio: ['ignore', 'pipe', 'pipe'] as const }
+      : { stdio: ['pipe', 'pipe', 'pipe'] as const, input: stdin }),
   }).trim();
 }
 

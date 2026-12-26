@@ -197,7 +197,7 @@ first if `bun` is missing or does not match `.bun-version`.
 ```bash
 bun test                                           # from the repo root: runs both suites in full
 (cd packages/tdk-setup && bun test --parallel)     # setup CLI suite
-(cd .specify/scripts/ts && bun test --parallel)    # toolkit scripts suite
+(cd .specify/scripts/ts && bun test --parallel --timeout 30000)  # toolkit scripts suite; CI uses the same timeout
 (cd packages/tdk-setup && bun test tests/cli.test.ts)  # filter by file or -t pattern inside a suite
 ```
 

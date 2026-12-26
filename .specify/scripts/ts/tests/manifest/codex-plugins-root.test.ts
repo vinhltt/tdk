@@ -4,10 +4,11 @@
 
 import { describe, expect, test } from 'bun:test';
 import * as fs from 'node:fs';
-import * as os from 'node:os';
 import * as path from 'node:path';
 import { createHash } from 'node:crypto';
+import { useTempDirs } from '../helpers/temp-dirs';
 
+const tempDir = useTempDirs();
 const manifestCliPath = path.resolve('src/commands/manifest/compute.ts');
 
 function sha256(value: string): string {
@@ -20,7 +21,7 @@ function sha256(value: string): string {
  * Also creates an empty .specify/plugins/ dir so the existing guard doesn't short-circuit.
  */
 function makeCodexPluginFixture(): { root: string; pluginDir: string } {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'tdk-manifest-codex-'));
+  const root = tempDir('tdk-manifest-codex-');
 
   // Required: plugins dir must exist so compute.ts doesn't early-exit on missing plugins dir
   fs.mkdirSync(path.join(root, '.specify', 'plugins'), { recursive: true });
@@ -91,7 +92,7 @@ describe('manifest compute — codex root', () => {
   });
 
   test('absent codex root is a no-op (no manifest created, exit 0)', () => {
-    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'tdk-manifest-nocodex-'));
+    const root = tempDir('tdk-manifest-nocodex-');
     // Only plugins dir — no codex-plugins dir
     fs.mkdirSync(path.join(root, '.specify', 'plugins'), { recursive: true });
 
@@ -154,7 +155,7 @@ describe('manifest compute — codex root', () => {
     expect(resWithCodex.exitCode, resWithCodex.stderr.toString()).toBe(0);
 
     // Run compute on a tree WITHOUT codex root (only plugins dir)
-    const rootNoCodex = fs.mkdtempSync(path.join(os.tmpdir(), 'tdk-manifest-nocodex-cmp-'));
+    const rootNoCodex = tempDir('tdk-manifest-nocodex-cmp-');
     const pluginsDirB = path.join(rootNoCodex, '.specify', 'plugins', 'my-plugin');
     fs.mkdirSync(path.join(pluginsDirB, '.claude-plugin'), { recursive: true });
     fs.writeFileSync(

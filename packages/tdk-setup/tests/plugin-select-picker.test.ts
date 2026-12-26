@@ -1,9 +1,8 @@
 import { afterAll, describe, expect, mock, spyOn, test } from 'bun:test';
 import * as fs from 'node:fs';
-import * as os from 'node:os';
 import * as path from 'node:path';
 import type { Command } from 'commander';
-import { sha256, writePluginDependencyPolicy } from './fixtures';
+import { makeTempDir, sha256, writePluginDependencyPolicy } from './fixtures';
 import * as prompt from '../src/prompt';
 
 const sourcePath = path.resolve('src');
@@ -28,7 +27,7 @@ afterAll(async () => {
 const { createInstallCommand } = await import(`${sourcePath}/install`);
 
 function writeConsumer(): string {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'tdk-plugin-picker-'));
+  const root = makeTempDir('tdk-plugin-picker-');
   const plugins = ['tdk-core', 'tdk-epic', 'tdk-inception', 'tdk-memory', 'tdk-utils'];
   for (const plugin of plugins) fs.mkdirSync(path.join(root, '.specify', 'plugins', plugin), { recursive: true });
   fs.mkdirSync(path.join(root, '.specify', 'scripts', 'ts'), { recursive: true });
@@ -52,7 +51,7 @@ function forceStdinTTY(): () => void {
   Object.defineProperty(process.stdin, 'isTTY', { configurable: true, value: true });
   return () => {
     if (previous) Object.defineProperty(process.stdin, 'isTTY', previous);
-    else delete (process.stdin as NodeJS.ReadStream & { isTTY?: boolean }).isTTY;
+    else Reflect.deleteProperty(process.stdin, 'isTTY');
   };
 }
 

@@ -1,12 +1,12 @@
 import { describe, expect, test } from 'bun:test';
 import * as fs from 'node:fs';
-import * as os from 'node:os';
 import * as path from 'node:path';
 import {
   checkCodexHarnessCompat,
   probeCodexHarnessSupport,
   readInstalledHarnessPayload,
 } from '../src/codex-harness-compat';
+import { makeTempDir } from './fixtures';
 
 const COMPATIBLE_LIB = `
 function loadPayloadHarness(rawPayload, harness = process.env.TDK_HARNESS || 'claude', context) {
@@ -86,11 +86,10 @@ describe('codex harness compatibility preflight', () => {
   });
 
   test('readInstalledHarnessPayload returns null for an absent file and bytes otherwise', () => {
-    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'codex-compat-'));
+    const dir = makeTempDir('codex-compat-');
     expect(readInstalledHarnessPayload(dir)).toBeNull();
 
     fs.writeFileSync(path.join(dir, 'harness-payload.cjs'), COMPATIBLE_LIB, 'utf-8');
     expect(probeCodexHarnessSupport(readInstalledHarnessPayload(dir))).toEqual({ compatible: true });
-    fs.rmSync(dir, { recursive: true, force: true });
   });
 });

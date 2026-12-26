@@ -5,7 +5,7 @@ import { createHash } from 'node:crypto';
 import { parse as parseYaml } from 'yaml';
 import { buildCodexInstallPlan } from '../src/codex-install-plan';
 import { emptyHarnessManifest } from '../src/manifest-store';
-import { makeConsumer, sha256, writeMultiPluginManifest, writePluginFile } from './fixtures';
+import { makeConsumer, makeTempDir, sha256, writeMultiPluginManifest, writePluginFile } from './fixtures';
 
 // --- helpers ---------------------------------------------------------------
 
@@ -547,7 +547,7 @@ describe('codex install plan', () => {
   ]) {
     test(`rejects a symlinked ${scenario.name} before planning a Codex write`, () => {
       const consumer = writePreconvertedPlugin(makeConsumer('tdk-codex-symlink-'));
-      const outside = fs.mkdtempSync(path.join(consumer.root, '..', 'tdk-codex-outside-'));
+      const outside = makeTempDir('tdk-codex-outside-');
       const sentinel = path.join(outside, 'sentinel.txt');
       const link = path.join(consumer.root, scenario.link);
       fs.writeFileSync(sentinel, 'unchanged', 'utf-8');

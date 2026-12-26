@@ -1,3 +1,4 @@
+import { describe, expect, it } from 'bun:test';
 import { readFileSync } from 'fs';
 import { resolve } from 'path';
 import { parse as parseYaml } from 'yaml';

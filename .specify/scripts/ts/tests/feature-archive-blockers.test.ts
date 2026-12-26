@@ -190,7 +190,7 @@ describe('archive blockers', () => {
       expect(check.blockers).toHaveLength(1);
       expect(check.blockers[0]).toContain('detected dubious ownership');
       expect(check.blockers[0]).toContain('safe.directory');
-      expect(check.facts).toBeUndefined();
+      expect(check).not.toHaveProperty('facts');
     }
   });
 

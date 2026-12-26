@@ -1,16 +1,17 @@
 import { describe, expect, test } from "bun:test";
 import { createHash } from "node:crypto";
-import { chmodSync, cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, symlinkSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { chmodSync, cpSync, existsSync, mkdirSync, readFileSync, symlinkSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { describeMaintainerTooling } from './maintainer-tooling-platform';
+import { useTempDirs } from './helpers/temp-dirs';
 
 const TDK_ROOT = resolve(import.meta.dir, "../../../..");
 const DISTRIBUTE_SH = resolve(TDK_ROOT, "distribute.sh");
 const MANIFEST_TOOLING = resolve(TDK_ROOT, ".claude", "skills", "tdk-bump", "scripts");
+const tempDir = useTempDirs();
 
 function makeSource(prefix: string): string {
-  const root = mkdtempSync(join(tmpdir(), prefix));
+  const root = tempDir(prefix);
   mkdirSync(join(root, ".specify"), { recursive: true });
   writeFileSync(join(root, "distribute.json"), JSON.stringify({
     ship: [".specify/setup.sh", ".specify/release-manifest.json"],
@@ -73,7 +74,7 @@ function runDistribute(sourceRoot: string, targetRoot: string, args: string[], e
 }
 
 function makeDisappearingDeleteWrapper(): string {
-  const wrapper = mkdtempSync(join(tmpdir(), "tdk-dist-cp-wrapper-"));
+  const wrapper = tempDir("tdk-dist-cp-wrapper-");
   writeFileSync(join(wrapper, "cp"), `#!/usr/bin/env bash
 if ! /bin/cp "$@"; then exit $?; fi
 normalize_test_path() {
@@ -92,7 +93,7 @@ fi
 }
 
 function makeSha256sumWrapper(mode: "git-bash-stdin" | "malformed" | "multiline-malformed"): string {
-  const wrapper = mkdtempSync(join(tmpdir(), "tdk-dist-sha256-wrapper-"));
+  const wrapper = tempDir("tdk-dist-sha256-wrapper-");
   let body: string;
   if (mode === "git-bash-stdin") {
     body = `tmp="$(mktemp)"
@@ -119,7 +120,7 @@ ${body}`);
 describeMaintainerTooling("distribute.sh release manifest contract", () => {
   test("source missing release manifest fails before copying", () => {
     const sourceRoot = makeSource("tdk-dist-missing-source-manifest-");
-    const targetRoot = mkdtempSync(join(tmpdir(), "tdk-dist-target-"));
+    const targetRoot = tempDir("tdk-dist-target-");
 
     const result = runDistribute(sourceRoot, targetRoot, ["--dry-run"]);
 
@@ -131,7 +132,7 @@ describeMaintainerTooling("distribute.sh release manifest contract", () => {
   test("accepts Git Bash sha256sum binary-mode stdin output", () => {
     const sourceRoot = makeSource("tdk-dist-git-bash-sha-source-");
     writeReleaseManifest(sourceRoot);
-    const targetRoot = mkdtempSync(join(tmpdir(), "tdk-dist-git-bash-sha-target-"));
+    const targetRoot = tempDir("tdk-dist-git-bash-sha-target-");
     const wrapper = makeSha256sumWrapper("git-bash-stdin");
 
     const result = runDistribute(sourceRoot, targetRoot, ["--yes", "--yes-delete"], {
@@ -145,7 +146,7 @@ describeMaintainerTooling("distribute.sh release manifest contract", () => {
   test("rejects malformed sha256sum stdout", () => {
     const sourceRoot = makeSource("tdk-dist-malformed-sha-source-");
     writeReleaseManifest(sourceRoot);
-    const targetRoot = mkdtempSync(join(tmpdir(), "tdk-dist-malformed-sha-target-"));
+    const targetRoot = tempDir("tdk-dist-malformed-sha-target-");
     const wrapper = makeSha256sumWrapper("malformed");
 
     const result = runDistribute(sourceRoot, targetRoot, ["--yes"], {
@@ -159,7 +160,7 @@ describeMaintainerTooling("distribute.sh release manifest contract", () => {
   test("rejects multiline sha256sum stdout", () => {
     const sourceRoot = makeSource("tdk-dist-multiline-sha-source-");
     writeReleaseManifest(sourceRoot);
-    const targetRoot = mkdtempSync(join(tmpdir(), "tdk-dist-multiline-sha-target-"));
+    const targetRoot = tempDir("tdk-dist-multiline-sha-target-");
     const wrapper = makeSha256sumWrapper("multiline-malformed");
 
     const result = runDistribute(sourceRoot, targetRoot, ["--yes"], {
@@ -173,7 +174,7 @@ describeMaintainerTooling("distribute.sh release manifest contract", () => {
   test("target missing release manifest ships payload without deleting target orphans", () => {
     const sourceRoot = makeSource("tdk-dist-target-missing-manifest-");
     writeReleaseManifest(sourceRoot);
-    const targetRoot = mkdtempSync(join(tmpdir(), "tdk-dist-target-"));
+    const targetRoot = tempDir("tdk-dist-target-");
     mkdirSync(join(targetRoot, ".specify"), { recursive: true });
     writeFileSync(join(targetRoot, ".specify", "stale-local.md"), "keep me\n");
 
@@ -192,7 +193,7 @@ describeMaintainerTooling("distribute.sh release manifest contract", () => {
 
   test("target schema or algorithm mismatch fails hard", () => {
     const sourceRoot = makeSource("tdk-dist-mismatch-source-");
-    const targetRoot = mkdtempSync(join(tmpdir(), "tdk-dist-mismatch-target-"));
+    const targetRoot = tempDir("tdk-dist-mismatch-target-");
     mkdirSync(join(targetRoot, ".specify"), { recursive: true });
     writeReleaseManifest(sourceRoot);
     writeReleaseManifest(targetRoot, "md5");
@@ -205,7 +206,7 @@ describeMaintainerTooling("distribute.sh release manifest contract", () => {
 
   test("--force migrates a legacy target manifest and overwrites consumer drift", () => {
     const sourceRoot = makeSource("tdk-dist-force-source-");
-    const targetRoot = mkdtempSync(join(tmpdir(), "tdk-dist-force-target-"));
+    const targetRoot = tempDir("tdk-dist-force-target-");
     mkdirSync(join(targetRoot, ".specify"), { recursive: true });
     writeReleaseManifest(sourceRoot);
     writeFileSync(join(targetRoot, ".specify", "setup.sh"), "consumer drift\n");
@@ -231,7 +232,7 @@ describeMaintainerTooling("distribute.sh release manifest contract", () => {
     const sourceRoot = makeSource("tdk-dist-force-prefix-source-");
     writeFileSync(join(sourceRoot, ".specify", "setup.sh"), "echo TDK tdk-command\n");
     writeReleaseManifest(sourceRoot);
-    const targetRoot = mkdtempSync(join(tmpdir(), "tdk-dist-force-prefix-target-"));
+    const targetRoot = tempDir("tdk-dist-force-prefix-target-");
     mkdirSync(join(targetRoot, ".specify"), { recursive: true });
     writeFileSync(join(targetRoot, ".specify", "setup.sh"), "consumer legacy rendering\n");
     writeRawReleaseManifest(targetRoot, {
@@ -256,7 +257,7 @@ describeMaintainerTooling("distribute.sh release manifest contract", () => {
 
   test("--force overwrites an unowned existing path on a first ship", () => {
     const sourceRoot = makeSource("tdk-dist-force-first-ship-source-");
-    const targetRoot = mkdtempSync(join(tmpdir(), "tdk-dist-force-first-ship-target-"));
+    const targetRoot = tempDir("tdk-dist-force-first-ship-target-");
     mkdirSync(join(targetRoot, ".specify"), { recursive: true });
     writeReleaseManifest(sourceRoot);
     writeFileSync(join(targetRoot, ".specify", "setup.sh"), "unowned consumer file\n");
@@ -279,7 +280,7 @@ describeMaintainerTooling("distribute.sh release manifest contract", () => {
       writeReleaseManifest(sourceRoot, "sha256", {
         ".specify/setup.sh": entry("#!/usr/bin/env bash\necho setup\n"),
       });
-      const targetRoot = mkdtempSync(join(tmpdir(), `tdk-dist-force-unlisted-target-${withTargetManifest}-`));
+      const targetRoot = tempDir(`tdk-dist-force-unlisted-target-${withTargetManifest}-`);
       mkdirSync(join(targetRoot, ".specify"), { recursive: true });
       writeFileSync(join(targetRoot, ".specify", "setup.sh"), "consumer setup\n");
       writeFileSync(join(targetRoot, ".specify", "unlisted.md"), "consumer unlisted bytes\n");
@@ -305,7 +306,7 @@ describeMaintainerTooling("distribute.sh release manifest contract", () => {
 
   test("--force dry-run previews authoritative mutations without prompts or writes", () => {
     const sourceRoot = makeSource("tdk-dist-force-dry-run-source-");
-    const targetRoot = mkdtempSync(join(tmpdir(), "tdk-dist-force-dry-run-target-"));
+    const targetRoot = tempDir("tdk-dist-force-dry-run-target-");
     mkdirSync(join(targetRoot, ".specify"), { recursive: true });
     writeReleaseManifest(sourceRoot);
     writeFileSync(join(targetRoot, ".specify", "setup.sh"), "consumer drift\n");
@@ -343,7 +344,7 @@ describeMaintainerTooling("distribute.sh release manifest contract", () => {
       ".specify/another.md": entry("new file\n"),
       ".specify/setup.sh": entry("#!/usr/bin/env bash\necho setup\n"),
     });
-    const targetRoot = mkdtempSync(join(tmpdir(), "tdk-dist-force-missing-target-"));
+    const targetRoot = tempDir("tdk-dist-force-missing-target-");
     mkdirSync(join(targetRoot, ".specify"), { recursive: true });
     writeFileSync(join(targetRoot, ".specify", "setup.sh"), "consumer setup\n");
     writeRawReleaseManifest(targetRoot, {
@@ -367,7 +368,7 @@ describeMaintainerTooling("distribute.sh release manifest contract", () => {
   test("--force deletes only present prior-manifest orphans and respects --no-delete", () => {
     for (const noDelete of [false, true]) {
       const sourceRoot = makeSource(`tdk-dist-force-delete-source-${noDelete}-`);
-      const targetRoot = mkdtempSync(join(tmpdir(), `tdk-dist-force-delete-target-${noDelete}-`));
+      const targetRoot = tempDir(`tdk-dist-force-delete-target-${noDelete}-`);
       mkdirSync(join(targetRoot, ".specify"), { recursive: true });
       writeReleaseManifest(sourceRoot);
       writeFileSync(join(targetRoot, ".specify", "setup.sh"), "consumer setup\n");
@@ -389,7 +390,7 @@ describeMaintainerTooling("distribute.sh release manifest contract", () => {
   test("--force --no-delete still rejects a prior-manifest-only nonregular node", () => {
     const sourceRoot = makeSource("tdk-dist-force-no-delete-nonregular-source-");
     writeReleaseManifest(sourceRoot);
-    const targetRoot = mkdtempSync(join(tmpdir(), "tdk-dist-force-no-delete-nonregular-target-"));
+    const targetRoot = tempDir("tdk-dist-force-no-delete-nonregular-target-");
     mkdirSync(join(targetRoot, ".specify", "old-managed"), { recursive: true });
     writeFileSync(join(targetRoot, ".specify", "setup.sh"), "consumer setup\n");
     writeRawReleaseManifest(targetRoot, {
@@ -411,7 +412,7 @@ describeMaintainerTooling("distribute.sh release manifest contract", () => {
     const sourceRoot = makeSource("tdk-dist-force-delete-race-source-");
     writeFileSync(join(sourceRoot, ".specify", "setup.sh"), "new setup\n");
     writeReleaseManifest(sourceRoot);
-    const targetRoot = mkdtempSync(join(tmpdir(), "tdk-dist-force-delete-race-target-"));
+    const targetRoot = tempDir("tdk-dist-force-delete-race-target-");
     mkdirSync(join(targetRoot, ".specify"), { recursive: true });
     writeFileSync(join(targetRoot, ".specify", "setup.sh"), "consumer setup\n");
     writeFileSync(join(targetRoot, ".specify", "disappearing.md"), "external removal\n");
@@ -443,7 +444,7 @@ describeMaintainerTooling("distribute.sh release manifest contract", () => {
 
   test("--no-delete removes manifest deleted entries from the execution set", () => {
     const sourceRoot = makeSource("tdk-dist-no-delete-source-");
-    const targetRoot = mkdtempSync(join(tmpdir(), "tdk-dist-no-delete-target-"));
+    const targetRoot = tempDir("tdk-dist-no-delete-target-");
     mkdirSync(join(targetRoot, ".specify"), { recursive: true });
     writeFileSync(join(targetRoot, ".specify", "setup.sh"), "#!/usr/bin/env bash\necho setup\n");
     writeReleaseManifest(sourceRoot);
@@ -470,7 +471,7 @@ describeMaintainerTooling("distribute.sh release manifest contract", () => {
       writeReleaseManifest(sourceRoot, "sha256", {
         [unsafePath]: entry("unsafe\n"),
       });
-      const targetRoot = mkdtempSync(join(tmpdir(), "tdk-dist-target-"));
+      const targetRoot = tempDir("tdk-dist-target-");
 
       const result = runDistribute(sourceRoot, targetRoot, ["--yes"]);
 
@@ -484,7 +485,7 @@ describeMaintainerTooling("distribute.sh release manifest contract", () => {
     for (const args of [["--yes"], ["--force", "--yes"]]) {
       const sourceRoot = makeSource("tdk-dist-unsafe-target-source-");
       writeReleaseManifest(sourceRoot);
-      const targetRoot = mkdtempSync(join(tmpdir(), "tdk-dist-unsafe-target-"));
+      const targetRoot = tempDir("tdk-dist-unsafe-target-");
       mkdirSync(join(targetRoot, ".specify"), { recursive: true });
       writeFileSync(join(targetRoot, ".specify", "setup.sh"), "old payload\n");
       writeReleaseManifest(targetRoot, "sha256", {
@@ -502,7 +503,7 @@ describeMaintainerTooling("distribute.sh release manifest contract", () => {
   test("--force rejects malformed target manifest JSON before mutation", () => {
     const sourceRoot = makeSource("tdk-dist-malformed-target-source-");
     writeReleaseManifest(sourceRoot);
-    const targetRoot = mkdtempSync(join(tmpdir(), "tdk-dist-malformed-target-"));
+    const targetRoot = tempDir("tdk-dist-malformed-target-");
     mkdirSync(join(targetRoot, ".specify"), { recursive: true });
     writeFileSync(join(targetRoot, ".specify", "setup.sh"), "old payload\n");
     writeFileSync(join(targetRoot, ".specify", "release-manifest.json"), "{invalid json\n");
@@ -518,7 +519,7 @@ describeMaintainerTooling("distribute.sh release manifest contract", () => {
   test("rejects a missing target still claimed by the prior manifest", () => {
     const sourceRoot = makeSource("tdk-dist-missing-managed-source-");
     writeReleaseManifest(sourceRoot);
-    const targetRoot = mkdtempSync(join(tmpdir(), "tdk-dist-missing-managed-target-"));
+    const targetRoot = tempDir("tdk-dist-missing-managed-target-");
     mkdirSync(join(targetRoot, ".specify"), { recursive: true });
     writeReleaseManifest(targetRoot, "sha256", {
       ".specify/setup.sh": entry("#!/usr/bin/env bash\necho setup\n"),
@@ -535,7 +536,7 @@ describeMaintainerTooling("distribute.sh release manifest contract", () => {
     const sourceRoot = makeSource("tdk-dist-nonregular-source-");
     writeFileSync(join(sourceRoot, ".specify", "setup.sh"), "new payload\n");
     writeReleaseManifest(sourceRoot);
-    const targetRoot = mkdtempSync(join(tmpdir(), "tdk-dist-nonregular-target-"));
+    const targetRoot = tempDir("tdk-dist-nonregular-target-");
     mkdirSync(join(targetRoot, ".specify", "setup.sh"), { recursive: true });
     writeReleaseManifest(targetRoot, "sha256", {
       ".specify/setup.sh": entry("old payload\n"),
@@ -552,7 +553,7 @@ describeMaintainerTooling("distribute.sh release manifest contract", () => {
     const sourceRoot = makeSource("tdk-dist-drift-source-");
     writeFileSync(join(sourceRoot, ".specify", "setup.sh"), "new payload\n");
     writeReleaseManifest(sourceRoot);
-    const targetRoot = mkdtempSync(join(tmpdir(), "tdk-dist-drift-target-"));
+    const targetRoot = tempDir("tdk-dist-drift-target-");
     mkdirSync(join(targetRoot, ".specify"), { recursive: true });
     writeFileSync(join(targetRoot, ".specify", "setup.sh"), "user edit\n");
     writeReleaseManifest(targetRoot, "sha256", {
@@ -571,7 +572,7 @@ describeMaintainerTooling("distribute.sh release manifest contract", () => {
   test("--yes-delete does not bypass checksum proof for a drifted orphan", () => {
     const sourceRoot = makeSource("tdk-dist-drift-delete-source-");
     writeReleaseManifest(sourceRoot);
-    const targetRoot = mkdtempSync(join(tmpdir(), "tdk-dist-drift-delete-target-"));
+    const targetRoot = tempDir("tdk-dist-drift-delete-target-");
     mkdirSync(join(targetRoot, ".specify"), { recursive: true });
     writeFileSync(join(targetRoot, ".specify", "setup.sh"), "#!/usr/bin/env bash\necho setup\n");
     writeFileSync(join(targetRoot, ".specify", "old-managed.md"), "user edit\n");
@@ -591,8 +592,8 @@ describeMaintainerTooling("distribute.sh release manifest contract", () => {
     const sourceRoot = makeSource("tdk-dist-symlink-source-");
     writeFileSync(join(sourceRoot, ".specify", "setup.sh"), "new payload\n");
     writeReleaseManifest(sourceRoot);
-    const targetRoot = mkdtempSync(join(tmpdir(), "tdk-dist-symlink-target-"));
-    const outsideRoot = mkdtempSync(join(tmpdir(), "tdk-dist-outside-"));
+    const targetRoot = tempDir("tdk-dist-symlink-target-");
+    const outsideRoot = tempDir("tdk-dist-outside-");
     mkdirSync(join(targetRoot, ".specify"), { recursive: true });
     writeFileSync(join(outsideRoot, "setup.sh"), "outside sentinel\n");
     symlinkSync(join(outsideRoot, "setup.sh"), join(targetRoot, ".specify", "setup.sh"));
@@ -611,7 +612,7 @@ describeMaintainerTooling("distribute.sh release manifest contract", () => {
     const sourceRoot = makeSource("tdk-dist-clean-source-");
     writeFileSync(join(sourceRoot, ".specify", "setup.sh"), "new payload\n");
     writeReleaseManifest(sourceRoot);
-    const targetRoot = mkdtempSync(join(tmpdir(), "tdk-dist-clean-target-"));
+    const targetRoot = tempDir("tdk-dist-clean-target-");
     mkdirSync(join(targetRoot, ".specify"), { recursive: true });
     writeFileSync(join(targetRoot, ".specify", "setup.sh"), "old payload\n");
     writeFileSync(join(targetRoot, ".specify", "old-managed.md"), "old managed\n");
@@ -642,7 +643,7 @@ describeMaintainerTooling("distribute.sh release manifest contract", () => {
       ".specify/another.md": entry("new first payload\n"),
       ".specify/setup.sh": entry("new payload\n"),
     });
-    const targetRoot = mkdtempSync(join(tmpdir(), "tdk-dist-failure-target-"));
+    const targetRoot = tempDir("tdk-dist-failure-target-");
     mkdirSync(join(targetRoot, ".specify"), { recursive: true });
     writeFileSync(join(targetRoot, ".specify", "another.md"), "old first payload\n");
     writeFileSync(join(targetRoot, ".specify", "setup.sh"), "old payload\n");
@@ -672,7 +673,7 @@ describeMaintainerTooling("distribute.sh release manifest contract", () => {
       const sourceRoot = makeSource(`tdk-dist-delete-failure-source-${force}-`);
       writeFileSync(join(sourceRoot, ".specify", "setup.sh"), "new payload\n");
       writeReleaseManifest(sourceRoot);
-      const targetRoot = mkdtempSync(join(tmpdir(), `tdk-dist-delete-failure-target-${force}-`));
+      const targetRoot = tempDir(`tdk-dist-delete-failure-target-${force}-`);
       mkdirSync(join(targetRoot, ".specify"), { recursive: true });
       writeFileSync(join(targetRoot, ".specify", "setup.sh"), "old payload\n");
       writeFileSync(join(targetRoot, ".specify", "old-managed.md"), "old managed\n");
@@ -703,7 +704,7 @@ describeMaintainerTooling("distribute.sh release manifest contract", () => {
     const sourceRoot = makeSource("tdk-dist-prefix-source-");
     writeFileSync(join(sourceRoot, ".specify", "setup.sh"), "echo TDK tdk-command\n");
     writeReleaseManifest(sourceRoot);
-    const targetRoot = mkdtempSync(join(tmpdir(), "tdk-dist-prefix-target-"));
+    const targetRoot = tempDir("tdk-dist-prefix-target-");
 
     const first = runDistribute(sourceRoot, targetRoot, ["--prefix", "sample", "--yes"]);
     expect(first.exitCode, `stdout:\n${first.stdout}\nstderr:\n${first.stderr}`).toBe(0);
@@ -728,7 +729,7 @@ describeMaintainerTooling("distribute.sh release manifest contract", () => {
     const orphanContent = "orphaned managed file\n";
     writeReleaseManifest(sourceRoot);
 
-    const targetRoot = mkdtempSync(join(tmpdir(), "tdk-dist-decline-delete-target-"));
+    const targetRoot = tempDir("tdk-dist-decline-delete-target-");
     mkdirSync(join(targetRoot, ".specify"), { recursive: true });
     writeFileSync(join(targetRoot, ".specify", "setup.sh"), setupContent);
     writeFileSync(join(targetRoot, ".specify", "orphan.md"), orphanContent);
