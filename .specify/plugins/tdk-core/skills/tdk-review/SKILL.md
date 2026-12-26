@@ -46,7 +46,7 @@ Agent names are plugin-qualified (`<plugin>:<agent>`); if the runtime lists the 
 
 ## Running commands
 
-Run every command that this skill, its references, or the skills it calls give you as its own Bash call, exactly as written. Never put `cd`, `pwd`, a pipe, `;`, `&&` or another command before or after it, never wrap it in a loop, and never merge two of them into one call: run one `git -C` snapshot per key. Fill each `<placeholder>` with its literal absolute value, never with a shell variable such as `$PWD` or a `$(…)` substitution. The report body is the one input that travels with a command: [references/report-contract.md](references/report-contract.md) says how.
+Run every command that this skill, its references, or the skills it calls give you as its own Bash call, exactly as written. Never put `cd`, `pwd`, a pipe, `;`, `&&` or another command before or after it, never wrap it in a loop, and never merge two of them into one call: run one `git -C` snapshot per key. Fill each `<placeholder>` with its literal absolute value, never with a shell variable such as `$PWD` or a `$(…)` substitution. A table path starting with `$(pwd)/` means the project root: replace that prefix with the absolute project root before running. The report body is the one input that travels with a command: [references/report-contract.md](references/report-contract.md) says how.
 
 ## Step 1: Parse arguments (before any read)
 
@@ -126,5 +126,9 @@ In `references/*.md`, `<tdk-script:REL>` and `<tdk-shared:NAME>` mean the path i
 | Placeholder | Path |
 |---|---|
 | `<tdk-script:commands/routing/phase-delegates.js>` | `${CLAUDE_PLUGIN_ROOT}/scripts/commands/routing/phase-delegates.js` |
+| `<tdk-script:commands/feature/status.js>` | `${CLAUDE_PLUGIN_ROOT}/scripts/commands/feature/status.js` |
+| `<tdk-script:commands/util/update-phase-frontmatter-status.js>` | `${CLAUDE_PLUGIN_ROOT}/scripts/commands/util/update-phase-frontmatter-status.js` |
+| `<tdk-script:commands/util/update-phase-status.js>` | `${CLAUDE_PLUGIN_ROOT}/scripts/commands/util/update-phase-status.js` |
+| `<tdk-script:commands/util/validate-phase-file.js>` | `${CLAUDE_PLUGIN_ROOT}/scripts/commands/util/validate-phase-file.js` |
 | `<tdk-shared:phase-execution.md>` | `${CLAUDE_SKILL_DIR}/references/shared/phase-execution.md` |
 | `<tdk-shared:code-reviewer-agent.md>` | `${CLAUDE_SKILL_DIR}/references/shared/code-reviewer-agent.md` |

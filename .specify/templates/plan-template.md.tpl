@@ -3,7 +3,7 @@
 **Branch**: `feature/aa-###` | **Date**: [DATE] | **Spec**: [link]
 **Input**: Feature specification from `.specify/specs/aa-###/spec.md`
 
-**Note**: This template is filled in by the `/tdk-plan` command. See `.specify/templates/commands/plan.md` for the execution workflow.
+**Note**: This template is filled in by the `/tdk-plan` command.
 
 ## Summary
 
