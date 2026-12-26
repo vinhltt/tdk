@@ -38,6 +38,12 @@ function writeRoute(root: string, content: string): void {
   writeFileSync(routeFile(root), content, 'utf-8');
 }
 
+function writeTemplate(dir: string): string {
+  const path = join(dir, 'plugin-routing-template.tpl');
+  writeFileSync(path, '## global\n', 'utf-8');
+  return path;
+}
+
 function writeProposal(root: string, entries: Record<string, unknown>[]): string {
   const proposalPath = join(root, 'delegate-routing-proposal.json');
   writeFileSync(proposalPath, JSON.stringify({ version: 1, entries }), 'utf-8');
@@ -94,12 +100,31 @@ describe('tdk routing delegate command', () => {
       { subWorkspace: 'global', domain: 'test', delegates: ['/global-test'] },
     ]);
 
-    const diff = await runCli(root, ['routing', 'delegate', 'diff', '--project-root', root, '--proposal', proposalPath]);
+    const template = writeTemplate(root);
+    const diff = await runCli(root, ['routing', 'delegate', 'diff', '--project-root', root, '--proposal', proposalPath, '--template', template]);
     expect(diff.exitCode).toBe(0);
     const payload = JSON.parse(diff.stdout);
     expect(payload.status).toBe('missing');
-    expect(payload.warnings.some((w: string) => w.includes('Copy .specify/templates/plan/delegate-routing-template.tpl'))).toBe(true);
+    expect(payload.warnings).toContain(`Routing file not found at ${routeFile(root)}. Copy ${template} to that path, then rerun diff.`);
     expect(payload.warnings.some((w: string) => w.includes('Legacy routing file detected'))).toBe(true);
+  });
+
+  it('prefers the project override over --template, and fails clearly when neither template exists', async () => {
+    const root = makeRoot();
+    const proposalPath = writeProposal(root, [{ subWorkspace: 'global', domain: 'test', delegates: ['/global-test'] }]);
+    const args = ['routing', 'delegate', 'diff', '--project-root', root, '--proposal', proposalPath];
+
+    const none = await runCli(root, args);
+    expect(none.exitCode).toBe(1);
+    expect(JSON.parse(none.stdout)).toMatchObject({ ok: false, status: 'template_missing' });
+    expect(existsSync(routeFile(root))).toBe(false);
+
+    const overridePath = join(root, '.specify/templates/plan/delegate-routing-template.tpl');
+    mkdirSync(join(root, '.specify/templates/plan'), { recursive: true });
+    writeFileSync(overridePath, '## global\n', 'utf-8');
+    const diff = await runCli(root, [...args, '--template', writeTemplate(root)]);
+    expect(diff.exitCode).toBe(0);
+    expect(JSON.parse(diff.stdout).warnings.some((w: string) => w.includes(`Copy ${overridePath} to`))).toBe(true);
   });
 
   it('registers a review route without a warning, and resolve returns exactly the registered skill and agent (AC6, CLI half)', async () => {
@@ -181,12 +206,12 @@ describe('tdk routing delegate command', () => {
     ]);
 
     const register = await runCli(root, [
-      'routing', 'delegate', 'register', '--project-root', root, '--proposal', proposalPath, '--yes', '--approval', approvalForCurrent(root, proposalPath),
+      'routing', 'delegate', 'register', '--project-root', root, '--proposal', proposalPath, '--yes', '--approval', approvalForCurrent(root, proposalPath), '--template', writeTemplate(root),
     ]);
     expect(register.exitCode).toBe(1);
     const payload = JSON.parse(register.stdout);
     expect(payload.status).toBe('missing');
-    expect(payload.errors[0]).toContain('Copy .specify/templates/plan/delegate-routing-template.tpl');
+    expect(payload.errors[0]).toContain('plugin-routing-template.tpl');
     expect(existsSync(routeFile(root))).toBe(false);
   });
 
