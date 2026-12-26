@@ -3,7 +3,7 @@ import {
 } from "./archive-5c0e0018.js";
 import {
   parseFeatureId
-} from "./archive-n2ns9kda.js";
+} from "./archive-trfgj95w.js";
 
 // .specify/scripts/ts/src/commands/feature/archive-incoming-references.ts
 import { existsSync, readdirSync, statSync } from "node:fs";

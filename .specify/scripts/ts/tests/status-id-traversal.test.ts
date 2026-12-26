@@ -2,6 +2,7 @@ import { afterAll, describe, expect, it } from 'bun:test';
 import { mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
+import { parseFeatureId } from '../src/utils/feature';
 import { makeRepo } from './fixtures/polyrepo';
 
 const STATUS_SOURCE = resolve(import.meta.dir, '../src/commands/feature/status.ts');
@@ -78,4 +79,13 @@ describe('status collector feature id validation', () => {
       expect(status['archived']).toBe(archived);
     }
   });
+});
+
+describe('feature id components that Windows reads as absolute or drive-relative', () => {
+  const ids = ['feature/d:\\secret', 'feature/d:secret', 'feature/C:/x', 'feature/\\\\host\\share', 'd:x', '\\x'];
+  for (const id of ids) {
+    it(`rejects '${id}' on every OS`, () => {
+      expect(() => parseFeatureId(id, '/repo', '.specify', 'feature')).toThrow('path traversal detected');
+    });
+  }
 });

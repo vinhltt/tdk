@@ -9,7 +9,7 @@ import {
 } from "./archive-7pr27nyj.js";
 // .specify/scripts/ts/src/utils/feature.ts
 import { readdirSync, statSync } from "node:fs";
-import { join, resolve, relative } from "node:path";
+import { isAbsolute, join, resolve, relative, win32 } from "node:path";
 function parseFeatureId(featureId, repoRoot, specsRoot, defaultFolder) {
   if (!featureId) {
     throw new Error("Feature ID is required");
@@ -25,13 +25,13 @@ function parseFeatureId(featureId, repoRoot, specsRoot, defaultFolder) {
     ticket = featureId;
   }
   for (const component of [folder, ticket]) {
-    if (component.includes("..") || component.startsWith("/") || component.includes("\x00")) {
+    if (component.includes("..") || component.includes("\x00") || component.includes(":") || component.startsWith("/") || component.startsWith("\\") || win32.isAbsolute(component)) {
       throw new Error(`Invalid feature ID component: '${component}' (path traversal detected)`);
     }
   }
   const featureDir = resolveDirIgnoreCase(resolve(repoRoot, specsRoot), folder, ticket);
   const rel = relative(resolve(repoRoot), featureDir);
-  if (rel.startsWith("..")) {
+  if (rel.startsWith("..") || isAbsolute(rel)) {
     throw new Error(`Feature dir escapes repo root: '${featureDir}'`);
   }
   return { folder, ticket, featureDir, branchName: `${folder}/${ticket}` };
@@ -73,7 +73,7 @@ function isDirEntry(parent, entry) {
 }
 // .specify/scripts/ts/src/utils/git-map.ts
 import { existsSync, readFileSync, realpathSync } from "node:fs";
-import { join as join2, isAbsolute, relative as relative2 } from "node:path";
+import { join as join2, isAbsolute as isAbsolute2, relative as relative2 } from "node:path";
 var FRONTMATTER_RE = /^---\s*\n([\s\S]*?)\n---\s*(?:\n|$)/;
 var BRANCH_ALLOWLIST = /^[A-Za-z0-9._/-]+$/;
 function isValidBranchRef(value) {
@@ -359,7 +359,7 @@ function innerWorktreeRoot(workspaceRoot, subWorkspaces, top, subRoot, worktreeR
 }
 function commonDirOf(root) {
   const reported = runGit(["-C", root, "rev-parse", "--git-common-dir"]);
-  return realpathSync.native(isAbsolute(reported) ? reported : join2(root, reported));
+  return realpathSync.native(isAbsolute2(reported) ? reported : join2(root, reported));
 }
 function probeSubWorkspaces(workspaceRoot, subWorkspaces, gitMap, effectiveMilestones = Object.create(null)) {
   if (subWorkspaces.length === 0)
