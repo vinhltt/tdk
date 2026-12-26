@@ -1,7 +1,7 @@
 {
   "algorithm": "sha256",
   "tdk_version": "1.147.0",
-  "generated_at": "2026-12-26T11:00:21Z",
+  "generated_at": "2026-12-26T11:25:56Z",
   "plugins": {
     "tdk-core": {
       "version": "14.7.5",
@@ -761,7 +761,7 @@
         "skills/tdk-handoff/scripts/tsconfig.json": "2825ddd3e39b6cf920d5e61f7e57e4efcd597874ee9e8e8ee128f559d242b79c",
         "skills/tdk-judge/SKILL.md": "c407a7c35a58b4c01299256707199590752e511249eb691292e52bf05c7cd6c1",
         "skills/tdk-judge/references/decision-kinds.md": "a3e245e98a8d9be149ffcc7e76f08b019e89935af0f93d9d8c03cfc4e3f6e1db",
-        "skills/tdk-judge/references/reading-and-recording.md": "a5a5c9d071e73c4d3ab29fe3baedd6cdce25775c434990becab8126d33f1ee68",
+        "skills/tdk-judge/references/reading-and-recording.md": "6d817d52f151aa5d1fe2fc05679bcfe2b5ce8ec627ee9637870a662ec8859dc8",
         "skills/tdk-judge/references/setup.md": "39c4d81fc6cbc5042acf24d57d050f69691a28fe5fbd77b9c5740118ca8d1ae1",
         "skills/tdk-load-project-context/SKILL.md": "3b3d9dd102120785f943a7de75a12e721f6ef62bd7426fc86009b6ab1bc2c352",
         "skills/tdk-repo-worktree/SKILL.md": "8ee3460f70d45a6d8215e1d8ccb23f55c75deffe1fc266e5d9c311cb234b2e70",

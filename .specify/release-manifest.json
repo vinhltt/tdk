@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "tdkVersion": "1.147.0",
   "algorithm": "sha256",
-  "generatedAt": "2026-12-26T11:00:21.525Z",
+  "generatedAt": "2026-12-26T11:25:56.388Z",
   "rules": {
     "source": "distribute.json",
     "ship": [
@@ -146,7 +146,7 @@
       "mode": "0644"
     },
     ".specify/docs/en/guides/skills-guide.md": {
-      "sha256": "65dad773e67d4254cbefb1d037d7d053b3e12d262aee0428c30ac421ef406be6",
+      "sha256": "d3b546fae59ef632c990dfd96bd60f55b10ec116658f14f4fb3baf22b5fcc773",
       "size": 142433,
       "mode": "0644"
     },
@@ -216,8 +216,8 @@
       "mode": "0644"
     },
     ".specify/docs/vi/guides/skills-guide.md": {
-      "sha256": "44ea567a9e01e8f5727a53a440e1fd6cbb1c7db8aee4d4bf382359f610396fc3",
-      "size": 154048,
+      "sha256": "1d82d50b1e7fa76af9674456696ef364edb544589422fc72fa3471331363c023",
+      "size": 154055,
       "mode": "0644"
     },
     ".specify/docs/vi/guides/workflow-map.md": {
@@ -226,7 +226,7 @@
       "mode": "0644"
     },
     ".specify/plugins/manifest.json": {
-      "sha256": "3a29bcf295a32d93c782271124087bd335c060ca2e0372744991985c34d22388",
+      "sha256": "a8fb3c247d04be67191d3c3061869773b5bbef8821b57c329b4979353e45f305",
       "size": 59870,
       "mode": "0644"
     },
@@ -2246,8 +2246,8 @@
       "mode": "0644"
     },
     ".specify/plugins/tdk-utils/skills/tdk-judge/references/reading-and-recording.md": {
-      "sha256": "a5a5c9d071e73c4d3ab29fe3baedd6cdce25775c434990becab8126d33f1ee68",
-      "size": 14823,
+      "sha256": "6d817d52f151aa5d1fe2fc05679bcfe2b5ce8ec627ee9637870a662ec8859dc8",
+      "size": 14929,
       "mode": "0644"
     },
     ".specify/plugins/tdk-utils/skills/tdk-judge/references/setup.md": {
