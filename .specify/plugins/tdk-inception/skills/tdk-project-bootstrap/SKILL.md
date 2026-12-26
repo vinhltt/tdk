@@ -92,10 +92,10 @@ Run the advisor and layout steps in a subagent when the harness supports it. Giv
 
 ## 3. Config gate
 
-Call the CLI directly instead of `/tdk-workflow-config-apply`, so this command keeps its single question. Run from `.specify/scripts/ts` with a workspace-relative or absolute proposal path.
+Call the CLI directly instead of `/tdk-workflow-config-apply`, so this command keeps its single question. Run it from the project root (`$PROJECT_DIR`, the session working directory) with a workspace-relative or absolute proposal path.
 
 1. No proposal JSON, a YAML-only config, or an empty `subWorkspaces[]` in the proposal: skip config and the sub-workspace step without calling the CLI. For an empty array, list the proposal's `architecture.type` as not applied, with `/tdk-workflow-config-apply` to apply it by hand.
-2. `bun src/index.ts config topology apply --dry-run --topology <proposal-json>`, then parse the JSON on stdout. A non-zero exit or non-JSON stdout: skip config and the sub-workspace step, record the error line, continue.
+2. `(cd "$PROJECT_DIR" && node "${CLAUDE_PLUGIN_ROOT}/scripts/index.js" config topology apply --dry-run --topology <proposal-json>)`, then parse the JSON on stdout. A non-zero exit or non-JSON stdout: skip config and the sub-workspace step, record the error line, continue.
 3. The last line of `diff` is exactly ` no changes`: already applied, continue without asking.
 4. `applyEligible` is not `true`: skip config and §6, and record why.
 5. Otherwise ask exactly one `AskUserQuestion`: each sub-workspace with name, path, and confidence (from the proposal md), and every `confirmationFindings` and `warnings` item. Options: `Apply` and `Stop to edit the proposal`. With findings, the only apply option is `Apply including overwrites`, which adds `--accept-overwrites`. Any other answer is Stop.

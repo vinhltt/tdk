@@ -100,7 +100,7 @@ Create `.specify/.specify.json`:
 Use DOCS_PATH from workspace config if available, otherwise default to `.specify/configurations`:
 
 1. Create `{DOCS_PATH}/` if not exists
-2. Create `{DOCS_PATH}/rules.md` from template (use `.specify/examples/rules-template.md`)
+2. Create `{DOCS_PATH}/rules.md` from template (use `${CLAUDE_SKILL_DIR}/references/templates/rules-template.md`)
 
 ### Step 7: Output
 

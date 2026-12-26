@@ -28,7 +28,7 @@ The caller must provide:
 - `packedFile` - absolute path to the repomix pack for this sub-workspace.
 - `templatesDir` - absolute path to `.specify/templates/sub-workspace-docs/`.
 - `outputDir` - absolute path to `<docsPath>/sub-workspaces/<name>/`.
-- `splicerCli` - command for `bun .specify/scripts/ts/src/lib/auto-gen-markers-cli.ts`.
+- `splicerCli` - command that runs the AUTO-GEN marker splicer CLI bundled with the tdk-inception plugin (`scripts/lib/auto-gen-markers-cli.js`), already resolved by the caller.
 
 Optional:
 
