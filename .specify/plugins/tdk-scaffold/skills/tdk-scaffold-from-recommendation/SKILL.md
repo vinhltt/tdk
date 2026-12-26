@@ -29,7 +29,7 @@ Handle source artifacts and a reviewable proposal only; do not install, convert,
 - A recommendation exists in a supported path and contains reviewed recommendations.
 - Resolve the absolute consumer `PROJECT_ROOT` from session/project context, not the TDK checkout's cwd.
 - Canonical targets are `.claude/skills/<name>/SKILL.md` and `.claude/agents/<name>.md`.
-  `.specify/plugins/` is release-owned: install copies only plugin-manifest-listed files, so unlisted custom scaffolds there are not installed.
+  TDK plugin folders are release-owned: install copies only plugin-manifest-listed files, so never write custom scaffolds into a TDK plugin; they would not be installed.
   Generate OMP projections only through existing `convert-flat --harness omp`; never dual-write `.omp/`.
 
 ## Args
