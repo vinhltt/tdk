@@ -970,6 +970,7 @@ describe('Step 3e scratch directory', () => {
   it('tells the agent to remove FETCH_TMP once the per-repository results are read', () => {
     const source = readFileSync(TDK_PLAN_SKILL, 'utf-8');
     expect(source).toContain('FETCH_TMP=$(mktemp -d)');
-    expect(source).toContain('remove the scratch directory with `[ -n "$FETCH_TMP" ] && rm -rf -- "$FETCH_TMP"`');
+    expect(source).toContain('`if [ -n "$FETCH_TMP" ]; then rm -rf -- "$FETCH_TMP"; fi`');
+    expect(source).toContain('in the same shell that ran the block above');
   });
 });

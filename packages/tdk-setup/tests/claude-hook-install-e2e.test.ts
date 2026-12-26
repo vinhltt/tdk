@@ -77,8 +77,8 @@ function writeSessionConfig(root: string, subWorkspaces: Array<{ name: string; p
       version: '1.0',
       name: 'test',
       subWorkspaces,
-      git: { mainBranch: 'main', prefixList: 'SAMPLE' },
-      specs: { root: '.specify', defaultFolder: 'specs', ticketFormat: '^SAMPLE-\\d+$' },
+      git: { mainBranch: 'main', prefixList: 'DEMO' },
+      specs: { root: '.specify', defaultFolder: 'specs', ticketFormat: '^DEMO-\\d+$' },
     }, null, 2)}\n`,
     'utf8',
   );
@@ -155,10 +155,10 @@ test('Claude install preserves topology and records installed-hook sessions acro
   }
 
   initGitRepo(consumer.root, 'main');
-  initGitRepo(path.join(consumer.root, 'app'), 'feature/SAMPLE-001');
+  initGitRepo(path.join(consumer.root, 'app'), 'feature/DEMO-001');
   writeSessionConfig(consumer.root, [{ name: 'app', path: 'app' }]);
 
-  const specDir = path.join(consumer.root, '.specify', 'specs', 'sample-001');
+  const specDir = path.join(consumer.root, '.specify', 'specs', 'demo-001');
   const sessionsFile = path.join(specDir, 'sessions.jsonl');
   fs.mkdirSync(specDir, { recursive: true });
 
@@ -195,7 +195,7 @@ test('Claude install preserves topology and records installed-hook sessions acro
     transcript_path: dedupTranscript,
     cwd: consumer.root,
     hook_event_name: 'UserPromptSubmit',
-    prompt: 'status of SAMPLE-001',
+    prompt: 'status of DEMO-001',
   });
   expect(repairResult.exitCode).toBe(0);
   expect(repairResult.stdout.toString().trim()).toBe('');
@@ -229,8 +229,8 @@ test('a branded install associates every mentioned ticket regardless of command 
   initGitRepo(consumer.root, 'main');
   writeSessionConfig(consumer.root);
 
-  const firstSpecDir = path.join(consumer.root, '.specify', 'specs', 'sample-001');
-  const secondSpecDir = path.join(consumer.root, '.specify', 'specs', 'sample-002');
+  const firstSpecDir = path.join(consumer.root, '.specify', 'specs', 'demo-001');
+  const secondSpecDir = path.join(consumer.root, '.specify', 'specs', 'demo-002');
   const firstSessionsFile = path.join(firstSpecDir, 'sessions.jsonl');
   const secondSessionsFile = path.join(secondSpecDir, 'sessions.jsonl');
   fs.mkdirSync(firstSpecDir, { recursive: true });
@@ -244,13 +244,13 @@ test('a branded install associates every mentioned ticket regardless of command 
     transcript_path: path.join(consumer.root, 'missing-sample-upper.jsonl'),
     cwd: consumer.root,
     hook_event_name: 'UserPromptSubmit',
-    prompt: '/sample-status SAMPLE-001 then compare sample-002',
+    prompt: '/sample-status DEMO-001 then compare demo-002',
   });
   expect(brandedResult.exitCode).toBe(0);
   expect(sessionRecords(firstSessionsFile).map((record) => record.session)).toEqual([brandedSessionId]);
   expect(sessionRecords(secondSessionsFile).map((record) => record.session)).toEqual([brandedSessionId]);
-  expect(fs.readdirSync(path.join(consumer.root, '.specify', 'specs')).filter((name) => name.toLowerCase() === 'sample-001'))
-    .toEqual(['sample-001']);
+  expect(fs.readdirSync(path.join(consumer.root, '.specify', 'specs')).filter((name) => name.toLowerCase() === 'demo-001'))
+    .toEqual(['demo-001']);
 
   // The source prefix is not an allowlist: an unbranded command still mentions a ticket.
   const unbrandedSessionId = 'sample-unbranded-session-001';
@@ -259,7 +259,7 @@ test('a branded install associates every mentioned ticket regardless of command 
     transcript_path: path.join(consumer.root, 'missing-tdk-prefixed.jsonl'),
     cwd: consumer.root,
     hook_event_name: 'UserPromptSubmit',
-    prompt: '/tdk-status sample-001',
+    prompt: '/tdk-status demo-001',
   });
   expect(unbrandedResult.exitCode).toBe(0);
   expect(sessionRecords(firstSessionsFile).map((record) => record.session))
@@ -273,12 +273,12 @@ test('a branded install associates every mentioned ticket regardless of command 
     transcript_path: path.join(consumer.root, 'missing-sample-partial.jsonl'),
     cwd: consumer.root,
     hook_event_name: 'UserPromptSubmit',
-    prompt: 'sample-002 and SAMPLE-999',
+    prompt: 'demo-002 and DEMO-999',
   });
   expect(partialResult.exitCode).toBe(0);
   expect(sessionRecords(secondSessionsFile).map((record) => record.session))
     .toEqual([brandedSessionId, partialSessionId]);
-  expect(fs.existsSync(path.join(consumer.root, '.specify', 'specs', 'sample-999'))).toBe(false);
+  expect(fs.existsSync(path.join(consumer.root, '.specify', 'specs', 'demo-999'))).toBe(false);
 
   // T45: without TDK_HARNESS the record must say so instead of asserting a guess.
   const defaultSessionId = 'sample-default-harness-session-001';
@@ -287,7 +287,7 @@ test('a branded install associates every mentioned ticket regardless of command 
     transcript_path: path.join(consumer.root, 'missing-sample-default.jsonl'),
     cwd: consumer.root,
     hook_event_name: 'UserPromptSubmit',
-    prompt: 'sample-001 again',
+    prompt: 'demo-001 again',
   }, 'unset');
   expect(defaultResult.exitCode).toBe(0);
   const defaultRecord = sessionRecords(firstSessionsFile).at(-1)!;
@@ -301,7 +301,7 @@ test('converted installed hooks associate sessions through generated OMP modules
   initGitRepo(consumer.root, 'main');
   writeSessionConfig(consumer.root);
   await installConsumer(consumer, 'sample-');
-  const tickets = ['sample-001', 'sample-002'];
+  const tickets = ['demo-001', 'demo-002'];
   for (const ticket of tickets) {
     fs.mkdirSync(path.join(consumer.root, '.specify', 'specs', ticket), { recursive: true });
   }
@@ -333,9 +333,9 @@ test('converted installed hooks associate sessions through generated OMP modules
   const promptHandlers = handlers.get('before_agent_start');
   if (!promptHandlers?.length) throw new Error('No generated prompt bridge');
   for (const handler of promptHandlers) {
-    await handler({ type: 'before_agent_start', prompt: 'SAMPLE-001' }, { cwd: consumer.root });
+    await handler({ type: 'before_agent_start', prompt: 'DEMO-001' }, { cwd: consumer.root });
   }
-  expect(fs.existsSync(path.join(consumer.root, '.specify', 'specs', 'sample-001', 'sessions.jsonl'))).toBe(false);
+  expect(fs.existsSync(path.join(consumer.root, '.specify', 'specs', 'demo-001', 'sessions.jsonl'))).toBe(false);
   const context = {
     cwd: consumer.root,
     sessionManager: {
@@ -343,7 +343,7 @@ test('converted installed hooks associate sessions through generated OMP modules
       getSessionFile: () => path.join(consumer.root, 'missing-transcript.jsonl'),
     },
   };
-  for (const prompt of ['SAMPLE-001', 'SAMPLE-001 and SAMPLE-002', 'SAMPLE-999']) {
+  for (const prompt of ['DEMO-001', 'DEMO-001 and DEMO-002', 'DEMO-999']) {
     for (const handler of promptHandlers) {
       await handler({ type: 'before_agent_start', prompt }, context);
     }
@@ -354,7 +354,7 @@ test('converted installed hooks associate sessions through generated OMP modules
     expect(generatedRecords[0]!.harness).toBe('omp');
     expect(generatedRecords[0]!.harnessSource).toBe('env');
   }
-  expect(fs.existsSync(path.join(consumer.root, '.specify', 'specs', 'sample-999'))).toBe(false);
+  expect(fs.existsSync(path.join(consumer.root, '.specify', 'specs', 'demo-999'))).toBe(false);
   const blockers = handlers.get('tool_call');
   if (!blockers?.length) throw new Error('No generated tool bridges');
   const denied = [];

@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "tdkVersion": "1.146.10",
   "algorithm": "sha256",
-  "generatedAt": "2026-12-26T05:58:51.157Z",
+  "generatedAt": "2026-12-26T06:03:59.304Z",
   "rules": {
     "source": "distribute.json",
     "ship": [
@@ -226,7 +226,7 @@
       "mode": "0644"
     },
     ".specify/plugins/manifest.json": {
-      "sha256": "117584b609abc1b4db7ab54eb28cd248662d25c5fb91134652257f47b2fda4a9",
+      "sha256": "205129433781aeb70e0d8f76a7eb6155e91305a7f40a46977f55ed11c49ee49c",
       "size": 59871,
       "mode": "0644"
     },
@@ -251,8 +251,8 @@
       "mode": "0644"
     },
     ".specify/plugins/tdk-core/CHANGELOG.md": {
-      "sha256": "1c7ac94906f3a5dc43c83ec0dc7a32ca7c93d889f386a7704cf9b9d3f4a04c8e",
-      "size": 65757,
+      "sha256": "af3805c5f191e9bf6cc3078fb23ade6e1e651f2f4dec80573ac85df4f4af6c69",
+      "size": 65886,
       "mode": "0644"
     },
     ".specify/plugins/tdk-core/agents/tdk-counsel.md": {
@@ -556,8 +556,8 @@
       "mode": "0644"
     },
     ".specify/plugins/tdk-core/skills/tdk-plan/SKILL.md": {
-      "sha256": "c49de750cfd1221b64f450a1ea3131bf4381d17bfcaf625a2d6ead1a0a875f1c",
-      "size": 42536,
+      "sha256": "023a73589c3077fabd10bc0efa6c7d0b9a8dae2ffee4be5dfdef363dadd843c7",
+      "size": 42619,
       "mode": "0644"
     },
     ".specify/plugins/tdk-core/skills/tdk-plan/references/cross-plan-deps.md": {
