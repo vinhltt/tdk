@@ -57,7 +57,7 @@ Resolve the bundled helper relative to the directory containing this loaded `SKI
 <loaded-skill-root>/scripts/handoff-export.js
 ```
 
-Require preinstalled Bun and this bundled helper before capture export. No consumer `.specify/scripts/ts` tree or npm dependencies are required. The renderer requires Bun's built-in `Bun.markdown.render` and `Bun.markdown.html`; an older runtime missing either capability is an actionable **STOP**, not permission to update Bun automatically. Report the missing runtime/capability/bundle and ask for provisioning outside this invocation. No dependency installation, build, bootstrap, package-manager fallback, alternate artifact writer, or use of another plugin's private runtime resources is allowed. No AK runtime dependency exists. The skill's location never selects the capture host.
+Require preinstalled Bun and this bundled helper before capture export. No consumer TDK script tree or npm dependencies are required. The renderer requires Bun's built-in `Bun.markdown.render` and `Bun.markdown.html`; an older runtime missing either capability is an actionable **STOP**, not permission to update Bun automatically. Report the missing runtime/capability/bundle and ask for provisioning outside this invocation. No dependency installation, build, bootstrap, package-manager fallback, alternate artifact writer, or use of another plugin's private runtime resources is allowed. No AK runtime dependency exists. The skill's location never selects the capture host.
 
 ## Collect only necessary read-only evidence
 
