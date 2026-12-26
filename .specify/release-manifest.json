@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "tdkVersion": "1.146.9",
   "algorithm": "sha256",
-  "generatedAt": "2026-12-26T04:51:55.951Z",
+  "generatedAt": "2026-12-26T05:03:03.930Z",
   "rules": {
     "source": "distribute.json",
     "ship": [
@@ -226,7 +226,7 @@
       "mode": "0644"
     },
     ".specify/plugins/manifest.json": {
-      "sha256": "121fe77d08959d9aef9a6142cabd542d1bd7f4a3bfa7fa62fd2f973aa899035b",
+      "sha256": "e30e42258c784789ff301298d1502eea25c94eb80ea971d164f3528780d29be6",
       "size": 72298,
       "mode": "0644"
     },
@@ -586,8 +586,8 @@
       "mode": "0644"
     },
     ".specify/plugins/tdk-core/skills/tdk-implement/references/phase-execution.md": {
-      "sha256": "677e11ffb60f5b17c43ed5cf37d36314de739033b9975c0e768dc2758933364d",
-      "size": 39471,
+      "sha256": "77ab3529298ee0711f909e53d3143566c5606ac1fa2f2a7af731714dec5ca1c4",
+      "size": 39544,
       "mode": "0644"
     },
     ".specify/plugins/tdk-core/skills/tdk-implement/references/project-and-phase-contract.md": {
@@ -701,8 +701,8 @@
       "mode": "0644"
     },
     ".specify/plugins/tdk-core/skills/tdk-review/references/shared/phase-execution.md": {
-      "sha256": "677e11ffb60f5b17c43ed5cf37d36314de739033b9975c0e768dc2758933364d",
-      "size": 39471,
+      "sha256": "77ab3529298ee0711f909e53d3143566c5606ac1fa2f2a7af731714dec5ca1c4",
+      "size": 39544,
       "mode": "0644"
     },
     ".specify/plugins/tdk-core/skills/tdk-review/scripts/RUNTIME-LICENSE.txt": {
@@ -981,8 +981,8 @@
       "mode": "0644"
     },
     ".specify/plugins/tdk-epic/skills/tdk-epic-hld/references/shared/phase-execution.md": {
-      "sha256": "677e11ffb60f5b17c43ed5cf37d36314de739033b9975c0e768dc2758933364d",
-      "size": 39471,
+      "sha256": "77ab3529298ee0711f909e53d3143566c5606ac1fa2f2a7af731714dec5ca1c4",
+      "size": 39544,
       "mode": "0644"
     },
     ".specify/plugins/tdk-epic/skills/tdk-epic-hld/references/shared/review-orchestration.md": {
@@ -1061,8 +1061,8 @@
       "mode": "0644"
     },
     ".specify/plugins/tdk-epic/skills/tdk-epic-prd/references/shared/phase-execution.md": {
-      "sha256": "677e11ffb60f5b17c43ed5cf37d36314de739033b9975c0e768dc2758933364d",
-      "size": 39471,
+      "sha256": "77ab3529298ee0711f909e53d3143566c5606ac1fa2f2a7af731714dec5ca1c4",
+      "size": 39544,
       "mode": "0644"
     },
     ".specify/plugins/tdk-epic/skills/tdk-epic-prd/references/shared/review-orchestration.md": {
