@@ -66,7 +66,7 @@ Write nothing before the user confirms. Sections 2–5 only read files and run r
 
 ## 3. Counsel Consult
 
-Consult `tdk-counsel` once for all questions, as one subagent call. Put the instructions outside the fence and only data inside it, because the agent treats fenced material as data:
+Consult `tdk-core:tdk-counsel` once for all questions, as one subagent call. Put the instructions outside the fence and only data inside it, because the agent treats fenced material as data:
 
 ```text
 Recommend one answer for each validation question below. Read the listed files and cite evidence.

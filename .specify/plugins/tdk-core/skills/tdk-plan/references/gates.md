@@ -105,7 +105,7 @@ carries only an error code and the block's `memory_path`, never `root`.
 
 ### File-backed invocation
 
-Spawn `tdk-memory-agent` with this exact leading control block:
+Spawn `tdk-memory:tdk-memory-agent` with this exact leading control block:
 
 ```text
 ===TDK-MEMORY-CONTROL===

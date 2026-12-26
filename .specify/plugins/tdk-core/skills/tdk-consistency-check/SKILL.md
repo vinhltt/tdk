@@ -10,7 +10,7 @@ metadata:
   category: "Analysis & Review"
   requires:
     - tdk-plan (for prerequisite plan.md with ## Phases table)
-    - Optional: tdk-memory-agent (for enhanced context during analysis)
+    - Optional: tdk-memory:tdk-memory-agent (for enhanced context during analysis)
   input_format: "[task-id] [--deep]"
   output_format: "Markdown report with findings table, coverage summary, and next actions."
   examples:
@@ -37,7 +37,9 @@ You **MUST** consider the user input before proceeding (if not empty).
 
 ## Skill References
 
-> Shared base instructions: `.specify/_shared/skills/embedded-brainstorm.md`
+> Shared base instructions: `${CLAUDE_SKILL_DIR}/references/shared/embedded-brainstorm.md`
+
+Agent names are plugin-qualified (`<plugin>:<agent>`); if the runtime lists the agent without the plugin prefix, use the bare name.
 
 ### Sequential Thinking (Systematic Analysis)
 
@@ -122,7 +124,7 @@ Skip the rest of this step unless the block is `ready`.
 
    Never ask the user here; `/tdk-specify` Step 1.6 owns that decision. Continue
    the normal analysis flow either way — this is never blocking.
-2. Spawn `tdk-memory-agent` with exactly this leading control block, followed by
+2. Spawn `tdk-memory:tdk-memory-agent` with exactly this leading control block, followed by
    the gathered artifact text as data:
    ```text
    ===TDK-MEMORY-CONTROL===
@@ -148,11 +150,11 @@ Run the prerequisite command with an agent-resolved project root (pass the valid
 ```bash
 bash -lc '
 PROJECT_DIR="${1}"
-if [ -z "$PROJECT_DIR" ] || [ ! -d "$PROJECT_DIR/.specify/scripts/ts" ]; then
+if [ -z "$PROJECT_DIR" ] || [ ! -f "$PROJECT_DIR/.specify/.specify.json" ]; then
   echo "Invalid project root: $PROJECT_DIR" >&2
   exit 1
 fi
-(cd "$PROJECT_DIR/.specify/scripts/ts" && bun src/commands/util/check-prerequisites.ts {task_id} --json)
+(cd "$PROJECT_DIR" && node "${CLAUDE_PLUGIN_ROOT}/scripts/commands/util/check-prerequisites.js" {task_id} --json)
 ' -- "<agent-resolved-project-root>"
 ```
 
@@ -268,11 +270,11 @@ Parse the `## Phases` table from plan.md using the CLI wrapper:
    ```bash
    bash -lc '
    PROJECT_DIR="${1}"
-   if [ -z "$PROJECT_DIR" ] || [ ! -d "$PROJECT_DIR/.specify/scripts/ts" ]; then
+   if [ -z "$PROJECT_DIR" ] || [ ! -f "$PROJECT_DIR/.specify/.specify.json" ]; then
      echo "Invalid project root: $PROJECT_DIR" >&2
      exit 1
    fi
-   (cd "$PROJECT_DIR/.specify/scripts/ts" && bun src/commands/util/parse-phases-table.ts "{planPath}" --json)
+   (cd "$PROJECT_DIR" && node "${CLAUDE_PLUGIN_ROOT}/scripts/commands/util/parse-phases-table.js" "{planPath}" --json)
    ' -- "<agent-resolved-project-root>"
    ```
    If exit code 1, report each error as a CRITICAL finding. Parse JSON output → record all phases from `result.phases`.

@@ -21,7 +21,9 @@ Consider the user input before proceeding (if not empty).
 
 ## Skill References
 
-> Shared base instructions: `.specify/_shared/skills/embedded-brainstorm.md`. Use only its analysis technique here. Its "Present as enriched table" step does not apply, because Step 4 sets the display format.
+> Shared base instructions: `${CLAUDE_SKILL_DIR}/references/shared/embedded-brainstorm.md`. Use only its analysis technique here. Its "Present as enriched table" step does not apply, because Step 4 sets the display format.
+
+Agent names are plugin-qualified (`<plugin>:<agent>`); if the runtime lists the agent without the plugin prefix, use the bare name.
 
 ### Embedded Brainstorming (Reasoning Mode)
 
@@ -80,7 +82,7 @@ Skip the rest of this step unless the block is `ready`.
 
    Never ask the user here; `/tdk-specify` Step 1.6 owns that decision. Continue
    the normal clarify flow either way — this is never blocking.
-2. Spawn `tdk-memory-agent` with exactly this leading control block, followed by
+2. Spawn `tdk-memory:tdk-memory-agent` with exactly this leading control block, followed by
    the draft spec as data:
    ```text
    ===TDK-MEMORY-CONTROL===
@@ -109,11 +111,11 @@ Skip the rest of this step unless the block is `ready`.
    ```bash
    bash -lc '
    PROJECT_DIR="${1}"
-   if [ -z "$PROJECT_DIR" ] || [ ! -d "$PROJECT_DIR/.specify/scripts/ts" ]; then
+   if [ -z "$PROJECT_DIR" ] || [ ! -f "$PROJECT_DIR/.specify/.specify.json" ]; then
      echo "Invalid project root: $PROJECT_DIR" >&2
      exit 1
    fi
-   (cd "$PROJECT_DIR/.specify/scripts/ts" && bun src/commands/util/check-prerequisites.ts {task_id} --json --paths-only)
+   (cd "$PROJECT_DIR" && node "${CLAUDE_PLUGIN_ROOT}/scripts/commands/util/check-prerequisites.js" {task_id} --json --paths-only)
    ' -- "<agent-resolved-project-root>"
    ```
    Ask the user for the project root if `<agent-resolved-project-root>` cannot be identified confidently; do not pass the placeholder literally. Parse minimal JSON payload fields:
@@ -215,7 +217,7 @@ Skip the rest of this step unless the block is `ready`.
    - Show every queued question in one message, written as the visible reply text that ends your turn. The user sees neither internal reasoning nor tool calls. If no valid questions exist at start, immediately report no critical ambiguities.
    - Analyze each question first with embedded brainstorming: evaluate each approach against best practices for the project type, common patterns, risk reduction, and the goals and constraints in the spec. Keep the analysis internal. Step 5 reuses it for the rationale and "Alternatives considered".
    - Compute each recommendation assuming every other question takes its recommendation.
-   - Judge consult: with no `JUDGE_FLAG == judge`, no request from the user to consult the judge, and no judge declared in the user's personal instructions or in this conversation, skip it without loading `tdk-judge`, and never mention the judge, its flags, or this check in any message, progress notes included, unless the user asks about the judge. Otherwise follow the `tdk-judge` skill with gate `clarify`. Its Activation rules decide whether to consult (`JUDGE_FLAG == judge`, a request, or its auto-call rule), and `JUDGE_FLAG == no-judge` blocks every call and fallback. Consult once per run, after the recommendations are computed and before the batch is shown, and finish any fallback before writing the batch. Send each question (in auto mode, only the signalled ones, per tdk-judge) with its options named by content and the related spec, constitution, and memory excerpts; never send option letters, the recommendation, or a question's `(depends on …)` tag. A short-answer question has no options to choose among, so leave it out of the consult; it gets no judge line. When the judge is unavailable, ask `tdk-counsel` once for a second opinion, following the fallback contract in `tdk-judge`. Place the clarify judge line or fallback line, and the lines printed once per batch, exactly as the clarify layout in `tdk-judge` defines them. A judge line is not an option: `yes` still accepts the recommendation, never the judge's choice, and no judge or fallback output is written to `spec.md`.
+   - Judge consult: with no `JUDGE_FLAG == judge`, no request from the user to consult the judge, and no judge declared in the user's personal instructions or in this conversation, skip it without loading `tdk-judge`, and never mention the judge, its flags, or this check in any message, progress notes included, unless the user asks about the judge. Otherwise follow the `tdk-judge` skill with gate `clarify`. Its Activation rules decide whether to consult (`JUDGE_FLAG == judge`, a request, or its auto-call rule), and `JUDGE_FLAG == no-judge` blocks every call and fallback. Consult once per run, after the recommendations are computed and before the batch is shown, and finish any fallback before writing the batch. Send each question (in auto mode, only the signalled ones, per tdk-judge) with its options named by content and the related spec, constitution, and memory excerpts; never send option letters, the recommendation, or a question's `(depends on …)` tag. A short-answer question has no options to choose among, so leave it out of the consult; it gets no judge line. When the judge is unavailable, ask `tdk-core:tdk-counsel` once for a second opinion, following the fallback contract in `tdk-judge`. Place the clarify judge line or fallback line, and the lines printed once per batch, exactly as the clarify layout in `tdk-judge` defines them. A judge line is not an option: `yes` still accepts the recommendation, never the judge's choice, and no judge or fallback output is written to `spec.md`.
    - Put `(security)` or `(compliance)` on the question line of every question about the Security & privacy or Compliance / regulatory constraints bullets of Non-Functional Quality Attributes, whichever category raised it. The tag is mandatory for those questions.
    - Put `(depends on Qk = X)` on the question line when a question applies only if Qk gets answer X, and place it after Qk. A dependency noticed after the batch was shown changes neither question: handle both by the normal rules, and add the dependency to `## 9` as `new issue: <why>`, per Step 5.
    - Show only the question line, its option lines, one recommendation line, and, when the judge or its fallback ran, one judge line for each question sent to the judge, and the lines `tdk-judge` prints once per batch, where its clarify layout puts them.
@@ -355,7 +357,7 @@ Skip the rest of this step unless the block is `ready`.
 7. Step 5 is the only write of answers. Do not write them again here.
 
 7.5. Re-run the specification-quality dimensions from
-`.specify/plugins/tdk-core/skills/tdk-specify/references/spec-quality-guidelines.md`
+`../tdk-specify/references/spec-quality-guidelines.md`, relative to the directory containing this `SKILL.md`,
 after the final clarification write, even when no questions were asked or `stop`
 recorded no answers. Replace
 only the heading-bounded `## Specification Quality Gate` block, set `Source` to
@@ -372,7 +374,7 @@ Then set the spec lifecycle status from the gate verdict, using the same
 read-only check `/tdk-plan` Step 0.9 uses:
 
 ```bash
-(cd "$PROJECT_DIR/.specify/scripts/ts" && bun src/commands/util/validate-specification-quality-gate.ts "{FEATURE_SPEC}" --legacy-checklist "{FEATURE_DIR}/checklists/requirements.md" --json)
+(cd "$PROJECT_DIR" && node "${CLAUDE_PLUGIN_ROOT}/scripts/commands/util/validate-specification-quality-gate.js" "{FEATURE_SPEC}" --legacy-checklist "{FEATURE_DIR}/checklists/requirements.md" --json)
 ```
 
 Exit 1 with JSON `allowed: false` is the gate verdict, not a script failure;

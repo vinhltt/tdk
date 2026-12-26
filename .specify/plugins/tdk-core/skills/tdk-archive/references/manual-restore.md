@@ -19,7 +19,7 @@ Run from the project root (`$PROJECT_DIR` is that directory), with `<specsRoot>`
 3. Reconcile the plan root status from its phases.
 
    ```bash
-   (cd "$PROJECT_DIR/.specify/scripts/ts" && bun src/commands/util/update-phase-status.ts --reconcile-root "<plan.md path>")
+   (cd "$PROJECT_DIR" && node "<tdk-script:commands/util/update-phase-status.js>" --reconcile-root "<plan.md path>")
    ```
 
 4. Stage both paths so the removal under `archive/` and the restored folder are recorded together.

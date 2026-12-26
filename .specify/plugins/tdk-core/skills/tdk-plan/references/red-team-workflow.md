@@ -17,9 +17,9 @@ Adversarial review by 3 personas in parallel. Findings flow raw to a markdown-ta
 
 | Persona | Agent | Model | Lens |
 |---|---|---|---|
-| Skeptic | `tdk-red-team-skeptic` | sonnet | unstated assumptions, integration gaps |
-| Security | `tdk-red-team-security` | **opus** | OWASP, auth, injection, supply chain |
-| Reliability | `tdk-red-team-reliability` | sonnet | rollback, tests, races, deploy order |
+| Skeptic | `tdk-utils:tdk-red-team-skeptic` | sonnet | unstated assumptions, integration gaps |
+| Security | `tdk-utils:tdk-red-team-security` | **opus** | OWASP, auth, injection, supply chain |
+| Reliability | `tdk-utils:tdk-red-team-reliability` | sonnet | rollback, tests, races, deploy order |
 
 ## Orchestration
 
@@ -80,7 +80,7 @@ Pipe characters in `Rationale` / `Suggested Fix` MUST be escaped to `\|` before 
 
 - For each finding (in auto mode, only the signalled ones, per tdk-judge), send its title, rationale, and suggested fix, with the smallest passage of the finding's target that its rationale refers to, taken only from `plan.md` and the phase files the orchestrator holds, cited as `file:start-end` relative to the project root, never as the absolute path the `Target` column shows. When no such passage can be located, including when the target is outside those files, send the finding with `excerpt: none`; that finding carries the red-team signal. Never send severity or persona.
 - Print the returned Judge block directly under the adjudication table.
-- When the judge is unavailable, print the unavailable result. Then, only when the runtime has a subagent tool, ask `tdk-counsel` **once** under the fallback contract in `tdk-judge`, and print its fallback block in the same place. When that ask fails, the unavailable result stays alone.
+- When the judge is unavailable, print the unavailable result. Then, only when the runtime has a subagent tool, ask `tdk-core:tdk-counsel` **once** under the fallback contract in `tdk-judge`, and print its fallback block in the same place. When that ask fails, the unavailable result stays alone.
 - Neither block ever changes the adjudication table, a severity, the reply rules below, or a reply you suggest; never cite either block in a suggestion. Keep the printed block for the `## Red Team Review` session.
 
 Then prompt:

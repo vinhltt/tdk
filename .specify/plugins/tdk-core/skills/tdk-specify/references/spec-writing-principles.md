@@ -30,7 +30,7 @@
 
 **Subagent Delegation:** Delegate -> output to file -> user continues manually -> main agent reads output.
 
-> Shared base instructions: `.specify/_shared/skills/embedded-brainstorm.md`
+> Shared base instructions: `<tdk-shared:embedded-brainstorm.md>`
 
 ## Embedded Brainstorming (Scope Exploration) -- Full Mode Only
 
