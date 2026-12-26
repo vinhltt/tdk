@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "tdkVersion": "1.146.9",
   "algorithm": "sha256",
-  "generatedAt": "2026-12-25T08:02:21.140Z",
+  "generatedAt": "2026-12-26T03:25:24.805Z",
   "rules": {
     "source": "distribute.json",
     "ship": [
@@ -226,7 +226,7 @@
       "mode": "0644"
     },
     ".specify/plugins/manifest.json": {
-      "sha256": "41571a81a28c46824c1e4fa3accd59f2a058c1751341848f6ff591cedaefa26a",
+      "sha256": "a3a4158d970e79bcb7269f09f6e14e7515acc45982da91206da7028a93afd022",
       "size": 59870,
       "mode": "0644"
     },
@@ -2441,8 +2441,8 @@
       "mode": "0644"
     },
     ".specify/scripts/ts/src/commands/feature/status.ts": {
-      "sha256": "c6a0cfe4326452775a903643b53963d78e02cf76411b30be581fb7bf6295b034",
-      "size": 22300,
+      "sha256": "76ad3fe7842bab22366aed0efe66003628ca96775262a9f49448aaedf11577cb",
+      "size": 22284,
       "mode": "0644"
     },
     ".specify/scripts/ts/src/commands/manifest/compare.ts": {
@@ -2461,8 +2461,8 @@
       "mode": "0644"
     },
     ".specify/scripts/ts/src/commands/manifest/identify-components.ts": {
-      "sha256": "366db80299bad987f96c88aff303a6c03a7ddfb501debf002661078d3e1e3243",
-      "size": 2549,
+      "sha256": "57d5587a7ebda67dc3bc75f89791febd3104d85cfdfbf01ad57715bc0efdf8bf",
+      "size": 2705,
       "mode": "0644"
     },
     ".specify/scripts/ts/src/commands/manifest/io.ts": {
