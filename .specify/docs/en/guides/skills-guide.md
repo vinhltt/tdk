@@ -1077,7 +1077,7 @@ The agent uses the first declared transport that this session can call directly:
 - **Provider API:** a direct call built from the provider's official skill and live docs, with a client already present such as `curl`, when that skill is loaded and its key variable is set.
 - **Declared tool:** an MCP tool or CLI that the declaration names.
 
-It never installs a package, starts another coding-agent CLI, or writes the request to a file. Once a call has been made, a failure makes the result unavailable; the agent does not move on to the next transport.
+It never installs a package, starts another coding-agent CLI, or writes the request to a file inside the project. Once a call has been made, the agent does not move on to the next transport, whatever comes back.
 
 #### Set up with `/tdk-judge setup`
 

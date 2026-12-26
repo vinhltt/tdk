@@ -28,9 +28,9 @@ Cell formats in a gate table:
 ## Pace and repeats
 
 - The transport's own waiting and repeating is part of the call: let it finish, for as long as the tool's docs say it may take.
-- When the transport does not repeat by itself, such as a direct provider API call, a rate limit allows one more try in the whole consult: stop asking, wait as long as the provider asks, or one minute when it names no time, then ask only the questions still without an answer, with the same model and transport. When the provider asks for more than a few minutes, do not wait.
+- When the transport does not repeat by itself, such as a direct provider API call, a rate limit allows one more try in the whole consult: stop asking, wait as long as the provider asks, or one minute when it names no time, then ask only the questions that met the rate limit or were not sent yet, with the same model and transport. When the provider asks for more than a few minutes, do not wait.
 - Never repeat a question after any other failure; go on with the next one.
-- A rejected key, used-up credit or quota, a rate limit with no try left, or three timeouts or provider errors in a row end the consult. The questions it did not reach count as asked, with no answer.
+- A rejected key, used-up credit or quota, a rate limit with no try left, or three timeouts or provider errors in a row end the consult. The questions it did not reach count as asked, with no answer, for the reason that ended the consult, also when the transport itself stopped early.
 
 ## A failed call is not an answer
 

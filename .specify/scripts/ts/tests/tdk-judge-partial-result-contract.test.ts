@@ -25,10 +25,10 @@ describe('tdk-judge partial result contract', () => {
     expect(call).toContain('never start several calls at once unless those docs say so');
   });
 
-  it('repeats only after a rate limit, once, for the unanswered questions', () => {
+  it('repeats only after a rate limit, once, for the questions it stopped', () => {
     const pace = section(recording, 'Pace and repeats');
     expect(pace).toContain('a rate limit allows one more try in the whole consult');
-    expect(pace).toContain('ask only the questions still without an answer, with the same model and transport');
+    expect(pace).toContain('ask only the questions that met the rate limit or were not sent yet, with the same model and transport');
     expect(pace).toContain('Never repeat a question after any other failure');
   });
 
@@ -64,6 +64,8 @@ describe('tdk-judge partial result contract', () => {
     const plan = 'plugins/tdk-core/skills/tdk-plan/references';
     const gates = [`${plan}/red-team-workflow.md`, `${plan}/validate-workflow.md`, 'plugins/tdk-core/skills/tdk-clarify/SKILL.md'];
     for (const gate of gates) expect(read(gate)).toContain('When `tdk-judge` returns the unavailable result');
+    expect(read('docs/en/guides/skills-guide.md')).not.toContain('a failure makes the result unavailable');
+    expect(read('docs/vi/guides/skills-guide.md')).not.toContain('lỗi sẽ làm kết quả thành unavailable');
     for (const lang of ['en', 'vi']) {
       const guide = read(`docs/${lang}/guides/skills-guide.md`);
       for (const literal of ['`no answer`', '`answered <a> of <b>`', '`answered 37 of 39 (rate limit)`']) {
