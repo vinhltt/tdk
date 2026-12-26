@@ -334,9 +334,9 @@ The command also updates the generated HLD section in `{FEATURE_DIR}/index.md`.
 That epic dashboard section summarizes the current stage manifest, HLD readiness,
 and next command, picked by the rule of SKILL.md Step 6.5:
 `/tdk-task-breakdown {TASK_ID}` only while the `Ready for /tdk-task-breakdown`
-box is ticked; `/tdk-epic-prd {TASK_ID} --interview` when the verdict is FAIL;
-otherwise `--review` or a regenerate when the panel reference names it; otherwise
-answering the pending confirmation. Preserve user-owned content outside generated sections. If a generated
+box is ticked; `/tdk-epic-hld {TASK_ID}` when the slices changed in the epic PRD since;
+`/tdk-epic-prd {TASK_ID} --interview` when the verdict is FAIL; otherwise
+`--review` when the panel reference names it; otherwise answering the pending confirmation. Preserve user-owned content outside generated sections. If a generated
 section already exists, replace it only after explicit confirmation or when
 `--force` is supplied.
 

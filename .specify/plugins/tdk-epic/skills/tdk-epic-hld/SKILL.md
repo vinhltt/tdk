@@ -357,11 +357,13 @@ verdict, and show the next step by the same rule as Step 8:
 
 - `/tdk-task-breakdown {TASK_ID}` only while the `Ready for /tdk-task-breakdown`
   box is ticked;
+- otherwise `/tdk-epic-hld {TASK_ID}`, to regenerate, when the slices no longer
+  match `epic-prd/slice-map.md` and no blocking row needs a change the epic PRD
+  has not made yet;
 - otherwise `/tdk-epic-prd {TASK_ID} --interview` when the `## Readiness Gate`
   verdict is FAIL;
 - otherwise the command that `## Readiness Gate` of the panel reference names for
-  an unreviewed stage, an old HLD, or slices that no longer match the epic PRD:
-  `/tdk-epic-hld {TASK_ID} --review` or `/tdk-epic-hld {TASK_ID}`;
+  an unreviewed stage or an old HLD: `/tdk-epic-hld {TASK_ID} --review`;
 - otherwise, as when the verdict is CONCERNS or an item is pending, answering
   the pending confirmation.
 
@@ -430,7 +432,7 @@ The recommended option stays the same.
 
 When the `## Readiness Gate` verdict is FAIL, mark `/tdk-epic-prd {TASK_ID} --interview`
 as the recommended option and do not invoke `/tdk-task-breakdown` unless the user
-explicitly selects it.
+explicitly selects it. When Step 6.5 names a regenerate instead, recommend that.
 
 `/tdk-task-breakdown {TASK_ID}` is the recommended option only while the
 `Ready for /tdk-task-breakdown` box is ticked. When the box is unticked, never
