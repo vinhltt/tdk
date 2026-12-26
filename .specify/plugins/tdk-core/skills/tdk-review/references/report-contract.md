@@ -100,7 +100,7 @@ Slug: `<focus-slug | phase-NN | full>-<mode>`. Lowercase kebab-case, at most 50 
 Send the redacted report on stdin, as a quoted heredoc attached to the writer command itself, so the write stays one command; a long report may still ask for approval once:
 
 ```text
-bun --no-install "<loaded-skill-root>/scripts/review-write-report.js" --project-root <project-root> --feature-dir <FEATURE_DIR> --slug <slug> <<'TDK_REVIEW_REPORT_EOF'
+node "<loaded-skill-root>/scripts/review-write-report.js" --project-root <project-root> --feature-dir <FEATURE_DIR> --slug <slug> <<'TDK_REVIEW_REPORT_EOF'
 <the redacted report>
 TDK_REVIEW_REPORT_EOF
 ```

@@ -2,7 +2,7 @@
 name: tdk-review
 description: "Review an implemented TDK task: diff against spec and phase success criteria, with one read-only reviewer per sub-workspace plus the routed agents. --deep adds security and reliability; --specialist lets a routed agent that declares the full review contract replace the reviewer; --quick runs inline with no subagents. Writes one report under <FEATURE_DIR>/reviews/ with fix groups and a /tdk-plan Ready line. Never fixes code, edits plans, or runs tests."
 argument-hint: "<task-id> [--phase NN] [--quick|--deep] [--specialist] [--judge|--no-judge] [focus...]"
-compatibility: "Requires a task with plan.md and at least one phase with status done. Run after /tdk-implement. Needs preinstalled Bun, the bundled scripts/*.js helpers, and Node 22 or newer for the plugin routing and status scripts."
+compatibility: "Requires a task with plan.md and at least one phase with status done. Run after /tdk-implement. Needs Node 22 or newer for the bundled scripts/*.js helpers and for the plugin routing and status scripts."
 user-invocable: true
 license: MIT
 metadata:
@@ -115,7 +115,7 @@ Both resolve relative to the directory that contains this loaded `SKILL.md`, whe
 <loaded-skill-root>/scripts/review-write-report.js
 ```
 
-Run each as `bun --no-install "<loaded-skill-root>/scripts/<name>.js" ...`. They need preinstalled Bun and nothing else: no TDK script tree for these two, no dependency install, no build. If Bun or a bundle is missing, STOP and ask for provisioning; never fall back to another writer or to writing the report yourself.
+Run each as `node "<loaded-skill-root>/scripts/<name>.js" ...`. They need Node 22 or newer and nothing else: no TDK script tree for these two, no dependency install, no build. If Node or a bundle is missing, STOP and ask for provisioning; never fall back to another writer or to writing the report yourself.
 
 `routing phase-delegates resolve` runs from the plugin's script bundle with Node 22 or newer.
 

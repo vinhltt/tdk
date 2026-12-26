@@ -5,7 +5,7 @@ Algorithms for `/tdk-review`. The TS helpers own scope and routing decisions; th
 ## 1. Scope
 
 ```text
-bun --no-install "<loaded-skill-root>/scripts/review-scope.js" --project-root <project-root> --feature-dir <FEATURE_DIR> [--phase NN]
+node "<loaded-skill-root>/scripts/review-scope.js" --project-root <project-root> --feature-dir <FEATURE_DIR> [--phase NN]
 ```
 
 Success JSON: `diffDir`, `repos[]` (the physical repositories), `slices[]`, `notReviewed[]`, `phases`, `porcelain`, `porcelainArgs`, `warnings`, `incomplete`, `empty`; no field carries diff text.
