@@ -30,6 +30,7 @@ describe('tdk-judge partial result contract', () => {
     expect(pace).toContain('a rate limit allows one more try in the whole consult');
     expect(pace).toContain('ask only the questions that met the rate limit or were not sent yet, with the same model and transport');
     expect(pace).toContain('Never repeat a question after any other failure');
+    expect(pace).toContain('with no answer, for the reason that ended the consult');
   });
 
   it('shows the answers that came back and is unavailable only when there are none', () => {
@@ -66,6 +67,8 @@ describe('tdk-judge partial result contract', () => {
     for (const gate of gates) expect(read(gate)).toContain('When `tdk-judge` returns the unavailable result');
     expect(read('docs/en/guides/skills-guide.md')).not.toContain('a failure makes the result unavailable');
     expect(read('docs/vi/guides/skills-guide.md')).not.toContain('lỗi sẽ làm kết quả thành unavailable');
+    expect(read('docs/en/guides/skills-guide.md')).toContain('writes the request to a file inside the project');
+    expect(read('docs/vi/guides/skills-guide.md')).toContain('ghi request ra file bên trong project');
     for (const lang of ['en', 'vi']) {
       const guide = read(`docs/${lang}/guides/skills-guide.md`);
       for (const literal of ['`no answer`', '`answered <a> of <b>`', '`answered 37 of 39 (rate limit)`']) {
