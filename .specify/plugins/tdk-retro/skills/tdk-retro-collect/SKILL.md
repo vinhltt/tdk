@@ -14,7 +14,7 @@ metadata:
 
 ## Error Handling
 
-If any required TDK script exits non-zero, stop and show the exact error. The only allowed fallback is the local example fixture path `.specify/examples/specs/{task-id}` when it exists.
+If any required TDK script exits non-zero, stop and show the exact error. The only allowed fallback is the optional fixture fallback: the local example fixture path `$PROJECT_DIR/.specify/examples/specs/{task-id}`, only when it exists.
 
 ## Purpose
 
@@ -55,7 +55,7 @@ fi
 
 Store `FEATURE_DIR`, `TASK_ID` (the JSON `taskId`), and `ARCHIVED` (the JSON `archived`) from the output. Follow `../_shared/archived-spec-handling.md`: use `TASK_ID`, never the raw argument, in the `retro-feedback.md` heading and every command printed to the user. When `ARCHIVED` is `true`, write only `retro-feedback.md`.
 
-Fixture fallback: if the script fails and `$PROJECT_DIR/.specify/examples/specs/{raw argument}/plan.md` exists, use that path as `FEATURE_DIR`, use the raw argument as `TASK_ID`, and mark the run as `example-fixture`.
+Fixture fallback: this is an optional fixture fallback. If the script fails and `$PROJECT_DIR/.specify/examples/specs/{raw argument}/plan.md` exists, use that path as `FEATURE_DIR`, use the raw argument as `TASK_ID`, and mark the run as `example-fixture`.
 
 ### Re-collect guard
 

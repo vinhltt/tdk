@@ -65,7 +65,7 @@ flowchart TD
 - `tdk-retro-collect` uses full prerequisite validation because phase drift requires `plan.md` and phase files.
 - `tdk-retro-propose` uses path-only feature resolution and stops only when `retro-feedback.md` is missing.
 - `tdk-retro-apply` uses path-only feature resolution and stops only when `learning-delta.md` is missing.
-- Fixture fallback checks `.specify/examples/specs/{TASK_ID}/`; propose/apply do not require fixture `plan.md`.
+- Optional fixture fallback: checks `$PROJECT_DIR/.specify/examples/specs/{TASK_ID}/` only when it exists; propose/apply do not require fixture `plan.md`.
 
 ## Feedback Updates
 

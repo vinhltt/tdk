@@ -54,7 +54,7 @@ fi
 
 Store `FEATURE_DIR`, `TASK_ID` (the JSON `taskId`), and `ARCHIVED` (the JSON `archived`) from the output. Follow `../_shared/archived-spec-handling.md`: use `TASK_ID`, never the raw argument, in the `learning-delta.md` heading and every command printed to the user; `Source feedback` is `{FEATURE_DIR}/retro-feedback.md`. When `ARCHIVED` is `true`, write only `learning-delta.md`.
 
-Fixture fallback: if path resolution fails and `$PROJECT_DIR/.specify/examples/specs/{raw argument}/` exists, use that path as `FEATURE_DIR` and the raw argument as `TASK_ID`. Do not require `plan.md`; this skill only requires `retro-feedback.md`.
+Fixture fallback: this is an optional fixture fallback. If path resolution fails and `$PROJECT_DIR/.specify/examples/specs/{raw argument}/` exists, use that path as `FEATURE_DIR` and the raw argument as `TASK_ID`. Do not require `plan.md`; this skill only requires `retro-feedback.md`.
 
 ## Step 2: Read Feedback
 

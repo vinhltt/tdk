@@ -55,7 +55,7 @@ fi
 
 Store `FEATURE_DIR`, `TASK_ID` (the JSON `taskId`), and `ARCHIVED` (the JSON `archived`) from the output. Follow `../_shared/archived-spec-handling.md`: use `TASK_ID`, never the raw argument, in delegated memory text, reports, and the suggested commit message. When `ARCHIVED` is `true`, the only file written inside the feature directory is `learning-delta.md` (status updates); approved targets outside it are applied as usual.
 
-Fixture fallback: if path resolution fails and `$PROJECT_DIR/.specify/examples/specs/{raw argument}/` exists, use that path as `FEATURE_DIR` and the raw argument as `TASK_ID`. Do not require `plan.md`; this skill only requires `learning-delta.md`.
+Fixture fallback: this is an optional fixture fallback. If path resolution fails and `$PROJECT_DIR/.specify/examples/specs/{raw argument}/` exists, use that path as `FEATURE_DIR` and the raw argument as `TASK_ID`. Do not require `plan.md`; this skill only requires `learning-delta.md`.
 
 ## Step 2: Read Delta
 
@@ -167,5 +167,5 @@ Why: <recommendation.alternative.reason>
 ```
 
 - Empty `recommendation.primary.command`: print the reason only.
-- Collector error (not a STOP: the run's work is done), non-JSON output, or no `recommendation`: print `Next: /tdk-status $STATUS_ID` only. Never fall back to a hard-coded lifecycle step. A fixture-fallback run (`.specify/examples/specs/...`) has no resolvable spec, so it always ends here.
+- Collector error (not a STOP: the run's work is done), non-JSON output, or no `recommendation`: print `Next: /tdk-status $STATUS_ID` only. Never fall back to a hard-coded lifecycle step. An optional fixture fallback run (`$PROJECT_DIR/.specify/examples/specs/...`) has no resolvable spec, so it always ends here.
 - The printed command names a skill missing from the live skill catalog: say so, and point at the alternative or the plugin that provides it.
