@@ -1,4 +1,4 @@
-import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { Command } from 'commander';
 import {
@@ -17,11 +17,14 @@ import {
   validateRoutingProposal,
 } from '../../utils/delegate-routing-proposal';
 import { formatAgentJson, writeAgentJson, writeStderrLine } from '../../utils/agent-output';
+import { findConfigFile } from '../../utils/config';
+import { loadFeatureEnv } from '../../utils/common';
 
 type ProjectRootOptions = { projectRoot?: string };
-type ProposalOptions = ProjectRootOptions & { proposal?: string };
+type ProposalOptions = ProjectRootOptions & { proposal?: string; template?: string };
 type WriteOptions = ProposalOptions & { yes?: boolean; approval?: string };
 
+const TEMPLATE_HELP = 'routing template used when the project has no templates/plan/delegate-routing-template.tpl override';
 const LEGACY_ROUTING_WARNING =
   'Legacy routing file detected; rename to delegate-routing.md and migrate @agent syntax';
 
@@ -46,8 +49,28 @@ function handleActionError(error: unknown): never {
   throw error;
 }
 
-function missingFileHint(routingFile: string): string {
-  return `Routing file not found at ${routingFile}. Copy .specify/templates/plan/delegate-routing-template.tpl to that path, then rerun diff.`;
+const isFile = (path: string): boolean => {
+  try { return statSync(path).isFile(); } catch { return false; }
+};
+
+// Project override first, then the --template copy shipped with the plugin; undefined when neither is a file.
+function resolveRoutingTemplate(projectRoot: string, template: string | undefined): string | undefined {
+  const specsRoot = loadFeatureEnv(findConfigFile(projectRoot)).specsRoot;
+  const override = join(projectRoot, specsRoot, 'templates', 'plan', 'delegate-routing-template.tpl');
+  return [override, template ? resolve(template) : undefined].find((c) => c !== undefined && isFile(c));
+}
+
+// The routing template is needed only to tell the user what to copy; fail before any output when it cannot be found.
+function missingFileHint(routingFile: string, projectRoot: string, template: string | undefined): string {
+  const source = resolveRoutingTemplate(projectRoot, template);
+  if (source === undefined) {
+    writeFailedPayload({
+      status: 'template_missing',
+      routingFile,
+      errors: [`Routing file not found at ${routingFile} and no routing template: no project override under the specs root templates/plan/ and no regular-file --template <path>.`],
+    });
+  }
+  return `Routing file not found at ${routingFile}. Copy ${source} to that path, then rerun diff.`;
 }
 
 // Shared warning assembly for diff/register/verify: route-file + proposal + operation-specific.
@@ -91,6 +114,7 @@ export function createDelegateRoutingCommand(): Command {
     .description('Compare a routing proposal with the current route file')
     .option('--project-root <root>', 'project root', process.cwd())
     .requiredOption('--proposal <path>', 'delegate-routing-proposal.json path')
+    .option('--template <path>', TEMPLATE_HELP)
     .action((opts: ProposalOptions) => {
       try {
         const projectRoot = projectRootFrom(opts);
@@ -102,7 +126,7 @@ export function createDelegateRoutingCommand(): Command {
         const legacyFile = join(dirname(routingFile), 'plan-skill-routing.md');
         const warnings = [
           ...(markdown === undefined
-            ? [missingFileHint(routingFile), ...(existsSync(legacyFile) ? [LEGACY_ROUTING_WARNING] : [])]
+            ? [missingFileHint(routingFile, projectRoot, opts.template), ...(existsSync(legacyFile) ? [LEGACY_ROUTING_WARNING] : [])]
             : []),
           ...collectWarnings(document, proposalWarnings, diff.warnings),
         ];
@@ -127,6 +151,7 @@ export function createDelegateRoutingCommand(): Command {
     .requiredOption('--proposal <path>', 'delegate-routing-proposal.json path')
     .option('--yes', 'confirm route file mutation', false)
     .option('--approval <digest>', 'approvalDigest from the reviewed diff')
+    .option('--template <path>', TEMPLATE_HELP)
     .action((opts: WriteOptions) => {
       try {
         const projectRoot = projectRootFrom(opts);
@@ -151,7 +176,7 @@ export function createDelegateRoutingCommand(): Command {
             status: 'missing',
             routingFile,
             proposalPath,
-            errors: [missingFileHint(routingFile)],
+            errors: [missingFileHint(routingFile, projectRoot, opts.template)],
           });
         }
         const document = parseDelegateRouting(markdown);

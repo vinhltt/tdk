@@ -92,7 +92,7 @@ test('findSpecifyConfig throws with migrate instruction for yaml-only workspace'
   const specifyDir = path.join(root, '.specify');
   fs.mkdirSync(specifyDir, { recursive: true });
   fs.writeFileSync(path.join(specifyDir, '.specify.yaml'), 'name: test');
-  assert.throws(() => findSpecifyConfig(root), { message: /migrate-yaml-to-json\.sh/ });
+  assert.throws(() => findSpecifyConfig(root), { message: /Convert \.specify\/\.specify\.yaml to \.specify\/\.specify\.json/ });
 });
 
 // Test 7: findSpecifyConfig throws when neither exists
