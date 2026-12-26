@@ -40,7 +40,7 @@ status: "draft"
 
 ## Readiness Gate
 
-<!-- Write this gate as defined by `## Readiness Gate` in .specify/_shared/skills/epic-review-panel.md. Only the last box follows the verdict. -->
+<!-- Write this gate as defined by `## Readiness Gate` in the epic review panel reference (`references/shared/epic-review-panel.md` of the consuming skill). Only the last box follows the verdict. -->
 
 Tier: {tier} ({reason})
 
@@ -62,4 +62,4 @@ Verdict: {verdict}
 
 ## Review Log
 
-<!-- One session per review panel run, appended as defined by `## Review Log` in .specify/_shared/skills/epic-review-panel.md. Copied back verbatim on update or overwrite. -->
+<!-- One session per review panel run, appended as defined by `## Review Log` in the epic review panel reference (`references/shared/epic-review-panel.md` of the consuming skill). Copied back verbatim on update or overwrite. -->

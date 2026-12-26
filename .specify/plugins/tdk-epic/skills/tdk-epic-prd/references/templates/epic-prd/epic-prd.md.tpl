@@ -42,4 +42,4 @@ Use `slice-map.md` seeds to create child specs:
 
 ## Review Log
 
-<!-- One session per review panel run, in the format of `## Review Log` in .specify/_shared/skills/epic-review-panel.md. -->
+<!-- One session per review panel run, in the format of `## Review Log` in the epic review panel reference (`references/shared/epic-review-panel.md` of the consuming skill). -->
