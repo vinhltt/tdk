@@ -6,6 +6,26 @@ will be documented in this file.
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
+## [1.146.11] - 2026-12-26
+
+### Added
+- **[tdk-epic]**
+  - `/tdk-epic-hld <epic-id> --interview` checks a complete HLD against your intent without regenerating it, or interviews a new HLD before the review panel
+  - An assumption you confirm is marked `assumed (confirmed by user)` and is not asked again; an answer that changes a slice becomes a blocking row that points to `/tdk-epic-prd --interview`
+- **[tdk-utils]** `/tdk-judge` has an `interview` gate that gives one advisory pick per question with options, and uses the one decision-model tool you installed at user level when no judge is declared
+- **[Skills]** `--judge` and `--no-judge` work together with `--interview` in `/tdk-discovery`, `/tdk-epic-prd`, `/tdk-epic-hld` and `/tdk-specify`
+
+### Changed
+- **[Skills]** `--interview` asks in at most three turns: items you must settle, one or two open questions, then the rest in one message where `yes` accepts the recommended answers
+- **[tdk-epic]**
+  - Decisions made in an interview are kept when `--force`, an update or an overwrite regenerates the PRD or HLD
+  - One run writes one `## Review Log` session, and pending items stay in it until you settle them
+  - An HLD run interrupted after its first write still holds the carried blocking rows
+  - The breakdown box stays unticked while a blocking row exists, also with `--no-review`, while the slices differ from the epic PRD, or while a stopped run was never reviewed
+  - `/tdk-epic-prd --interview` asks about every pending item that needs a name and a reason, and stops when only some of the PRD files exist
+  - The PRD impact table is confirmed again after an interview only when the interview changed it
+- **[Docs]** The skills guide, workflow map and epic start guide describe the HLD interview, the question turns and the judge flags in English and Vietnamese
+
 ## [1.146.10] - 2026-12-26
 
 ### Added

@@ -22,6 +22,7 @@ Rules for every gate:
 | `/tdk-plan --red-team` | Finding title, rationale, proposed fix, and the smallest passage of the finding's target that its rationale refers to, taken only from `plan.md` and the phase files the orchestrator holds, or `excerpt: none` | Yes/no "excerpt supports"; yes/no "significant for this plan"; choice apply/narrow/reject/defer | Judge table after the adjudication table |
 | `/tdk-review` | Critical and high findings only, with their ±3-line evidence (none for a `missing` finding) | Yes/no "shown lines establish the claim"; yes/no "significant" | Judge table in chat only |
 | `/tdk-clarify` | Question, content-named options, spec/constitution/memory excerpts | Yes/no "artifacts already answer it"; choice among the options | One judge line under the Recommended line |
+| `--interview` of `/tdk-discovery`, `/tdk-epic-prd`, `/tdk-epic-hld`, `/tdk-specify` | Question, content-named options, excerpts of the sources the artifact was written from | Choice among the options | One judge line under the Recommended line |
 | `/tdk-judge <focus>` | Items the user points to | The nearest judgments above | Chat only |
 
 The calling gate decides where the block goes and whether it is written to a file.
@@ -69,6 +70,13 @@ Table headers and judge flags follow the Output language rule of `reading-and-re
   - Yes/no: "Do the existing artifacts already answer this question?" Not asked for a question sent with no excerpt.
   - Choice: "Which option best answers this question?", among the content labels.
 - **Shown as:** one judge line directly under each question's Recommended line, with no table. Its format, the fallback line, and the lines printed once per batch are in `reading-and-recording.md`.
+
+## interview
+
+- **Send:** each question with two or more options, its options named by content and in a neutral order, and the related excerpts of the sources the interviewed artifact was written from: the brief, the upstream artifacts, project context, or memory. A question with no such excerpt is sent with its options only.
+- **Leave out:** the recommended answer and its reason, option letters, the passage of the artifact that the question is about, and which option the artifact now holds: an excerpt that gives the current choice away would only be repeated back.
+- **Judgment:** Choice: "Which option best answers this question?", among the content labels. There is no second judgment, so a consult costs one judgment per question.
+- **Shown as:** one judge line directly under each question's Recommended line, with no table. Its format, the fallback line, and the lines printed once per message are in `reading-and-recording.md`.
 
 ## standalone
 

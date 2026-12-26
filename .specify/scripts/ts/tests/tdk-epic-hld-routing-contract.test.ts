@@ -69,14 +69,30 @@ describe('tdk-epic-hld routing contract', () => {
 
   it('parses flags, runs the panel after update or overwrite, and validates output', () => {
     for (const literal of [
-      '/tdk-epic-hld <epic-id> [--force] [--review | --no-review]', '### Step 0.2 - Parse Flags', 'Unknown flag: <flag>.',
+      '/tdk-epic-hld <epic-id> [--force] [--interview] [--review | --no-review] [--judge | --no-judge]', '### Step 0.2 - Parse Flags', 'Unknown flag: <flag>.',
       '--review runs alone: it cannot be combined with --force, --no-review, or --interview. Run them one at a time.',
       '### Step 6.7 - Validate Output', 'When the `## Readiness Gate` verdict is FAIL, mark `/tdk-epic-prd {TASK_ID} --interview`',
     ]) expect(skill).toContain(literal);
-    const order = ['### Step 6 -', '### Step 6.1', '### Step 6.3', '### Step 6.5'].map((heading) => skill.indexOf(heading));
+    const order = ['### Step 6 -', '### Step 6.1', '### Step 6.2a', '### Step 6.3', '### Step 6.5'].map((heading) => skill.indexOf(heading));
     expect(order[0]).toBeGreaterThan(0);
     expect([...order].sort((a, b) => a - b)).toEqual(order);
     for (const literal of ['no-subagent-tool', 'tier1-not-ready', '[MUST NAME]']) expect(skill).not.toContain(literal);
+  });
+
+  it('interviews material assumptions on a complete set or a new HLD, without writing the epic PRD', () => {
+    for (const literal of [
+      '.specify/_shared/skills/interview-alignment-protocol.md', 'set `HLD_REPLAY_INTERVIEW=true`',
+      '--interview needs the complete HLD set or none of it.', '--judge and --no-judge need --interview.',
+      'Never write an epic PRD', 'design assumptions not confirmed yet',
+    ]) expect(skill).toContain(literal);
+    for (const literal of ['## Interview Alignment', 'An assumption is **material** when', 'assumed (confirmed by user)']) {
+      expect(contract).toContain(literal);
+    }
+  });
+
+  it('writes carried blocking rows in the first write of an overwrite', () => {
+    expect(skill).toContain('Never delete\n    `high-level-design.md` itself');
+    expect(panel).toContain('Verdict: FAIL — carried blocking rows, review not finished');
   });
 
   it('treats missing HLD routing as non-blocking', () => {

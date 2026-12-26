@@ -4,6 +4,11 @@ All notable changes to this plugin will be documented in this file.
 
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), Semver.
 
+## [5.2.3] - 2026-12-26
+
+### Changed
+- `/tdk-judge` has an `interview` gate with one advisory pick per question, which uses the one decision-model tool installed at user level when no judge is declared
+
 ## [5.2.2] - 2026-12-25
 
 ### Changed

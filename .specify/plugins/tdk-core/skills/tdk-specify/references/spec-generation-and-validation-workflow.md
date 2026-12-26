@@ -137,7 +137,7 @@ and before unresolved-question handling:
 
 1. Load `.specify/_shared/skills/interview-alignment-protocol.md`.
 2. Read current `spec.md` and build an internal claim map from sections 1-9 and `## Clarifications`.
-3. Ask 4-6 artifact-grounded questions, one at a time, covering problem, scope, impact surface, top UR/FR/entity, success criteria, risk, and unresolved questions.
+3. Ask 4-6 artifact-grounded questions in the turns of the protocol, covering problem, scope, impact surface, top UR/FR/entity, success criteria, risk, and unresolved questions. Specify has no must-settle items, so the interview starts with its open questions. The sources for recommended answers and the judge consult are the feature description or seed, project context, memory, and constitution.
 4. For each answer, record classification: `aligned`, `mismatch`, or `unclear`.
 
 Integration rules:

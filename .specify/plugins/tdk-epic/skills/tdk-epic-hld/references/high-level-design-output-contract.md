@@ -217,7 +217,7 @@ design reveals a new slice, split, merge, or unresolved product decision, record
 it as a follow-up in `decisions-and-risks.md` and direct the user back to
 `/tdk-epic-prd {TASK_ID} --interview` or an epic PRD update. Do not hide new
 scope inside HLD.
-A review panel finding that changes a slice becomes a row of the gate's
+A review panel finding or an interview answer that changes a slice becomes a row of the gate's
 `| Slice | Blocking item | Proposal |` table instead, resolved through
 `/tdk-epic-prd {TASK_ID} --interview`.
 
@@ -225,7 +225,9 @@ A review panel finding that changes a slice becomes a row of the gate's
 
 Design detail that has no epic PRD home may be originated in
 `project-and-technical-overview.md`, `data-flow.md`, or `screen-flow.md`, but
-every such entry MUST be marked `assumed`. Originated design detail is not a
+every such entry MUST be marked `assumed`. An assumption the user confirmed in an
+interview is marked `assumed (confirmed by user)` instead; it is still an
+assumption. Originated design detail is not a
 requirement and must not be cited as `UR-*`, `FR-*`, `SC-*`, or `FS-*`.
 
 ## Self-Review
@@ -234,14 +236,18 @@ After the HLD set is written, review it in two passes. The first pass checks
 consistency across the six artifacts and against the epic PRD. The second pass
 rereads the four epic PRD files and checks that no claim affecting decomposition
 was dropped. Fix objective failures in place. Tell the user only when a pass
-changes something they already approved. Under `--review`, change nothing: each
+changes something they already approved. The user's interview answers, those of
+earlier runs recorded as `(interview)` entries included, win over the epic PRD:
+never restore a claim the user rejected. An answer that changes a slice or the
+scope is the exception: its blocking row holds it, and the slice content stays as
+the epic PRD has it. Under `--review`, change nothing: each
 failed check becomes a review panel finding.
 
 An HLD set passes when:
 
-- Every originated design detail is marked `assumed`.
+- Every originated design detail is marked `assumed` or `assumed (confirmed by user)`.
 - No entity or interface appears that the epic PRD does not name, except as
-  originated detail marked `assumed`.
+  originated detail marked `assumed` or `assumed (confirmed by user)`.
 - Every touched unit (sub-workspace, module, entity, interface) belongs to a
   slice, is out of scope, or is a touch point with a named owner.
 - Each shared decision lives in one place; other artifacts point to it instead
@@ -251,6 +257,40 @@ An HLD set passes when:
   boundaries.
 - The Dependency Map carries every `Depends on` entry of
   `epic-prd/slice-map.md` and contradicts none.
+
+## Interview Alignment
+
+`/tdk-epic-hld --interview` asks its regular questions from these sources, in this
+order, until the question budget is used:
+
+1. Material assumptions marked `assumed` that the user has not confirmed, those
+   with the widest effect first.
+2. `## Slice Boundary Decisions`, `## Dependency Map`, `## Cross-Slice Flows`, and
+   `## Risks & Mitigations`.
+
+An assumption is **material** when it does at least one of these; every other
+assumption is left to the child specs and is not asked about:
+
+- it affects two or more slices;
+- it defines or changes a shared contract, interface, or schema;
+- it relies on a part another team or sub-workspace owns;
+- it concerns security: permissions, personal data, or secrets.
+
+Count the same assumption once, even when several artifacts mention it. An
+assumption that contradicts the epic PRD or a sub-workspace doc is asked first.
+
+Write each answer into the existing HLD files:
+
+| Answer | Write |
+|---|---|
+| `aligned` on an assumption the question named | Mark it `assumed (confirmed by user)` wherever it is marked `assumed`. It stays an assumption, never a requirement |
+| `mismatch` on the design | Correct the HLD section that holds the claim and every other place that states it; mark the corrected detail `assumed (confirmed by user)` |
+| `mismatch` that changes a slice or the scope | A row of the gate's `\| Slice \| Blocking item \| Proposal \|` table that states the user's decision, verdict FAIL, next step `/tdk-epic-prd {TASK_ID} --interview`. Leave the slice content of the HLD as it is, in the self-review and in a later regenerate too: only `/tdk-epic-prd --interview` changes a slice |
+| `unclear` | `decisions-and-risks.md ## Assumptions to Validate`, without marking it confirmed |
+| A blocking row or pending item the user dismissed or lowered by name with a reason | Remove it from the gate or the pending list, as the panel reference allows |
+
+Also record the decisions that a regenerate would lose on the `- Decisions:` line of
+this run's session, as `## Review Log` of the panel reference defines.
 
 ## Impact Refinement
 
@@ -294,8 +334,9 @@ The command also updates the generated HLD section in `{FEATURE_DIR}/index.md`.
 That epic dashboard section summarizes the current stage manifest, HLD readiness,
 and next command, picked by the rule of SKILL.md Step 6.5:
 `/tdk-task-breakdown {TASK_ID}` only while the `Ready for /tdk-task-breakdown`
-box is ticked; `/tdk-epic-prd {TASK_ID} --interview` when the verdict is FAIL;
-otherwise answering the pending confirmation. Preserve user-owned content outside generated sections. If a generated
+box is ticked; `/tdk-epic-hld {TASK_ID}` when the slices changed in the epic PRD since;
+`/tdk-epic-prd {TASK_ID} --interview` when the verdict is FAIL; otherwise
+`--review` when the panel reference names it; otherwise answering the pending confirmation. Preserve user-owned content outside generated sections. If a generated
 section already exists, replace it only after explicit confirmation or when
 `--force` is supplied.
 
