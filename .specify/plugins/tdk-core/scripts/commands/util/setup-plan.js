@@ -1,30 +1,32 @@
 import {
   Command
-} from "../../chunks/archive-rbv83yyc.js";
+} from "../../chunks/archive-9bfxwfw1.js";
 import {
   $parseDocument,
   $stringify
-} from "../../chunks/archive-1tx9m5kt.js";
+} from "../../chunks/archive-mhg8t2za.js";
 import {
   findConfigFile,
   realpathOrSelf
-} from "../../chunks/archive-9yq52g7m.js";
+} from "../../chunks/archive-s5btvtqv.js";
 import {
   ARCHIVE_DIR
-} from "../../chunks/archive-2s11z5km.js";
+} from "../../chunks/archive-q2gc8kqf.js";
 import {
   extractFrontmatter
-} from "../../chunks/archive-5c0e0018.js";
+} from "../../chunks/archive-f7h76mtf.js";
 import {
-  parseFeatureId,
+  parseFeatureId
+} from "../../chunks/archive-xgrrnbgp.js";
+import {
   writeAgentJson
-} from "../../chunks/archive-n2ns9kda.js";
+} from "../../chunks/archive-72qhnr8f.js";
 import {
   isWithin,
   loadFeatureEnv,
   getRepoRoot,
   getFeaturePaths
-} from "../../chunks/archive-7pr27nyj.js";
+} from "../../chunks/archive-g3aphvrc.js";
 
 // .specify/scripts/ts/src/commands/util/setup-plan.ts
 import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync, realpathSync } from "node:fs";

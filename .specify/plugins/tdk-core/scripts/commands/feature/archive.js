@@ -1,92 +1,56 @@
 import {
   Command
-} from "../../chunks/archive-rbv83yyc.js";
+} from "../../chunks/archive-9bfxwfw1.js";
 import {
   findConfigFile,
   runGit
-} from "../../chunks/archive-9yq52g7m.js";
-import {
-  __require
-} from "../../chunks/archive-1tx9m5kt.js";
+} from "../../chunks/archive-s5btvtqv.js";
+import"../../chunks/archive-mhg8t2za.js";
 import {
   parsePhasesTable
-} from "../../chunks/archive-pwm4dy5h.js";
+} from "../../chunks/archive-qz17esa4.js";
 import {
   normalizeLifecycleStatus,
   readFrontmatterStatus,
   derivePlanRootStatus
-} from "../../chunks/archive-3b8e74a8.js";
+} from "../../chunks/archive-vqy6sb2v.js";
+import {
+  durableAtomicWriteFileSync
+} from "../../chunks/archive-k2btn3bf.js";
+import {
+  replaceFrontmatterStatusLine
+} from "../../chunks/archive-n9neeh70.js";
 import {
   ARCHIVE_DIR,
   collectIncomingReferences
-} from "../../chunks/archive-2s11z5km.js";
-import {
-  findPendingArtifactMigration
-} from "../../chunks/archive-1n5yd25t.js";
-import {
-  syncParentDirectory
-} from "../../chunks/archive-3bebd11p.js";
-import {
-  replaceFrontmatterStatusLine
-} from "../../chunks/archive-f4ey7ee6.js";
+} from "../../chunks/archive-q2gc8kqf.js";
 import {
   extractFrontmatter
-} from "../../chunks/archive-5c0e0018.js";
+} from "../../chunks/archive-f7h76mtf.js";
+import {
+  findPendingArtifactMigration
+} from "../../chunks/archive-psjx0q39.js";
 import {
   parseFeatureId,
   resolveDirIgnoreCase,
   readGitMap,
-  rowStateOf,
+  rowStateOf
+} from "../../chunks/archive-xgrrnbgp.js";
+import {
   formatAgentJson,
   writeAgentJson
-} from "../../chunks/archive-n2ns9kda.js";
+} from "../../chunks/archive-72qhnr8f.js";
 import {
   loadFeatureEnv,
   getRepoRoot
-} from "../../chunks/archive-7pr27nyj.js";
+} from "../../chunks/archive-g3aphvrc.js";
+import {
+  __require
+} from "../../chunks/archive-trqrc1pr.js";
 
 // .specify/scripts/ts/src/commands/feature/archive.ts
-import { mkdirSync, renameSync as renameSync2, rmdirSync as rmdirSync2 } from "node:fs";
+import { mkdirSync, renameSync, rmdirSync } from "node:fs";
 import { dirname, relative as relative2 } from "node:path";
-
-// .specify/scripts/ts/src/commands/util/durable-atomic-file.ts
-import {
-  closeSync,
-  fchmodSync,
-  fsyncSync,
-  lstatSync,
-  openSync,
-  renameSync,
-  rmdirSync,
-  unlinkSync,
-  writeFileSync
-} from "node:fs";
-import { randomUUID } from "node:crypto";
-function durableAtomicWriteFileSync(path, bytes, requestedMode) {
-  const temporary = `${path}.tmp-${randomUUID()}`;
-  const mode = requestedMode ?? lstatSync(path).mode & 4095;
-  let descriptor;
-  try {
-    descriptor = openSync(temporary, "wx", mode);
-    fchmodSync(descriptor, mode);
-    if (typeof bytes === "string")
-      writeFileSync(descriptor, bytes, "utf8");
-    else
-      writeFileSync(descriptor, bytes);
-    fsyncSync(descriptor);
-    closeSync(descriptor);
-    descriptor = undefined;
-    renameSync(temporary, path);
-    syncParentDirectory(path);
-  } catch (error) {
-    if (descriptor !== undefined)
-      closeSync(descriptor);
-    try {
-      unlinkSync(temporary);
-    } catch {}
-    throw error;
-  }
-}
 
 // .specify/scripts/ts/src/commands/feature/archive-blockers.ts
 import { existsSync, readdirSync, readFileSync } from "node:fs";
@@ -294,7 +258,7 @@ function removeCreatedDirs(target, created) {
     return;
   for (let dir = dirname(target);; dir = dirname(dir)) {
     try {
-      rmdirSync2(dir);
+      rmdirSync(dir);
     } catch {
       return;
     }
@@ -324,7 +288,7 @@ function checkArchiveFeature(input) {
     ...pre.warnings.length > 0 ? { warnings: pre.warnings } : {}
   };
 }
-function archiveFeature(input, move = renameSync2) {
+function archiveFeature(input, move = renameSync) {
   const { featureId, repoRoot } = input;
   const pre = collectArchivePreconditions(input);
   const { facts, references } = pre;
