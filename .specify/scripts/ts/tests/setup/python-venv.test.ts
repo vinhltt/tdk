@@ -13,7 +13,7 @@ function makeCtx(overrides?: Partial<SetupContext>): SetupContext {
   return { projectRoot: '/fake/root', os: 'linux', arch: 'amd64', venvPath: '/fake/root/.venv', ...overrides };
 }
 
-function mockRunner(responses: Record<string, { stdout: string; exitCode: number }>): CommandRunner {
+function mockRunner(responses: Record<string, { stdout: string; exitCode: number }>): CommandRunner & { calls: string[] } {
   return makeMockRunner(responses);
 }
 
@@ -72,7 +72,7 @@ describe('python-venv step', () => {
       setupScriptExists: true,
     });
     expect(result.status).toBe('pass');
-    expect((runner as { calls: string[] }).calls.some((call) =>
+    expect(runner.calls.some((call) =>
       call.includes('/.specify/scripts/bash/setup-python-venv.sh'))
     ).toBe(true);
   });
