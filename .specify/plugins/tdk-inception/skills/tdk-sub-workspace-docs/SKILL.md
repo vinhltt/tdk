@@ -85,7 +85,7 @@ The skill reads code evidence, scout output, and `workspace-dependency-policy.md
        "scoutReport": ".specify/cache/tdk-scout/<target.name>.md",
        "templates": [<the 5 resolved template paths>],
        "outputDir": "<target.outputDir>",
-       "splicerCli": "node '${CLAUDE_PLUGIN_ROOT}/scripts/lib/auto-gen-markers-cli.js'",
+       "splicerScript": "<absolute path of ${CLAUDE_PLUGIN_ROOT}/scripts/lib/auto-gen-markers-cli.js, with $(pwd) replaced by the project root>",
        "userFeedback": "<optional user feedback>",
        "existingFiles": <target.existingFiles>
      }
