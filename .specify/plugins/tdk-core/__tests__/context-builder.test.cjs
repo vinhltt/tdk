@@ -28,14 +28,14 @@ function makeTempSpeckitRoot(t) {
   const root = makeTempDir(t, 'speckit-context-');
   fs.mkdirSync(path.join(root, '.specify', 'configurations', 'hooks'), { recursive: true });
   const config = {
-    name: 'commondragon',
+    name: 'sample-project',
     architecture: { type: 'modular-monolith' },
     docs: { path: '.specify/configurations' },
     subWorkspaces: [
       { name: 'frontend', path: 'frontend' },
       { name: 'backend', path: 'backend' }
     ],
-    git: { mainBranch: 'develop', prefixList: 'CD,tdk' },
+    git: { mainBranch: 'develop', prefixList: 'SAMPLE,tdk' },
     specs: { root: '.specify', defaultFolder: 'specs', ticketFormat: '^([a-zA-Z]+)-([0-9]+)$' },
     logLevel: 'Information'
   };
@@ -73,14 +73,14 @@ test('buildSessionSection includes base metrics only', (t) => {
 test('buildWorkspaceSection renders project and active workspace', () => {
   const lines = buildWorkspaceSection(
     {
-      name: 'commondragon',
+      name: 'sample-project',
       architecture: { type: 'modular-monolith' },
       subWorkspaces: [{ name: 'frontend' }, { name: 'backend' }]
     },
     { name: 'backend' }
   ).join('\n');
 
-  assert.match(lines, /Project: commondragon/);
+  assert.match(lines, /Project: sample-project/);
   assert.match(lines, /Active workspace: backend/);
   assert.match(lines, /frontend, backend/);
 });
@@ -175,25 +175,25 @@ test('wasRecentlyInjected ignores generic workspace heading', (t) => {
 });
 
 test('extractTicketFromBranch extracts ticket from feature branch', () => {
-  assert.equal(extractTicketFromBranch('feature/CD-001', '^([a-zA-Z]+)-([0-9]+)$', 'CD,tdk'), 'CD-001');
+  assert.equal(extractTicketFromBranch('feature/SAMPLE-001', '^([a-zA-Z]+)-([0-9]+)$', 'SAMPLE,tdk'), 'SAMPLE-001');
 });
 
 test('extractTicketFromBranch extracts ticket with prefix match', () => {
-  assert.equal(extractTicketFromBranch('CD-001-fix-login', '^([a-zA-Z]+)-([0-9]+)$', 'CD,tdk'), 'CD-001');
+  assert.equal(extractTicketFromBranch('SAMPLE-001-fix-login', '^([a-zA-Z]+)-([0-9]+)$', 'SAMPLE,tdk'), 'SAMPLE-001');
 });
 
 test('extractTicketFromBranch returns null for unrelated branch', () => {
-  assert.equal(extractTicketFromBranch('develop', '^([a-zA-Z]+)-([0-9]+)$', 'CD,tdk'), null);
+  assert.equal(extractTicketFromBranch('develop', '^([a-zA-Z]+)-([0-9]+)$', 'SAMPLE,tdk'), null);
 });
 
 test('extractTicketFromBranch returns null when no format configured', () => {
-  assert.equal(extractTicketFromBranch('feature/CD-001', '', 'CD'), null);
+  assert.equal(extractTicketFromBranch('feature/SAMPLE-001', '', 'SAMPLE'), null);
 });
 
 test('buildSpecContextSection renders spec path and branch', () => {
   const lines = buildSpecContextSection({
     specs: { root: '.specify', defaultFolder: 'specs' },
-    git: { prefixList: 'CD' }
+    git: { prefixList: 'SAMPLE' }
   }).join('\n');
 
   assert.match(lines, /## Spec Context/);
