@@ -44,18 +44,18 @@ repeated flag, or on `--auto` without a ticket.
 
 1. Run `tdk-validate-task-id` with the invoking skill as host (`/tdk-test-e2e-viewpoint` here) → `TASK_ID`. With
    `--auto`, pass `allow_infer_from_context: false`.
-2. Fix the project root: the workspace directory of the active session that holds `.specify/.specify.json` and
-   `.specify/scripts/ts`. Ask when it is unclear (with `--auto`: STOP).
+2. Fix the project root: the workspace directory of the active session that holds `.specify/.specify.json`. Ask
+   when it is unclear (with `--auto`: STOP).
 3. Resolve the feature, active or archived, with the script `/tdk-archive` and the retro skills use:
 
    ```bash
    bash -lc '
    PROJECT_DIR="${1}"
-   if [ -z "$PROJECT_DIR" ] || [ ! -d "$PROJECT_DIR/.specify/scripts/ts" ]; then
+   if [ -z "$PROJECT_DIR" ] || [ ! -f "$PROJECT_DIR/.specify/.specify.json" ]; then
      echo "Invalid project root: $PROJECT_DIR" >&2
      exit 1
    fi
-   (cd "$PROJECT_DIR/.specify/scripts/ts" && bun src/commands/util/check-prerequisites.ts "${2}" --json --allow-archived)
+   (cd "$PROJECT_DIR" && node "${CLAUDE_PLUGIN_ROOT}/scripts/commands/util/check-prerequisites.js" "${2}" --json --allow-archived)
    ' -- "<project-root>" "<TASK_ID>"
    ```
 
@@ -83,11 +83,11 @@ repeated flag, or on `--auto` without a ticket.
    ```bash
    bash -lc '
    PROJECT_DIR="${1}"
-   if [ -z "$PROJECT_DIR" ] || [ ! -d "$PROJECT_DIR/.specify/scripts/ts" ]; then
+   if [ -z "$PROJECT_DIR" ] || [ ! -f "$PROJECT_DIR/.specify/.specify.json" ]; then
      echo "Invalid project root: $PROJECT_DIR" >&2
      exit 1
    fi
-   (cd "$PROJECT_DIR/.specify/scripts/ts" && bun src/commands/util/parse-phases-table.ts "${2}" --json)
+   (cd "$PROJECT_DIR" && node "${CLAUDE_PLUGIN_ROOT}/scripts/commands/util/parse-phases-table.js" "${2}" --json)
    ' -- "<project-root>" "<FEATURE_DIR>/plan.md"
    ```
 

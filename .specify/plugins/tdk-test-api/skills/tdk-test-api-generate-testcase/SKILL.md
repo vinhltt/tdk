@@ -30,7 +30,7 @@ If testcase files already exist AND user provides an update description:
 ## Input
 
 - `api-test-plan.md` — from `/tdk-test-api-plan` (required)
-- `.specify/templates/test/api-test/api-testcases-template.md.tpl` — template structure
+- `${CLAUDE_SKILL_DIR}/references/templates/api-testcases-template.md.tpl` — template structure
 
 ---
 
@@ -48,7 +48,7 @@ Creates in `{output_dir}/{resource}/`:
 |-------|--------|
 | `api-test-plan.md` not found | STOP: "Run `/tdk-test-api-plan {feature-id}` first" |
 | Plan missing required sections | STOP with list of missing sections |
-| Template not found | STOP: "Template missing. Check `.specify/templates/test/api-test/api-testcases-template.md.tpl`" |
+| Template not found | STOP: "Template missing. Check `${CLAUDE_SKILL_DIR}/references/templates/api-testcases-template.md.tpl`" |
 
 ---
 
@@ -59,7 +59,7 @@ Creates in `{output_dir}/{resource}/`:
 **Run environment script**:
 
 ```bash
-bun .specify/scripts/ts/src/commands/test-api/testcase-env.ts <feature-id> [--sub-workspace {NAME}] [--force]
+(cd "<project-root>" && node "${CLAUDE_PLUGIN_ROOT}/scripts/commands/test-api/testcase-env.js" <feature-id> [--sub-workspace {NAME}] [--force])
 ```
 
 Parse JSON output -> Store all fields.
@@ -233,7 +233,7 @@ Cap: ~15 test cases per endpoint. Focus on P1/P2 priority.
 |-------|----------|
 | api-test-plan.md not found | Run `/tdk-test-api-plan` first |
 | Plan validation failed | Fix plan sections, re-run |
-| Template missing | Check `.specify/templates/` |
+| Template missing | Check `${CLAUDE_SKILL_DIR}/references/templates/api-testcases-template.md.tpl` |
 | Endpoint with no clear action | Default to "custom" action |
 
 ---
