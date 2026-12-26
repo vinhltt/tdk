@@ -133,7 +133,7 @@ Chỉ tiếp tục nếu:
 
 Nếu chưa:
 
-- Với `Verdict: FAIL`, chạy `/tdk-epic-prd epic-001 --interview`. Lượt này hỏi các dòng chặn ngay trong tin nhắn đầu; sau đó chạy lại `/tdk-epic-hld epic-001`. Dòng chặn vẫn ở lại HLD cho tới khi bạn gỡ nó ở đó, khi trả lời bước chốt của panel hoặc bằng cách nêu tên kèm lý do trong `/tdk-epic-hld epic-001 --interview`.
+- Với `Verdict: FAIL`, chạy `/tdk-epic-prd epic-001 --interview`. Lượt này hỏi các dòng chặn ngay trong tin nhắn đầu; sau đó chạy lại `/tdk-epic-hld epic-001` để tạo lại HLD theo các slice mới. Dòng chặn vẫn ở lại HLD cho tới khi bạn gỡ nó ở đó bằng cách nêu tên kèm lý do: khi trả lời bước chốt của panel trong lần chạy lại đó, hoặc trong `/tdk-epic-hld epic-001 --interview` nếu không slice nào đổi.
 - Với CONCERNS, trả lời xác nhận đang chờ.
 
 ## Step 4: Generate Child Spec Seeds
@@ -316,6 +316,7 @@ Nếu chưa:
 | Task breakdown dừng trước khi ghi files | Epic HLD thiếu hoặc parent readiness gates fail | Run `/tdk-epic-hld <id>` và resolve readiness issues. |
 | Gate của HLD ghi `Verdict: FAIL` | Review panel tìm thấy một mục chặn cho một slice | Chạy `/tdk-epic-prd <id> --interview`, rồi chạy lại `/tdk-epic-hld <id>`. |
 | HLD báo còn giả định thiết kế chưa được xác nhận | HLD có giả định ảnh hưởng nhiều slice, một contract dùng chung, phần của team khác, hoặc bảo mật | Chạy `/tdk-epic-hld <id> --interview`. |
+| Bước tiếp theo là `--review` dù bạn đã chạy command | Một lần chạy trước dừng trước review panel, và từ đó chưa ai review các file | Chạy command được nêu với `--review`. |
 | `/tdk-epic-hld <id> --interview` dừng và liệt kê các file còn thiếu | Chỉ có một phần các file HLD | Chạy `/tdk-epic-hld <id> --force --interview`. |
 | Task breakdown dừng với `Verdict: CONCERNS` | Bước chốt của panel HLD vẫn đang chờ, nên ô breakdown chưa tick | Trả lời xác nhận đang chờ, hoặc chạy `/tdk-epic-hld <id> --review`. |
 | Seed cảm giác quá lớn | Parent slice vẫn gồm nhiều children | Split seed trước child `/tdk-specify`. |

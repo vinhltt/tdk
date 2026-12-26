@@ -307,7 +307,7 @@ answer is written.
 4. Integrate the answers into the six HLD files only. Never write an epic PRD
    file: an answer that changes a slice or the scope becomes a blocking row.
 5. When an HLD file changed, rerun Step 6.1 with the user's answers winning over
-   the epic PRD. After that:
+   the epic PRD. After that, whether or not a file changed:
    - a create or regenerate continues with Step 6.2 for the changed parts, then
      Step 6.3;
    - a replay runs Step 6.2 and Step 6.3 only when `## When The Panel Runs` of the
@@ -316,6 +316,10 @@ answer is written.
      its session when that reference asks for one, and continues with Step 6.5.
 
 ### Step 6.3 - Review Panel
+
+Run this step only when `## When The Panel Runs` of the panel reference says the
+panel runs for this run, `--no-review` included. A replay it excludes has already
+continued with Step 6.5.
 
 Label this run's `## Review Log` session `--review` when `REVIEW_HLD=true`,
 `replay` when `HLD_REPLAY_INTERVIEW=true`, `--force` when `FORCE_HLD=true`, and
@@ -355,6 +359,9 @@ verdict, and show the next step by the same rule as Step 8:
   box is ticked;
 - otherwise `/tdk-epic-prd {TASK_ID} --interview` when the `## Readiness Gate`
   verdict is FAIL;
+- otherwise the command that `## Readiness Gate` of the panel reference names for
+  an unreviewed stage, an old HLD, or slices that no longer match the epic PRD:
+  `/tdk-epic-hld {TASK_ID} --review` or `/tdk-epic-hld {TASK_ID}`;
 - otherwise, as when the verdict is CONCERNS or an item is pending, answering
   the pending confirmation.
 
@@ -427,7 +434,9 @@ explicitly selects it.
 
 `/tdk-task-breakdown {TASK_ID}` is the recommended option only while the
 `Ready for /tdk-task-breakdown` box is ticked. When the box is unticked, never
-present it as recommended: at FAIL, follow the rule above; when the verdict is
+present it as recommended: at FAIL, follow the rule above; when Step 6.5 names
+`--review` or a regenerate, offer that command in its place, marked as the
+recommended option; otherwise, when the verdict is
 CONCERNS or an item is pending, offer `Answer the pending confirmation` in its
 place, marked as the recommended option. Selecting it prints the open
 confirmation question and the pending items again and stops the turn; the reply

@@ -5,8 +5,8 @@ Use this reference for `/tdk-specify` Steps 0.2, 0.2a, 0.3, 0.memory, and 1.5.
 ## Step 0.2: Check Feature Description & Create Feature Directory
 
 - Extract second argument onwards as description.
-- Before the description-required check, scan only for standalone `--fast` and
-  `--interview` so ID-only replay can be routed safely. This early parse does
+- Before the description-required check, scan only for standalone `--fast`,
+  `--interview` and the judge flags so ID-only replay can be routed safely. This early parse does
   not replace Step 0.3 mode detection for normal creation.
 - Unknown flags STOP before specs are read or written. Report:
   `Unknown flag: <flag>. Usage: /tdk-specify {task-id} [description] [--fast] [--interview] [--judge | --no-judge]`.
@@ -52,7 +52,7 @@ Route missing-description and replay cases before duplicate-spec handling:
   - If `spec.md` exists, set `SPEC_INTERVIEW=true` and set `SPEC_REPLAY_INTERVIEW=true`; skip duplicate-spec STOP and continue with the existing artifact.
 - If cleaned description is empty and replay is not active, ERROR:
   ```text
-  Description required. Usage: /tdk-specify {task-id} {description} [--fast] [--interview]
+  Description required. Usage: /tdk-specify {task-id} {description} [--fast] [--interview] [--judge | --no-judge]
   ```
 
 Check duplicate spec file:

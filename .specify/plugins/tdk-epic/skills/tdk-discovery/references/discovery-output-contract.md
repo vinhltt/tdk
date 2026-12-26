@@ -135,7 +135,7 @@ A discovery set passes when:
 - No template placeholder remains.
 - No item listed under `## Out Of Scope Candidates` appears in `## MVP Cutline` tagged `Must`,
   `Should`, or `Could`. Tagging it `Won't` is expected; the cutline keeps at least one `Won't`.
-- Every durable claim traces to the brief, the brief file, project context (declared
+- Every durable claim traces to the brief, the brief file, an interview answer, project context (declared
   sub-workspaces and modules included), or constitution and memory context already available.
   Move a claim with no trace to the artifact's `## Open Questions` (for `discovery.md`, to
   `problem.md` `## Open Questions`); never delete it.

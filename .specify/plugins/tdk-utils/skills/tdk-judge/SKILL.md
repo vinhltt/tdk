@@ -1,6 +1,6 @@
 ---
 name: tdk-judge
-description: "This skill should be used when a TDK gate (/tdk-plan --validate/--red-team, /tdk-review, /tdk-clarify, or an --interview of /tdk-discovery, /tdk-epic-prd, /tdk-epic-hld, /tdk-specify) runs with --judge or has a judge-signal item and the user declared a judge, when the user says 'consult the judge', 'ask the judge', 'tham khảo judge', runs '/tdk-judge <focus>', or asks how to set up the judge or where to put its API key ('/tdk-judge setup', 'cài đặt judge'). Consults the declared decision model as a shadow beside the recommendation; never changes it or invents a number."
+description: "This skill should be used when a TDK gate (/tdk-plan --validate/--red-team, /tdk-review, /tdk-clarify) runs with --judge or has a judge-signal item and a declared judge, when an --interview of /tdk-discovery, /tdk-epic-prd, /tdk-epic-hld or /tdk-specify has questions with options, when the user says 'consult the judge', 'ask the judge', 'tham khảo judge', or runs '/tdk-judge <focus>' or '/tdk-judge setup' ('cài đặt judge'). Adds a decision model's opinion beside the recommendation; never changes it."
 user-invocable: true
 argument-hint: "[setup | focus...]"
 metadata:
@@ -53,7 +53,7 @@ Call at most **once** per gate run and put every item in that one call. In auto 
 
 ## Resolve the transport
 
-Use only the transports of the declaration that allows this run, or the one tool found under **Undeclared tool**, and never merge the transport lists of several declarations. When several declarations exist, use the one the user made in the current conversation, else the personal one, else the shared one. Walk its transports in order and use the first one this session can call directly. This is resolution before any call, not failover:
+Use only the transports of the declaration that allows this run, or the one tool found under **Undeclared tool**, and never merge the transport lists of several declarations. When several declarations exist, use the one the user made in the current conversation, else the personal one, else, at the `interview` gate, the one tool found under **Undeclared tool**, else the shared one. Walk its transports in order and use the first one this session can call directly. This is resolution before any call, not failover:
 
 - **Native judge.** Callable only when the runtime configures a `judge` model role and the runtime itself, through its own model list, confirms that the role's model is available. Read the role through the runtime's own config command, as step 1 of `references/setup.md` shows, never from a config file. When the role is unset, names a chat model, or cannot be confirmed by the runtime, the native judge is not callable: go on to the next declared transport.
 - **Provider API.** A direct call to the declared provider's API, built from that provider's official skill and its live docs, when that skill is available in the session and the credential it needs is set.

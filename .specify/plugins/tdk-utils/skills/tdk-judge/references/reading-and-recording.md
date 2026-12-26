@@ -106,7 +106,7 @@ Judge: Answered by artifacts? <cell> · Judge pick <cell> · Flags <flags>
 
 ## Interview layout
 
-Interview follows the clarify layout, with the questions of the interview's last message as the batch. Only the judge line differs, because there is one judgment per question:
+Interview follows the clarify layout, with the questions of the interview's turn 3 message as the batch. Only the judge line differs, because there is one judgment per question:
 
 ```text
 Judge: <cell> · Flags <flags>

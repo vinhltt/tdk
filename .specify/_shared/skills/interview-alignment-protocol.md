@@ -135,7 +135,8 @@ in chat.
 When the answers changed an artifact, rerun the command's self-review, where it
 has one. In that pass the user's answers win over the brief and every upstream
 artifact: never restore a claim the user just rejected, and fix the other places
-that still state it.
+that still state it. An answer the command may not apply itself, such as a slice
+change at HLD, stays where the command records it.
 
 ## Persistence Rule
 

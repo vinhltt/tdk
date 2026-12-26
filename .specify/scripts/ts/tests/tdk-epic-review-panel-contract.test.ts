@@ -38,6 +38,8 @@ const REQUIRED: Record<string, string[]> = {
     'One run writes at most one session.', '`answer the interview`', '`(interview)`',
     'An entry wins over an upstream artifact that still says what the entry replaced',
     'An `(interview)` entry by itself never clears a blocking item or a pending item.',
+    'and tick the box, unless a blocking row or a carried item remains', 'boundaries and dependencies match `slice-map.md`',
+    'also copies every other item of the previous session\'s line that it did not settle', 'A stage is **unreviewed** when',
   ],
   'members and wiring': [
     '--domain epic-review', 'delegate-routing.md', '### Delegate Skill Loading Requirement', 'no-subagent-tool',

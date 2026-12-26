@@ -184,6 +184,13 @@ legacy layout detected: epic-prd/index.md is from the old nested-manifest layout
 If all four epic PRD files exist and `INTERVIEW_PRD=true` and `FORCE_PRD` is not
 true, set `PRD_REPLAY_INTERVIEW=true`.
 
+If `INTERVIEW_PRD=true` and `FORCE_PRD` is not true, and some but not all four
+epic PRD files exist, STOP without writing:
+
+```text
+--interview needs the complete epic PRD set or none of it. Missing: <files>. Re-run /tdk-epic-prd <epic-id> --force --interview to regenerate it.
+```
+
 If `epic-prd.md` exists and none of `FORCE_PRD`, `PRD_REPLAY_INTERVIEW`, or
 `REVIEW_PRD` is true, STOP with:
 
@@ -320,7 +327,8 @@ Integration rules:
 - `aligned`: leave artifacts unchanged unless a concise wording correction helps.
 - `mismatch`: update only the relevant section in the four epic PRD files.
 - `unclear`: add a recommended item under `## Blocking Questions` or
-  `## Non-Blocking Questions`.
+  `## Non-Blocking Questions`. An unanswered must-settle item stays where it is
+  instead.
 - An answer that resolves a Blocking Question removes it, except an item that
   needs a name and a reason (below).
 - Record each integrated `mismatch` and each answered Blocking Question as an
@@ -340,9 +348,11 @@ that reference defines. Then record the decision and the reason in `prd.md`
 `## Risks And No-Gos`, remove the blocking question or pending item, and record
 the item and the reason on the `- Decisions:` line of this run's session in
 `epic-prd.md` `## Review Log`. Without the name and the reason, the item stays. A
-gate row stays in `high-level-design.md`: this run records the answer, and the
-user clears the row at HLD, by name through `/tdk-epic-hld <epic-id> --interview`
-or in reply to its panel decision.
+gate row stays in `high-level-design.md`: this run records the answer. When this
+run changed a slice or the scope, the user regenerates the HLD with
+`/tdk-epic-hld <epic-id>` and clears the row by name in reply to its panel
+decision. A row dismissed or lowered without such a change can also be cleared by
+name through `/tdk-epic-hld <epic-id> --interview`.
 
 One run has one session. Open a `replay` session only in a replay, and only when
 this run has not opened a session yet; a create or `--force` run writes the
@@ -399,8 +409,8 @@ Before completion, verify:
 - No slice key is a catch-all such as "all features" or "entire MVP".
 - `open-questions.md` separates Blocking Questions from Non-Blocking Questions.
 - Blocking questions make the readiness gate not ready.
-- When Step 5.2 stopped for its confirmation, Step 5.7 ran, or `--no-review`
-  skipped it, `epic-prd.md` has `## Review Log` with the session of this run, and
+- When Step 5.2 stopped for its confirmation, Step 5.5 opened a session, Step 5.7
+  ran, or `--no-review` skipped it, `epic-prd.md` has `## Review Log` with the session of this run, and
   only one.
 - Every earlier blocking item the user has not cleared is still in
   `open-questions.md` or on this run's `- Pending:` line, as
@@ -424,7 +434,7 @@ Report:
 - Blocking question count
 - Review panel: `ran`, `skipped by --no-review`, `pending` while a
   confirmation stop of this run waits for its reply (name that confirmation),
-  or not run because the replay changed nothing; when it ran, the status of each
+  or not run because the replay changed no slice and no scope; when it ran, the status of each
   member, the count per disposition, and the pending items
 - Readiness for `/tdk-epic-hld <epic-id>` when blocking questions are empty, and for child `/tdk-specify <child-id> "<slice seed>"` only after downstream breakdown creates seeds; while this run has pending review items or a waiting confirmation, name `Answer the pending confirmation` as the next step, as Step 8 does
 
@@ -446,4 +456,6 @@ pending items, or a confirmation stop of this run is still waiting, do not mark
 in its place, marked as the recommended option. Selecting it prints the open
 confirmation and the pending items again and stops the turn; the reply is then
 handled as the stop that asked it. The gate of `epic-prd.md` does not change.
-The next command of the dashboard follows the same rule.
+When `## Readiness Gate` of the review panel reference calls this stage
+unreviewed, offer `/tdk-epic-prd {TASK_ID} --review` there instead, marked as the
+recommended option. The next command of the dashboard follows the same rules.

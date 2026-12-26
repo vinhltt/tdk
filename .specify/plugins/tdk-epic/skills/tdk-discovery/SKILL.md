@@ -144,7 +144,7 @@ Discovery replay interview requires exactly the three discovery detail artifacts
 If the brief is empty and replay is not active, STOP with:
 
 ```text
-Description required. Usage: /tdk-discovery <epic-id> <brief|file> [--force] [--interview]
+Description required. Usage: /tdk-discovery <epic-id> <brief|file> [--force] [--interview] [--judge | --no-judge]
 ```
 
 ### Step 3 - Initialize Discovery Directory

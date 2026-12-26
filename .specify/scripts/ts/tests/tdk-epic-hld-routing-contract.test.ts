@@ -90,7 +90,7 @@ describe('tdk-epic-hld routing contract', () => {
     }
   });
 
-  it('never loses carried blocking rows while an overwrite is under way', () => {
+  it('writes carried blocking rows in the first write of an overwrite', () => {
     expect(skill).toContain('Never delete\n    `high-level-design.md` itself');
     expect(panel).toContain('Verdict: FAIL — carried blocking rows, review not finished');
   });

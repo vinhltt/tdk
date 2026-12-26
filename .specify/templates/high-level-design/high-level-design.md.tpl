@@ -62,4 +62,4 @@ Verdict: {verdict}
 
 ## Review Log
 
-<!-- One session per review panel run, appended as defined by `## Review Log` in .specify/_shared/skills/epic-review-panel.md. Copied back verbatim on update or overwrite. -->
+<!-- At most one session per run, appended as defined by `## Review Log` in .specify/_shared/skills/epic-review-panel.md. Copied back verbatim on update or overwrite. -->

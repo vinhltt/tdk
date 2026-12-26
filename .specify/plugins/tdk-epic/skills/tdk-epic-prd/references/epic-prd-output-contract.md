@@ -64,8 +64,8 @@ Required sections:
 
 `Readiness Gate` is not ready when Blocking Questions exist.
 
-`## Review Log` is the last section. It holds one session per run of the review
-panel, in the format of `## Review Log` in
+`## Review Log` is the last section. It holds at most one session per run, in
+the format of `## Review Log` in
 `.specify/_shared/skills/epic-review-panel.md`. `--force` copies the existing log
 forward verbatim before regenerating. An epic PRD written before this section
 existed gains it at its next panel run.

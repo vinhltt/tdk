@@ -134,7 +134,7 @@ Continue only if:
 
 If not:
 
-- With `Verdict: FAIL`, run `/tdk-epic-prd epic-001 --interview`. It asks about the blocking rows in its first message; then rerun `/tdk-epic-hld epic-001`. A row stays in the HLD until you clear it there, in reply to the panel decision or by name with a reason in `/tdk-epic-hld epic-001 --interview`.
+- With `Verdict: FAIL`, run `/tdk-epic-prd epic-001 --interview`. It asks about the blocking rows in its first message; then rerun `/tdk-epic-hld epic-001`, which regenerates the HLD on the new slices. A row stays in the HLD until you clear it there, by name with a reason: in reply to the panel decision of that rerun, or, when no slice changed, in `/tdk-epic-hld epic-001 --interview`.
 - With CONCERNS, answer the pending confirmation.
 
 ## Step 4: Generate Child Spec Seeds
@@ -318,6 +318,7 @@ If not:
 | Task breakdown stops before writing files | Epic HLD is missing or parent readiness gates fail | Run `/tdk-epic-hld <id>` and resolve readiness issues. |
 | HLD gate shows `Verdict: FAIL` | The review panel found a blocking item for a slice | Run `/tdk-epic-prd <id> --interview`, then rerun `/tdk-epic-hld <id>`. |
 | HLD reports design assumptions not confirmed yet | The HLD holds assumptions that affect several slices, a shared contract, another team's part, or security | Run `/tdk-epic-hld <id> --interview`. |
+| The next step is `--review` although you already ran the command | An earlier run stopped before the review panel, and nobody has reviewed the files since | Run the named command with `--review`. |
 | `/tdk-epic-hld <id> --interview` stops and lists missing files | Only some of the HLD files exist | Run `/tdk-epic-hld <id> --force --interview`. |
 | Task breakdown stops with `Verdict: CONCERNS` | The HLD panel decision is still pending, so the breakdown box is unticked | Answer the pending confirmation, or run `/tdk-epic-hld <id> --review`. |
 | A seed feels too large | The parent slice still contains multiple children | Split the seed before child `/tdk-specify`. |
