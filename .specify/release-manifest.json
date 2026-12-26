@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "tdkVersion": "1.146.9",
   "algorithm": "sha256",
-  "generatedAt": "2026-12-26T03:56:13.740Z",
+  "generatedAt": "2026-12-26T03:57:37.883Z",
   "rules": {
     "source": "distribute.json",
     "ship": [
@@ -226,8 +226,8 @@
       "mode": "0644"
     },
     ".specify/plugins/manifest.json": {
-      "sha256": "c4f46e3865131d0ed0882e982702092741c56caf74bd970c727c203a6bd805f8",
-      "size": 70736,
+      "sha256": "e9f5f32296a33d26e173fb98d4ed726c4ea643a2298b11e56cd6e8b2d47f0679",
+      "size": 70738,
       "mode": "0644"
     },
     ".specify/plugins/tdk-core/.claude-plugin/interface.json": {
@@ -681,8 +681,8 @@
       "mode": "0644"
     },
     ".specify/plugins/tdk-core/skills/tdk-review/SKILL.md": {
-      "sha256": "8cd9a9405a8abb822aaef41ae445e283543d77ed0824f6fc0d387a91c0c1f85f",
-      "size": 11277,
+      "sha256": "242ff8cf7b6e78be385ea24a93a63ed097da939e92862e9dafc9420f15a6e14d",
+      "size": 11281,
       "mode": "0644"
     },
     ".specify/plugins/tdk-core/skills/tdk-review/references/report-contract.md": {
@@ -691,18 +691,18 @@
       "mode": "0644"
     },
     ".specify/plugins/tdk-core/skills/tdk-review/references/review-orchestration.md": {
-      "sha256": "86f8a817a3404ba3497eeb49cd08cae5e11595070a9887ab1ffc104e18bc18ea",
-      "size": 16339,
+      "sha256": "e7af33633353133c74168ec50464dc106192b9eda08f90f6f700fcdbcb67c634",
+      "size": 16381,
+      "mode": "0644"
+    },
+    ".specify/plugins/tdk-core/skills/tdk-review/references/shared/code-reviewer-agent.md": {
+      "sha256": "f4c9a0fba197299da94da4343b0cc3b49c225d7113bd0453c29728f0df297b63",
+      "size": 8601,
       "mode": "0644"
     },
     ".specify/plugins/tdk-core/skills/tdk-review/references/shared/phase-execution.md": {
       "sha256": "020702c2111140c9e2fc9aa930c55ea945739c79116f11cc0ed0ed7f5c5f39f5",
       "size": 39320,
-      "mode": "0644"
-    },
-    ".specify/plugins/tdk-core/skills/tdk-review/references/shared/tdk-code-reviewer.md": {
-      "sha256": "f4c9a0fba197299da94da4343b0cc3b49c225d7113bd0453c29728f0df297b63",
-      "size": 8601,
       "mode": "0644"
     },
     ".specify/plugins/tdk-core/skills/tdk-review/scripts/RUNTIME-LICENSE.txt": {

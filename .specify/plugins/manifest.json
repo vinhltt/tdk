@@ -1,7 +1,7 @@
 {
   "algorithm": "sha256",
   "tdk_version": "1.146.9",
-  "generated_at": "2026-12-26T03:56:13Z",
+  "generated_at": "2026-12-26T03:57:37Z",
   "plugins": {
     "tdk-core": {
       "version": "14.7.3",
@@ -135,11 +135,11 @@
         "skills/tdk-plan/references/templates/plan-template.md.tpl": "48c82b4a1b625e77a2397d2312fa825ea6282d4ee1596b12a51503c83ccc56f9",
         "skills/tdk-plan/references/validate-question-framework.md": "6904e844ff92371b24094501b756fb27260e642d8c75f536e544bdf88929d580",
         "skills/tdk-plan/references/validate-workflow.md": "b77a4c7751b6b13499f9c9e87a300e3c161317812ed4e41549863a88e7737548",
-        "skills/tdk-review/SKILL.md": "8cd9a9405a8abb822aaef41ae445e283543d77ed0824f6fc0d387a91c0c1f85f",
+        "skills/tdk-review/SKILL.md": "242ff8cf7b6e78be385ea24a93a63ed097da939e92862e9dafc9420f15a6e14d",
         "skills/tdk-review/references/report-contract.md": "c5c5ca3048026115d7d239beaa55da945c7ddb131314a72fba53612bb1c28bd7",
-        "skills/tdk-review/references/review-orchestration.md": "86f8a817a3404ba3497eeb49cd08cae5e11595070a9887ab1ffc104e18bc18ea",
+        "skills/tdk-review/references/review-orchestration.md": "e7af33633353133c74168ec50464dc106192b9eda08f90f6f700fcdbcb67c634",
+        "skills/tdk-review/references/shared/code-reviewer-agent.md": "f4c9a0fba197299da94da4343b0cc3b49c225d7113bd0453c29728f0df297b63",
         "skills/tdk-review/references/shared/phase-execution.md": "020702c2111140c9e2fc9aa930c55ea945739c79116f11cc0ed0ed7f5c5f39f5",
-        "skills/tdk-review/references/shared/tdk-code-reviewer.md": "f4c9a0fba197299da94da4343b0cc3b49c225d7113bd0453c29728f0df297b63",
         "skills/tdk-review/scripts/RUNTIME-LICENSE.txt": "546f141bc7c20ed1fd339d905c922ecc36295a61bd74627b9449a18282c9714a",
         "skills/tdk-review/scripts/build.ts": "5484faf2975f7f4bde5b3dfbf5fcdb37015161e8285c4abbe7680616b898618e",
         "skills/tdk-review/scripts/bun.lock": "40a5341c6099a3d8b62d971603ac430b8ba6a89052663defa7bc4d1ad7e580df",
