@@ -78,9 +78,9 @@ Transform the Agent into a "Project Researcher" capable of working with Obsidian
 ## Instructions for Agent
 
 **CRITICAL — Vault Path Rule:** Smart-obsidian vault root = `.specify/`. All paths passed to MCP tools MUST be relative to vault root — NEVER prefix with `.specify/`.
-- CORRECT: `get_vault_file("docs/en/guides/skills-guide.md")`
-- CORRECT: `list_vault_files("plugins")`
-- WRONG: `get_vault_file(".specify/docs/en/guides/skills-guide.md")` ← double-prefix, 404
+- CORRECT: `get_vault_file("feature/sample-001/spec.md")`
+- CORRECT: `list_vault_files("feature")`
+- WRONG: `get_vault_file(".specify/feature/sample-001/spec.md")` ← double-prefix, 404
 - WRONG: `list_vault_files("")` or `list_vault_files("/")` ← empty path, 404
 - For built-in tools (Read, Glob, Grep): use full filesystem path including `.specify/`
 

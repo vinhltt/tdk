@@ -22,7 +22,7 @@ Self-contained codebase navigation skill. Trade-off: regex-based Tier 1 (no LLM)
 ## Prerequisites
 
 - `repomix` installed globally (`npm install -g repomix`) — only required for `--scope` mode.
-- `bun` (or node) available; tdk TS CLI uses `bun src/index.ts`.
+- Node 22 or newer; the TDK CLI ships with this plugin as `${CLAUDE_PLUGIN_ROOT}/scripts/index.js`.
 
 ## Args
 
@@ -58,7 +58,7 @@ A separate approximate stderr warning for packs above ~1 MB is advisory, not a f
 
 3. **Run TS resolver.** Use `Bash`:
    ```bash
-   bun .specify/scripts/ts/src/index.ts scout <flags>
+   node "${CLAUDE_PLUGIN_ROOT}/scripts/index.js" scout <flags>
    ```
    Capture full output. Stdout will end with one JSON line; stderr carries progress.
 
@@ -75,7 +75,7 @@ A separate approximate stderr warning for packs above ~1 MB is advisory, not a f
    ```
    On non-zero exit OR malformed JSON, surface stderr to the user and stop.
 
-5. **Spawn tdk-scout-runner via Task tool.** Use `subagent_type: tdk-scout-runner` and pass the contract verbatim:
+5. **Spawn tdk-scout-runner via Task tool.** Use `subagent_type: tdk-utils:tdk-scout-runner` and pass the contract verbatim. Agent names are plugin-qualified (`<plugin>:<agent>`); if the runtime lists the agent without the plugin prefix, use the bare name.
    ```
    Run the tdk-scout-runner agent.
 

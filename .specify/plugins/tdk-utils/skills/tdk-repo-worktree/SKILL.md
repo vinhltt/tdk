@@ -37,7 +37,7 @@ builder-local worktree tooling that operates on the toolkit repository itself.
 - Confirm before every branch or worktree creation. Never create silently. When delegated, the confirmation
   already happened in the batched preflight prompt — do not ask twice; when invoked directly, ask here.
 - Every removal — worktree or branch — goes through an explicit confirmation.
-- Prompt-driven only. Do not add scripts under `.specify/scripts/`.
+- Prompt-driven only. Do not add TDK CLI scripts for it.
 - Use generic prefixes such as `sample` in all examples.
 
 ### Path Anchoring

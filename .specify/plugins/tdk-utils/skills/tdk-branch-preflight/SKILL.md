@@ -29,7 +29,7 @@ the host skill.
   The three roles are defined in `references/git-map-contract.md`; the identity gate that enforces this
   is in step 3, and a path that fails it is a STOP, not a warning.
 - Confirm before every branch or worktree creation. Never create silently.
-- Prompt-driven only. Do not add scripts under `.specify/scripts/`.
+- Prompt-driven only. Do not add TDK CLI scripts for it.
 - Use generic prefixes such as `sample` in all examples.
 
 ### Input Contract
