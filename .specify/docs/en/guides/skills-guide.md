@@ -1048,7 +1048,7 @@ The judge never receives option letters, the recommendation, severity, persona, 
 
 Saying "consult the judge", "ask the judge", or "tham khảo judge" works like `--judge` for every gate of the current command. A spoken request never overrides `--no-judge`.
 
-**Auto-call.** With no flag and no request, the agent consults the judge on its own only when both hold: you declared the judge in your personal instructions or in the current conversation, and at least one item carries a gate signal, such as a validation question the counsel marked needs-human, a review finding whose conclusion depends on code outside the shown lines, or an interview question with two or more options. It then sends only the signalled items, calls at most once per gate run, and states the reason after `called because:` in the record line. Otherwise the gate output stays exactly as it is without the judge. The signal of each gate is listed in the skill.
+**Auto-call.** With no flag and no request, the agent consults the judge on its own only when both hold: you declared the judge in your personal instructions or in the current conversation, and at least one item carries a gate signal, such as a validation question the counsel marked needs-human, a review finding whose conclusion depends on code outside the shown lines, or an interview question with two or more options. It then sends only the signalled items, consults at most once per gate run, and states the reason after `called because:` in the record line. Otherwise the gate output stays exactly as it is without the judge. The signal of each gate is listed in the skill.
 
 **Interview without a declaration.** For `--interview` only, when neither your personal instructions nor the conversation declares a judge, a decision-model tool installed at user level, such as `tdkd`, stands in for the declaration, with or without `--judge`. Both the tool and the skill that describes it must be installed outside the repository. When more than one tool qualifies, the agent uses none of them. Pass `--no-judge` to keep the judge out. Every other gate needs a declaration.
 
@@ -1077,7 +1077,7 @@ The agent uses the first declared transport that this session can call directly:
 - **Provider API:** a direct call built from the provider's official skill and live docs, with a client already present such as `curl`, when that skill is loaded and its key variable is set.
 - **Declared tool:** an MCP tool or CLI that the declaration names.
 
-It never installs a package, starts another coding-agent CLI, or writes the request to a file. Once a call has been made, a failure makes the result unavailable; the agent does not move on to the next transport.
+It never installs a package, starts another coding-agent CLI, or writes the request to a file inside the project. Once a call has been made, the agent does not move on to the next transport, whatever comes back.
 
 #### Set up with `/tdk-judge setup`
 
@@ -1168,15 +1168,17 @@ The agent checks only whether the variable is set, writes it as the shell's own 
 
 #### Output and fallback
 
-The output strings are fixed, as [reading-and-recording.md](../../../plugins/tdk-utils/skills/tdk-judge/references/reading-and-recording.md) defines them. They print in English by default, or in the output language you ask the agent for, translated faithfully with the same placeholders, columns, numbers, and heading levels; the language of your artifacts does not change them. The feature names `judge`, `Judge`, and `Counsel`, commands, flags, model ids, transport names, paths and `file:line`, option labels from your artifacts, the `yes`/`no` cells, the reply words `apply`/`narrow`/`reject`/`defer`, and the prompt sent to `tdk-counsel` stay untranslated. A consult that succeeds prints the `Judge (advisory; the recommendation above is unchanged)` block: the gate table, a record line that starts with `judge · model <id> · transport <transport>`, and the caveat `Advisory judgment from a decision model, not a measured probability.` Clarify and interview print one judge line per question instead of the heading and table. The `Flags` column flags an unsettled yes/no (`unsettled`) and close top options (`low separation`). The model id is never an alias; it reads `unknown` when no concrete id is known.
+The output strings are fixed, as [reading-and-recording.md](../../../plugins/tdk-utils/skills/tdk-judge/references/reading-and-recording.md) defines them. They print in English by default, or in the output language you ask the agent for, translated faithfully with the same placeholders, columns, numbers, and heading levels; the language of your artifacts does not change them. The feature names `judge`, `Judge`, and `Counsel`, commands, flags, model ids, transport names, paths and `file:line`, option labels from your artifacts, the `yes`/`no` cells, the reply words `apply`/`narrow`/`reject`/`defer`, and the prompt sent to `tdk-counsel` stay untranslated. A consult with at least one answer prints the `Judge (advisory; the recommendation above is unchanged)` block: the gate table, a record line that starts with `judge · model <id> · transport <transport>` and says how many questions were answered (`answered <a> of <b>`), and the caveat `Advisory judgment from a decision model, not a measured probability.` Clarify and interview print one judge line per question instead of the heading and table. The `Flags` column flags an unsettled yes/no (`unsettled`), close top options (`low separation`), a question that was asked and got no answer (`no answer`, with `—` in its cell), and an answer from another model than the first one in the record line (`model <id>`). The model id is never an alias; it reads `unknown` when no concrete id is known.
 
-When no declared transport is callable or the call fails, the gate prints this line and the existing recommendation stands:
+When only some questions were answered, the gate shows those answers and flags the rest, and the record line gives the main reason, such as `answered 37 of 39 (rate limit)`. A partial result never asks for the second opinion below.
+
+When no declared transport is callable, no question was answered, or a chat model answered instead of a decision model, the gate prints this line and the existing recommendation stands. When a request already left the session, the record line follows, with the reason nothing came back:
 
 ```text
 judge unavailable — existing recommendation unchanged
 ```
 
-A failed call is never read as "no", and no number is ever invented. Red-team, review, clarify, and interview then ask `tdk-counsel` once for a second opinion, labelled `Counsel (fallback, judge unavailable)` and without any probability. There is no fallback at `--validate`, where the counsel already answered the same questions, under `/tdk-review --quick`, for standalone `/tdk-judge`, or under `--no-judge`.
+A missing answer is never read as "no", and no number is ever invented. When the judge is unavailable, red-team, review, clarify, and interview ask `tdk-counsel` once for a second opinion, labelled `Counsel (fallback, judge unavailable)` and without any probability. There is no fallback at `--validate`, where the counsel already answered the same questions, under `/tdk-review --quick`, for standalone `/tdk-judge`, or under `--no-judge`.
 
 ## Workflow Map
 
@@ -1262,7 +1264,7 @@ Detailed walkthroughs live in [Scenario Catalog](scenarios/scenario-catalog.md).
 | `Error: --judge and --no-judge are mutually exclusive.` | Both judge flags were given | Keep one of them |
 | `Error: --judge and --no-judge need a red-team or validation step; --fast skips both.` | A judge flag with `/tdk-plan --fast` and neither `--red-team` nor `--validate` | Drop the judge flag, or add `--red-team` or `--validate` |
 | `--judge and --no-judge need --interview.` | A judge flag on `/tdk-discovery`, `/tdk-epic-prd`, `/tdk-epic-hld`, `/tdk-specify` without `--interview` | Drop the judge flag, or add `--interview` |
-| `judge unavailable — existing recommendation unchanged` | No judge is declared (and an `--interview` found no single user-level tool), no declared transport is callable (role unset or unconfirmed, provider skill not loaded, key variable unset), or the call failed | The recommendation stands. Run `/tdk-judge setup` to see what is missing; see [Decision Judge](#decision-judge) |
+| `judge unavailable — existing recommendation unchanged` | No judge is declared (and an `--interview` found no single user-level tool), no declared transport is callable (role unset or unconfirmed, provider skill not loaded, key variable unset), or no question was answered | The recommendation stands. A record line under this one gives the reason nothing came back; without it, run `/tdk-judge setup` to see what is missing; see [Decision Judge](#decision-judge) |
 
 ### Command Order Quick Reference
 
