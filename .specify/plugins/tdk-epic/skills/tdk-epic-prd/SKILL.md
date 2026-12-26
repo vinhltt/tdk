@@ -48,8 +48,8 @@ Load before writing any epic PRD file:
   the review panel, and its `## Review Log` defines the session that
   `--no-review` still writes
 
-Confirmation stops: Step 5.2 (the impact table, its rerun after an interview
-mismatch included) and Step 5.7 (the third-session question and the panel
+Confirmation stops: Step 5.2 (the impact table, and its rerun after an interview
+mismatch when that changes the table) and Step 5.7 (the third-session question and the panel
 decision) stop the turn under `## User Decision` of the review panel
 reference. For that rule, this skill's validate-output and report steps are:
 create or update the generated dashboard section of `{FEATURE_DIR}/index.md`
@@ -357,8 +357,10 @@ describes.
 
 When `--interview` creates the PRD, Step 5.2 ran before the interview. If an
 integrated `mismatch` changed the slice set, a slice's scope, or the scope in
-`prd.md`, rerun Step 5.2 for the changed slices before Step 5.7, under its
-confirmation rule and with this run's `## Memory Status` result.
+`prd.md`, rerun Step 5.2 for the changed slices before Step 5.7, with this run's
+`## Memory Status` result. Stop for confirmation again only when the rerun adds or
+removes an item or changes a label of the table the user confirmed; otherwise
+write any changed note and continue.
 
 ### Step 5.7 - Review Panel
 
