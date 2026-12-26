@@ -45,18 +45,18 @@ Result `{ skills[], agents[] }`, kept under `slice.id` in returned order. Never 
 
 ## 4. Readiness (Tier 1)
 
-Run the Tier 1 static readiness check exactly as written in `../tdk-implement/references/phase-execution.md`, relative to the directory containing this skill's `SKILL.md` (`### Delegate Skill Loading Requirement`) for `@tdk-code-reviewer` and every routed agent. Do not reimplement or loosen it.
+Run the Tier 1 static readiness check exactly as written in `../tdk-implement/references/phase-execution.md`, relative to the directory containing this skill's `SKILL.md` (`### Delegate Skill Loading Requirement`) for `@tdk-utils:tdk-code-reviewer` and every routed agent. Do not reimplement or loosen it.
 
 - A reviewer or routed agent that is not ready is recorded `skipped` with its reason code (`agent-not-found`, `skill-not-found`, `no-loader`, `unverified`). Never fall back to running it in the main session.
 - A routed skill that is not ready is dropped from that reviewer's skills and recorded the same way. Record every such outcome per slice.
-- If `@tdk-code-reviewer` is not ready in standard or deep mode, STOP with the Tier 1 failure block, `--specialist` or not. `--quick` does not need it.
+- If `@tdk-utils:tdk-code-reviewer` is not ready in standard or deep mode, STOP with the Tier 1 failure block, `--specialist` or not. `--quick` does not need it.
 
 ## 5. Dispatch by mode
 
 | Mode | Who reviews |
 |---|---|
 | `--quick` | Main session, inline, slice by slice: it Reads the slice's diff files and applies `spec` and `quality`, with only that slice's ready routed skills. Routed agents are not dispatched. No subagent |
-| standard | Per unit: the core reviewer `@tdk-code-reviewer` with `LENSES=spec,quality`, plus each ready routed agent of the slice |
+| standard | Per unit: the core reviewer `@tdk-utils:tdk-code-reviewer` with `LENSES=spec,quality`, plus each ready routed agent of the slice |
 | `--deep` | The same, with `LENSES=spec,quality,security,reliability` |
 
 `--quick` has no context isolation, parts, retries or coverage check; never claim isolation.
@@ -88,7 +88,7 @@ Never give one invocation two slices, nor another slice's skills, routed agents 
 
 ### `--specialist`
 
-With the flag, in standard and deep mode, Read the frontmatter of each ready routed agent's canonical `<project-root>/.claude/agents/<name>.md`. It declares the full contract only with `review_contract: full` under `metadata`; the OMP and Codex copies drop `metadata`, so never read them for this. A missing file or field, or another `name`, is no declaration, with a note. In each unit, the first declaring agent in resolver order gets the core reviewer's exact input, `LENSES` included, and replaces `@tdk-code-reviewer`; other routed agents still run alongside. A slice with no declaring agent runs as without the flag, with a note.
+With the flag, in standard and deep mode, Read the frontmatter of each ready routed agent's canonical `<project-root>/.claude/agents/<name>.md`. It declares the full contract only with `review_contract: full` under `metadata`; the OMP and Codex copies drop `metadata`, so never read them for this. A missing file or field, or another `name`, is no declaration, with a note. In each unit, the first declaring agent in resolver order gets the core reviewer's exact input, `LENSES` included, and replaces `@tdk-utils:tdk-code-reviewer`; other routed agents still run alongside. A slice with no declaring agent runs as without the flag, with a note.
 
 ### Sending
 
@@ -108,8 +108,8 @@ Wait for each reviewer's own completion notice: never schedule a wakeup, start a
 4. **Spec rows** (replacing agent): it misses one when an FR or SC ID of the spec excerpt is the `requirement_ref` of none of its `lens: spec` findings.
 5. **Retry**: one round, sent in one message.
    - A failed core invocation reruns with the same input, replacing its unit's file retry.
-   - Uncovered files: `@tdk-code-reviewer` with the same `LENSES` and an `ONLY_PATHS` of their exact paths, keeping the unit's `PART` line (`PART 1/1` without one).
-   - A replacing agent that failed, was skipped or missed a spec row: `@tdk-code-reviewer` reruns its unit with the core reviewer's input, marked `fallback`, in place of that unit's file retry. A replacing agent is never invoked again.
+   - Uncovered files: `@tdk-utils:tdk-code-reviewer` with the same `LENSES` and an `ONLY_PATHS` of their exact paths, keeping the unit's `PART` line (`PART 1/1` without one).
+   - A replacing agent that failed, was skipped or missed a spec row: `@tdk-utils:tdk-code-reviewer` reruns its unit with the core reviewer's input, marked `fallback`, in place of that unit's file retry. A replacing agent is never invoked again.
    - The others are marked `retry`. Routed agents running alongside are never retried.
 6. After the retry round, re-run §2 and check coverage again. A file still uncovered is a **file coverage gap** for its lens.
 

@@ -10,7 +10,7 @@ metadata:
   category: "Analysis & Review"
   requires:
     - tdk-implement (phases marked done)
-    - tdk-code-reviewer agent (tdk-utils)
+    - tdk-utils:tdk-code-reviewer agent
   input_format: "<task-id> [--phase NN] [--quick|--deep] [--specialist] [--judge|--no-judge] [focus...]"
   output_format: "Markdown report at <FEATURE_DIR>/reviews/<yyyyMMdd-HHmmss>-<slug>.md; prints path, verdict, the /tdk-plan Ready line, and the /tdk-status next step."
   examples:
