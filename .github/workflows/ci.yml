@@ -150,7 +150,9 @@ jobs:
       - name: Check the tests left no temporary files
         if: ${{ !cancelled() }}
         run: |
-          leftovers=$(find "$TEST_TMP" -mindepth 1 -maxdepth 1 | sort)
+          # tsc turns on Node's module compile cache, kept in <tmp>/node-compile-cache and reused across
+          # runs; it is a tool cache, not something a test created.
+          leftovers=$(find "$TEST_TMP" -mindepth 1 -maxdepth 1 ! -name node-compile-cache | sort)
           if [ -n "$leftovers" ]; then
             echo "::error::Test suites left $(printf '%s\n' "$leftovers" | wc -l | tr -d ' ') entries in the temporary directory:"
             printf '%s\n' "$leftovers"
