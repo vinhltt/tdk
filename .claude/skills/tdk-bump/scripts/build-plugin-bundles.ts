@@ -22,13 +22,16 @@ const COPY_TABLE: [source: string, skills: string[], folder: string][] = [
   ["templates/high-level-design/", ["epic/tdk-epic-hld"], TPL],
   ["templates/epic-prd/", ["epic/tdk-epic-prd"], TPL],
   ["templates/sub-workspace-docs/", ["inception/tdk-sub-workspace-docs"], TPL],
-  ["templates/project-structure.md", ["scaffold/tdk-golden-path-scaffold"], TPL],
   ["templates/test/api-test/api-test-plan-template.md.tpl", ["test-api/tdk-test-api-plan"], TPL],
   ["templates/test/api-test/api-testcases-template.md.tpl", ["test-api/tdk-test-api-generate-testcase"], TPL],
-  ["examples/rules-template.md", ["inception/tdk-sub-workspace-init"], TPL],
   ["_shared/skills/embedded-brainstorm.md", ["core/tdk-specify", "core/tdk-clarify", "core/tdk-consistency-check"], SHARED],
   ["_shared/skills/interview-alignment-protocol.md", ["core/tdk-specify", "epic/tdk-discovery", "epic/tdk-epic-prd"], SHARED],
   ["_shared/skills/epic-review-panel.md", ["epic/tdk-epic-hld", "epic/tdk-epic-prd"], SHARED],
+  ["plugins/tdk-utils/agents/tdk-code-reviewer.md", ["core/tdk-review"], SHARED],
+  ["plugins/tdk-core/skills/tdk-implement/references/phase-execution.md", ["core/tdk-review", "epic/tdk-epic-hld", "epic/tdk-epic-prd"], SHARED],
+  ["plugins/tdk-core/skills/tdk-review/references/review-orchestration.md", ["epic/tdk-epic-hld", "epic/tdk-epic-prd"], SHARED],
+  ["plugins/tdk-core/skills/tdk-plan/references/gates.md", ["epic/tdk-epic-hld", "epic/tdk-epic-prd"], SHARED],
+  ["plugins/tdk-core/skills/tdk-specify/references/spec-quality-guidelines.md", ["core/tdk-clarify"], SHARED],
 ];
 /** Every [repo-relative source, repo-relative destination] pair of the table. */
 export const COPY_TARGETS: [from: string, to: string][] = COPY_TABLE.flatMap(([source, skills, folder]) =>

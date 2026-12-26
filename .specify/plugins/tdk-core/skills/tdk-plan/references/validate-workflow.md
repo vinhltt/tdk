@@ -1,6 +1,6 @@
 # Validate Workflow (Step 4.7 / `--validate` action)
 
-Validation interview over an existing plan. Questions come from the template framework (see `validate-question-framework.md`). `tdk-counsel` recommends an answer for every question, the user confirms or overrides all of them in one reply, and the plan is written once.
+Validation interview over an existing plan. Questions come from the template framework (see `validate-question-framework.md`). `tdk-core:tdk-counsel` recommends an answer for every question, the user confirms or overrides all of them in one reply, and the plan is written once.
 
 Ask every user-facing prompt in this workflow in plain chat text, not through an interactive question tool. Each prompt is the final text of the turn. Stop there: make no tool calls until the user replies, and never assume a reply, including in auto mode. Treat the user's next message as the reply.
 
@@ -101,7 +101,7 @@ Under `--no-judge`, skip this consult and print nothing. With no `JUDGE_FLAG == 
 - Send what that skill lists for `validate`: each question (in auto mode, only the signalled ones, per tdk-judge), its options A–C renamed to content labels, and the related excerpts and drift rows (ID, type, anchors, and summary only). Never send option letters, option D, the counsel's letter, reason, or needs-human value, or a drift row's severity or suggested action.
 - The judge never changes a letter, a source, a `(needs your call)` mark, or the `**Counsel:**` line. It is shown beside the recommendation and never becomes one.
 - Keep the returned Judge block, or the unavailable result, for the question message. Its rows follow the V order assigned in section 4.
-- When the judge is unavailable, keep only the unavailable result that `tdk-judge` defines. There is no fallback here, because `tdk-counsel` already answered these same questions above.
+- When the judge is unavailable, keep only the unavailable result that `tdk-judge` defines. There is no fallback here, because `tdk-core:tdk-counsel` already answered these same questions above.
 
 ## 4. Question Message
 

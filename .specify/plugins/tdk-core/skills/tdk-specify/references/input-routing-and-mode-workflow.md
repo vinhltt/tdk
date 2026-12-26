@@ -219,7 +219,7 @@ Memory status (once per run, main session):
 4. When writing `spec.md`, persist accepted `MEMORY_RESOLUTIONS` in `## Clarifications` or as explicit constraints in the relevant section.
    Do not ask later stages the same resolved business-conflict again.
 
-This step MUST NOT block or error. If `tdk-memory-agent` fails for any reason, skip and continue.
+This step MUST NOT block or error. If `tdk-memory:tdk-memory-agent` fails for any reason, skip and continue.
 
 ## Step 1.5: Impact Surface Detection
 

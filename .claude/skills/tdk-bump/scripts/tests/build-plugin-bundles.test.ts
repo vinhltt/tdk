@@ -153,10 +153,10 @@ describeMaintainerTooling("build-plugin-bundles", () => {
   });
 
   test("fails before copying when a table source is missing", async () => {
-    rmSync(join(repo, ".specify/templates/project-structure.md"));
+    rmSync(join(repo, ".specify/templates/spec-template.md.tpl"));
     const result = await run();
     expect(result.exitCode).toBe(1);
-    expect(result.stderr).toContain("Missing copy source .specify/templates/project-structure.md");
+    expect(result.stderr).toContain("Missing copy source .specify/templates/spec-template.md.tpl");
   });
 
   test("fails with a clear message when a referenced entry has no source", async () => {

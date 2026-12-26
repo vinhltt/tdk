@@ -258,15 +258,25 @@ Resolve bindings and skill availability under that rule set:
 | Dispatch primitive | Supported agent scopes, in precedence order | Delegate skill locator |
 |---|---|---|
 | `task` | Project `.omp/agents/*.md`, then the OMP user agent directory (normally `~/.omp/agent/agents/*.md`) | `skill://{skill-name}` |
-| `Agent` / `Task` | Project `.claude/agents/*.md`, then `~/.claude/agents/*.md` | `.claude/skills/{skill-name}/SKILL.md` or the resolved plugin skill |
+| `Agent` / `Task` | Project `.claude/agents/*.md`, then `~/.claude/agents/*.md`, then the session's agent catalog | `.claude/skills/{skill-name}/SKILL.md` or the resolved plugin skill |
 
 Scan agent definitions in each scope, matching exact frontmatter `name`, **not the filename**; the first
 matching name wins, project before user (OMP uses lexicographic filename order within a directory).
 Use the dispatcher's effective user directory if configured; an unresolved directory or unreadable/
 unparsable definition that prevents establishing the winning binding is `unverified`, not permission to
-guess or choose a lower-precedence agent. Missing directories are empty scopes. No match in the supported
-scopes is `agent-not-found`; list the scanned scopes and explain that managed, CLI, plugin, extension, and
-bundled agent scopes are unsupported for routed executors in this version. Do not auto-discover a replacement.
+guess or choose a lower-precedence agent. Missing directories are empty scopes.
+
+Under the Claude rule set, an agent that no project or user file defines still binds when the session's agent
+catalog (the agent types the `Agent`/`Task` tool lists) lists it: a plugin-qualified name (`<plugin>:<agent>`,
+e.g. `tdk-utils:tdk-code-reviewer`) binds only through the catalog, by that exact entry; a bare name binds to a
+catalog entry of that exact name, or to the one entry whose name after the plugin prefix matches it. Two such
+entries are `unverified`. A catalog binding has no definition file to read: its resolved definition is the
+catalog entry, and its effective tools are the tool list the catalog shows for it, where an all-tools listing
+counts as omitted `tools`. When the catalog shows no tool list, or the rows below need `skills:` or
+`disallowedTools` that the catalog does not show, the capability is `unverified`; an empty toolset is still
+`ready`. No match in the supported scopes is `agent-not-found`; list the scanned scopes and explain that
+managed, CLI, extension, and bundled agent scopes, and plugin agents absent from the catalog, are unsupported
+for routed executors in this version. Do not auto-discover a replacement.
 
 For a non-empty toolset, resolve **each** skill in listed order. Read the Claude skill definition at its
 resolved local/plugin locator; for OMP, read each exact `skill://{skill-name}` from the main session.
@@ -313,7 +323,7 @@ If any routed agent fails, STOP without dispatch or status writes and report eve
 STOP BLOCKED: delegate readiness for phase NN
 Dispatch primitive / rule set: {task | Agent | Task | unverified primitive}
 Agent: @{agent-name}; resolved definition: {path, or not resolved}
-Scanned agent scopes: {project scope, user scope}
+Scanned agent scopes: {project scope, user scope, agent catalog}
 Failing delegates: {agent/skill names with agent-not-found, skill-not-found, no-loader, or unverified}
 Evidence: {missing loader/definition/skill or unverified capability, with the relevant path}
 Phase NN remains todo; no status mutation. Fix readiness and rerun /tdk-implement {TASK_ID} with the same arguments as this run.

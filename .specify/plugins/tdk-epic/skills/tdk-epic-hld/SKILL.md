@@ -59,7 +59,7 @@ Agent names are plugin-qualified (`<plugin>:<agent>`); if the runtime lists the 
 
 ### Scripts and templates
 
-In `references/*.md`, including `references/shared/epic-review-panel.md`,
+In `references/*.md`, including the copies under `references/shared/`,
 `<tdk-script:REL>`, `<tdk-template:NAME>` and `<tdk-shared:NAME>` mean the
 path in this table; substitute it before reading a file or running a command.
 Run every script from the project root with Node 22 or newer, never from the
@@ -70,6 +70,9 @@ script directory.
 | `<tdk-script:index.js>` | `${CLAUDE_PLUGIN_ROOT}/scripts/index.js` |
 | `<tdk-script:commands/util/memory-gate.js>` | `${CLAUDE_PLUGIN_ROOT}/scripts/commands/util/memory-gate.js` |
 | `<tdk-shared:epic-review-panel.md>` | `${CLAUDE_SKILL_DIR}/references/shared/epic-review-panel.md` |
+| `<tdk-shared:review-orchestration.md>` | `${CLAUDE_SKILL_DIR}/references/shared/review-orchestration.md` |
+| `<tdk-shared:phase-execution.md>` | `${CLAUDE_SKILL_DIR}/references/shared/phase-execution.md` |
+| `<tdk-shared:gates.md>` | `${CLAUDE_SKILL_DIR}/references/shared/gates.md` |
 | `<tdk-template:high-level-design/high-level-design.md.tpl>` | `${CLAUDE_SKILL_DIR}/references/templates/high-level-design/high-level-design.md.tpl` |
 | `<tdk-template:high-level-design/requirement-overview.md.tpl>` | `${CLAUDE_SKILL_DIR}/references/templates/high-level-design/requirement-overview.md.tpl` |
 | `<tdk-template:high-level-design/project-and-technical-overview.md.tpl>` | `${CLAUDE_SKILL_DIR}/references/templates/high-level-design/project-and-technical-overview.md.tpl` |

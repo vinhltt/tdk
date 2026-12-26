@@ -542,7 +542,7 @@ This contract applies only to internal `references/*.md` loads. Project-specific
 | Command | Reference | Purpose |
 |---------|-----------|---------|
 | `/tdk-plan <ID> --red-team` | `references/red-team-workflow.md` | Spawn 3 hostile personas (skeptic + security + reliability), adjudicate findings, apply session-prefixed markers. |
-| `/tdk-plan <ID> --validate` | `references/validate-workflow.md` | Template-based questions across 8 categories (3 tdk-prioritized + 5 ck-plan) with tdk-counsel recommendations, asked in one message and confirmed in one reply. |
+| `/tdk-plan <ID> --validate` | `references/validate-workflow.md` | Template-based questions across 8 categories (3 tdk-prioritized + 5 ck-plan) with `tdk-core:tdk-counsel` recommendations, asked in one message and confirmed in one reply. |
 | `/tdk-plan <ID> --migrate-artifacts` | `references/migrate-artifacts-workflow.md` | Review and explicitly approve legacy artifact migration; skip generation. |
 | `/tdk-plan <ID> --refresh-routing` | `references/delegate-routing-injection.md` | Preview and explicitly approve resolver-only delegate refresh for drifted todo phases; refuse active plans. |
 
