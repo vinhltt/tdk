@@ -40,7 +40,8 @@ describe('agent routing rules', () => {
 
   it('never targets agent files, OMP projections, or TDK plugin sources', () => {
     expectAll(section(routing, '## Selection Rules'), [
-      'Never target `.claude/agents/*.md`, `.omp/**`, or `.specify/plugins/**`',
+      'Never target `.claude/agents/*.md`, `.omp/**`, or a TDK plugin file',
+      'Every target is a file of the consumer project.',
       'because scaffold owns the agent contract',
     ]);
   });

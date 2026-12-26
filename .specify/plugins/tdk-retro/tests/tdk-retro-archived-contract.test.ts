@@ -9,15 +9,15 @@ const read = (...segments: string[]): string => readFileSync(resolve(SKILLS_DIR,
 const SKILLS = {
   'tdk-retro-collect': {
     text: read('tdk-retro-collect/SKILL.md'),
-    command: 'src/commands/util/check-prerequisites.ts {task_id} --json --allow-archived',
+    command: 'commands/util/check-prerequisites.js {task_id} --json --allow-archived',
   },
   'tdk-retro-propose': {
     text: read('tdk-retro-propose/SKILL.md'),
-    command: 'src/commands/util/check-prerequisites.ts {task_id} --paths-only --json --allow-archived',
+    command: 'commands/util/check-prerequisites.js {task_id} --paths-only --json --allow-archived',
   },
   'tdk-retro-apply': {
     text: read('tdk-retro-apply/SKILL.md'),
-    command: 'src/commands/util/check-prerequisites.ts {task_id} --paths-only --json --allow-archived',
+    command: 'commands/util/check-prerequisites.js {task_id} --paths-only --json --allow-archived',
   },
 } as const;
 
@@ -27,11 +27,11 @@ describe('retro skills on archived specs', () => {
   for (const [name, { text, command }] of Object.entries(SKILLS)) {
     describe(name, () => {
       it('resolves through check-prerequisites with --allow-archived', () => {
-        expect(text).toContain(`(cd "$PROJECT_DIR/.specify/scripts/ts" && bun ${command})`);
+        expect(text).toContain(`(cd "$PROJECT_DIR" && node "\${CLAUDE_PLUGIN_ROOT}/scripts/${command.split(' ')[0]}" ${command.split(' ').slice(1).join(' ')})`);
       });
 
       it('never calls check-prerequisites without --allow-archived', () => {
-        const calls = text.split('\n').filter((line) => line.includes('check-prerequisites.ts'));
+        const calls = text.split('\n').filter((line) => line.includes('check-prerequisites.js'));
         expect(calls.length).toBeGreaterThan(0);
         for (const line of calls) expect(line).toContain('--allow-archived');
       });
@@ -77,7 +77,8 @@ describe('retro skills on archived specs', () => {
     expect(collect).toContain('### Re-collect guard');
     expect(collect).toContain('When `retro_status` is `done`');
     expect(collect).toContain('Collect again');
-    expect(shared).toContain('src/commands/feature/status.ts "$STATUS_ID"');
+    expect(shared).toContain('node "<tdk-script:commands/feature/status.js>" "$STATUS_ID"');
+    expect(collect).toContain('| `<tdk-script:commands/feature/status.js>` | `${CLAUDE_PLUGIN_ROOT}/scripts/commands/feature/status.js` |');
     expect(shared).toContain('STATUS_ID="archive/{TASK_ID}"');
     expect(shared).toContain('`retro_status`');
   });

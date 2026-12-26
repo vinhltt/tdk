@@ -31,23 +31,31 @@ Apply only user-approved learning deltas. Technical targets are edited directly.
 - `references/apply-flow-memory.md`
 - `references/memory-delegate-contract.md`
 
+### Scripts and templates
+
+In the `../_shared/*.md` references, `<tdk-script:REL>` means the path in this table; substitute it before running a command. Run every script from the project root (`cd "$PROJECT_DIR"`) with Node 22 or newer, never from the script directory.
+
+| Placeholder | Path |
+|---|---|
+| `<tdk-script:commands/feature/status.js>` | `${CLAUDE_PLUGIN_ROOT}/scripts/commands/feature/status.js` |
+
 ## Step 1: Resolve Feature Directory
 
 Parse `$ARGUMENTS` as the raw task id (`{task_id}`). The canonical `TASK_ID` comes from the script output below.
 
 ```bash
 PROJECT_DIR="${1}"
-if [ -z "$PROJECT_DIR" ] || [ ! -d "$PROJECT_DIR/.specify/scripts/ts" ]; then
+if [ -z "$PROJECT_DIR" ] || [ ! -f "$PROJECT_DIR/.specify/.specify.json" ]; then
   echo "Invalid project root: $PROJECT_DIR"
   echo 'Ask the user for the project root and re-run with: -- "<agent-resolved-project-root>"'
   exit 1
 fi
-(cd "$PROJECT_DIR/.specify/scripts/ts" && bun src/commands/util/check-prerequisites.ts {task_id} --paths-only --json --allow-archived)
+(cd "$PROJECT_DIR" && node "${CLAUDE_PLUGIN_ROOT}/scripts/commands/util/check-prerequisites.js" {task_id} --paths-only --json --allow-archived)
 ```
 
 Store `FEATURE_DIR`, `TASK_ID` (the JSON `taskId`), and `ARCHIVED` (the JSON `archived`) from the output. Follow `../_shared/archived-spec-handling.md`: use `TASK_ID`, never the raw argument, in delegated memory text, reports, and the suggested commit message. When `ARCHIVED` is `true`, the only file written inside the feature directory is `learning-delta.md` (status updates); approved targets outside it are applied as usual.
 
-Fixture fallback: if path resolution fails and `$PROJECT_DIR/.specify/examples/specs/{raw argument}/` exists, use that path as `FEATURE_DIR` and the raw argument as `TASK_ID`. Do not require `plan.md`; this skill only requires `learning-delta.md`.
+Fixture fallback: this is an optional fixture fallback. If path resolution fails and `$PROJECT_DIR/.specify/examples/specs/{raw argument}/` exists, use that path as `FEATURE_DIR` and the raw argument as `TASK_ID`. Do not require `plan.md`; this skill only requires `learning-delta.md`.
 
 ## Step 2: Read Delta
 
@@ -139,14 +147,14 @@ Then print the next step. It comes from the `/tdk-status` ladder, never from thi
 
 ```bash
 PROJECT_DIR="${1}"
-if [ -z "$PROJECT_DIR" ] || [ ! -d "$PROJECT_DIR/.specify/scripts/ts" ]; then
+if [ -z "$PROJECT_DIR" ] || [ ! -f "$PROJECT_DIR/.specify/.specify.json" ]; then
   echo "Invalid project root: $PROJECT_DIR"
   echo 'Ask the user for the project root and re-run with: -- "<agent-resolved-project-root>"'
   exit 1
 fi
 STATUS_ID="{TASK_ID}"
 [ "{ARCHIVED}" = "true" ] && STATUS_ID="archive/{TASK_ID}"
-(cd "$PROJECT_DIR/.specify/scripts/ts" && bun src/commands/feature/status.ts "$STATUS_ID")
+(cd "$PROJECT_DIR" && node "${CLAUDE_PLUGIN_ROOT}/scripts/commands/feature/status.js" "$STATUS_ID")
 ```
 
 Print from the JSON `recommendation`, verbatim, without re-deriving or rewording:
@@ -159,5 +167,5 @@ Why: <recommendation.alternative.reason>
 ```
 
 - Empty `recommendation.primary.command`: print the reason only.
-- Collector error (not a STOP: the run's work is done), non-JSON output, or no `recommendation`: print `Next: /tdk-status $STATUS_ID` only. Never fall back to a hard-coded lifecycle step. A fixture-fallback run (`.specify/examples/specs/...`) has no resolvable spec, so it always ends here.
+- Collector error (not a STOP: the run's work is done), non-JSON output, or no `recommendation`: print `Next: /tdk-status $STATUS_ID` only. Never fall back to a hard-coded lifecycle step. An optional fixture fallback run (`$PROJECT_DIR/.specify/examples/specs/...`) has no resolvable spec, so it always ends here.
 - The printed command names a skill missing from the live skill catalog: say so, and point at the alternative or the plugin that provides it.
