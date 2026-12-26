@@ -43,7 +43,7 @@ describe('TDK sub-workspace docs contracts', () => {
   });
 
   it('hands the writer an absolute splicer script path that it runs with node', () => {
-    expect(skill).toContain('"splicerScript": "<absolute path of ${CLAUDE_PLUGIN_ROOT}/scripts/lib/auto-gen-markers-cli.js, with $(pwd) replaced by the project root>"');
+    expect(skill).toContain('"splicerScript": "<absolute path of ${CLAUDE_PLUGIN_ROOT}/scripts/lib/auto-gen-markers-cli.js with $(pwd) replaced by the project root>"');
     expect(writer).toContain('node "<splicerScript>" splice');
     expect(`${skill}${writer}`).not.toContain('splicerCli');
   });

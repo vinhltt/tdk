@@ -46,10 +46,13 @@ describe('plugin prompts reach no toolkit folder outside the sanctioned forms', 
     expect(unsanctionedReferences()).toEqual([]);
   });
 
-  it('never wraps a runtime variable in single quotes or an escaped quote, which blocks its expansion', () => {
+  it('keeps runtime variables expandable and rewritable: no single or escaped quote before one, no punctuation glued to its path', () => {
     const quoted = promptFiles(PLUGINS_ROOT).flatMap((abs) =>
       readFileSync(abs, 'utf-8').split('\n').filter((line) => line.includes("'${CLAUDE_") || line.includes('\\"${CLAUDE_')).map((line) => specifyRelative(abs) + ': ' + line.trim()));
     expect(quoted).toEqual([]);
+    // The custom-channel rewrite reads a path up to whitespace, a quote, a backtick, `$` or `)`, so trailing punctuation joins it.
+    const glued = promptFiles(PLUGINS_ROOT).flatMap((abs) => (readFileSync(abs, 'utf-8').match(/\$\{CLAUDE_(PLUGIN_ROOT|SKILL_DIR)\}\/[^\s"'`$)]*/g) ?? []).filter((path) => !/[\w/-]$/.test(path)));
+    expect(glued).toEqual([]);
   });
 
   it('maps every placeholder used under a skill in that skill\'s SKILL.md table', () => {
