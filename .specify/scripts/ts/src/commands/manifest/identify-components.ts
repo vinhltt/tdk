@@ -1,9 +1,15 @@
 // Identify plugin components (skills/agents/hooks/commands) by directory structure.
-// Strict 1-to-1 port of Python identify_components(). No behavioral changes.
+// Ported from Python identify_components(), with two stricter rules: entries starting with "." are
+// never components, and a skill directory must hold a SKILL.md.
 
 import * as fs from 'node:fs';
 import * as path from 'node:path';
 import type { PluginComponents } from './types';
+
+/** Sorted entry names, without the hidden ones that tools leave behind (e.g. `.claude/`). */
+function listVisible(dir: string): string[] {
+  return fs.readdirSync(dir).filter((name) => !name.startsWith('.')).sort();
+}
 
 /**
  * Detect skills/agents/hooks/commands in a plugin directory.
@@ -18,13 +24,11 @@ export function identifyComponents(pluginDir: string, pluginName: string): Plugi
     commands: {},
   };
 
-  // Skills: plugin/skills/{name}/ (is dir)
+  // Skills: plugin/skills/{name}/SKILL.md
   const skillsDir = path.join(pluginDir, 'skills');
   if (fs.existsSync(skillsDir) && fs.statSync(skillsDir).isDirectory()) {
-    const entries = fs.readdirSync(skillsDir).sort();
-    for (const name of entries) {
-      const fullPath = path.join(skillsDir, name);
-      if (fs.statSync(fullPath).isDirectory()) {
+    for (const name of listVisible(skillsDir)) {
+      if (fs.existsSync(path.join(skillsDir, name, 'SKILL.md'))) {
         components.skills[name] = {};
       }
     }
@@ -33,8 +37,7 @@ export function identifyComponents(pluginDir: string, pluginName: string): Plugi
   // Agents: plugin/agents/{name}.md (is file)
   const agentsDir = path.join(pluginDir, 'agents');
   if (fs.existsSync(agentsDir) && fs.statSync(agentsDir).isDirectory()) {
-    const entries = fs.readdirSync(agentsDir).sort();
-    for (const name of entries) {
+    for (const name of listVisible(agentsDir)) {
       const fullPath = path.join(agentsDir, name);
       if (fs.statSync(fullPath).isFile() && name.endsWith('.md')) {
         components.agents[path.basename(name, '.md')] = {};
@@ -52,8 +55,7 @@ export function identifyComponents(pluginDir: string, pluginName: string): Plugi
   // Commands: plugin/commands/{name}/ (dir) or {name}.md (file)
   const commandsDir = path.join(pluginDir, 'commands');
   if (fs.existsSync(commandsDir) && fs.statSync(commandsDir).isDirectory()) {
-    const entries = fs.readdirSync(commandsDir).sort();
-    for (const name of entries) {
+    for (const name of listVisible(commandsDir)) {
       const fullPath = path.join(commandsDir, name);
       const stat = fs.statSync(fullPath);
       if (stat.isDirectory()) {

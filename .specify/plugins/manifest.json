@@ -1,7 +1,7 @@
 {
   "algorithm": "sha256",
   "tdk_version": "1.146.9",
-  "generated_at": "2026-12-25T08:02:21Z",
+  "generated_at": "2026-12-26T03:49:47Z",
   "plugins": {
     "tdk-core": {
       "version": "14.7.3",
@@ -84,7 +84,7 @@
         "scripts/chunks/archive-wrv1q6yd.js": "3889f42599e1ed09cf4bf2f56ea7cfa189df6c7628e055f41bc3dca9be08108b",
         "scripts/chunks/archive-yeyth31e.js": "a79af83a60654c12dceb5d652fc99d23c226353b50598e05f5b4b874b9f6293a",
         "scripts/commands/feature/archive.js": "26595468e95ec9038fd3ad939f79b4c6c9900254b5ecea244446d5f5df775e5c",
-        "scripts/commands/feature/status.js": "562ea0f36cbe8dbe8ff4c7230015bfa36ca89c7017df7aa563cb554d33d677c4",
+        "scripts/commands/feature/status.js": "3650a5f0ac1db722ce91697de9bbcb1293a01188e11a87035639a95dfbebaa82",
         "scripts/commands/util/check-phase-write-disjointness.js": "6505eed179e6fbd05bba37dc7bf0595fb6677c801bcb224c3ce95b966792501d",
         "scripts/commands/util/memory-gate.js": "7650d74359ae13ae888c6797470462c274aaaa878f1c03795b8b401eb5a73605",
         "scripts/commands/util/migrate-plan-artifacts.js": "337ed69facf89db7b6a62d202a6c7ea85a95bf99d841957ace42a374eafd0a60",
@@ -110,7 +110,7 @@
         "skills/tdk-implement/references/phase-execution.md": "543b34d8a4f5c7d0aed4624905f947f526a62b86aaaab4b6ca1dda2bc8f92ff9",
         "skills/tdk-implement/references/project-and-phase-contract.md": "30341451489a00c22812f22d411a5623c05397d7e879a923f9853239cc9417e9",
         "skills/tdk-implement/references/routing-preflight.md": "e77b71e7e8662b598f64d6259c7f117976e249bcb806fe6089739088104fede3",
-        "skills/tdk-plan/SKILL.md": "7eccf447f1273faccb2021286e2b547f0d37c7152e19b2db88eb5bc5dcf624d2",
+        "skills/tdk-plan/SKILL.md": "10dc18b6b3cd130f9b756971c1b0f7883664197f72dc90ef1c14e2c2b1cafc21",
         "skills/tdk-plan/references/cross-plan-deps.md": "9bedd7e45c194d3fc59f3c0991227c9412cb7dd9c46741c185cc20585e2fe953",
         "skills/tdk-plan/references/delegate-routing-injection.md": "fc3c444cc5696d8f9eb55f119f2271c42fc91bc5ab3ee572997ffbc954d49a1b",
         "skills/tdk-plan/references/design-phase.md": "2f53e8a361fdbccf7694a01bb2346615a6be451c8bc4556d7384ba7ee5c47435",

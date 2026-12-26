@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "tdkVersion": "1.146.9",
   "algorithm": "sha256",
-  "generatedAt": "2026-12-26T03:26:57.186Z",
+  "generatedAt": "2026-12-26T03:49:47.514Z",
   "rules": {
     "source": "distribute.json",
     "ship": [
@@ -226,7 +226,7 @@
       "mode": "0644"
     },
     ".specify/plugins/manifest.json": {
-      "sha256": "41571a81a28c46824c1e4fa3accd59f2a058c1751341848f6ff591cedaefa26a",
+      "sha256": "699e1cc0b5f891a51ccc45d967c286a64bad34539ac4c202cdd91b743dcdd785",
       "size": 59870,
       "mode": "0644"
     },
@@ -426,8 +426,8 @@
       "mode": "0644"
     },
     ".specify/plugins/tdk-core/scripts/commands/feature/status.js": {
-      "sha256": "562ea0f36cbe8dbe8ff4c7230015bfa36ca89c7017df7aa563cb554d33d677c4",
-      "size": 29857,
+      "sha256": "3650a5f0ac1db722ce91697de9bbcb1293a01188e11a87035639a95dfbebaa82",
+      "size": 29642,
       "mode": "0644"
     },
     ".specify/plugins/tdk-core/scripts/commands/util/check-phase-write-disjointness.js": {
@@ -556,8 +556,8 @@
       "mode": "0644"
     },
     ".specify/plugins/tdk-core/skills/tdk-plan/SKILL.md": {
-      "sha256": "7eccf447f1273faccb2021286e2b547f0d37c7152e19b2db88eb5bc5dcf624d2",
-      "size": 42295,
+      "sha256": "10dc18b6b3cd130f9b756971c1b0f7883664197f72dc90ef1c14e2c2b1cafc21",
+      "size": 42510,
       "mode": "0644"
     },
     ".specify/plugins/tdk-core/skills/tdk-plan/references/cross-plan-deps.md": {
@@ -2441,8 +2441,8 @@
       "mode": "0644"
     },
     ".specify/scripts/ts/src/commands/feature/status.ts": {
-      "sha256": "c6a0cfe4326452775a903643b53963d78e02cf76411b30be581fb7bf6295b034",
-      "size": 22300,
+      "sha256": "76ad3fe7842bab22366aed0efe66003628ca96775262a9f49448aaedf11577cb",
+      "size": 22284,
       "mode": "0644"
     },
     ".specify/scripts/ts/src/commands/manifest/compare.ts": {
@@ -2461,8 +2461,8 @@
       "mode": "0644"
     },
     ".specify/scripts/ts/src/commands/manifest/identify-components.ts": {
-      "sha256": "366db80299bad987f96c88aff303a6c03a7ddfb501debf002661078d3e1e3243",
-      "size": 2549,
+      "sha256": "57d5587a7ebda67dc3bc75f89791febd3104d85cfdfbf01ad57715bc0efdf8bf",
+      "size": 2705,
       "mode": "0644"
     },
     ".specify/scripts/ts/src/commands/manifest/io.ts": {
