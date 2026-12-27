@@ -4,6 +4,17 @@ All notable changes to this plugin will be documented in this file.
 
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), Semver.
 
+## [14.8.0] - 2026-12-27
+
+### Added
+- `/tdk-implement --loop` reviews the finished phases, turns the fix groups that review and judge agree on into new phases, and implements them, for at most 3 rounds
+- `/tdk-clarify --loop` writes the answers that the recommendation and the judge agree on into `spec.md`, then asks about the rest once
+- `/tdk-plan --red-team --loop` and `--validate --loop` edit the plan and its `todo` phases for the points both sides agree on, then review the new content again
+
+### Changed
+- `/tdk-plan --red-team` and `--validate` run the memory check again after `--loop` edits, and a plan that memory blocked stays blocked
+- `/tdk-review` returns to `/tdk-implement --loop` instead of printing its own next step when the loop called it
+
 ## [14.7.7] - 2026-12-27
 
 ### Changed

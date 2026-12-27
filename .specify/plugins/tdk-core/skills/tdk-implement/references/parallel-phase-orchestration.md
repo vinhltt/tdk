@@ -164,7 +164,7 @@ run it one phase at a time in row order per `phase-execution.md`; every member's
 `skipped`, so that path's blocker check passes. Then reparse `plan.md` and restart at step 1. Each iteration
 therefore runs at least one phase or stops. Stop when no `todo` row has every blocker `done` or `skipped`, so
 neither a wave nor the serial step has anything left to run. When that stop leaves `todo` rows behind, list each
-with its unfinished blocker in the serial path's wording, `phase NN blocked by MM which is status='X'`. When that final stop leaves every phase done or skipped, end with the same next step as the serial completion summary (`phase-execution.md` Completion Summary): the `src/commands/feature/status.ts` collector runs after the last wave's status writes, and its `recommendation.primary` / `recommendation.alternative` are printed verbatim, with `/tdk-status {task_id}` as the only fallback.
+with its unfinished blocker in the serial path's wording, `phase NN blocked by MM which is status='X'`. With `LOOP`, return to step 1 of `review-fix-loop.md` at that final stop and print no next step here. Otherwise, when that final stop leaves every phase done or skipped, end with the same next step as the serial completion summary (`phase-execution.md` Completion Summary): the `src/commands/feature/status.ts` collector runs after the last wave's status writes, and its `recommendation.primary` / `recommendation.alternative` are printed verbatim, with `/tdk-status {task_id}` as the only fallback.
 
 ## Worker Boundary
 

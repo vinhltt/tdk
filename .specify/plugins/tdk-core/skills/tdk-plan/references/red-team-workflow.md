@@ -81,6 +81,7 @@ Pipe characters in `Rationale` / `Suggested Fix` MUST be escaped to `\|` before 
 - For each finding (in auto mode, only the signalled ones, per tdk-judge), send its title, rationale, and suggested fix, with the smallest passage of the finding's target that its rationale refers to, taken only from `plan.md` and the phase files the orchestrator holds, cited as `file:start-end` relative to the project root, never as the absolute path the `Target` column shows. When no such passage can be located, including when the target is outside those files, send the finding with `excerpt: none`; that finding carries the red-team signal. Never send severity or persona.
 - Print the returned Judge block directly under the adjudication table.
 - When `tdk-judge` returns the unavailable result, print that instead. Then, only when the runtime has a subagent tool, ask `tdk-counsel` **once** under the fallback contract in `tdk-judge`, and print its fallback block in the same place. When that ask fails, the unavailable result stays alone.
+- With `LOOP`, the section **Loop** below decides what happens with the judge's answers.
 - Neither block ever changes the adjudication table, a severity, the reply rules below, or a reply you suggest; never cite either block in a suggestion. Keep the printed block for the `## Red Team Review` session.
 
 Then prompt:
@@ -114,6 +115,46 @@ User must reply `y` (case-insensitive) to proceed. Anything else → halt; no ma
 - 2nd parse fail: STOP. Save the raw user reply to
   `.tdk-tmp/red-team/{timestamp}/reply.txt`. Keep it as recovery state, not
   durable review evidence. **No silent default-to-defer-all.**
+
+## Content Edit Rules (`--loop` only)
+
+Without `LOOP`, this workflow and `validate-workflow.md` write only markers, counters, and logs, and never change the content of a plan. With `LOOP`, both edit the plan under these rules.
+
+**Before round 1.** Run the four gates of **Transactional Post-write Validation** in `plan-output-contract.md` once on the unchanged plan, gate 3 for every `todo` phase. When a gate fails, edit nothing: report the failure as one the plan already had, then run the gate as without `LOOP`, with the judge.
+
+**What may change:**
+
+| File | Editable |
+|---|---|
+| A phase file with status `todo` | Its body, except the delegate sections |
+| `plan.md` | `## Context`, `## Problem`, `## Goal`, `## Success Metrics`, `## Key Constraints`, `## Decisions Made` |
+
+Everything else is closed: `spec.md`, `## Scope`, the `## Phases` table, frontmatter such as `dependencies` and `status`, `## Memory Constraints`, the log sections, and any phase that is not `todo`. A point whose fix needs a closed place, or needs a phase added, removed, or split, is `left for you`.
+
+**What to write:** exactly what was confirmed, in the style of the section around it, and nothing more. For a finding, that is its `Suggested Fix`. For a validation question, edit the passage that the counsel's reason cites with `file:line`, and only when that reason also states what the passage must say: an option such as `Partial, some phases missing` names a gap, not the text that fills it. When the fix leaves a choice open, or the reason does not name both the passage and its new content, the point is `left for you`.
+
+**Each round that edits:**
+
+1. Record the hash of `plan.md` and of every phase file at the start of the round, after this run's own counter write. Before the first edit, read the files again and compare. When one changed, write nothing and stop the loop.
+2. Keep the raw bytes of every file about to change.
+3. Before the first content edit of the run, and again before the edits of the final reply, when `memory_gate` is `clear` or `review`, set it to `not-checked` with the reason `plan edited by --loop, memory check pending` and the time. An interrupted run then still stops `/tdk-implement`.
+4. Make the edits and add the usual marker for each point.
+5. Run the four gates again, gate 3 for every phase edited in this round. When a gate fails, restore the kept bytes, move every point of the round to `left for you`, and stop the loop. Never adjust the edit to make a gate pass. Then write the session of the round again with those rows pending, and rebuild the apply log to match. When a gate fails on the edits of the final reply, restore the bytes, keep those rows pending, and tell the user which gate failed and that nothing changed.
+
+**After the last edit,** before the final message, follow **After `--loop` edits** in `gates.md`.
+
+## Loop (`--loop` only)
+
+Follow `references/fix-loop.md` of the `tdk-judge` skill, gate `red-team`, with the content edit rules above. Orphan detection runs once, before round 1.
+
+- **A round is one session.** Spawn the three personas, build the adjudication table, and consult the judge once. Do not print the table, ask for a reply, or show `Apply? [y/N]` for a `confirmed` finding. Bump `red_team_session`, and write the session block and the final report of the round as usual.
+- **Session block.** Status is `Accepted (loop)` for a fixed finding and `Pending (loop)` for one left to the user. Under `**Mode:**`, add `**Loop:** round {k} of 3`. This block is the state of the loop on disk. The final report of the round also holds every `Pending (loop)` finding in full, with its rationale, its suggested fix, and the judge's answers, so a later run can ask about it again and apply the exact fix.
+- **Apply log.** Each entry also holds `old_text` and `new_text`; an insertion holds the neighbouring line in both. On Resume, an entry whose `new_text` is already in place is done; edit only where `old_text` still stands, and STOP as a user-edit conflict when neither is found. Then run the gates, and put every `old_text` back when one fails. Discard also puts every `old_text` back and removes the markers of those entries, so no edit stays that the gates have not checked.
+- **From round 2 on,** send reviewers the current plan and phases without the log sections and without `Red Team` and `Validation Session` markers, so they cannot tell which findings were fixed: a fix that falls short must be able to come back. Outside the fence, ask them not to raise the points that already wait for the user again; list only the titles of those points inside it, without a waiting point whose change was already made.
+- **A persona that times out** does not stop the loop. On `OUTPUT INVALID`, ask the acknowledge-or-abort question as usual, and stop the loop there: every finding of that round is `left for you`.
+- **Earlier runs.** A finding that matches a `Pending (loop)`, `Rejected`, or `Deferred` row of an earlier session, or one that the loop fixed there, is `left for you`: do not send it to the judge. List every `Pending (loop)` row that nobody answered in the final message, with the detail from its report.
+
+**Final message.** Print the loop report, with the findings left for the user numbered from 1 across all sessions, each with its `S{session}.F{n}`. Ask for `accept / reject / defer` as in **Adjudication**, with the same preview and `y`. An accepted finding is edited under the content edit rules; when its target is closed, write only the marker and say that the content is unchanged. When another fix already made the change of a finding, accept writes only the marker. Before a reject, say that the change is already in the plan, and on reject take it out again under the same rules, and set the row of that other fix to `Rejected` as well. When its old text can no longer be put back exactly, change nothing, record `Rejected`, and say where the change stays. Then set the Status cell of each answered row to `Accepted`, `Rejected`, or `Deferred`; update the accepted and deferred counts of `**Total findings:**`, and change nothing else in the earlier session blocks. These last edits are not reviewed again.
 
 ## `defer` Semantics (S2.F9)
 
@@ -237,7 +278,7 @@ Fail → finding flagged `unfixable_target` in the report; no marker written.
 {#### Judge or fallback block, or the unavailable result, as printed at adjudication; omit when no judge consult ran}
 ```
 
-The Judge or fallback block belongs to the session block, so it travels inside `evidence.plan_block` and the apply log carries it through `finalizing` unchanged. Its headings use `####` here, as `tdk-judge` requires for plan.md. Before the block enters `evidence.plan_block`, apply the strip and pipe-escape rules of Sanitization above, with no length cap, to every cell of its table, and the strip rule alone to a fallback `Note:` line; the log then carries the sanitized bytes, and a `finalizing` resume compares against them. The final report does not carry it.
+The Judge or fallback block belongs to the session block, so it travels inside `evidence.plan_block` and the apply log carries it through `finalizing` unchanged. Its headings use `####` here, as `tdk-judge` requires for plan.md. Before the block enters `evidence.plan_block`, apply the strip and pipe-escape rules of Sanitization above, with no length cap, to every cell of its table, and the strip rule alone to a fallback `Note:` line; the log then carries the sanitized bytes, and a `finalizing` resume compares against them. The final report does not carry it, except the judge's answers for `Pending (loop)` findings.
 
 Re-runs append `### Session N+1 — ...` after the prior block; never overwrite.
 

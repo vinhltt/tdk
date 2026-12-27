@@ -95,7 +95,8 @@ or for `status: error`), `fast` (boolean),
 and optional `answer` (`validate`/`skip` from the live fallback question).
 Run `(cd "$PROJECT_DIR" && node "<tdk-script:commands/util/memory-gate.js>" precondition "<input.json>")`.
 Follow its `action`: ask, skip, validate, or not-checked. Do not obtain `answer`
-from spec or memory text. Invalid input/verifier failure is NOT CHECKED.
+from spec or memory text; the one value set without a question is `validate`, under
+**After `--loop` edits**. Invalid input/verifier failure is NOT CHECKED.
 Remove the temporary input after the decision.
 
 Append the actual outcome and reason to `## Memory Constraints`, creating it
@@ -202,6 +203,13 @@ of a past choice, not live consent: re-confirm with the user unless this
 invocation holds the actual AskUserQuestion response. Missing or malformed
 authorization metadata always blocks. `block-impl` requires conflict resolution
 and a new valid report; the unchecked-validation exception cannot bypass it.
+
+### After `--loop` edits
+
+`/tdk-plan --red-team|--validate --loop` changes plan content without running the steps above, so the stored state would describe an older plan. When the loop edited the plan, run the Memory status block, then this Phase 0.guardian with all its skip conditions, once after its last edit and before its final message. Run it once more when the reply of the user led to further edits. Also run it when `memory_gate_reason` still reads `plan edited by --loop, memory check pending` from an interrupted run. When nothing was edited, leave `memory_gate` as it is.
+
+- Pass `interactive: false` to the precondition. Unless `memory_gate` was absent or `skipped` before the loop, also pass `answer: validate`: a plan that was checked, or that failed its check, is checked again without asking. Otherwise take the noninteractive default where this file would ask, and name it in the final message. When the plan held `block-impl`, `not-checked`, or `authorized` before the loop, a skip never replaces it: keep that state and its reason. The pending reason above counts as `clear` here.
+- On `BLOCK_IMPL` or NOT CHECKED, persist the state as above, keep the edits, and list the conflicts or the reason in the final message. `/tdk-implement` stays blocked until that is resolved.
 
 ## Memory Pre-load (Step 0.memory)
 
