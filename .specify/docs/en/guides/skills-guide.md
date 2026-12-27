@@ -1211,17 +1211,17 @@ With `--loop`, a command applies the points that its gate and the judge agree on
 
 | Command | Applied without asking | Where the state is kept |
 |---|---|---|
-| `/tdk-implement <id> --loop` | After the phases finish and `/tdk-review` has run, fix groups whose critical and high findings are all confirmed become new phases and are implemented | `## Loop Log` in `plan.md` |
+| `/tdk-implement <id> --loop` | After the phases finish and `/tdk-review` has run, fix groups whose critical and high findings are all confirmed become new phases, without their sensitive findings, and are implemented | `## Loop Log` in `plan.md` |
 | `/tdk-clarify <id> --loop` | The recommended answer, when the judge picks it too | `## Clarifications` and `## 9` of `spec.md` |
 | `/tdk-plan <id> --red-team --loop` | The suggested fix of a confirmed finding, in the plan and in phases that are still `todo` | `## Red Team Review` |
 | `/tdk-plan <id> --validate --loop` | The passage that the counsel cites, when both pick the same option | `## Validation Log` |
 
-- **Always left for you:** security, compliance, and scope points, fixes that change the spec or add behavior it does not ask for, points on which the two sides differ or the judge is unsure, a fixed point that comes back, and a point that you rejected, deferred, skipped, or answered differently before.
+- **Always left for you:** security, compliance, and scope points, fixes that change the spec or add behavior it does not ask for, points on which the two sides differ or the judge is unsure, a fixed point that comes back, and a point that you rejected, deferred, skipped, or answered differently before, also in another command.
 - **The final message** lists every point that was fixed, with its place, and every point that is left. The fixes of the last round are not reviewed again, so the message names the command that does it.
 - **Interrupted runs:** run the same command again. `/tdk-implement --loop` continues its round count from the log.
-- **Memory:** when the loop edited a plan, the memory check runs again before the final message. A conflict blocks `/tdk-implement` until you resolve it.
+- **Memory:** when the loop edited a plan, the memory check runs again before the final message. A conflict, or a check that finds nothing in memory to compare with, blocks `/tdk-implement` until you resolve it.
 - **When the judge is unavailable,** nothing is applied in that round, and the command asks as it does without the loop.
-- **Cost:** each round repeats the whole gate. One `/tdk-implement --loop` can run three full reviews and the fixes for each, and one `--red-team --loop` can start nine reviewers. The loop never commits, so check the diff before you do.
+- **Cost:** each round repeats the whole gate. One `/tdk-implement --loop` can run three full reviews and the fixes for each, and one `--red-team --loop` can start nine reviewers. The judge gets three requests per red-team finding, two per critical or high review finding, and two per clarify or validation question. The loop never commits, so check the diff before you do.
 
 ## Workflow Map
 
