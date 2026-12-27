@@ -22,6 +22,7 @@ Accepted forms:
   scripts still parse; `--parallel --no-branch`, `--parallel --worktree`, and `--parallel --phase NN` parse the same
   as the forms without `--parallel`
 - any form above with `--judge` or `--no-judge`
+- any form above without `--phase`, with `--loop`
 
 Contract:
 
@@ -35,6 +36,7 @@ PARALLEL_MODE = true when SERIAL_MODE is false and PHASE_FILTER_PRESENT is false
 NO_BRANCH = true only when one --no-branch token is provided
 WORKTREE_MODE = true only when one --worktree token is provided
 JUDGE_FLAG = judge | no-judge from one --judge or --no-judge token; otherwise none
+LOOP = true only when one --loop token is provided; it sets JUDGE_FLAG to judge
 ```
 
 `--serial` takes no value. It runs the remaining phases one at a time in plan-table row order instead of in
@@ -58,6 +60,10 @@ Escalating a Failed Phase*): `--judge` runs it whenever the counsel answered, `-
 leave the judge out sets `--no-judge`. Never echo `JUDGE_FLAG` or mention
 its absence.
 
+`--loop` takes no value. It runs the review and fix loop of `review-fix-loop.md` after the phases, and counts as
+`--judge` for every gate of the run. It combines with `--serial`, `--parallel`, `--no-branch`, `--worktree`, and
+`--judge`, in any token order, but never with `--phase` or `--no-judge`: a review of one phase cannot decide the whole task.
+
 Reject and STOP before task-id validation if any of these are present:
 - missing `TASK_ID`
 - unknown flags
@@ -78,15 +84,19 @@ Reject and STOP before task-id validation if any of these are present:
 - duplicate `--judge` or duplicate `--no-judge`
 - a value attached to `--judge` or `--no-judge`
 - `--judge` together with `--no-judge`
+- duplicate `--loop`
+- a value attached to `--loop`
+- `--loop` together with either `--phase` form: `Error: --loop and --phase are mutually exclusive.`
+- `--loop` together with `--no-judge`: `Error: --loop and --no-judge are mutually exclusive.`
 - any unknown value or positional after `--serial` or `--parallel`, where `--no-branch`, `--worktree`, `--judge`,
-  `--no-judge`, and either `--phase` form are known flags rather than unknown tokens and are therefore accepted in that position
+  `--no-judge`, `--loop`, and either `--phase` form are known flags rather than unknown tokens and are therefore accepted in that position
 
 Run these checks before task-id validation, prerequisite collection, or project mutation. Do not infer a harness
 from environment variables, installation metadata, or paths: the execution mode comes from the flags alone.
 
 Normalize `PHASE_FILTER` to a non-negative number, so `00` and `0` select phase 0. Display may use padded or unpadded phase numbers, but comparisons MUST use the numeric value.
 
-`RERUN_FLAGS` = whichever of `--serial`, `--no-branch`, `--worktree`, `--judge` and `--no-judge` this run has, otherwise empty. Every rerun command this skill prints carries RERUN_FLAGS.
+`RERUN_FLAGS` = whichever of `--serial`, `--no-branch`, `--worktree`, `--judge` and `--no-judge` this run has, plus `--loop` when `LOOP` is true, otherwise empty. Every rerun command this skill prints carries RERUN_FLAGS. In a command that holds `--phase NN`, print `--judge` in place of `--loop`, once, because the two flags exclude each other.
 
 ## Task ID and Project Context
 
@@ -163,7 +173,7 @@ Decision table:
 | `in_progress` + `currentPhase` | Continue to parse, then Step 4 before any status mutation: every mode enters the F3 recovery gate. |
 | `in_progress` + no `nextPhase` + no `currentPhase` | STOP. Only blocked rows remain after done work; show blocked rows and recommend resolving them with `/tdk-plan {TASK_ID}`. |
 | `blocked` | STOP. No actionable phase is left; show blocked rows and recommend resolving them with `/tdk-plan {TASK_ID}`. |
-| `done` | STOP. Report done. Appended phases must be present in `plan.md` `## Phases` to be detected. |
+| `done` | With `LOOP`, continue at step 2 of `review-fix-loop.md`. Otherwise STOP. Report done. Appended phases must be present in `plan.md` `## Phases` to be detected. |
 | `cancelled` | STOP. Every phase is skipped or cancelled; nothing to implement. |
 | `archived` | STOP. Feature is archived; it is no longer an active feature. |
 | `ready` | STOP. No plan yet; recommend `/tdk-plan {TASK_ID}`. |

@@ -540,6 +540,8 @@ silently, except under `--judge` or when the user asked for the judge: then prin
 
 ## Completion Summary
 
+With `LOOP`, skip this section after each round. `review-fix-loop.md` prints it once, at the end.
+
 After all phases, report the counts:
 
 ```text

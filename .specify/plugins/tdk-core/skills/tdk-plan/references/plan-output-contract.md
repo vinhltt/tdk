@@ -56,6 +56,8 @@ Keep `plan.md` less than or equal to 80 lines, with these sections in order:
 9. `## Supporting Artifacts` - include only when optional artifacts exist.
 10. `## Decisions Made` - table using the format below.
 11. `## Unresolved Questions` - omit only when there are none.
+12. `## Loop Log` - only `/tdk-implement --loop` writes it; the format is in its
+    `review-fix-loop.md`. Never generate it, and keep it unchanged on append.
 
 `## Supporting Artifacts` uses:
 

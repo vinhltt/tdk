@@ -43,6 +43,20 @@ describe('fix loop contract', () => {
     ]);
   });
 
+  it('reviews, appends only confirmed groups, and resumes from the log in /tdk-implement', () => {
+    const implement = (name: string): string => read(`tdk-core/skills/tdk-implement/references/${name}.md`);
+    expectAll(implement('review-fix-loop'), [
+      'all of those are `confirmed`', 'no finding in it, at any severity, is a sensitive point',
+      'before anything else runs', 'continue its round count', 'The loop answers none of these for the user',
+    ]);
+    expectAll(implement('project-and-phase-contract'), [
+      'Error: --loop and --phase are mutually exclusive.', 'Error: --loop and --no-judge are mutually exclusive.',
+      'In a command that holds `--phase NN`, print `--judge` in place of `--loop`',
+    ]);
+    expect(read('tdk-core/skills/tdk-plan/references/handle-existing-plan.md')).toContain('left for the user by the loop');
+    expect(read('tdk-core/skills/tdk-review/SKILL.md')).toContain('**Called by the loop.**');
+  });
+
   it('edits plan content only with --loop, inside open sections, with rollback and a new memory check', () => {
     const plan = (name: string): string => read(`tdk-core/skills/tdk-plan/references/${name}.md`);
     expectAll(plan('red-team-workflow'), [

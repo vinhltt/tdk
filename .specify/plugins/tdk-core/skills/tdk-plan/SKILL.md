@@ -212,7 +212,7 @@ Run `(cd "$PROJECT_DIR" && node "${CLAUDE_PLUGIN_ROOT}/scripts/commands/util/set
 
 ### Step 1.5 — Handle Existing Plan
 Load: `references/handle-existing-plan.md`
-**Trigger:** only if `planExists == "true"`. `--red-team` / `--validate` never reach this step (see Step 1.7). Implements Rewrite / Append / Abort + F13 Soft Dirty Guard + F19 Lowercase Enforcement + Phase File Content Template. Routes by `INPUT_KIND`: a `review-report` skips the Rewrite / Append / Abort prompt and goes straight to the batch append flow, which appends every confirmed phase in one transaction; `markdown-file` and `text` keep the prompt.
+**Trigger:** only if `planExists == "true"`. `--red-team` / `--validate` never reach this step (see Step 1.7). Implements Rewrite / Append / Abort + F13 Soft Dirty Guard + F19 Lowercase Enforcement + Phase File Content Template. Routes by `INPUT_KIND`: a `review-report` skips the Rewrite / Append / Abort prompt and goes straight to the batch append flow, which appends every confirmed phase in one transaction; `markdown-file` and `text` keep the prompt. When the running `/tdk-implement --loop` calls this skill, follow **Append called by the loop** there: it needs no reply and names the steps to skip.
 
 ### Step 1.7 — Mode Detection
 Load: `references/modes.md`

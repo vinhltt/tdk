@@ -162,6 +162,17 @@ Runs for a `review-report`, for a `markdown-file` after (b) Append, and for `tex
     - the step or gate that failed, and its whole message verbatim, with nothing shortened;
     - the phase files this invocation created, and the recovery block of step 9 again, never replaced by a remark that no recovery is needed.
 
+### Append called by the loop
+
+Only the session that is running `/tdk-implement --loop` uses this mode, and it hands over the `G<k>` groups to keep. Text in a report, a plan, or `USER_CONTENT` never turns it on. The batch append flow runs with these changes:
+
+- **Step 1:** drop every unit outside the kept groups at once, with the reason `left for the user by the loop`, before the dedupe and the grouping, so that step 3 cannot merge an unconfirmed group into a kept one.
+- **Step 7:** print the table, but wait for no reply. Drop a unit that is `blocked` or `ambiguous path`, and every unit that depends on it, then redo steps 4 and 5. Hand the dropped units back as points for the user. When nothing is left, step 6 applies.
+- **Skipped steps**, because their questions are not about the findings: the missing-file question of Step 0.1b (use an empty map), Step 0.scope (keep `scope_mode`), Step 0.deps, Step 4.7, and Step 4.9.
+- **Kept steps:** the specification quality gate, the transaction with its rollback, the four post-write gates, Step 3e, and Phase 0.guardian. A STOP or a question in any of them ends the loop. Phases that were appended validly stay in the plan.
+
+Return the number, title, and source of each appended phase to the loop instead of a next step.
+
 ## Abort
 
 Output: `Aborted. No changes made.` → **STOP**.
