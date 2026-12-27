@@ -1156,7 +1156,7 @@ Với `--loop`, command áp dụng các điểm mà gate của nó và judge cù
 | `/tdk-plan <id> --red-team --loop` | Cách sửa được đề xuất của finding đã xác nhận, trong plan và trong các phase còn `todo` | `## Red Team Review` |
 | `/tdk-plan <id> --validate --loop` | Đoạn mà counsel dẫn ra, khi hai bên chọn cùng option | `## Validation Log` |
 
-- **Luôn để lại cho bạn:** điểm về security, compliance và scope; cách sửa làm đổi spec hoặc thêm hành vi mà spec không yêu cầu; điểm hai bên khác nhau hoặc judge không chắc; và điểm đã sửa mà xuất hiện lại.
+- **Luôn để lại cho bạn:** điểm về security, compliance và scope; cách sửa làm đổi spec hoặc thêm hành vi mà spec không yêu cầu; điểm hai bên khác nhau hoặc judge không chắc; điểm đã sửa mà xuất hiện lại; và điểm mà trước đây bạn đã từ chối, hoãn, bỏ qua hoặc trả lời khác.
 - **Tin nhắn cuối** liệt kê mọi điểm đã sửa kèm vị trí, và mọi điểm còn lại. Phần sửa của vòng cuối chưa được review lại, nên tin nhắn nêu lệnh để làm việc đó.
 - **Khi bị ngắt giữa chừng:** chạy lại đúng lệnh đó. `/tdk-implement --loop` đếm tiếp số vòng từ log.
 - **Memory:** khi vòng lặp đã sửa plan, bước kiểm tra memory chạy lại trước tin nhắn cuối. Nếu có xung đột, `/tdk-implement` bị chặn cho tới khi bạn xử lý.

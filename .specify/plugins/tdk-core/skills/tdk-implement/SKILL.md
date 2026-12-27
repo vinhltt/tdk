@@ -1,6 +1,6 @@
 ---
 name: tdk-implement
-description: "Execute phases from plan.md: all remaining phases in parallel waves by default, stopping at an unfinished blocker; in row order with --serial; or exactly one with --phase NN. Use only when the user explicitly asks to implement a task or phase; pass a phase the user names as --phase NN, and --serial only when asked to run phases one at a time. With --loop, it also reviews the result, fixes the findings that a decision model confirms, and asks about the rest once. Do not use when the user only asks what a phase contains, its status, or its dependencies; read the files and answer instead."
+description: "Execute phases from plan.md: all remaining phases in parallel waves by default, stopping at an unfinished blocker; in row order with --serial; or exactly one with --phase NN. Use only when the user explicitly asks to implement a task or phase; pass a phase the user names as --phase NN, and --serial only when asked to run phases one at a time. Pass --loop only when the user types it or asks to review and fix after implementing: it fixes the findings that a decision model confirms and asks about the rest once. Do not use when the user only asks what a phase contains, its status, or its dependencies; read the files and answer instead."
 metadata:
   version: "14.7.7"
 ---
@@ -26,7 +26,7 @@ This skill reads plan.md and executes phases using the `## Phases` table as the 
 - **Primary implementation path**: executes all remaining phases in parallel waves of `parallel_safe: auto` phases gated by the write-disjointness checker; every phase that cannot join a wave runs one at a time through the serial path. Status cells in the `## Phases` table are updated as phases finish
 - **Serial path**: `--serial` executes all phases in row order, one at a time, updating Status cells in the `## Phases` table
 - **Selected phase path**: optional `--phase NN` / `--phase=NN` executes one numeric phase only. A request that names one phase uses this path; never widen it: this path does not also run that phase's blockers, its dependents, or any other row. A request that names several phases or a range, or identifies a phase only by title, never falls back to all phases: resolve a title to its number from `## Phases`; for several phases or a range, list the `--phase NN` commands and STOP
-- **No scope prompt**: the invocation already chose the scope, so the skill neither asks the user to confirm it nor pauses between phases. It asks only to resolve a project root or task ID it cannot determine, and at the memory gate, F3 recovery, routing drift, the spike decision, and branch preflight. None of these asks which phases to run; a script error follows Error Handling above, and anything else that stops the run is a reported STOP
+- **No scope prompt**: the invocation already chose the scope, so the skill neither asks the user to confirm it nor pauses between phases. It asks only to resolve a project root or task ID it cannot determine, and at the memory gate, F3 recovery, routing drift, the spike decision, and branch preflight. None of these asks which phases to run; a script error follows Error Handling above, and anything else that stops the run is a reported STOP. With `LOOP`, the questions that `references/review-fix-loop.md` lists and its final reply come on top
 - **`--parallel` alias**: accepted as a no-op so older commands still parse; it never changes the mode
 - **Status tracking**: reads/writes the Status column via `update-phase-status.ts` (parallel waves via the status reconciler), which also syncs the plan root and `spec.md` lifecycle status - no HTML comment markers
 - **Dependency enforcement**: validates BlockedBy before each phase. `--serial` stops at the first `todo` row with an unsatisfied blocker; parallel waves run only phases whose blockers are `done` or `skipped` and stop when every remaining `todo` row is blocked
@@ -72,6 +72,7 @@ If STOP -> halt execution. Store: `TASK_ID`, `TASK_ID_SOURCE`.
 
 Invoke `tdk-load-project-context` with validated `TASK_ID`.
 Store: `PROJECT_CONTEXT`, `FEATURE_DIR`.
+With `LOOP`, load `references/review-fix-loop.md` now. It wraps the steps below in rounds.
 
 ### Step 0.memory — Persisted memory gate
 
@@ -189,8 +190,8 @@ create branches for a task that then executes nothing.
 
 ### Step 6.1: Branch by Execution Mode
 
-When `PARALLEL_MODE` is true, load and execute `references/parallel-phase-orchestration.md`, then apply the Step 8 tracker handoff and STOP (with `LOOP`, go on with step 2 of `references/review-fix-loop.md` instead);
-do not enter the serial Step 7 loop. When Step 6A was skipped, the message that makes that reference's first tool call starts with the Step 6 preview line. Otherwise (`--serial` or `--phase NN`) continue with serial execution.
+When `PARALLEL_MODE` is true, load and execute `references/parallel-phase-orchestration.md`, then apply the Step 8 tracker handoff and STOP;
+do not enter the serial Step 7 loop. With `LOOP`, return to step 1 of `references/review-fix-loop.md` instead of that STOP. When Step 6A was skipped, the message that makes that reference's first tool call starts with the Step 6 preview line. Otherwise (`--serial` or `--phase NN`) continue with serial execution.
 
 ### Step 7: Execute Phases — Row Order
 
@@ -221,9 +222,9 @@ until approval or a replan updates the graph.
 
 ### Step 8: Completion Summary
 
-With `LOOP`, go on with step 2 of `references/review-fix-loop.md`; this step then runs once, as part of its final message.
+With `LOOP`, return to step 1 of `references/review-fix-loop.md`, which decides whether to review or to stop. This step then runs once, as part of its final message.
 
-After all phases, report executed/skipped counts, then print the next step per `references/phase-execution.md` Completion Summary: run the `src/commands/feature/status.ts` collector last and print its `recommendation.primary` (and `recommendation.alternative`) verbatim, falling back to `/tdk-status {task_id}` only. Never suggest a lifecycle step of your own. Print it, apply the tracker handoff below, then end the run; never execute the printed command in this invocation. The tracker handoff is the only skill this run may invoke after its report.
+After all phases, report executed/skipped counts, then print the next step per `references/phase-execution.md` Completion Summary: run the `src/commands/feature/status.ts` collector last and print its `recommendation.primary` (and `recommendation.alternative`) verbatim, falling back to `/tdk-status {task_id}` only. Never suggest a lifecycle step of your own. Print it, apply the tracker handoff below, then end the run; never execute the printed command in this invocation. The tracker handoff is the only skill this run may invoke after its report. With `LOOP`, a `fix` reply also invokes `/tdk-plan`.
 
 Tracker handoff (after the report above):
 - When `tracker` is present in the project config (TRACKER_CONFIG or TRACKER_CONFIG_ERROR is set) and `tdk-tracker-sync` is in the live skill catalog, print `Tracker: /tdk-tracker-sync {TASK_ID}`. Otherwise print nothing about trackers. Do not check or report the declaration here; `/tdk-tracker-sync` does that.

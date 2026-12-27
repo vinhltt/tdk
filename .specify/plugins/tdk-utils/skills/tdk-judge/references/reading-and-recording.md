@@ -95,7 +95,7 @@ Advisory judgment from a decision model, not a measured probability.
 - `<transport>`: the transport as used: the runtime's native judge (`<runtime> native`), the provider API with the client and the official skill used (`<provider> HTTP API (<client>, <official skill>)`), or the name of the declared tool.
 - `<n>` and `<m>`: the number of items and the number of excerpts sent; an item sent without an excerpt, such as one with `excerpt: none`, adds none. `<k>`: the token estimate. Count only what left the session, and a repeated question once.
 - `<a>` and `<b>`: the number of questions answered and the number asked, always printed, and counted in questions, not items. When `<a>` is smaller, add the most frequent reason in parentheses, such as `answered 37 of 39 (rate limit)`: `rate limit`, `credit or quota`, `key rejected`, `timeout`, `refused`, `chat model answered`, or, for anything else, `provider error`.
-- `<reason>`: `--judge`, the user's request, or, for an auto-call, the signal and the items it covers.
+- `<reason>`: `--judge` or `--loop`, whichever the user typed, the user's request, or, for an auto-call, the signal and the items it covers.
 
 Fallback heading:
 

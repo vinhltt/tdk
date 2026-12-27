@@ -4,13 +4,13 @@ With `--loop`, `/tdk-implement`, `/tdk-clarify`, and `/tdk-plan --red-team|--val
 
 ## One round
 
-1. Find the points as the gate does without the loop, and leave out those that an earlier round settled (**Rounds**).
+1. Find the points as the gate does without the loop. Leave out those that already wait for the user. A point that was fixed and comes back is not left out: it becomes `left for you`, without a new judge call (**Rounds**).
 2. Consult the judge once, for every remaining point that the gate can send. A round is one gate run, so a partial result counts, and nothing is asked twice.
 3. Put each point in one group (**Groups**).
 4. Apply the confirmed points, and run the checks the command names.
 5. Write the state of the round to disk before the next round starts, so an interrupted session can be read from there.
 
-Between rounds, print one progress line and ask nothing. Hold the judge's output for the final report. The safety prompts a command keeps, which it lists itself, still ask.
+Between rounds, print one progress line and ask nothing. Hold the judge's output, also the Judge block, for the final report. The safety prompts a command keeps, which it lists itself, still ask.
 
 ## Groups
 
@@ -27,9 +27,12 @@ Between rounds, print one progress line and ask nothing. Hold the judge's output
 | `clarify` | The judge picks the recommended option without `low separation` |
 | `validate` | The question is under Both agree in `counsel-cross-check.md` |
 
-- A finding sent without an excerpt is never `confirmed`: `excerpt: none`, or its claim only because the rest had to be redacted. A `missing` finding at the `review` gate is the one exception.
-- `unsettled` on a question that must read yes, `no answer`, a judge that rejects the point, and two sides that differ all mean `left for you`.
+Any other gate, such as `recovery` for a failed phase, has no `confirmed` points: it asks as usual, also inside a `--loop` run.
+
+- A finding sent without an excerpt is never `confirmed`, whether it was sent with `excerpt: none` or, after redaction, with its claim only. A `missing` finding at the `review` gate is the one exception.
+- These always mean `left for you`, also when the row of the gate seems to hold: `no answer` to any question asked about the point, `unsettled` on a question that must read yes, a judge that rejects the point, and two sides that differ.
 - A judge that rejects a finding does not dismiss it. The finding goes to the user with both opinions.
+- Compare the `confirmed` points of a round before applying them. Two that ask for the same change are one edit. Two that change the same passage in different ways are both `left for you`. When one of the two is sensitive, both are.
 
 ## Sensitive points
 
@@ -38,15 +41,16 @@ These are always `left for you`, also when both sides agree. Decide from the con
 - it touches security, compliance, or scope;
 - it comes from a `security` lens or persona;
 - its question carries `(security)` or `(compliance)`, or the counsel marked it needs-human;
-- its fix changes the spec, or adds behavior that the spec does not ask for, such as extra logging or a new option. Check the fix against `spec.md` before applying it: the judge does not see the spec.
+- its fix changes the spec, or adds behavior that the spec does not ask for, such as extra logging or a new option. Check the fix against the whole `spec.md` before applying it: the judge sees at most excerpts of it. The `clarify` gate is the one exception, because its answers are written to the spec by design.
 
 ## Rounds
 
 - Run at most 3 rounds. Round 3 still applies its confirmed points, and then the loop stops.
 - Stop earlier when a round has no `confirmed` point, when the judge is unavailable, or when a gate of the command stops.
 - A point that was fixed and comes back in a later round is `left for you`. A point that is already `left for you` is not sent to the judge again.
-- Match points between rounds by content, meaning the passage they target and what they ask for, never by ID or number.
-- When the judge is unavailable, apply nothing in that round and keep the fixes of earlier rounds. The command then asks as it does without the loop, including the gate's own fallback. When this happens in round 1, print no loop report.
+- Both rules also hold across runs. A point is `left for you`, and is not sent to the judge, when the log of the command on disk shows that the user rejected, deferred, skipped, or answered it differently, that the loop fixed it before, or that it still waits from an earlier run. Name that earlier decision in the final report.
+- Match points between rounds and runs by content, meaning the passage they target and what they ask for, never by ID or number.
+- When the judge is unavailable, apply nothing in that round and keep the fixes of earlier rounds. In round 1, go on exactly as the command does without the loop, including the gate's own fallback, and print no loop report. In a later round, put the points of that round under `left for you` and print the one final report, with the unavailable result and any fallback once, after the groups.
 
 ## Final report
 
@@ -58,12 +62,13 @@ Stopped because: <reason>
 Fixed without asking (<a>)
 Left for you (<p>)
 Not sent to the judge (<m>)
+<record line of every round>
+<caveat, once>
 The fixes of the last round have not been reviewed again. Run <command>.
 ```
 
 - **Fixed without asking:** for each point its title, what changed, where, and in which round. List every one, so the user can undo it.
-- **Left for you:** for each point both opinions, why it needs the user, and what each choice changes. The opinion of the judge is its answers and probabilities. Never write a reason for the judge.
+- **Left for you:** for each point both opinions, why it needs the user, and what each choice changes. The opinion of the judge is its answers and probabilities. Never write a reason for the judge. When it gave no answer, or the point was not sent, write `—` for its opinion.
 - **Not sent to the judge:** titles only, with where to read them.
 - Leave out an empty group. Print the last line only when the last round changed something, with the command that reviews again.
-- After the groups, print the record line of every round, then the caveat once.
 - The command adds its reply instructions below the report and reads the reply by its own rules.

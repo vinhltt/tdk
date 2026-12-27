@@ -322,13 +322,15 @@ Skip the rest of this step unless the block is `ready`.
    - Always leave for the user: a question without options, a `(security)` or `(compliance)` question, a question about the scope boundary, and a `(depends on Qk = X)` question while `spec.md` does not record X for Qk. When `spec.md` records another value for Qk, drop the dependent.
    - At most 5 questions wait for the user in the whole run. Queue at most 5 minus the number that already wait. When 5 wait, the loop stops.
    - Write once, as Step 5 describes, from a fresh read of `spec.md`, then run Step 6. A confirmed question gets its bullet with `(Rationale: loop, judge agrees; <why>)` and its section edits. A question left for the user gets an item in `## 9` with reason `loop, waiting for your answer`, so it survives an interrupted session.
-   - Do not queue those `## 9` items again in a later round.
+   - Do not queue those `## 9` items again in a later round, and do not send one that an earlier run left there, or that carries `user skip` or `stopped`, to the judge. Items with reason `loop, waiting for your answer` from an earlier run count toward the 5 that wait and join the final message.
+   - A question that asks to change an answer the user gave in an earlier `## Clarifications` session is left for the user.
    - When the judge is unavailable, write nothing in this round. Its questions join the ones that wait, up to 5. In round 1, continue with Step 4 as without `LOOP`.
 
    After the last round:
+   - Drop every waiting question whose `(depends on Qk = X)` no longer holds, with its `## 9` item.
    - Run Step 7.5 once when a round wrote `spec.md`, so the gate and the status are right even when no reply comes.
    - Print the loop report. Show the questions left for the user in the question format of Step 4, numbered from Q1, with their judge lines and the reply options. When none are left, continue with Step 8 in the same message.
-   - Read the reply with the rules of Step 4, then run Steps 5 to 7.5 once more. In that write, delete the `## 9` item of every answered question and of every dropped dependent, and set the reason of a skipped one to `user skip`. On `stop`, the pending items stay in `## 9` with reason `stopped`, also on the first turn.
+   - Read the reply with the rules of Step 4, then run Steps 5 to 7.5 once more. In that write, delete the `## 9` item of every answered question and of every dropped dependent, and set the reason of a skipped one to `user skip`. On `stop`, the pending items stay in `## 9` with reason `stopped`, also on the first turn. After a round has written, say on `stop` that the answers of the loop stay in the spec.
 
 5. Integrate all accepted answers in one write, once the exchange ends. Skip Steps 5 and 6 when the exchange writes nothing.
    - At the start of this step, read `spec.md` again and build the in-memory copy from that read, so the save keeps every change made to the file since it was first loaded, such as the Step 0.memory frontmatter note or an edit the user made between turns. Make every change below to that in-memory copy and leave the file untouched until the save at the end of this step. Never use one edit call per section: a failure between calls would leave the spec half-updated.

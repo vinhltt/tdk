@@ -131,15 +131,15 @@ Without `LOOP`, this workflow and `validate-workflow.md` write only markers, cou
 
 Everything else is closed: `spec.md`, `## Scope`, the `## Phases` table, frontmatter such as `dependencies` and `status`, `## Memory Constraints`, the log sections, and any phase that is not `todo`. A point whose fix needs a closed place, or needs a phase added, removed, or split, is `left for you`.
 
-**What to write:** exactly what was confirmed, in the style of the section around it, and nothing more. For a finding, that is its `Suggested Fix`. For a validation question, it is the passage that the counsel's reason cites with `file:line`. When the fix leaves a choice open, or the reason cites no concrete passage, the point is `left for you`.
+**What to write:** exactly what was confirmed, in the style of the section around it, and nothing more. For a finding, that is its `Suggested Fix`. For a validation question, edit the passage that the counsel's reason cites with `file:line`, and only when that reason also states what the passage must say: an option such as `Partial, some phases missing` names a gap, not the text that fills it. When the fix leaves a choice open, or the reason does not name both the passage and its new content, the point is `left for you`.
 
 **Each round that edits:**
 
 1. Record the hash of `plan.md` and of every phase file at the start of the round, after this run's own counter write. Before the first edit, read the files again and compare. When one changed, write nothing and stop the loop.
 2. Keep the raw bytes of every file about to change.
-3. Before the first content edit of the run, when `memory_gate` is `clear` or `review`, set it to `not-checked` with the reason `plan edited by --loop, memory check pending` and the time. An interrupted run then still stops `/tdk-implement`.
+3. Before the first content edit of the run, and again before the edits of the final reply, when `memory_gate` is `clear` or `review`, set it to `not-checked` with the reason `plan edited by --loop, memory check pending` and the time. An interrupted run then still stops `/tdk-implement`.
 4. Make the edits and add the usual marker for each point.
-5. Run the four gates again, gate 3 for every phase edited in this round. When a gate fails, restore the kept bytes, move every point of the round to `left for you`, and stop the loop. Never adjust the edit to make a gate pass.
+5. Run the four gates again, gate 3 for every phase edited in this round. When a gate fails, restore the kept bytes, move every point of the round to `left for you`, and stop the loop. Never adjust the edit to make a gate pass. Then write the session of the round again with those rows pending, and rebuild the apply log to match. When a gate fails on the edits of the final reply, restore the bytes, keep those rows pending, and tell the user which gate failed and that nothing changed.
 
 **After the last edit,** before the final message, follow **After `--loop` edits** in `gates.md`.
 
@@ -148,11 +148,11 @@ Everything else is closed: `spec.md`, `## Scope`, the `## Phases` table, frontma
 Follow `references/fix-loop.md` of the `tdk-judge` skill, gate `red-team`, with the content edit rules above. Orphan detection runs once, before round 1.
 
 - **A round is one session.** Spawn the three personas, build the adjudication table, and consult the judge once. Do not print the table, ask for a reply, or show `Apply? [y/N]` for a `confirmed` finding. Bump `red_team_session`, and write the session block and the final report of the round as usual.
-- **Session block.** Status is `Accepted (loop)` for a fixed finding and `Pending (loop)` for one left to the user. Under `**Mode:**`, add `**Loop:** round {k} of 3`. This block is the state of the loop on disk.
-- **Apply log.** Each entry also holds `old_text` and `new_text`; an insertion holds the neighbouring line in both. On Resume, an entry whose `new_text` is already in place is done; edit only where `old_text` still stands, and STOP as a user-edit conflict when neither is found. Then run the gates, and put every `old_text` back when one fails.
-- **From round 2 on,** send reviewers the current plan and phases without the log sections and without `Red Team` and `Validation Session` markers, so they cannot tell which findings were fixed: a fix that falls short must be able to come back. Inside the fence, list the titles that already wait for the user, as points not to raise again.
+- **Session block.** Status is `Accepted (loop)` for a fixed finding and `Pending (loop)` for one left to the user. Under `**Mode:**`, add `**Loop:** round {k} of 3`. This block is the state of the loop on disk. The final report of the round also holds every `Pending (loop)` finding in full, with its rationale, its suggested fix, and the judge's answers, so a later run can ask about it again and apply the exact fix.
+- **Apply log.** Each entry also holds `old_text` and `new_text`; an insertion holds the neighbouring line in both. On Resume, an entry whose `new_text` is already in place is done; edit only where `old_text` still stands, and STOP as a user-edit conflict when neither is found. Then run the gates, and put every `old_text` back when one fails. Discard also puts every `old_text` back, so no edit stays that the gates have not checked.
+- **From round 2 on,** send reviewers the current plan and phases without the log sections and without `Red Team` and `Validation Session` markers, so they cannot tell which findings were fixed: a fix that falls short must be able to come back. Outside the fence, ask them not to raise the points that already wait for the user again; list only the titles of those points inside it.
 - **A persona that times out** does not stop the loop. On `OUTPUT INVALID`, ask the acknowledge-or-abort question as usual, and stop the loop there: every finding of that round is `left for you`.
-- **`Pending (loop)` rows from an earlier run** that nobody answered count as already `left for you`: do not send them to the judge, and list them in the final message.
+- **Earlier runs.** A finding that matches a `Pending (loop)`, `Rejected`, or `Deferred` row of an earlier session, or one that the loop fixed there, is `left for you`: do not send it to the judge. List every `Pending (loop)` row that nobody answered in the final message, with the detail from its report.
 
 **Final message.** Print the loop report, with the findings left for the user numbered from 1 across all sessions, each with its `S{session}.F{n}`. Ask for `accept / reject / defer` as in **Adjudication**, with the same preview and `y`. An accepted finding is edited under the content edit rules; when its target is closed, write only the marker and say that the content is unchanged. Then set the Status cell of each answered row to `Accepted`, `Rejected`, or `Deferred`; change nothing else in the earlier session blocks. These last edits are not reviewed again.
 

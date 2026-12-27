@@ -36,7 +36,7 @@ PARALLEL_MODE = true when SERIAL_MODE is false and PHASE_FILTER_PRESENT is false
 NO_BRANCH = true only when one --no-branch token is provided
 WORKTREE_MODE = true only when one --worktree token is provided
 JUDGE_FLAG = judge | no-judge from one --judge or --no-judge token; otherwise none
-LOOP = true only when one --loop token is provided; it sets JUDGE_FLAG to judge
+LOOP = true when one --loop token is provided, or the user plainly asks for the fix loop; it sets JUDGE_FLAG to judge
 ```
 
 `--serial` takes no value. It runs the remaining phases one at a time in plan-table row order instead of in
@@ -62,7 +62,8 @@ its absence.
 
 `--loop` takes no value. It runs the review and fix loop of `review-fix-loop.md` after the phases, and counts as
 `--judge` for every gate of the run. It combines with `--serial`, `--parallel`, `--no-branch`, `--worktree`, and
-`--judge`, in any token order, but never with `--phase` or `--no-judge`: a review of one phase cannot decide the whole task.
+`--judge`, in any token order, but never with `--phase` or `--no-judge`: a review of one phase cannot decide the whole task. A plain request for
+the loop together with either of them gets the same error.
 
 Reject and STOP before task-id validation if any of these are present:
 - missing `TASK_ID`

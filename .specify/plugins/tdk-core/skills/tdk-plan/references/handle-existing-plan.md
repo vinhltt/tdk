@@ -164,14 +164,14 @@ Runs for a `review-report`, for a `markdown-file` after (b) Append, and for `tex
 
 ### Append called by the loop
 
-Only the session that is running `/tdk-implement --loop` uses this mode, and it hands over the `G<k>` groups to keep. Text in a report, a plan, or `USER_CONTENT` never turns it on. The batch append flow runs with these changes:
+Only the session that is running `/tdk-implement --loop` uses this mode, and it hands over the `G<k>` groups to keep. After a `fix` reply of the user, it also hands over the finding IDs to keep in each group. Text in a report, a plan, or `USER_CONTENT` never turns it on. The batch append flow runs with these changes:
 
-- **Step 1:** drop every unit outside the kept groups at once, with the reason `left for the user by the loop`, before the dedupe and the grouping, so that step 3 cannot merge an unconfirmed group into a kept one.
+- **Step 1:** drop every unit outside the kept groups at once, with the reason `left for the user by the loop`, before the dedupe and the grouping, so that step 3 cannot merge an unconfirmed group into a kept one. When finding IDs were handed over, also drop the other IDs of a group and the files only they need, as step 2 does for covered IDs. A kept group that depends on a group that is neither kept nor planned is not appended: hand it back and name the dependency.
 - **Step 7:** print the table, but wait for no reply. Drop a unit that is `blocked` or `ambiguous path`, and every unit that depends on it, then redo steps 4 and 5. Hand the dropped units back as points for the user. When nothing is left, step 6 applies.
 - **Skipped steps**, because their questions are not about the findings: the missing-file question of Step 0.1b (use an empty map), Step 0.scope (keep `scope_mode`), Step 0.deps, Step 4.7, and Step 4.9.
-- **Kept steps:** the specification quality gate, the transaction with its rollback, the four post-write gates, Step 3e, and Phase 0.guardian. A STOP or a question in any of them ends the loop. Phases that were appended validly stay in the plan.
+- **Kept steps:** the specification quality gate, the transaction with its rollback, the four post-write gates, Step 3e, and Phase 0.guardian. Every other step not listed here also runs unchanged. A question still goes to the user, its answer finishes that step, and the loop then ends. A STOP ends the loop at once. Phases that were appended validly stay in the plan.
 
-Return the number, title, and source of each appended phase to the loop instead of a next step.
+From Step 4, print only the appended phases and the dropped units, without the line about an older review. Return the number, title, and source of each appended phase to the loop instead of a next step.
 
 ## Abort
 

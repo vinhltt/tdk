@@ -1,15 +1,17 @@
 # Review and Fix Loop (`--loop`)
 
-Load only when `LOOP` is true. The loop implements the phases, reviews the result, appends a fix phase for every group that the review and the judge agree on, and implements again. Follow `references/fix-loop.md` of the `tdk-judge` skill, gate `review`: it owns which findings are confirmed, which ones always go to the user, the round limit, and the final report. When `tdk-judge`, `/tdk-review`, or `/tdk-plan` is not in the live skill catalog, STOP before any mutation and name what is missing.
+Load only when `LOOP` is true. The loop implements the phases, reviews the result, appends a fix phase for every group that the review and the judge agree on, and implements again. Follow `references/fix-loop.md` of the `tdk-judge` skill, gate `review`: it owns which findings are confirmed, which ones always go to the user, the round limit, and the final report.
 
-`LOOP` holds only in the session where the user started it. The loop never commits.
+Before any mutation, check that `tdk-judge`, `/tdk-review`, and `/tdk-plan` are in the live skill catalog, and STOP naming what is missing. Then read **Loop Log** below and settle the round count. `LOOP` holds only in the session where the user started it. The loop never commits.
 
 ## One round
 
-1. **Implement.** Run the remaining phases in the mode the flags chose, from Step 0.memory on, so the memory gate, F3 recovery, and routing are checked again after each append. Run Step 6A again only when a phase touches a repository that has no realized `GIT_MAP` row. Do not print the Completion Summary.
-   - Every row is `done`, `skipped`, or `cancelled`, and at least one is `done`: go straight to step 2, also when Step 2 of `project-and-phase-contract.md` would STOP on `done`.
+1. **Implement.** Run the remaining phases in the mode the flags chose, from Step 0.memory on, so the memory gate, F3 recovery, and routing are checked again after each append.
+   - Run Step 6A, under its own skip conditions, the first time this session implements a phase, also when the loop started at step 2: `GIT_MAP` lives only in the session. After that, run it again only when an appended phase touches a repository with no realized row.
+   - Print neither the Completion Summary nor the closing next step of `parallel-phase-orchestration.md`.
+   - Every row is `done`, `skipped`, or `cancelled`, and at least one is `done`: go on to step 2, also when Step 2 of `project-and-phase-contract.md` would STOP on `done`.
    - A phase fails, or a row stays `blocked` or `todo`: stop the loop. A failed phase takes the existing failure path of `phase-execution.md`, counsel and recovery line included.
-2. **Review.** Invoke `/tdk-review {TASK_ID} --judge` in standard mode, as a review that the loop called: its Step 5 returns here. Its judge consult is the only one of the round, so do not ask again. Name the findings that already wait for the user, by content: the review may report them again, but they are not sent. A review that STOPs, or a `blocked` report, stops the loop.
+2. **Review.** Invoke `/tdk-review {TASK_ID} --judge` in standard mode, as a review that the loop called: its Step 5 returns here. Its judge consult is the only one of the round, so do not ask again. Name the findings that already wait for the user in the conversation, by content, never in the arguments, where they would become focus text. The review may report them again, but they are not sent. A review that STOPs, or a `blocked` report, stops the loop.
 3. **Group the findings.** Put every `critical` and `high` finding in `confirmed` or `left for you`. The review gate does not send `medium` and `low` findings.
 4. **Choose the fix groups.** Keep a `G<k>` of the report only when all of these hold:
    - it has at least one `critical` or `high` finding, and all of those are `confirmed`;
@@ -22,11 +24,11 @@ Load only when `LOOP` is true. The loop implements the phases, reviews the resul
 
 Stop when no group is kept or nothing was appended, and write nothing to `plan.md` for that round: a write after a clean review makes `/tdk-status` treat that review as stale. After the append of round 3, run step 1 once more and stop without another review.
 
-When the judge is unavailable, append nothing. The review has already printed its own fallback. In round 1, finish like `/tdk-review` without the loop: print its Step 5 output, then the next step.
+**Judge unavailable.** Append nothing. In round 1, print no loop report: print the phase counts, then what Step 5 of `/tdk-review` prints up to its Ready line, with the unavailable result and the fallback that the review handed back, then the next step and the tracker handoff once. In a later round, the `critical` and `high` findings of this review are `left for you`, and **End** follows.
 
 ## Loop Log
 
-`/tdk-implement --loop` is the only writer of this section. It is the last section of `plan.md`:
+`/tdk-implement --loop` is the only writer of this section. Add it at the end of `plan.md`; when it already exists, edit it in place:
 
 ```markdown
 ## Loop Log
@@ -40,7 +42,12 @@ When the judge is unavailable, append nothing. The review has already printed it
 
 Escape and clean every cell as the other tables of `plan.md`, and copy no evidence.
 
-**Resume.** At the start, read the last session. It is still open when a phase named in its last row is not `done`, `skipped`, or `cancelled`, or when it has fewer than 3 rows and no report with `scope: full` is newer than the one in its last row. Then continue its round count: with <r> rows, the next review is round <r> + 1, and with 3 rows only step 1 is left. Otherwise start a new session with the next number. The points left for the user in an open session stay `left for you`, and go into the final message even when a later review does not raise them again.
+**Resume.** Read the last session at the start. Only numbered rows count as rounds.
+
+- It is closed when its last row is a `reply` row. Otherwise it is open when a phase named in its last row is not `done`, `skipped`, or `cancelled`, or when it has fewer than 3 rows and no report with `scope: full` is newer than the one in its last row.
+- Open: continue its round count. With <r> rows, the next review is round <r> + 1; with 3 rows only step 1 is left.
+- Closed, or no session: the first append starts a new session with the next number.
+- Points in the last column of any session stay `left for you`, also when the session is closed or a later review does not raise them again, until a later phase covers them. Take their detail from the report that the row names.
 
 ## Questions that still come up
 
@@ -50,19 +57,20 @@ The loop answers none of these for the user:
 - the memory gate, F3 recovery, routing drift, the spike decision, and branch preflight;
 - a test gate command that needs approval;
 - a review of more than 24 invocations;
-- a question or STOP in the steps that `/tdk-plan` keeps in this mode, which also ends the loop. Phases that were appended validly stay in the plan.
+- a question in the steps that `/tdk-plan` keeps in this mode. The answer finishes that step, and then the loop ends. A STOP there ends the loop at once. Phases that were appended validly stay in the plan.
 
 ## End
 
-Print one message:
+However the loop stops, print one message once a review has run, except in round 1 with no judge. After a failed phase it follows the failure report and its recovery line. A stop in step 1 before the first review prints only the existing failure or blocked output, plus the points that wait from an earlier session.
 
 1. The Phases executed and skipped counts of the Completion Summary, for the whole run.
 2. The loop report of `fix-loop.md`. Number the points left for the user `P1` to `Pn` across all rounds, each with its report and finding ID (`reviews/<file>.md` F2). The command that reviews again is `/tdk-review {TASK_ID}`.
-3. When points are left, the reply line: `Reply: fix P1 P3 · skip P2 · stop`.
-4. The next step and the tracker handoff, as in the Completion Summary, once for the whole run.
+3. When a phase was left `in_progress`: `After recovery, /tdk-implement {TASK_ID} {RERUN_FLAGS} continues the loop.`
+4. When points are left, the reply line: `Reply: fix P1 P3 · skip P2 · stop`.
+5. The next step and the tracker handoff, as in the Completion Summary, once for the whole run. The next step applies when the user does not reply.
 
 Read the reply once:
 
-- `fix` appends phases for the groups that hold those points, through **Append called by the loop**, one call per report. When a group holds another point that the user did not name, say which one and append only what was named. Then add the row or cells to the `## Loop Log`, and print `/tdk-implement {TASK_ID} --loop`. Do not implement: that is a new run of the user.
-- `skip` and points that are not mentioned stay in the report, unchanged. `stop` ends the run.
+- `fix` appends phases for the named points, through **Append called by the loop**, one call per report, and hands over the finding IDs to keep in each group. A point whose group depends on work that is neither named nor planned is not appended: say which dependency is missing. Then add one row per report with `reply` in the Round cell, and take the points it covers, and the skipped ones, out of the last column of the earlier rows. Print `/tdk-implement {TASK_ID} {RERUN_FLAGS}`. Do not implement: that is a new run of the user.
+- With only `skip` or `stop`, write nothing. Points that are skipped or not mentioned stay in the report, unchanged.
 - A general reply such as `yes` or `ok` names no point. Ask once which ones to fix.
