@@ -96,12 +96,12 @@ On failure, Retry the consult once with a stricter format prompt: resend the sam
 
 ### Judge consult (optional)
 
-Under `--no-judge`, skip this consult and print nothing. With no `JUDGE_FLAG == judge`, no request from the user to consult the judge, and no judge declared in the user's personal instructions or in this conversation, skip it too, without loading `tdk-judge`. Whenever this consult is skipped, never mention the judge, its flags, or this check in any message, progress notes included, unless the user asks about the judge. Otherwise activation follows `tdk-judge`, with `JUDGE_FLAG == judge` counting as `--judge`; when it yields no call, skip the consult and print nothing. Follow skill `tdk-judge` with gate `validate`, in one call for all questions, after the counsel consult above.
+Under `--no-judge`, skip this consult and print nothing. With no `JUDGE_FLAG == judge`, no request from the user to consult the judge, and no judge declared in the user's personal instructions or in this conversation, skip it too, without loading `tdk-judge`. Whenever this consult is skipped, never mention the judge, its flags, or this check in any message, progress notes included, unless the user asks about the judge. Otherwise activation follows `tdk-judge`, with `JUDGE_FLAG == judge` counting as `--judge`; when it yields no call, skip the consult and print nothing. Follow skill `tdk-judge` with gate `validate`, in one consult for all questions, after the counsel consult above.
 
 - Send what that skill lists for `validate`: each question (in auto mode, only the signalled ones, per tdk-judge), its options A–C renamed to content labels, and the related excerpts and drift rows (ID, type, anchors, and summary only). Never send option letters, option D, the counsel's letter, reason, or needs-human value, or a drift row's severity or suggested action.
 - The judge never changes a letter, a source, a `(needs your call)` mark, or the `**Counsel:**` line. It is shown beside the recommendation and never becomes one.
 - Keep the returned Judge block, or the unavailable result, for the question message. Its rows follow the V order assigned in section 4.
-- When the judge is unavailable, keep only the unavailable result that `tdk-judge` defines. There is no fallback here, because `tdk-counsel` already answered these same questions above.
+- When `tdk-judge` returns the unavailable result, keep only that. There is no fallback here, because `tdk-counsel` already answered these same questions above.
 
 ## 4. Question Message
 

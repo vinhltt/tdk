@@ -87,7 +87,7 @@ Put the example sentence of the Declaration rule in `SKILL.md`, adapted to the c
 
 ## 7. Verify
 
-After the user's steps and any change from step 8: when step 1 found a step missing, tell the user to restart the session first; when nothing was missing, do not ask for a restart. Then suggest `/tdk-judge <focus>` with a neutral yes/no focus that needs no repository excerpt, such as `/tdk-judge 17 is a prime number`. Success is the Judge heading with its table. The unavailable line, with or without a record line under it, means the judge does not work yet: run `/tdk-judge setup` again to see what is missing. When step 1 found nothing missing and the run is still unavailable, do not send the user back to setup: say that the transport is configured but the call failed or was refused, and that a record line under the unavailable line means the request left the session.
+After the user's steps and any change from step 8: when step 1 found a step missing, tell the user to restart the session first; when nothing was missing, do not ask for a restart. Then suggest `/tdk-judge <focus>` with a neutral yes/no focus that needs no repository excerpt, such as `/tdk-judge 17 is a prime number`. Success is the Judge heading with its table. The unavailable line, with or without a record line under it, means the judge does not work yet: run `/tdk-judge setup` again to see what is missing. When step 1 found nothing missing and the run is still unavailable, do not send the user back to setup: say that the transport is configured but the call failed or was refused, and that a record line under the unavailable line means the request left the session, with the reason nothing came back in parentheses.
 
 ## 8. Do steps for the user
 
