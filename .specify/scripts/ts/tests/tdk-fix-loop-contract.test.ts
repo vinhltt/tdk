@@ -42,4 +42,17 @@ describe('fix loop contract', () => {
       'When the judge is unavailable, write nothing in this round',
     ]);
   });
+
+  it('edits plan content only with --loop, inside open sections, with rollback and a new memory check', () => {
+    const plan = (name: string): string => read(`tdk-core/skills/tdk-plan/references/${name}.md`);
+    expectAll(plan('red-team-workflow'), [
+      'never change the content of a plan', 'Everything else is closed: `spec.md`, `## Scope`',
+      'restore the kept bytes', '`Accepted (loop)`', '`Pending (loop)`', '`old_text` and `new_text`',
+    ]);
+    expectAll(plan('validate-workflow'), ['`counsel and judge, loop`', 'action `spec-update-needed` is always `left for you`']);
+    expect(plan('gates')).toContain('### After `--loop` edits');
+    const modes = plan('modes');
+    for (const allowed of modes.match(/Allowed: [^`]*/g) ?? []) expect(allowed).toContain('--loop');
+    expectAll(modes, ['Error: --loop needs --red-team or --validate.', 'Error: --loop and --no-judge are mutually exclusive.']);
+  });
 });

@@ -47,7 +47,7 @@ Then stop and wait. Read the reply case-insensitively.
 
 ## 2. Session Setup
 
-Write nothing before the user confirms. Sections 2–5 only read files and run read-only commands; the optional judge consult at the end of section 3 also sends excerpts to the judge and writes no file.
+Write nothing before the user confirms, except with `LOOP` (section 9). Sections 2–5 only read files and run read-only commands; the optional judge consult at the end of section 3 also sends excerpts to the judge and writes no file.
 
 1. Use `TASK_ID` and `FEATURE_DIR` from Steps 0–0.1. If `{FEATURE_DIR}/plan.md` does not exist, STOP: `No plan for {TASK_ID}. Run /tdk-plan {TASK_ID} first.`
 2. Load `spec.md`, `plan.md`, and every `phases/phase-NN-*.md`. Record the `sha256sum` of `plan.md` and of every phase file for the pre-write check (`shasum -a 256` when `sha256sum` is missing).
@@ -318,6 +318,33 @@ Full Q/A logged in plan.md ## Validation Log.
 List every `Vn: <text>` answer with the option it was mapped to, and every ignored token or answer.
 
 If `recommendation == spec-update-needed` → also print `Hint: run /tdk-specify update {TASK_ID} to refresh the spec before /tdk-implement.` (auto-invoke deferred to v2).
+
+## 9. Loop (`--loop` only)
+
+Follow `references/fix-loop.md` of the `tdk-judge` skill, gate `validate`, with **Content Edit Rules** in `red-team-workflow.md`. Section 1 runs once, before round 1. Where this section differs from sections 2–8, this section wins.
+
+**Each round** runs sections 2 and 3, then groups the questions instead of printing the message of section 4:
+
+- `confirmed` with action `no-op`: record the answer. It needs no edit.
+- `confirmed` with action `revise`: edit the passages that the counsel's reason cites, and record the answer.
+- An option with action `spec-update-needed` is always `left for you`, since the loop never edits the spec.
+
+**Question set from round 2 on.** The templates are fixed, so the same questions return. Match them by template id and target. Ask only the new ones and the ones whose passage was edited in the round before:
+
+- answered with `no-op`: do not ask again;
+- waiting for the user: do not ask again;
+- edited in the round before, and the counsel again picks a `revise` option: `left for you`.
+
+**Write** once per round through sections 6 and 7, and bump `validation_session` once. The content edits of `plan.md` belong to that same write and to the differences the `diff` allows. In the new session:
+
+- add `**Loop:** round {k} of 3` under `**Mode trigger:**`;
+- a confirmed row has Source `counsel and judge, loop`;
+- a row left for the user has Answer `pending`, and `—` as Source and Action. It does not count as answered or toward the recommendation;
+- the **Answered** line ends with `, {l} by the loop, {w} pending`.
+
+The loop also stops when a round edited nothing.
+
+**Final message.** Print the loop report, then the questions left for the user, numbered from V1 across all rounds, in the layout of section 4 with their options and reply instructions. Read the reply as in section 5, repair prompt included: `yes` does not accept a question on which counsel and judge differ. An answer with action `revise` is edited under the same rules. When its passage is closed, or the reason cites none, write only the marker and say that the content is unchanged. Then replace the `pending` cells of the answered rows in their own sessions, and correct the **Answered** and **Recommendation** lines there. Do not add a session. On `stop`, print `Validation stopped — the changes the loop made stay; {w} questions stay pending.`
 
 ## Reports
 

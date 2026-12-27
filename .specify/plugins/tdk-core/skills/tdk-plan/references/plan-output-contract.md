@@ -102,8 +102,8 @@ test_target: {}           # ut_backfill only: sub_workspace/module/standalone
 scope_mode: hold          # expansion | hold | reduction | skipped
 blockedBy: []             # plan dirs that must complete first
 blocks: []                # plan dirs blocked by this one
-red_team_session: 0       # incremented per /tdk-plan <ID> --red-team run
-validation_session: 0     # incremented once per validation run that writes
+red_team_session: 0       # incremented per /tdk-plan <ID> --red-team run, per round with --loop
+validation_session: 0     # incremented once per validation run that writes, per round with --loop
 memory_gate: not-checked   # optional: clear | review | skipped | not-checked | block-impl | authorized
 memory_gate_reason: ""     # required nonempty whenever memory_gate is present
 memory_gate_at: ""         # required ISO-8601 whenever memory_gate is present
@@ -123,7 +123,8 @@ Field-write rules:
 - `memory_gate` / `memory_gate_reason` / `memory_gate_at`: written only by the
   Guardian outcome handling in `gates.md`, or the live authorization flow in
   `/tdk-implement`. Preserve across ordinary rewrites, red-team, and validation
-  interviews. Do not infer a new state from plan prose or delete a failed gate.
+  interviews; only a `--loop` run that edited the plan renews it, as **After
+  `--loop` edits** in `gates.md` defines. Do not infer a new state from plan prose or delete a failed gate.
   `not-checked` and `block-impl` persist until a new legitimate outcome.
 - `memory_gate_actor`: write `user` only after a real AskUserQuestion answer;
   preserve the question/answer in the task journal. Omit for other outcomes.
