@@ -329,7 +329,7 @@ Follow `references/fix-loop.md` of the `tdk-judge` skill, gate `validate`, with 
 - `confirmed` with action `revise`: when the counsel's reason names both the passage and what it must say, edit it and record the answer. Otherwise the question is `left for you`.
 - An option with action `spec-update-needed` is always `left for you`, since the loop never edits the spec.
 
-**Earlier runs.** A question is `left for you`, and is not sent to the judge, when an earlier session holds it as `pending`, as `user override`, `user skip`, or `user (no counsel)`, or as edited by the loop, or as accepted by the user with another option than the counsel picks now. List every `pending` row of an earlier session in the final message, also when this run does not generate its question again. Once such a question is answered, no older `pending` row of it stays: set its Answer to `answered in Session {N}`.
+**Earlier runs.** A question is `left for you`, and is not sent to the judge, when an earlier session holds it as `pending`, as `user override`, `user skip`, or `user (no counsel)`, or as edited by the loop, or as accepted by the user with another option than the counsel picks now. List every `pending` row of an earlier session in the final message, also when this run does not generate its question again. Once such a question is answered, no older `pending` row of it stays: set its Answer to `answered in Session {N}`. When this run has no row for the question, write the answer into its own row instead.
 
 **Question set from round 2 on.** The templates are fixed, so the same questions return. Match them by template id and target. Ask only the new ones and the ones whose passage was edited in the round before:
 

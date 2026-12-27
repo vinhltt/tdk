@@ -12,12 +12,12 @@ Before any mutation, check that `tdk-judge`, `/tdk-review`, and `/tdk-plan` are 
    - Every row is `done`, `skipped`, or `cancelled`, and at least one is `done`: go on to step 2, also when Step 2 of `project-and-phase-contract.md` would STOP on `done`.
    - A phase fails, or a row stays `blocked` or `todo`: stop the loop. A failed phase takes the existing failure path of `phase-execution.md`, counsel and recovery line included.
 2. **Review.** Invoke `/tdk-review {TASK_ID} --judge` in standard mode, as a review that the loop called: its Step 5 returns here. Its judge consult is the only one of the round, so do not ask again. Name the findings that already wait for the user in the conversation, by content, never in the arguments, where they would become focus text. The review may report them again, but they are not sent. A review that STOPs, or a `blocked` report, stops the loop.
-3. **Group the findings.** Put every `critical` and `high` finding in `confirmed` or `left for you`. The review gate does not send `medium` and `low` findings.
+3. **Group the findings.** Put every `critical` and `high` finding in `confirmed` or `left for you`. The review gate does not send `medium` and `low` findings, so they stay **Not sent to the judge**, except a sensitive one that step 4 leaves out.
 4. **Choose the fix groups.** Keep a `G<k>` of the report only when all of these hold:
    - it has at least one `critical` or `high` finding, and all of those are `confirmed`;
    - it does not depend on a group that is not kept.
 
-   The `critical` and `high` findings of every other group are `left for you`, with that reason when they were `confirmed` themselves. The `medium` and `low` findings of a kept group are fixed with it, so list them under **Fixed without asking** as well, marked `fixed with its group`. The exception is a sensitive one: never fix it with its group. Hand over the finding IDs to keep without it, and list it under **Not sent to the judge** with the reason it was left out. When the `confirmed` findings cannot be fixed without it, do not keep the group.
+   The `critical` and `high` findings of every other group are `left for you`, with that reason when they were `confirmed` themselves. The `medium` and `low` findings of a kept group are fixed with it, so list them under **Fixed without asking** as well, marked `fixed with its group`. The exception is a sensitive one: never fix it with its group. Hand over the finding IDs to keep without it, and list it under **Left for you** with that reason and `—` for the judge. When the `confirmed` findings cannot be fixed without it, do not keep the group.
 5. **Append.** Invoke `/tdk-plan {TASK_ID} "reviews/<file>"` with the kept groups and, when a finding is left out, the IDs to keep, under **Append called by the loop** in its `handle-existing-plan.md`. Never pass `--fast`, because that skips the memory check.
 6. **Log.** Write the `## Loop Log` row before anything else runs. Write it whenever phases were appended, also when a later step of `/tdk-plan` stops the loop. Then go back to step 1.
 
@@ -64,7 +64,7 @@ However the loop stops, print one message once a review has run, except in round
 
 1. The Phases executed and skipped counts of the Completion Summary, for the whole run.
 2. The loop report of `fix-loop.md`. Number the points left for the user `P1` to `Pn` across all rounds, each with its report and finding ID (`reviews/<file>.md` F2). The command that reviews again is `/tdk-review {TASK_ID}`.
-3. When a phase was left `in_progress`: `After recovery, /tdk-implement {TASK_ID} {RERUN_FLAGS} continues the loop.`
+3. When a phase was left `in_progress`: `After recovery, /tdk-implement {TASK_ID} {RERUN_FLAGS} runs the loop again.`
 4. When points are left, the reply line: `Reply: fix P1 P3 · skip P2 · stop`.
 5. The next step and the tracker handoff, as in the Completion Summary, once for the whole run. The next step applies when the user does not reply.
 

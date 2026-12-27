@@ -24,7 +24,7 @@ describe('fix loop contract', () => {
     expectAll(loop, [
       'touches security, compliance, or scope', '`security` lens or persona', 'needs-human', 'changes the spec',
       'at most 3 rounds', 'comes back in a later round is `left for you`', 'apply nothing in that round',
-      'Both rules also hold across runs', 'persona or lens alone does not carry over',
+      'Both rules also hold across runs', 'persona or lens alone does not carry over', 'only between points of the same round',
     ]);
   });
 
@@ -47,14 +47,14 @@ describe('fix loop contract', () => {
   it('reviews, appends only confirmed groups, and resumes from the log in /tdk-implement', () => {
     const implement = (name: string): string => read(`tdk-core/skills/tdk-implement/references/${name}.md`);
     expectAll(implement('review-fix-loop'), [
-      'all of those are `confirmed`', 'never fix it with its group',
+      'all of those are `confirmed`', 'never fix it with its group', 'runs the loop again',
       'before anything else runs', 'continue its round count', 'skipped by the user', 'The loop answers none of these for the user',
     ]);
     expectAll(implement('project-and-phase-contract'), [
       'Error: --loop and --phase are mutually exclusive.', 'Error: --loop and --no-judge are mutually exclusive.',
       'In a command that holds `--phase NN`, print `--judge` in place of `--loop`',
     ]);
-    expect(read('tdk-core/skills/tdk-plan/references/handle-existing-plan.md')).toContain('left for the user by the loop');
+    expect(read('tdk-core/skills/tdk-plan/references/handle-existing-plan.md')).toMatch(/left for the user by the loop[^\n]*rewrite the unit's title and description from the kept findings only/);
     expect(read('tdk-core/skills/tdk-review/SKILL.md')).toContain('**Called by the loop.**');
   });
 
@@ -65,7 +65,7 @@ describe('fix loop contract', () => {
       'restore the kept bytes', '`Accepted (loop)`', '`Pending (loop)`', '`old_text` and `new_text`',
     ]);
     expectAll(plan('validate-workflow'), ['`counsel and judge, loop`', 'action `spec-update-needed` is always `left for you`']);
-    expectAll(plan('gates'), ['### After `--loop` edits', 'also pass `answer: validate`']);
+    expectAll(plan('gates'), ['### After `--loop` edits', 'also pass `answer: validate`', 'a skip never replaces it']);
     const modes = plan('modes');
     for (const allowed of modes.match(/Allowed: [^`]*/g) ?? []) expect(allowed).toContain('--loop');
     expectAll(modes, ['Error: --loop needs --red-team or --validate.', 'Error: --loop and --no-judge are mutually exclusive.']);
