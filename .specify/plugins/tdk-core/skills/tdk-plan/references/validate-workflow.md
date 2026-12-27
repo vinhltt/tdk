@@ -341,7 +341,7 @@ Follow `references/fix-loop.md` of the `tdk-judge` skill, gate `validate`, with 
 
 - add `**Loop:** round {k} of 3` under `**Mode trigger:**`;
 - a confirmed row has Source `counsel and judge, loop`;
-- a row left for the user has Answer `pending; counsel: B — {label}; why: {reason} ({file:line})`, or `pending; no recommendation`, and `—` as Source and Action. It does not count as answered or toward the recommendation;
+- a row left for the user has Answer `pending; counsel: B — {label}; why: {reason} ({file:line})`, or `pending; no recommendation`, and `—` as Source and Action. It does not count as answered. While a row is pending, never write `proceed`: write `revise` or `spec-update-needed` when an answered row already gives it, and otherwise `pending — {w} questions unanswered`;
 - the **Answered** line ends with `, {l} by the loop, {w} pending`.
 
 The loop also stops when a round edited nothing.
