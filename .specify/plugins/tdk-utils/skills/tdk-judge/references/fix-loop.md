@@ -32,7 +32,7 @@ Any other gate, such as `recovery` for a failed phase, has no `confirmed` points
 - A finding sent without an excerpt is never `confirmed`, whether it was sent with `excerpt: none` or, after redaction, with its claim only. A `missing` finding at the `review` gate is the one exception.
 - These always mean `left for you`, also when the row of the gate seems to hold: `no answer` to any question asked about the point, `unsettled` on a question that must read yes, a judge that rejects the point, and two sides that differ.
 - A judge that rejects a finding does not dismiss it. The finding goes to the user with both opinions.
-- Compare the `confirmed` points of a round before applying them. Two that ask for the same change are one edit. Two that change the same passage in different ways are both `left for you`. When one of the two is sensitive, both are.
+- Before applying a `confirmed` point, compare it with every other point of the round and with those that already wait. Two `confirmed` points that ask for the same change are one edit. Two points that change the same passage in different ways are both `left for you`. When the same change is also asked for by a point that is `left for you`, such as one of a `security` persona, both are.
 
 ## Sensitive points
 

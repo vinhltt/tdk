@@ -24,6 +24,7 @@ describe('fix loop contract', () => {
     expectAll(loop, [
       'touches security, compliance, or scope', '`security` lens or persona', 'needs-human', 'changes the spec',
       'at most 3 rounds', 'comes back in a later round is `left for you`', 'apply nothing in that round',
+      'Both rules also hold across runs',
     ]);
   });
 
@@ -47,7 +48,7 @@ describe('fix loop contract', () => {
     const implement = (name: string): string => read(`tdk-core/skills/tdk-implement/references/${name}.md`);
     expectAll(implement('review-fix-loop'), [
       'all of those are `confirmed`', 'no finding in it, at any severity, is a sensitive point',
-      'before anything else runs', 'continue its round count', 'The loop answers none of these for the user',
+      'before anything else runs', 'continue its round count', 'skipped by the user', 'The loop answers none of these for the user',
     ]);
     expectAll(implement('project-and-phase-contract'), [
       'Error: --loop and --phase are mutually exclusive.', 'Error: --loop and --no-judge are mutually exclusive.',

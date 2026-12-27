@@ -8,7 +8,7 @@ Before any mutation, check that `tdk-judge`, `/tdk-review`, and `/tdk-plan` are 
 
 1. **Implement.** Run the remaining phases in the mode the flags chose, from Step 0.memory on, so the memory gate, F3 recovery, and routing are checked again after each append.
    - Run Step 6A, under its own skip conditions, the first time this session implements a phase, also when the loop started at step 2: `GIT_MAP` lives only in the session. After that, run it again only when an appended phase touches a repository with no realized row.
-   - Print neither the Completion Summary nor the closing next step of `parallel-phase-orchestration.md`.
+   - Print neither the Completion Summary nor the closing next step of `parallel-phase-orchestration.md`, and leave the tracker handoff for **End**.
    - Every row is `done`, `skipped`, or `cancelled`, and at least one is `done`: go on to step 2, also when Step 2 of `project-and-phase-contract.md` would STOP on `done`.
    - A phase fails, or a row stays `blocked` or `todo`: stop the loop. A failed phase takes the existing failure path of `phase-execution.md`, counsel and recovery line included.
 2. **Review.** Invoke `/tdk-review {TASK_ID} --judge` in standard mode, as a review that the loop called: its Step 5 returns here. Its judge consult is the only one of the round, so do not ask again. Name the findings that already wait for the user in the conversation, by content, never in the arguments, where they would become focus text. The review may report them again, but they are not sent. A review that STOPs, or a `blocked` report, stops the loop.
@@ -47,7 +47,7 @@ Escape and clean every cell as the other tables of `plan.md`, and copy no eviden
 - It is closed when its last row is a `reply` row. Otherwise it is open when a phase named in its last row is not `done`, `skipped`, or `cancelled`, or when it has fewer than 3 rows and no report with `scope: full` is newer than the one in its last row.
 - Open: continue its round count. With <r> rows, the next review is round <r> + 1; with 3 rows only step 1 is left.
 - Closed, or no session: the first append starts a new session with the next number.
-- Points in the last column of any session stay `left for you`, also when the session is closed or a later review does not raise them again, until a later phase covers them. Take their detail from the report that the row names.
+- Points in the last column of any session stay `left for you`, also when the session is closed or a later review does not raise them again, until a later phase covers them. Take their detail from the report that the row names. A point marked `skipped` is not listed again on its own: only when a later review raises it, and then with that earlier decision.
 
 ## Questions that still come up
 
@@ -57,11 +57,11 @@ The loop answers none of these for the user:
 - the memory gate, F3 recovery, routing drift, the spike decision, and branch preflight;
 - a test gate command that needs approval;
 - a review of more than 24 invocations;
-- a question in the steps that `/tdk-plan` keeps in this mode. The answer finishes that step, and then the loop ends. A STOP there ends the loop at once. Phases that were appended validly stay in the plan.
+- a question in the steps that `/tdk-plan` keeps in this mode. After the answer, the rest of the append still runs, the memory check included, and then the loop ends. A STOP there ends the loop at once. Phases that were appended validly stay in the plan.
 
 ## End
 
-However the loop stops, print one message once a review has run, except in round 1 with no judge. After a failed phase it follows the failure report and its recovery line. A stop in step 1 before the first review prints only the existing failure or blocked output, plus the points that wait from an earlier session.
+However the loop stops, print one message once a review has run, except in round 1 with no judge. After a failed phase it follows the failure report and its recovery line. A stop in step 1 before the first review prints only the existing failure or blocked output, plus the points that wait from an earlier session and line 3 below.
 
 1. The Phases executed and skipped counts of the Completion Summary, for the whole run.
 2. The loop report of `fix-loop.md`. Number the points left for the user `P1` to `Pn` across all rounds, each with its report and finding ID (`reviews/<file>.md` F2). The command that reviews again is `/tdk-review {TASK_ID}`.
@@ -71,6 +71,7 @@ However the loop stops, print one message once a review has run, except in round
 
 Read the reply once:
 
-- `fix` appends phases for the named points, through **Append called by the loop**, one call per report, and hands over the finding IDs to keep in each group. A point whose group depends on work that is neither named nor planned is not appended: say which dependency is missing. Then add one row per report with `reply` in the Round cell, and take the points it covers, and the skipped ones, out of the last column of the earlier rows. Print `/tdk-implement {TASK_ID} {RERUN_FLAGS}`. Do not implement: that is a new run of the user.
-- With only `skip` or `stop`, write nothing. Points that are skipped or not mentioned stay in the report, unchanged.
+- `fix` appends phases for the named points, through **Append called by the loop**, one call per report, and hands over the finding IDs to keep in each group. A point whose group depends on work that is neither named nor planned is not appended: say which dependency is missing. Print `/tdk-implement {TASK_ID} {RERUN_FLAGS}`. Do not implement: that is a new run of the user.
+- `fix` and `skip` add one row per report with `reply` in the Round cell: the appended points under Fixed, the skipped ones in the last column as `F2: <title>, skipped by the user`. Take both out of the last column of the earlier rows. Start a session when there is none. A `skip` alone makes `/tdk-status` ask for a new review, which is right: that review still has open findings.
+- With only `stop`, write nothing. Points that are not mentioned stay as they are.
 - A general reply such as `yes` or `ok` names no point. Ask once which ones to fix.

@@ -191,7 +191,7 @@ create branches for a task that then executes nothing.
 ### Step 6.1: Branch by Execution Mode
 
 When `PARALLEL_MODE` is true, load and execute `references/parallel-phase-orchestration.md`, then apply the Step 8 tracker handoff and STOP;
-do not enter the serial Step 7 loop. With `LOOP`, return to step 1 of `references/review-fix-loop.md` instead of that STOP. When Step 6A was skipped, the message that makes that reference's first tool call starts with the Step 6 preview line. Otherwise (`--serial` or `--phase NN`) continue with serial execution.
+do not enter the serial Step 7 loop. With `LOOP`, skip both that handoff and that STOP, and return to step 1 of `references/review-fix-loop.md`. When Step 6A was skipped, the message that makes that reference's first tool call starts with the Step 6 preview line. Otherwise (`--serial` or `--phase NN`) continue with serial execution.
 
 ### Step 7: Execute Phases — Row Order
 
