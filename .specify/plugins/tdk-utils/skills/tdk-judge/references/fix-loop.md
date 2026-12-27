@@ -14,6 +14,8 @@ Between rounds, print one progress line and ask nothing. Hold the judge's output
 
 ## Groups
 
+`left for you` always wins. When a rule here or in a command puts a point in `left for you`, no other rule applies it, also not with its group, through a twin, or by a default. The only exceptions are the ones this file names. A case that no rule covers is `left for you`.
+
 | Group | When |
 |---|---|
 | `confirmed` | The row of its gate below holds in full, and the point is not sensitive |
@@ -32,7 +34,7 @@ Any other gate, such as `recovery` for a failed phase, has no `confirmed` points
 - A finding sent without an excerpt is never `confirmed`, whether it was sent with `excerpt: none` or, after redaction, with its claim only. A `missing` finding at the `review` gate is the one exception.
 - These always mean `left for you`, also when the row of the gate seems to hold: `no answer` to any question asked about the point, `unsettled` on a question that must read yes, a judge that rejects the point, and two sides that differ.
 - A judge that rejects a finding does not dismiss it. The finding goes to the user with both opinions.
-- Before applying a `confirmed` point, compare it with every other point of the round and with those that already wait. Two `confirmed` points that ask for the same change are one edit. Two points that change the same passage in different ways are both `left for you`. When the same change is also asked for by a point that is `left for you` because of its content, or because the judge rejected it or picked another option, both are. A `security` persona or lens alone does not carry over: a point of another persona is decided by its own content. Apply it when it is confirmed, keep the `security` point `left for you`, and say there which fix already covers it. This holds only between points of the same round: a point that matches one already waiting stays `left for you`, whoever raises it.
+- Before applying a `confirmed` point, compare it with every other point of the round and with those that already wait. Two `confirmed` points that ask for the same change are one edit. Two points that change the same passage in different ways are both `left for you`. When the same change is also asked for by a point that is `left for you`, whatever the reason, both are. One exception: a `security` persona or lens alone does not carry over. A confirmed point of another persona that is not sensitive by its own content is applied; the `security` point stays `left for you` and says which fix already covers it. The exception holds only between points of the same round: a point that matches one already waiting stays `left for you`, whoever raises it.
 
 ## Sensitive points
 
@@ -48,7 +50,7 @@ These are always `left for you`, also when both sides agree. Decide from the con
 - Run at most 3 rounds. Round 3 still applies its confirmed points, and then the loop stops.
 - Stop earlier when a round has no `confirmed` point, when the judge is unavailable, or when a gate of the command stops.
 - A point that was fixed and comes back in a later round is `left for you`. A point that is already `left for you` is not sent to the judge again.
-- Both rules also hold across runs. A point is `left for you`, and is not sent to the judge, when the log of the command on disk shows that the user rejected, deferred, skipped, or answered it differently, that the loop fixed it before, or that it still waits from an earlier run. Name that earlier decision in the final report.
+- Both rules also hold across runs. A point is `left for you`, and is not sent to the judge, when a log on disk of the artifact it would change shows that the user rejected, deferred, skipped, or answered it differently, that the loop fixed it before, or that it still waits from an earlier run. Every such log counts, whichever command wrote it: for a plan, `## Red Team Review`, `## Validation Log`, and `## Loop Log`; for a spec, `## Clarifications` and `## 9`. Name that earlier decision in the final report.
 - Match points between rounds and runs by content, meaning the passage they target and what they ask for, never by ID or number.
 - When the judge is unavailable, apply nothing in that round and keep the fixes of earlier rounds. In round 1, go on exactly as the command does without the loop, including the gate's own fallback, and print no loop report. In a later round, put the points of that round under `left for you` and print the one final report, with the unavailable result and any fallback once, after the groups.
 

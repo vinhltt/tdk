@@ -24,7 +24,7 @@ describe('fix loop contract', () => {
     expectAll(loop, [
       'touches security, compliance, or scope', '`security` lens or persona', 'needs-human', 'changes the spec',
       'at most 3 rounds', 'comes back in a later round is `left for you`', 'apply nothing in that round',
-      'Both rules also hold across runs', 'persona or lens alone does not carry over', 'only between points of the same round',
+      '`left for you` always wins', 'Both rules also hold across runs', 'whichever command wrote it', 'persona or lens alone does not carry over', 'only between points of the same round',
     ]);
   });
 
