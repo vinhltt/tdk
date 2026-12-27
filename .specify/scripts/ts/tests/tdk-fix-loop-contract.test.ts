@@ -24,7 +24,7 @@ describe('fix loop contract', () => {
     expectAll(loop, [
       'touches security, compliance, or scope', '`security` lens or persona', 'needs-human', 'changes the spec',
       'at most 3 rounds', 'comes back in a later round is `left for you`', 'apply nothing in that round',
-      'Both rules also hold across runs',
+      'Both rules also hold across runs', 'persona or lens alone does not carry over',
     ]);
   });
 
@@ -65,7 +65,7 @@ describe('fix loop contract', () => {
       'restore the kept bytes', '`Accepted (loop)`', '`Pending (loop)`', '`old_text` and `new_text`',
     ]);
     expectAll(plan('validate-workflow'), ['`counsel and judge, loop`', 'action `spec-update-needed` is always `left for you`']);
-    expect(plan('gates')).toContain('### After `--loop` edits');
+    expectAll(plan('gates'), ['### After `--loop` edits', 'also pass `answer: validate`']);
     const modes = plan('modes');
     for (const allowed of modes.match(/Allowed: [^`]*/g) ?? []) expect(allowed).toContain('--loop');
     expectAll(modes, ['Error: --loop needs --red-team or --validate.', 'Error: --loop and --no-judge are mutually exclusive.']);

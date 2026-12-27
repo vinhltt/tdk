@@ -207,7 +207,7 @@ and a new valid report; the unchecked-validation exception cannot bypass it.
 
 `/tdk-plan --red-team|--validate --loop` changes plan content without running the steps above, so the stored state would describe an older plan. When the loop edited the plan, run the Memory status block, then this Phase 0.guardian with all its skip conditions, once after its last edit and before its final message. Run it once more when the reply of the user led to further edits. Also run it when `memory_gate_reason` still reads `plan edited by --loop, memory check pending` from an interrupted run. When nothing was edited, leave `memory_gate` as it is.
 
-- Pass `interactive: false` to the precondition. Where this file would ask, take the noninteractive default and name it in the final message.
+- Pass `interactive: false` to the precondition. When the loop found `memory_gate` at `clear` or `review`, or found the pending reason above, also pass `answer: validate`: this plan was checked before, so the edited plan is checked again without asking. Otherwise take the noninteractive default where this file would ask, and name it in the final message.
 - On `BLOCK_IMPL` or NOT CHECKED, persist the state as above, keep the edits, and list the conflicts or the reason in the final message. `/tdk-implement` stays blocked until that is resolved.
 
 ## Memory Pre-load (Step 0.memory)
