@@ -3,7 +3,7 @@ name: tdk-epic-hld
 description: "Turn epic PRD artifacts into parent high-level design context before /tdk-task-breakdown, or check the design assumptions of an existing HLD with the user through --interview. Use after /tdk-epic-prd; child specs do not run HLD by default."
 argument-hint: "<epic-id> [--force] [--interview] [--review | --no-review] [--judge | --no-judge]"
 metadata:
-  version: "1.0.5"
+  version: "1.0.6"
 ---
 
 # tdk-epic-hld
@@ -30,7 +30,8 @@ Trigger: `/tdk-epic-hld <epic-id> [--force] [--interview] [--review | --no-revie
 - `--no-review` skips only the review panel, as the same section of that
   reference defines; self-review and impact refinement still run.
 - `--judge` always consults the decision judge before the interview's option
-  questions, and `--no-judge` never does. Both need `--interview`.
+  questions and after counsel in the review panel, and `--no-judge` never does.
+  Both need `--interview` or the review panel.
 
 ## Boundary Declaration
 
@@ -109,8 +110,9 @@ Check in this order and STOP at the first failure:
    ```
 
 4. `--judge` together with `--no-judge` stops with
-   `--judge and --no-judge are mutually exclusive.`, and either of them without
-   `--interview` stops with `--judge and --no-judge need --interview.`
+   `--judge and --no-judge are mutually exclusive.`, and either of them with
+   `--no-review` and without `--interview` stops with
+   `--judge and --no-judge need --interview or the review panel.`
 
 ### Step 1 - Read Epic PRD
 

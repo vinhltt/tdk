@@ -96,16 +96,16 @@ On failure, Retry the consult once with a stricter format prompt: resend the sam
 
 ### Judge consult (optional)
 
-Under `--no-judge`, skip this consult and print nothing. With no `JUDGE_FLAG == judge`, no request from the user to consult the judge, and no judge declared in the user's personal instructions or in this conversation, skip it too, without loading `tdk-judge`. Whenever this consult is skipped, never mention the judge, its flags, or this check in any message, progress notes included, unless the user asks about the judge. Otherwise activation follows `tdk-judge`, with `JUDGE_FLAG == judge` counting as `--judge`; when it yields no call, skip the consult and print nothing. Follow skill `tdk-judge` with gate `validate`, in one consult for all questions, after the counsel consult above.
+Under `--no-judge`, skip this consult and print nothing. With no `JUDGE_FLAG == judge`, no request from the user to consult the judge, no judge declared in the user's personal instructions or in this conversation, and no skill in the live catalog, loaded from outside the repository, that asks a decision model for typed judgments, skip it too, without loading `tdk-judge`. Whenever this consult is skipped, never mention the judge, its flags, or this check in any message, progress notes included, unless the user asks about the judge. Otherwise activation follows `tdk-judge`, with `JUDGE_FLAG == judge` counting as `--judge`; when it yields no call, skip the consult and print nothing. Follow skill `tdk-judge` with gate `validate`, in one consult for all questions, after the counsel consult above.
 
-- Send what that skill lists for `validate`: each question (in auto mode, only the signalled ones, per tdk-judge), its options A–C renamed to content labels, and the related excerpts and drift rows (ID, type, anchors, and summary only). Never send option letters, option D, the counsel's letter, reason, or needs-human value, or a drift row's severity or suggested action.
+- Send what that skill lists for `validate`: every question, also in auto mode, its options A–C renamed to content labels, and the related excerpts and drift rows (ID, type, anchors, and summary only). Never send option letters, option D, the counsel's letter, reason, or needs-human value, or a drift row's severity or suggested action.
 - The judge never changes a letter, a source, a `(needs your call)` mark, or the `**Counsel:**` line. It is shown beside the recommendation and never becomes one.
-- Keep the returned Judge block, or the unavailable result, for the question message. Its rows follow the V order assigned in section 4.
+- Compare the judge's picks with the counsel's letters as `counsel-cross-check.md` of that skill defines, and keep the agreement rate, the group of each question, and the record line, or the unavailable result, for the question message.
 - When `tdk-judge` returns the unavailable result, keep only that. There is no fallback here, because `tdk-counsel` already answered these same questions above.
 
 ## 4. Question Message
 
-Ask every validation question in one message. Order: questions with needs-human `yes` first, then the rest in generation order. Then number them `V1..Vn`. In every table cell, replace line breaks with spaces and escape `|` as `\|`.
+Ask every validation question in one message. Order: questions with needs-human `yes` first, then the rest in generation order; with a cross-check, apply that order inside each group, and the groups follow one another as below. Then number them `V1..Vn` in the order they are printed. In every table cell, replace line breaks with spaces and escape `|` as `\|`.
 
 ```text
 Validation Session {N} — {total} questions. Reply once.
@@ -116,7 +116,7 @@ Validation Session {N} — {total} questions. Reply once.
 | V2 | {question} | A — {label} | {reason} (`{file:line}`) |
 | V3 | {question} | no recommendation | — |
 
-{Judge block or the unavailable result, only when the judge consult ran}
+{the unavailable result, or the Judge block when no question could be compared; only when the judge consult ran}
 
 V1: A) {label} · B) {label} · C) {label} · D) Skip
 V2: ...
@@ -132,6 +132,47 @@ Questions you do not mention take the recommendation. Questions marked `no recom
 ```
 
 Then stop and wait. `{N}` is the current `validation_session` plus one; a missing field counts as 0. Mark needs-human questions with `(needs your call)` after the recommended option.
+
+### With a cross-check
+
+When at least one question was compared, the agreement rate and the groups replace the recommendation table. The rest of the message, with the option line of every question, stays. Leave out an empty group and its heading.
+
+```text
+Validation Session {N} — {total} questions. Reply once.
+
+### Counsel and judge agree on {a} of {c} ({p}%) · {u} not compared
+
+Needs your confirmation ({n})
+
+V1: {question}
+- Counsel: B — {label} (needs your call). {reason} (`{file:line}`)
+- Judge: A — {label} {p}; B — {label} {p}{ · Flags {flags}}
+- B changes: {what choosing the counsel's option changes in the plan or spec}
+- A changes: {what choosing the judge's option changes}
+
+Both agree ({n})
+
+| V | Question | Both chose | Why (evidence) | Flags |
+|---|---|---|---|---|
+| V2 | {question} | A — {label} | {reason} (`{file:line}`) | {flags} |
+
+Not compared ({n})
+
+| V | Question | Recommended | Why (evidence) | Judge pick |
+|---|---|---|---|---|
+| V3 | {question} | no recommendation | — | C — {label} {p} |
+
+{record line}
+{caveat}
+Agreement means both picked the same option, not that the option is right.
+
+V1: A) {label} · B) {label} · C) {label} · D) Skip
+V2: ...
+
+{the reply instructions above, with these changes: `yes` — accept every recommendation except those under Needs your confirmation; and after the last line: Each question under Needs your confirmation needs its own answer, such as `V1B` or `V1: yes`.}
+```
+
+When both picked the same option and the question is here because of a flag, print one `changes` line. The reason belongs to the counsel only: never write one for the judge.
 
 ## 5. Reply
 
@@ -154,6 +195,7 @@ In the table below, `ok` and `recommended` count as `yes`.
 | No `yes`, with an unknown token or a V-id that does not exist | Every question without an explicit answer is unresolved | — |
 | Two answers for one question | That question is unresolved | — |
 
+- A question under Needs your confirmation never takes a value from a general `yes`, or from being left out. It is unresolved until the reply answers it by its V-id; `Vn: yes` is such an answer and takes the counsel's recommendation. Its sources are the ones above. Without a cross-check, this rule does not apply.
 - A "no recommendation" question never takes a value from `yes` or from being left out; it needs an explicit answer. Record any explicit answer to it with source `user (no counsel)`, which replaces the sources above for that question.
 - On `stop`, print `Validation stopped — nothing written.` and end.
 
@@ -173,6 +215,13 @@ V4: A) {label} · B) {label} · C) {label} · D) Skip
 
 `yes` accepts the recommendations above. Questions you leave out take their recommendation, except `no recommendation` questions.
 ```
+
+When a listed question is under Needs your confirmation, print it in its full layout from section 4, with both picks, and replace the last line of the prompt:
+
+- When every listed question is of that kind or has no recommendation: `Each question above needs its own answer, such as V4B or V4: yes. A general yes does not settle them.`
+- Otherwise: `yes and omission cover only {V-ids of the other questions}. Each of the others needs its own answer, such as V4B or V4: yes.`
+
+The same rule holds for the repair reply: neither `yes` nor omission covers them.
 
 Then stop and wait. Read the repair reply with the same rules, applied to the listed questions only: `yes` and omission cover only those questions, and answers to questions that are not listed are ignored and listed in the output. If any question is still unresolved, print `Validation stopped — nothing written.`, list the unresolved V-ids, and end.
 
@@ -221,10 +270,12 @@ Keep every part of `plan.md` not named in items 1–6 byte-for-byte. The new ses
 **Answered:** {total} — {a} accepted, {i} implied, {o} override, {s} skip, {u} without counsel
 **Recommendation:** {proceed | revise | spec-update-needed}
 
-{#### Judge block or the unavailable result, only when the judge consult ran}
+{the cross-check block, the Judge block when no question could be compared, or the unavailable result; only when the judge consult ran}
 ```
 
-Sanitize every cell of both tables, and of the Judge block's table, like the question message. Answer cell formats:
+The cross-check block, in this order: the agreement-rate heading as `####`; the table `| V | Judge pick | Any option fits? | Flags |` with every question that was sent; the line `Needs your confirmation: {V-ids or none}`; the record line; the caveat; the agreement line. The rate stays in the log so that the value of the judge can be reviewed later.
+
+Sanitize every cell of both tables, and of the cross-check table, like the question message. Answer cell formats:
 
 | Source | Answer cell |
 |---|---|

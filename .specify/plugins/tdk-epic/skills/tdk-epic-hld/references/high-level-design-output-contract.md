@@ -287,7 +287,7 @@ Write each answer into the existing HLD files:
 | `mismatch` on the design | Correct the HLD section that holds the claim and every other place that states it; mark the corrected detail `assumed (confirmed by user)` |
 | `mismatch` that changes a slice or the scope | A row of the gate's `\| Slice \| Blocking item \| Proposal \|` table that states the user's decision, verdict FAIL, next step `/tdk-epic-prd {TASK_ID} --interview`. Leave the slice content of the HLD as it is, in the self-review and in a later regenerate too: only `/tdk-epic-prd --interview` changes a slice |
 | `unclear` | `decisions-and-risks.md ## Assumptions to Validate`, without marking it confirmed |
-| A blocking row or pending item the user dismissed or lowered by name with a reason | Remove it from the gate or the pending list, as the panel reference allows |
+| A blocking row or pending item the user dismissed or lowered by name with a reason, or a pending item that is only `(split)` and that the user decided by name | Remove it from the gate or the pending list, as the panel reference allows |
 
 Also record the decisions that a regenerate would lose on the `- Decisions:` line of
 this run's session, as `## Review Log` of the panel reference defines.

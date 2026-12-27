@@ -18,11 +18,14 @@ Rules for every gate:
 
 | Gate | State | Judgments | Shown as |
 |---|---|---|---|
-| `/tdk-plan --validate` | Question, options A–C as content labels (no D) in a neutral order, spec/plan/phase excerpts, related drift rows (ID, type, anchors, and summary only) | Choice among the options; yes/no "does any option fit" | Judge table below the recommendation table |
+| `/tdk-plan --validate` | Question, options A–C as content labels (no D) in a neutral order, spec/plan/phase excerpts, related drift rows (ID, type, anchors, and summary only) | Choice among the options; yes/no "does any option fit" | Cross-check groups (`counsel-cross-check.md`) |
 | `/tdk-plan --red-team` | Finding title, rationale, proposed fix, and the smallest passage of the finding's target that its rationale refers to, taken only from `plan.md` and the phase files the orchestrator holds, or `excerpt: none` | Yes/no "excerpt supports"; yes/no "significant for this plan"; choice apply/narrow/reject/defer | Judge table after the adjudication table |
 | `/tdk-review` | Critical and high findings only, with their ±3-line evidence (none for a `missing` finding) | Yes/no "shown lines establish the claim"; yes/no "significant" | Judge table in chat only |
 | `/tdk-clarify` | Question, content-named options, spec/constitution/memory excerpts | Yes/no "artifacts already answer it"; choice among the options | One judge line under the Recommended line |
 | `--interview` of `/tdk-discovery`, `/tdk-epic-prd`, `/tdk-epic-hld`, `/tdk-specify` | Question, content-named options, excerpts of the sources the artifact was written from | Choice among the options | One judge line under the Recommended line |
+| Review panel of `/tdk-epic-prd`, `/tdk-epic-hld` (`panel`) | Each row of the counsel's table: title, rationale, suggested fix, and the passage each finding targets, or `excerpt: none` | Choice among four directions | Cross-check groups |
+| Failed phase of `/tdk-implement` (`recovery`) | Phase goal, the error or failed gate, commands already run, excerpts | Choice among the actions the recovery prompt allows | Agree or differ for one phase, cross-check groups for several, after the counsel's diagnosis |
+| Prose answer of `tdk-counsel` (`counsel`) | Each Decision points row: decision, options, related excerpts | Choice among the options; yes/no "does any option fit" | Cross-check groups, chat only |
 | `/tdk-judge <focus>` | Items the user points to | The nearest judgments above | Chat only |
 
 The calling gate decides where the block goes and whether it is written to a file.
@@ -36,7 +39,7 @@ Table headers and judge flags follow the Output language rule of `reading-and-re
 - **Judgments:**
   - Choice: "Which option best settles this question?", among the content labels.
   - Yes/no: "Does any of these options fit this question?"
-- **Table:** `| V | Judge pick | Any option fits? | Flags |`. Rows follow the V order of the question message. After the result, map the chosen label back to its letter, so the `Judge pick` cell reads `<letter> — <label> <p>`, and with `low separation` both options read that way: `<letter> — <label> <p> / <letter> — <label> <p>`.
+- **Shown as:** the groups of `counsel-cross-check.md`, laid out by the gate's question message. The session log keeps the table `| V | Judge pick | Any option fits? | Flags |`, with its rows in V order. After the result, map the chosen label back to its letter, so the `Judge pick` cell reads `<letter> — <label> <p>`, and with `low separation` both options read that way: `<letter> — <label> <p> / <letter> — <label> <p>`.
 
 ## red-team
 
@@ -77,6 +80,34 @@ Table headers and judge flags follow the Output language rule of `reading-and-re
 - **Leave out:** the recommended answer and its reason, option letters, the passage of the artifact that the question is about, and which option the artifact now holds: an excerpt that gives the current choice away would only be repeated back.
 - **Judgment:** Choice: "Which option best answers this question?", among the content labels. There is no second judgment, so a consult costs one judgment per question.
 - **Shown as:** one judge line directly under each question's Recommended line, with no table. Its format, the fallback line, and the lines printed once per message are in `reading-and-recording.md`.
+
+## panel
+
+- **Send:** one item per row of the counsel's table. For each finding in the row: its title, rationale, and suggested fix, with the passage its target points to, cited as `file:start-end`. A row that merges several findings carries all of them. A finding with no passage is sent with `excerpt: none`. Send carried items too, with their recorded text only, and never fill a missing field from the counsel's answer; leave out a row in which the counsel only keeps an earlier decision.
+- **Leave out:** severity, reviewer, and the counsel's disposition, target section, evidence, and needs-human value.
+- **Judgment:** Choice: "Which handling fits this finding best?", among four options with these criteria:
+  - `blocking question`: the document cannot be completed correctly until a person answers.
+  - `fix now`: the finding holds, and the document should change in this round.
+  - `record for follow-up`: the finding holds or may hold, and noting it as an assumption, a risk, or later work is enough.
+  - `reject`: the finding does not hold, or the document already covers it.
+- **Mapping to the counsel's disposition:** `apply` is `fix now`; `blocking-question` is `blocking question`; `non-blocking`, `assumption`, and `risk` are all `record for follow-up`; `reject` is `reject`.
+- **Shown as:** the groups of `counsel-cross-check.md`, in the panel's decision message.
+
+## recovery
+
+- **Send:** one item per failed phase: the goal quoted from the phase file, the error or failed gate word for word, the commands already run with their exit codes, and the excerpts they point to. List what was tried without remarks. Redact errors and logs first, and drop a passage that cannot be redacted.
+- **Leave out:** the counsel's diagnosis and recommended action, and the session's own view of the cause.
+- **Judgment:** Choice: "Which recovery action fits this failure best?", among exactly the actions the gate's recovery prompt allows for that phase, each with what it does as its criteria.
+- **Shown as:** the layout of `counsel-cross-check.md`: agree or differ for one phase, directly under its diagnosis; the agreement rate and groups for several, once, after the last diagnosis.
+
+## counsel
+
+- **Send:** one item per row of the counsel's Decision points table: the decision and its options, worded as in the table and in a neutral order, with the related excerpts taken from the files, never from the counsel's own argument.
+- **Leave out:** the Recommended cell and the rest of the counsel's answer.
+- **Judgments:**
+  - Choice: "Which option best settles this decision?", among the row's options.
+  - Yes/no: "Does any of these options fit this decision?"
+- **Shown as:** the groups of `counsel-cross-check.md`, in chat only.
 
 ## standalone
 

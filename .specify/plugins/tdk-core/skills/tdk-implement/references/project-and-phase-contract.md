@@ -21,6 +21,7 @@ Accepted forms:
 - `/tdk-implement <TASK_ID> --parallel` — no-op alias of `/tdk-implement <TASK_ID>`, kept so older commands and
   scripts still parse; `--parallel --no-branch`, `--parallel --worktree`, and `--parallel --phase NN` parse the same
   as the forms without `--parallel`
+- any form above with `--judge` or `--no-judge`
 
 Contract:
 
@@ -33,6 +34,7 @@ SERIAL_MODE = true only when one --serial token is provided
 PARALLEL_MODE = true when SERIAL_MODE is false and PHASE_FILTER_PRESENT is false
 NO_BRANCH = true only when one --no-branch token is provided
 WORKTREE_MODE = true only when one --worktree token is provided
+JUDGE_FLAG = judge | no-judge from one --judge or --no-judge token; otherwise none
 ```
 
 `--serial` takes no value. It runs the remaining phases one at a time in plan-table row order instead of in
@@ -49,6 +51,12 @@ or `--parallel`, in any token order — `--no-branch --serial` and `--serial --n
 repository's main checkout is free, for this run only — there is no config field for it. It combines with either
 `--phase` form, `--serial`, and `--parallel`, in any token order, but never with `--no-branch`: a worktree is a
 branch step.
+
+`--judge` and `--no-judge` take no value and combine with every form above, in any token order, but never with
+each other. They control only the judge cross-check of a failed phase (`phase-execution.md` → *Counsel Before
+Escalating a Failed Phase*): `--judge` runs it whenever the counsel answered, `--no-judge` never does, and a plain request to
+leave the judge out sets `--no-judge`. Never echo `JUDGE_FLAG` or mention
+its absence.
 
 Reject and STOP before task-id validation if any of these are present:
 - missing `TASK_ID`
@@ -67,15 +75,18 @@ Reject and STOP before task-id validation if any of these are present:
 - duplicate `--worktree`
 - a value attached to `--worktree`
 - `--worktree` together with `--no-branch`
-- any unknown value or positional after `--serial` or `--parallel`, where `--no-branch`, `--worktree`, and either
-  `--phase` form are known flags rather than unknown tokens and are therefore accepted in that position
+- duplicate `--judge` or duplicate `--no-judge`
+- a value attached to `--judge` or `--no-judge`
+- `--judge` together with `--no-judge`
+- any unknown value or positional after `--serial` or `--parallel`, where `--no-branch`, `--worktree`, `--judge`,
+  `--no-judge`, and either `--phase` form are known flags rather than unknown tokens and are therefore accepted in that position
 
 Run these checks before task-id validation, prerequisite collection, or project mutation. Do not infer a harness
 from environment variables, installation metadata, or paths: the execution mode comes from the flags alone.
 
 Normalize `PHASE_FILTER` to a non-negative number, so `00` and `0` select phase 0. Display may use padded or unpadded phase numbers, but comparisons MUST use the numeric value.
 
-`RERUN_FLAGS` = whichever of `--serial`, `--no-branch` and `--worktree` this run has, otherwise empty. Every rerun command this skill prints carries RERUN_FLAGS.
+`RERUN_FLAGS` = whichever of `--serial`, `--no-branch`, `--worktree`, `--judge` and `--no-judge` this run has, otherwise empty. Every rerun command this skill prints carries RERUN_FLAGS.
 
 ## Task ID and Project Context
 

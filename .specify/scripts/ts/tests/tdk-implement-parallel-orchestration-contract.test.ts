@@ -32,7 +32,8 @@ describe('tdk-implement parallel orchestration contract', () => {
       expect(project).toContain(rule);
     }
     expect(project).not.toContain('reject `--parallel` with either `--phase` form');
-    expect(project).toContain('`RERUN_FLAGS` = whichever of `--serial`, `--no-branch` and `--worktree` this run has');
+    expect(project).toContain('`RERUN_FLAGS` = whichever of `--serial`, `--no-branch`, `--worktree`, `--judge` and `--no-judge` this run has');
+    expect(project).toContain('- `--judge` together with `--no-judge`');
   });
 
   it('documents all six prompt-driven main-agent steps with the unchanged frontmatter schema', () => {
@@ -112,6 +113,15 @@ describe('tdk-implement parallel orchestration contract', () => {
     expect(parallel).toContain('This rerun line replaces the per-phase `--phase NN` reminder for every failure inside a wave.');
     expect(parallel).toContain('Tier 2 load failure leaves the already-started wave `in_progress` and follows step 6\'s failure path');
     expect(parallel).not.toContain('--parallel` STOPs at the preview');
+  });
+
+  it('cross-checks the recovery advice once per report and never blocks recovery', () => {
+    const execution = flat(executionPath);
+    expect(flat(referencePath)).toContain('run the *Judge cross-check* of that section once for the whole wave');
+    expect(execution).toContain('Consult the judge once per failure report.');
+    expect(execution).toContain('one Decision points row that picks among exactly those actions');
+    expect(execution).toContain('neither answer selects or runs a recovery action');
+    expect(execution).toContain('The judge never blocks recovery.');
   });
 
   it('runs TDD and backfill controller gates after join and before any done write', () => {

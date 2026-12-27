@@ -29,6 +29,7 @@ Only the user clears an earlier blocking item. Skipping a check or the panel dec
 - at PRD, the questions under `## Blocking Questions` of `open-questions.md`;
 - at HLD, the rows of the blocking table of the gate in `high-level-design.md`;
 - at both stages, the items of the four categories of `## User Decision` on the `- Pending:` line of the latest session of the stage's `## Review Log`, except those marked `(from PRD)`;
+- at both stages, the items marked `(split)` on that same line, whatever their category, except those marked `(from PRD)`;
 - at HLD, also every item marked `[MUST NAME]` on the `- Pending:` line of the latest session of the `## Review Log` in `epic-prd.md`, unless a `- Decisions:` line of the HLD `## Review Log` names that item by its title and records that the user dismissed or lowered it, or decided it when it is not a change to scope or to the slice set. HLD Step 2 reads that line; HLD never writes a PRD file.
 
 Every run that writes the stage's files or a session of its `## Review Log`, including a create over an existing set, `--force`, an update or overwrite, `--review`, `--no-review`, a declined third-session question, and an `--interview` run, reads these items before anything is overwritten, keeps them in this session, and carries every one the user has not cleared. It appends `(carried)` once to each item's text and merges items that say the same thing, a finding of this run that repeats one included:
@@ -41,9 +42,9 @@ The gate of `epic-prd.md` follows its Blocking Questions by its own rule; pendin
 
 A carried item never leaves the artifact by itself. It leaves only when the user clears it, in one of these ways:
 
-- the user names it with a reason. For a change to scope or to the slice set, only naming it to dismiss or to lower it clears it, unless this run makes the change (`## User Decision`);
-- at PRD, the user answers the question through `/tdk-epic-prd <TASK_ID> --interview`; an item of the four categories still needs its name and a reason;
-- the user replies to a decision message in which counsel proposes `reject` for a carried item outside the four categories: by step 3 of `## User Decision`, an item the reply does not mention follows that proposal. Any other change to a carried item, lowering it included, needs the user to name it with a reason.
+- the user names it with a reason; an item that is `(split)` and not of the four categories needs only its name and the decision. For a change to scope or to the slice set, only naming it to dismiss or to lower it clears it, unless this run makes the change (`## User Decision`);
+- at PRD, the user answers the question through `/tdk-epic-prd <TASK_ID> --interview`; an item of the four categories still needs its name and a reason, and for any other question the answer also settles its `(split)` mark;
+- the user replies to a decision message in which counsel proposes `reject` for a carried item outside the four categories and not marked `(split)`: by step 3 of `## User Decision`, an item the reply does not mention follows that proposal. Any other change to a carried item, lowering it included, needs the user to name it, with a reason unless only `(split)` holds it. A `(split)` item stays carried until then, also when counsel and judge agree on it in a later run.
 
 An interview decision recorded earlier is not lost either. A run that regenerates the stage reads every `(interview)` entry on the `- Decisions:` lines of the stage's `## Review Log` before anything is overwritten, and uses them as input next to the upstream artifacts:
 
@@ -55,7 +56,7 @@ An interview decision recorded earlier is not lost either. A run that regenerate
 
 An `(interview)` entry by itself never clears a blocking item or a pending item.
 
-No reply, an empty reply or silence clears nothing. In a run that runs the panel, counsel receives every carried item (`## Counsel`). The decision message lists every carried item, one merged with a finding included, with counsel's proposal; it names each one that no finding of this run repeats as no longer raised and asks whether to clear it, and it marks every carried item of the four categories `[MUST NAME]`. A carried pending item counts as pending under `## User Decision` in every run.
+No reply, an empty reply or silence clears nothing. In a run that runs the panel, counsel receives every carried item (`## Counsel`). The decision message lists every carried item, one merged with a finding included, with counsel's proposal; it names each one that no finding of this run repeats as no longer raised and asks whether to clear it, and it marks every carried item of the four categories `[MUST NAME]` and keeps `(split)` on every item that carries it. A carried pending item counts as pending under `## User Decision` in every run.
 
 ## Tier
 
@@ -208,8 +209,15 @@ Counsel follows these rules:
 - A proposed `reject` states what refutes the finding, with `file:line` evidence.
 - A finding that challenges a premise or a settled decision gets `Needs human: yes`; counsel does not decide it.
 - When two sources conflict, present both and pick no winner. Record an unresolved conflict as a question, `blocking-question` or `non-blocking`, through `## Disposition Mapping`: at PRD that is `open-questions.md`.
-- A finding that repeats a prior `reject`, or an item the user named with a reason on a `- Decisions:` line of the stage's `## Review Log`, without new evidence keeps that earlier decision, with the earlier session as evidence: `reject`, or the disposition the user named, written to its target section as usual. It is not pending again, and the decision message shows such repeats only as a count. A blocking question, row or pending item that such a decision kept, such as a slice change named to accept, stays until the user clears it (`## Review And No-Review Flags`), and the decision message quotes the decision next to it.
+- A finding that repeats a prior `reject`, or an item recorded on a `- Decisions:` line of the stage's `## Review Log` because the user named it with a reason or as a `(split)` item, without new evidence keeps that earlier decision, with the earlier session as evidence: `reject`, or the disposition the user named, written to its target section as usual. It is not pending again, and the decision message shows such repeats only as a count. A blocking question, row or pending item that such a decision kept, such as a slice change named to accept, stays until the user clears it (`## Review And No-Review Flags`), and the decision message quotes the decision next to it.
 - The disposition is one of `apply`, `blocking-question`, `non-blocking`, `assumption`, `risk`, `reject`.
+
+**Judge cross-check.** After counsel returned a valid table, follow skill `tdk-judge` with gate `panel` once, for every row that gate sends, one question per row of the table. That skill owns activation, the state sent, and, in its `counsel-cross-check.md`, the groups, the agreement rate and the fixed strings.
+
+- `JUDGE_FLAG` comes from the calling skill. Under `--no-judge`, skip this and print nothing. When `tdk-judge` is not in the live catalog, skip it silently, except under `--judge` or when the user asked for the judge: then print `judge unavailable — existing recommendation unchanged`.
+- An item under Needs your confirmation is marked `(split)`. The judge never changes counsel's disposition, target section, evidence or `Needs human` value.
+- The judge is not a panel member. It has no status in `## Status Vocabulary`, no row in the gate's check table and no place on `- Members:`, and an unavailable judge never makes a verdict CONCERNS.
+- When counsel is `NOT CHECKED`, there is nothing to compare: do not consult the judge.
 
 When counsel is `NOT CHECKED`, there is no proposal. Print the raw findings table with the carried items and let the user decide each one, as with red-team review. The main session marks `[MUST NAME]` on each finding of the four categories of `## User Decision`, judged by its source and content. Every raw finding is pending with no default disposition; only the memory CONFLICT default of `## Disposition Mapping` still applies. A finding the reply does not mention stays pending, and the HLD verdict cannot be PASS (`## Readiness Gate`).
 
@@ -228,11 +236,12 @@ When the panel leaves nothing to decide, the panel decision skips the stop and n
 
 1. Before stopping, write:
    - the additive dispositions (`blocking-question`, `non-blocking`, `assumption`, `risk`) into their target sections;
-   - `apply`, `reject` (except the repeats that `## Counsel` keeps) and every `[MUST NAME]` item as pending, and every raw finding when counsel is `NOT CHECKED`;
+   - `apply`, `reject` (except the repeats that `## Counsel` keeps), every `[MUST NAME]` item and every `(split)` item as pending, and every raw finding when counsel is `NOT CHECKED`. A `(split)` item with an additive disposition is also written into its target section, as its default;
    - the session in `## Review Log` and, at HLD, the gate, with the verdict computed with those pending items and the breakdown box unticked.
-2. Print one message: the raw finding count per member, each member's status, the tier and its reason, the counsel table with `[MUST NAME]` on every item of the four categories below, and, at HLD, the gate summary with a confirmation question when the verdict is CONCERNS. Then stop the turn.
+2. Print one message: the raw finding count per member, each member's status, the tier and its reason, the counsel table with `[MUST NAME]` on every item of the four categories below, laid out with the agreement rate and in the groups of the judge cross-check when the judge answered, or followed by its unavailable result. Print `(split)` on every item that carries it, also under Both agree and when the judge did not run, and say that each `[MUST NAME]` or `(split)` item needs its own decision by ID. Add, at HLD, the gate summary with a confirmation question when the verdict is CONCERNS. Then stop the turn.
 3. The user's next message decides:
-   - an item the reply does not mention follows counsel's proposal, except a `[MUST NAME]` item and every item when counsel is `NOT CHECKED`, which stay pending, and a carried item, which changes only when counsel proposes `reject` (`## Review And No-Review Flags`);
+   - an item the reply does not mention follows counsel's proposal, except a `[MUST NAME]` item, a `(split)` item and every item when counsel is `NOT CHECKED`, which stay pending, and a carried item, which changes only when counsel proposes `reject` (`## Review And No-Review Flags`);
+   - naming a `(split)` item with a decision settles it, and no reason is needed. An item that is also `[MUST NAME]` still needs its reason. Agreement between counsel and judge never clears `[MUST NAME]`;
    - when the user changes an additive disposition, remove the line written for it;
    - update the same session (never open a new one), recompute the verdict, and tick the box when `## Readiness Gate` allows it;
    - ask at most one follow-up, only for ambiguous items.
@@ -295,7 +304,7 @@ Verdict: <PASS|CONCERNS|FAIL> — <reason>
 | FAIL | A blocking row exists | Never ticked. The reason names the fix: `/tdk-epic-prd <TASK_ID> --interview` |
 
 - A memory FAIL or CONFLICT that the user overrode by naming it with a reason is no longer a blocking row. It stays as a CONCERNS row with that reason, and the box is ticked because the decision is recorded.
-- The box stays unticked while an item is pending, whether of the four categories of `## User Decision` or, with counsel `NOT CHECKED`, any raw finding the reply did not decide, and while a carried item remains, `(from PRD)` items included, whatever else the reply decided.
+- The box stays unticked while an item is pending, whether of the four categories of `## User Decision`, marked `(split)`, or, with counsel `NOT CHECKED`, any raw finding the reply did not decide, and while a carried item remains, `(from PRD)` items included, whatever else the reply decided.
 - With `--no-review`, write `Verdict: CONCERNS — no-review (user chọn)` and tick the box, unless a blocking row or a carried item remains; with a blocking row the verdict is FAIL. Then follow `## Review And No-Review Flags`.
 - An `--interview` replay that runs no panel keeps the check table and recomputes the verdict from it, the remaining blocking rows and the pending items. It unticks the box when it adds a row or a pending item. It ticks the box only when all of these hold: it cleared the last blocking row or pending item by name; the latest panel or `--no-review` decision was already settled; the stage is not unreviewed (below); and the HLD's slice keys, boundaries and dependencies match `slice-map.md`, as the self-review checks them, so a dependency the HLD adds is no difference. When they differ, the epic PRD has changed since this HLD was written: keep the box unticked, keep the rows the change concerns, and name `/tdk-epic-hld <TASK_ID>` as the next step, to regenerate the HLD.
 - A stage is **unreviewed** when its `## Review Log` has a `create` or `--force` session, and the latest of those still has the form of a stop before the panel: every member that applies is `NOT CHECKED no-review`, while a panel that could not spawn members records another reason and `--no-review` writes `skipped by --no-review`. Every later session has that same form or reads `none ran (decisions only)`. At both stages, name `--review` as the next step of an unreviewed stage, and at HLD keep the box unticked. While a stop of the current run still waits for its reply, that reply is the next step instead.
@@ -317,11 +326,12 @@ Verdict: <PASS|CONCERNS|FAIL> — <reason>
 
 - The trigger label names how the run started: `--force` for `--force --interview`, `create` for a create with `--interview`, and `replay` only for an `--interview` replay.
 - PRD always writes `tier n/a`. Statuses follow `## Status Vocabulary`.
-- On `- Pending:`, `<marks>` are `[MUST NAME]`, `(carried)` and `(from PRD)`, each where it applies.
+- On `- Pending:`, `<marks>` are `[MUST NAME]`, `(split)`, `(carried)` and `(from PRD)`, each where it applies.
 - With `--no-review`, write `- Members: skipped by --no-review` and `none` on the other four lines, except a `- Pending:` line that lists the pending items carried by `## Review And No-Review Flags`.
 - A session that runs no panel and only records named decisions, such as an `--interview` replay, writes `- Members: none ran (decisions only)` and `none` on the other four lines, except a `- Pending:` line that lists the pending items carried by `## Review And No-Review Flags`, keeps its `- Decisions:` line, and still takes one of the four trigger labels of the header (`replay` for an `--interview` replay). Because it runs no panel, its `- Pending:` line also copies every other item of the previous session's line that it did not settle, whatever its category, such as an unanswered `apply` or `confirm the impact table`, except `(from PRD)` items, which every run reads from the PRD again. Only `answer the interview` leaves the line by itself, once the interview is complete.
-- Add `- Decisions: <ID> "<title>" — <decision> — <reason>; ...` for every item the user named with a reason, so a later session or stage can quote it. Match a decision to an item by its title, never by its ID alone: IDs restart in every session.
+- Add `- Decisions: <ID> "<title>" — <decision> — <reason>; ...` for every item the user named with a reason, and for every `(split)` item the user named, with `none given` as the reason when there is none, so a later session or stage can quote it. Match a decision to an item by its title, never by its ID alone: IDs restart in every session.
 - On the same line, add one entry for each interview answer that a later regenerate would otherwise lose: every integrated `mismatch`, every blocking question the user answered, and, at HLD, every assumption the user confirmed. Write it as `(interview) "<the claim or question as it stood>" — <what the user decided> — <reason, or answered in the interview>`. Quote the claim as it stood, because a regenerate compares it with the upstream artifacts. The mark says where the decision came from; an item that needs a name and a reason is cleared only under `## Review And No-Review Flags`.
+- Add `- Judge: <a> of <c> agree; split: <IDs or none>; not compared: <n>; model <id>` only when the judge answered at the panel.
 - Add `- Integrity: <difference> (running: <members>)` only when `## Integrity Check` found one.
 - On `--force` or overwrite, read the old `## Review Log` before anything is deleted and copy it back verbatim; session numbers continue.
 - Never raise a rejected finding again without new evidence (`## Counsel`).

@@ -4,6 +4,13 @@ All notable changes to this plugin will be documented in this file.
 
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), Semver.
 
+## [14.7.7] - 2026-12-27
+
+### Changed
+- `/tdk-implement` accepts `--judge` and `--no-judge`, shows whether counsel and judge agree on how to recover a failed phase, and repeats the flag in every rerun command it prints
+- `/tdk-plan --validate` lists the questions where counsel and judge differ with both picks; a general `yes` does not accept them
+- `tdk-counsel` ends a prose answer with a Decision points table and never calls the judge itself
+
 ## [14.7.6] - 2026-12-26
 
 ### Changed

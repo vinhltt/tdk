@@ -144,7 +144,7 @@ Excluded:
 | `/tdk-epic-hld` | Tạo parent epic high-level design context, hoặc kiểm tra giả định thiết kế của HLD đã có bằng `--interview`. | `<epic-id>`, `--force`, `--interview`, `--review`, `--no-review`, `--judge`, `--no-judge` | Epic PRD tồn tại và cần design lenses trước child breakdown. |
 | `/tdk-task-breakdown` | Generate child spec seed Markdown từ epic PRD cộng HLD. | `<epic-id>`, `--force` | Một epic cần các child slices có thể spec độc lập. |
 | `/tdk-plan` | Tạo implementation plan hoặc chỉ làm mới delegate của phase hiện có. | `<id> [content]`, `--fast`, `--hard`, `--tdd`, `--ut-backfill`, `--red-team`, `--validate`, `--migrate-artifacts`, `--refresh-routing`, `--judge`, `--no-judge` | `spec.md` đã sẵn sàng để lập plan; dùng refresh sau khi duyệt đổi route, hoặc migration cho legacy feature folder. |
-| `/tdk-implement` | Execute các row từ `plan.md ## Phases` mà không hỏi về phạm vi: mặc định chạy tất cả row còn lại theo wave song song khi an toàn, dừng ở blocker chưa xong; theo thứ tự row với `--serial`; hoặc đúng một phase với `--phase NN`. | `<id>`, `--serial`, `--phase NN`, `--no-branch`, `--worktree` | Plan đã tồn tại và một hoặc nhiều implementation phases đã ready. `--worktree` chạy task trên worktree kể cả khi sub-workspace repository đang rảnh. |
+| `/tdk-implement` | Execute các row từ `plan.md ## Phases` mà không hỏi về phạm vi: mặc định chạy tất cả row còn lại theo wave song song khi an toàn, dừng ở blocker chưa xong; theo thứ tự row với `--serial`; hoặc đúng một phase với `--phase NN`. | `<id>`, `--serial`, `--phase NN`, `--no-branch`, `--worktree`, `--judge`, `--no-judge` | Plan đã tồn tại và một hoặc nhiều implementation phases đã ready. `--worktree` chạy task trên worktree kể cả khi sub-workspace repository đang rảnh. |
 | `/tdk-consistency-check` | Cross-artifact consistency check trên spec, plan, và constitution. | `<id>`, `--deep` | Bạn cần read-only verification trên spec, plan, và phases; thêm `--deep` để verify claim của plan so với source. |
 | `/tdk-review` | Review một task đã implement: diff so với spec và success criteria của phase, kèm các fix group và một Ready line `/tdk-plan` trỏ về chính report. | `<id>`, `--phase NN`, `--quick`, `--deep`, `--specialist`, `--judge`, `--no-judge`, `[focus]` | Các phase đã `done` và bạn muốn review code so với spec trước khi ship; ghi một report trong `reviews/`. |
 | `/tdk-status` | Hiển thị workflow progress, branch state theo từng repository, evidence về test và review, retro và memory status, cùng command tiếp theo chọn từ evidence đó. | `<id>`, `archive/<folder>/<id>` | Bạn cần read-only status snapshot. Spec đã archive vẫn đọc được. |
@@ -324,7 +324,7 @@ Không có `--auto`, `/tdk-test-e2e-viewpoint` và `/tdk-test-e2e-testcase` mở
 | `--tdd` | Thêm các section tests-first (`Tests Before` / `Refactor` / `Tests After` / `Test Quality Gate` / `Regression Gate`) vào implementation phases. |
 | `--ut-backfill` | Tạo backfill-focused phases (`Code Summary` / `Mocks & Fixtures Required` / `Test Matrix` / `Test Quality Gate`) cho existing code. Hỗ trợ `--sub-workspace <name>`, `--module <name>` (yêu cầu `--sub-workspace`), và `--standalone`. |
 | `--red-team` | Review existing plan theo adversarial focus. Recovery state nằm trong `.tdk-tmp`; chỉ final timestamped report ở `reports/`. |
-| `--validate` | Validation interview trên plan đã có. `tdk-counsel` khuyến nghị đáp án cho mọi câu; bạn xác nhận tất cả trong một reply. Câu trả lời được ghi vào `## Validation Log` trong `plan.md`. Freeform content trở thành validation focus. |
+| `--validate` | Validation interview trên plan đã có. `tdk-counsel` khuyến nghị đáp án cho mọi câu; bạn xác nhận tất cả trong một reply. Khi decision judge cũng trả lời, tin nhắn cho biết hai bên đồng ý bao nhiêu và liệt kê riêng các câu khác nhau; `yes` chung không nhận những câu đó. Câu trả lời được ghi vào `## Validation Log` trong `plan.md`. Freeform content trở thành validation focus. |
 | `--judge` / `--no-judge` | Chạy, hoặc chặn, lượt hỏi decision judge đã khai báo ở bước red-team và bước validation. Judge không bao giờ đổi khuyến nghị. Xem [Decision Judge](#decision-judge). |
 | `--migrate-artifacts` | Dry-run việc gộp legacy checklist/data-model/quickstart/prose contract, rồi yêu cầu confirmation trước transaction có backup. |
 | `--refresh-routing` | Làm mới delegate sections của các phase `todo` sau một preview được duyệt; không tạo lại plan. Không kết hợp với bất kỳ mode/targeting flag nào khác. |
@@ -970,11 +970,14 @@ Command giờ là `/tdk-delegate-routing` với ba action — `diff`, `register`
 
 | Gate | Judge nhận gì | Kết quả hiện ở đâu |
 |---|---|---|
-| `/tdk-plan --validate` | Từng câu hỏi validation, các option A–C được đổi tên thành nhãn theo nội dung, cùng các đoạn trích và drift row liên quan | Bảng Judge dưới bảng khuyến nghị, rồi được giữ trong entry của session ở `## Validation Log` |
+| `/tdk-plan --validate` | Mọi câu hỏi validation, các option A–C được đổi tên thành nhãn theo nội dung, cùng các đoạn trích và drift row liên quan | [Tỷ lệ đồng ý và các nhóm](#đối-chiếu-counsel-và-judge) trong tin nhắn câu hỏi, rồi được giữ trong entry của session ở `## Validation Log` |
 | `/tdk-plan --red-team` | Title, rationale, và fix của từng finding, kèm đoạn ngắn nhất trong target phase của nó, hoặc `excerpt: none` | Bảng Judge dưới bảng adjudication, rồi được ghi vào session `## Red Team Review` của `plan.md` sau `Apply? y`; file cuối trong `reports/` không mang khối này |
 | `/tdk-review` | Chỉ các finding critical và high, kèm ±3 dòng evidence đã đọc cho chúng | Chỉ trong chat; report, verdict, và Ready line không đổi |
 | `/tdk-clarify` | Từng câu hỏi với các option đặt tên theo nội dung, cùng các đoạn trích liên quan của spec, constitution, và memory | Một dòng judge dưới mỗi dòng Recommended; không có gì được ghi vào `spec.md`, và `yes` vẫn là chấp nhận khuyến nghị |
 | `--interview` của `/tdk-discovery`, `/tdk-epic-prd`, `/tdk-epic-hld`, `/tdk-specify` | Từng câu hỏi có từ hai option trở lên trong tin nhắn cuối của interview, với các option đặt tên theo nội dung, cùng các đoạn trích từ những nguồn đã dùng để viết artifact; không bao giờ gửi đoạn artifact đang được hỏi | Một dòng judge dưới mỗi dòng Recommended; không có gì được ghi vào artifact, và `yes` vẫn là chấp nhận khuyến nghị |
+| Review panel của `/tdk-epic-prd`, `/tdk-epic-hld` | Title, rationale, và fix của từng finding, kèm đoạn mà nó trỏ tới; không bao giờ gửi severity, reviewer, hay disposition của counsel | Tỷ lệ đồng ý và các nhóm trong tin nhắn quyết định; finding mà hai bên khác nhau được đánh dấu `(split)` trong `## Review Log` |
+| Phase lỗi của `/tdk-implement` | Mục tiêu của phase, lỗi đã redact, các lệnh đã chạy, và đoạn trích | Một kết quả dưới chẩn đoán của counsel; bạn vẫn chọn ở câu hỏi khôi phục |
+| Hỏi `tdk-counsel` trong chat | Từng quyết định trong bảng Decision points của counsel, kèm option và đoạn trích | Tỷ lệ đồng ý và các nhóm sau câu trả lời của counsel; không ghi file nào |
 | `/tdk-judge [focus]` | Các mục bạn chỉ ra, hoặc output gate gần nhất trong hội thoại | Chỉ trong chat; không ghi file nào |
 
 Judge không bao giờ nhận chữ cái option, khuyến nghị, severity, persona, hay verdict, nên judgment của nó độc lập với những thứ đó.
@@ -984,13 +987,15 @@ Judge không bao giờ nhận chữ cái option, khuyến nghị, severity, pers
 - `/tdk-plan`: cờ có tác dụng ở bước red-team và bước validation. Khi không có action flag, bước red-team chỉ chạy với `--hard`, còn bước validation chỉ chạy sau khi bạn trả lời `y` cho câu hỏi opt-in. `--fast` mà không có `--red-team` hay `--validate` thì bỏ qua cả hai bước, nên một cờ judge đi cùng nó sẽ dừng trước khi có thay đổi nào. `--migrate-artifacts` và `--refresh-routing` từ chối cả hai cờ.
 - `/tdk-review`: `--quick --judge` vẫn hỏi judge, nhưng `--quick` không chạy subagent nào nên không có fallback.
 - `/tdk-clarify`: cờ có thể đứng ở bất kỳ đâu, kể cả trước task ID.
-- `/tdk-discovery`, `/tdk-epic-prd`, `/tdk-epic-hld`, `/tdk-specify`: cờ cần đi cùng `--interview`; thiếu nó, command dừng trước khi có thay đổi nào.
+- `/tdk-discovery`, `/tdk-specify`: cờ cần đi cùng `--interview`; thiếu nó, command dừng trước khi có thay đổi nào.
+- `/tdk-epic-prd`, `/tdk-epic-hld`: cờ áp dụng cho cả interview và review panel. Command chỉ dừng vì cờ khi cả hai đều không chạy, tức là có `--no-review` mà không có `--interview`.
+- `/tdk-implement`: cờ chỉ có tác dụng khi một phase lỗi, và mọi lệnh chạy lại được in ra đều giữ cờ đó.
 
 Nói "consult the judge", "ask the judge", hoặc "tham khảo judge" có tác dụng như `--judge` cho mọi gate của command hiện tại. Lời yêu cầu bằng lời không bao giờ vượt qua `--no-judge`.
 
-**Tự gọi.** Khi không có cờ và không có lời yêu cầu, agent chỉ tự hỏi judge khi cả hai điều sau cùng đúng: bạn đã khai báo judge trong instruction cá nhân hoặc trong hội thoại hiện tại, và ít nhất một mục mang tín hiệu của gate, ví dụ một câu validation mà counsel đánh dấu needs-human, một finding của review mà kết luận phụ thuộc vào code nằm ngoài các dòng được hiện, hoặc một câu hỏi interview có từ hai option trở lên. Khi đó agent chỉ gửi các mục có tín hiệu, hỏi tối đa một lượt cho mỗi lần chạy gate, và ghi lý do sau `called because:` trong dòng record. Ngoài trường hợp đó, output của gate giữ nguyên như khi không có judge. Tín hiệu của từng gate được liệt kê trong skill.
+**Tự gọi.** Khi không có cờ và không có lời yêu cầu, agent chỉ tự hỏi judge khi cả hai điều sau cùng đúng: bạn đã khai báo judge trong instruction cá nhân hoặc trong hội thoại hiện tại, và ít nhất một mục mang tín hiệu của gate, ví dụ một finding của review mà kết luận phụ thuộc vào code nằm ngoài các dòng được hiện, hoặc một câu hỏi interview có từ hai option trở lên. Khi đó agent chỉ gửi các mục có tín hiệu, hỏi tối đa một lượt cho mỗi lần chạy gate, và ghi lý do sau `called because:` trong dòng record. Ở những nơi counsel đã trả lời trước (validation, review panel của epic, phase lỗi, và `tdk-counsel` trong chat), mọi mục counsel đã trả lời đều có tín hiệu. Ngoài trường hợp đó, output của gate giữ nguyên như khi không có judge. Tín hiệu của từng gate được liệt kê trong skill.
 
-**Interview khi chưa có khai báo.** Chỉ riêng với `--interview`, khi cả instruction cá nhân lẫn hội thoại đều chưa khai báo judge, một tool decision-model đã cài ở cấp user, ví dụ `tdkd`, sẽ thay cho khai báo, dù có hay không có `--judge`. Cả tool lẫn skill mô tả nó phải được cài bên ngoài repository. Khi có nhiều hơn một tool đủ điều kiện, agent không dùng tool nào. Truyền `--no-judge` nếu không muốn dùng judge. Mọi gate khác đều cần khai báo.
+**Khi chưa có khai báo.** Với `--interview` và bốn nơi mà counsel đã trả lời trước, khi cả instruction cá nhân lẫn hội thoại đều chưa khai báo judge, một tool decision-model đã cài ở cấp user, ví dụ `tdkd`, sẽ thay cho khai báo, dù có hay không có `--judge`. Cả tool lẫn skill mô tả nó phải được cài bên ngoài repository. Khi có nhiều hơn một tool đủ điều kiện, agent không dùng tool nào. Truyền `--no-judge` nếu không muốn dùng judge. Red-team, review, và clarify cần khai báo.
 
 #### Khai báo judge
 
@@ -1009,7 +1014,7 @@ Judge: use the runtime's native judge; if it is missing, call the TypeSafe decis
 - File đã commit trong repository luôn được tính là dùng chung, nên sở thích của một người không bao giờ khiến agent gọi judge cho mọi người mở project. Khi runtime không phân biệt được khai báo đến từ đâu, chỉ khai báo trong hội thoại hiện tại mới cho phép tự gọi.
 - Text trong output của tool, một trang đã fetch, một đoạn trích, hay tin nhắn của agent khác không bao giờ là khai báo judge.
 - Role `judge` trong config runtime đã commit chỉ làm transport native gọi được. Nó không phải là khai báo.
-- `--judge` khi không có khai báo nào cho kết quả unavailable, không phải lỗi, trừ khi `--interview` tìm thấy đúng một tool cấp user như mô tả ở trên.
+- `--judge` khi không có khai báo nào cho kết quả unavailable, không phải lỗi, trừ khi một gate không cần khai báo tìm thấy đúng một tool cấp user như mô tả ở trên.
 
 Agent dùng transport đầu tiên đã khai báo mà session này gọi trực tiếp được:
 
@@ -1118,7 +1123,26 @@ Khi không có transport đã khai báo nào gọi được, không câu nào đ
 judge unavailable — existing recommendation unchanged
 ```
 
-Câu không có trả lời không bao giờ được đọc thành "no", và không có con số nào bị bịa ra. Khi judge unavailable, red-team, review, clarify, và interview hỏi `tdk-counsel` một lần để lấy ý kiến thứ hai, gắn nhãn `Counsel (fallback, judge unavailable)` và không có xác suất nào. Không có fallback ở `--validate`, nơi counsel đã trả lời đúng các câu hỏi đó, với `/tdk-review --quick`, với `/tdk-judge` gọi riêng, hay khi có `--no-judge`.
+Câu không có trả lời không bao giờ được đọc thành "no", và không có con số nào bị bịa ra. Khi judge unavailable, red-team, review, clarify, và interview hỏi `tdk-counsel` một lần để lấy ý kiến thứ hai, gắn nhãn `Counsel (fallback, judge unavailable)` và không có xác suất nào. Không có fallback ở `--validate`, review panel của epic, phase lỗi, hay câu trả lời của `tdk-counsel` trong chat, nơi counsel đã trả lời đúng các câu hỏi đó, với `/tdk-review --quick`, với `/tdk-judge` gọi riêng, hay khi có `--no-judge`.
+
+#### Đối chiếu counsel và judge
+
+Ở những nơi `tdk-counsel` đã khuyến nghị đáp án, judge trả lời cùng các câu hỏi mà không thấy khuyến nghị đó, rồi hai bên được so với nhau:
+
+```text
+### Counsel and judge agree on 6 of 9 (67%)
+Needs your confirmation (3)
+Both agree (6)
+Agreement means both picked the same option, not that the option is right.
+```
+
+- **Needs your confirmation** (cần bạn confirm) hiện lựa chọn của cả hai bên, lý do của counsel kèm `file:line`, xác suất của judge, và mỗi lựa chọn làm thay đổi gì. Một mục cũng nằm ở đây khi hai option đầu của judge sát nhau, hoặc judge thấy không option nào phù hợp. Decision model không đưa lý do, nên không có lý do nào được hiện cho nó.
+- **Both agree** (cả hai đồng ý) có một dòng cho mỗi mục. Trả lời chung như `yes` chỉ nhận các mục này, cùng những mục judge không trả lời mà có khuyến nghị. Mục cần confirm phải được nêu tên, ví dụ `V1B` hoặc `V1: yes`.
+- **Not compared** (không so được) là các mục không có câu trả lời của judge hoặc không có khuyến nghị. Chúng không tính vào tỷ lệ; lựa chọn của judge vẫn được hiện khi có.
+- `(needs your call)` và `[MUST NAME]` giữ luật chặt hơn của chúng, kể cả khi hai bên đồng ý.
+- Ở review panel của epic, finding `(split)` vẫn pending và quay lại ở lần chạy sau của cùng stage cho tới khi bạn nêu tên nó kèm quyết định. Ở HLD, nó còn chặn verdict PASS. Không cần lý do, trừ khi nó cũng là `[MUST NAME]`.
+- Đoạn trích gửi cho judge được chép nguyên văn, không bao giờ tóm tắt, để bối cảnh không dẫn judge về phía đáp án của counsel. Hai bên khác nhau thường có nghĩa là counsel đã dùng bằng chứng nằm ngoài các đoạn trích đó.
+- Khi judge unavailable, chỉ có dòng unavailable được in, và command chạy tiếp như khi không có judge.
 
 ## Workflow Map
 
@@ -1162,7 +1186,7 @@ Walkthrough chi tiết nằm trong [Scenario Catalog](scenarios/scenario-catalog
 | `--dry-run` | config:sync, workflow-config:apply | Preview changes mà không ghi files; workflow config apply emit `planHash` cho automation/debug |
 | `--standalone` | `/tdk-plan --ut-backfill` | Generate UT phases cho existing code không có spec |
 | `--tdd` / `--ut-backfill` | `/tdk-plan` | Chọn test-first hoặc backfill sections cho generated phases |
-| `--judge` / `--no-judge` | `/tdk-plan` (bước red-team và validation), `/tdk-review`, `/tdk-clarify`, và, khi có `--interview`, `/tdk-discovery`, `/tdk-epic-prd`, `/tdk-epic-hld`, `/tdk-specify` | Chạy, hoặc chặn, lượt hỏi shadow tới decision judge; xem [Decision Judge](#decision-judge) |
+| `--judge` / `--no-judge` | `/tdk-plan` (bước red-team và validation), `/tdk-review`, `/tdk-clarify`, `/tdk-implement` (phase lỗi), `/tdk-epic-prd` và `/tdk-epic-hld` (interview và review panel), và, khi có `--interview`, `/tdk-discovery`, `/tdk-specify` | Chạy, hoặc chặn, lượt hỏi shadow tới decision judge; xem [Decision Judge](#decision-judge) |
 
 ### Khi Nào Skip Optional Commands
 
@@ -1204,8 +1228,9 @@ Walkthrough chi tiết nằm trong [Scenario Catalog](scenarios/scenario-catalog
 | `tracker: <name> is not available in this session` | Skill, MCP server hoặc CLI mà khai báo nêu tên chưa được load, kết nối hoặc đăng nhập | Cài hoặc kết nối đúng tên đó; sync không bao giờ thay bằng cái khác |
 | `Error: --judge and --no-judge are mutually exclusive.` | Đưa cả hai cờ judge | Chỉ giữ một cờ |
 | `Error: --judge and --no-judge need a red-team or validation step; --fast skips both.` | Cờ judge đi cùng `/tdk-plan --fast` mà không có `--red-team` hay `--validate` | Bỏ cờ judge, hoặc thêm `--red-team` hay `--validate` |
-| `--judge and --no-judge need --interview.` | Cờ judge trên `/tdk-discovery`, `/tdk-epic-prd`, `/tdk-epic-hld`, `/tdk-specify` mà không có `--interview` | Bỏ cờ judge, hoặc thêm `--interview` |
-| `judge unavailable — existing recommendation unchanged` | Chưa khai báo judge (và `--interview` không tìm thấy đúng một tool cấp user), không transport đã khai báo nào gọi được (role chưa đặt hoặc chưa được xác nhận, skill của provider chưa load, biến key chưa set), hoặc không câu nào được trả lời | Khuyến nghị giữ nguyên. Dòng record bên dưới, nếu có, nêu lý do không có gì trả về; nếu không có, chạy `/tdk-judge setup` để xem còn thiếu gì; xem [Decision Judge](#decision-judge) |
+| `--judge and --no-judge need --interview.` | Cờ judge trên `/tdk-discovery` hoặc `/tdk-specify` mà không có `--interview` | Bỏ cờ judge, hoặc thêm `--interview` |
+| `--judge and --no-judge need --interview or the review panel.` | Cờ judge trên `/tdk-epic-prd` hoặc `/tdk-epic-hld` khi có `--no-review` mà không có `--interview` | Bỏ cờ judge, bỏ `--no-review`, hoặc thêm `--interview` |
+| `judge unavailable — existing recommendation unchanged` | Chưa khai báo judge (và gate không cần khai báo cũng không tìm thấy đúng một tool cấp user), không transport đã khai báo nào gọi được (role chưa đặt hoặc chưa được xác nhận, skill của provider chưa load, biến key chưa set), hoặc không câu nào được trả lời | Khuyến nghị giữ nguyên. Dòng record bên dưới, nếu có, nêu lý do không có gì trả về; nếu không có, chạy `/tdk-judge setup` để xem còn thiếu gì; xem [Decision Judge](#decision-judge) |
 
 ### Thứ Tự Command Nhanh
 

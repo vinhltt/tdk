@@ -505,7 +505,12 @@ found by the Step 4 preflight scan is an interrupted session, not a stuck phase 
 recover it normally without consulting.
 
 Pass the agent: the phase number and its goal, the exact error or failing gate,
-what was attempted, and the relevant `file:line` evidence. Fence the material as
+what was attempted, the relevant `file:line` evidence, and the recovery actions the
+F3 gate of `project-and-phase-contract.md` allows for this phase: Retry this phase,
+Mark done, Mark skipped, and Cancel; for a spike phase, Retry experiment, Resume
+decision gate (only when a non-pending `## Spike Result` exists), Replan, and Cancel.
+Ask for a diagnosis, and for one Decision points row that picks among exactly those
+actions. Fence the material as
 `=== CALLER CONTEXT ===` so the agent treats it as data.
 
 Consult at most once per failed phase per run. If the consult itself fails or is
@@ -513,8 +518,25 @@ unavailable, emit the F3 recovery reminder unchanged — counsel is an enrichmen
 never a blocker, and never a substitute for the user's recovery decision.
 
 `tdk-counsel` writes no files and asks no questions. It returns a diagnosis and a
-recommended recovery action; the user still chooses among Retry, Mark done, Mark
-skipped, and Cancel at the F3 gate.
+recommended recovery action; the user still chooses among the actions of the F3 gate.
+
+### Judge cross-check
+
+After the counsel answered (when it did not, there is nothing to compare: do not consult
+the judge, and print nothing), follow skill `tdk-judge` with gate `recovery`, which owns
+activation, the state sent, and the strings to print. `JUDGE_FLAG` is `--judge` or
+`--no-judge` of this run. When `tdk-judge` is not in the live skill catalog, skip this
+silently, except under `--judge` or when the user asked for the judge: then print
+`judge unavailable — existing recommendation unchanged`.
+
+- Consult the judge once per failure report. A wave waits for the counsel of every
+  failed phase, then sends all of them in that one consult.
+- Print the result directly under the counsel's diagnosis and before the recovery line:
+  agree or differ for one phase, the agreement rate and groups for several.
+- Ask no question here. The user confirms at the F3 gate, whatever the two say, and
+  neither answer selects or runs a recovery action.
+- The judge never blocks recovery. When it is unavailable or fails, emit the F3
+  recovery reminder unchanged and leave the phase `in_progress`.
 
 ## Completion Summary
 

@@ -237,7 +237,7 @@ describe('tdk-implement phase selection contract', () => {
   it('prints rerun commands that keep the selected phase and flags', () => {
     expect(implementContract).toContain('Every rerun command this skill prints carries RERUN_FLAGS');
     expect(implementContract).toContain('Recover it with /tdk-implement {TASK_ID} --phase NN {RERUN_FLAGS}');
-    expect(implementContract).toContain('`RERUN_FLAGS` = whichever of `--serial`, `--no-branch` and `--worktree` this run has');
+    expect(implementContract).toContain('`RERUN_FLAGS` = whichever of `--serial`, `--no-branch`, `--worktree`, `--judge` and `--no-judge` this run has');
     expect(implementContract).toContain('then rerun /tdk-implement {TASK_ID} --phase NN {RERUN_FLAGS}');
     expect(implementContract).toContain('Fix readiness and rerun /tdk-implement {TASK_ID} with the same arguments as this run');
     expect(implementContract).toContain('before rerunning `/tdk-implement` with `--phase NN`');
