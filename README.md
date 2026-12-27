@@ -7,8 +7,8 @@ memory.
 Core idea: write the work down first. Broad work becomes discovery, epic PRD, high-level design, and
 child spec seeds. Small clear work starts at a feature spec.
 
-Targets **Claude Code**, with generated **Codex** harness artifacts. Cursor, Copilot, and Antigravity
-are coming soon.
+Targets **Claude Code**, with generated **Codex** and [**OMP**](packages/tdk-setup/README.md) harness
+artifacts. Cursor, Copilot, and Antigravity are coming soon.
 
 ![TDK lifecycle workflow](assets/lifecycle-share-graph.svg)
 
