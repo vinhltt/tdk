@@ -4,6 +4,14 @@ All notable changes to this plugin will be documented in this file.
 
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), Semver.
 
+## [5.4.0] - 2026-12-27
+
+### Added
+- `/tdk-judge` defines the fix loop: which points are applied without asking, which ones always go to you, the limit of 3 rounds, and the final report
+
+### Changed
+- Every gate of a `--loop` run may use the decision-model tool you installed at user level when no judge is declared
+
 ## [5.3.0] - 2026-12-27
 
 ### Added

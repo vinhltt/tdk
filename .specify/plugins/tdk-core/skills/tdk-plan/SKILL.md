@@ -2,7 +2,7 @@
 name: tdk-plan
 description: "Execute the implementation planning workflow using the plan template to generate design artifacts."
 metadata:
-  version: "14.7.7"
+  version: "14.8.0"
 ---
 
 ## Error Handling
