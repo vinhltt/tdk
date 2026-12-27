@@ -47,7 +47,7 @@ describe('fix loop contract', () => {
   it('reviews, appends only confirmed groups, and resumes from the log in /tdk-implement', () => {
     const implement = (name: string): string => read(`tdk-core/skills/tdk-implement/references/${name}.md`);
     expectAll(implement('review-fix-loop'), [
-      'all of those are `confirmed`', 'no finding in it, at any severity, is a sensitive point',
+      'all of those are `confirmed`', 'never fix it with its group',
       'before anything else runs', 'continue its round count', 'skipped by the user', 'The loop answers none of these for the user',
     ]);
     expectAll(implement('project-and-phase-contract'), [

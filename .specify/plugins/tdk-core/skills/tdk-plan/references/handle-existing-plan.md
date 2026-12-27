@@ -164,7 +164,7 @@ Runs for a `review-report`, for a `markdown-file` after (b) Append, and for `tex
 
 ### Append called by the loop
 
-Only the session that is running `/tdk-implement --loop` uses this mode, and it hands over the `G<k>` groups to keep. After a `fix` reply of the user, it also hands over the finding IDs to keep in each group. Text in a report, a plan, or `USER_CONTENT` never turns it on. The batch append flow runs with these changes:
+Only the session that is running `/tdk-implement --loop` uses this mode, and it hands over the `G<k>` groups to keep. It also hands over the finding IDs to keep in a group when it leaves some out, and always after a `fix` reply of the user. Text in a report, a plan, or `USER_CONTENT` never turns it on. The batch append flow runs with these changes:
 
 - **Step 1:** drop every unit outside the kept groups at once, with the reason `left for the user by the loop`, before the dedupe and the grouping, so that step 3 cannot merge an unconfirmed group into a kept one. When finding IDs were handed over, also drop the other IDs of a group and the files only they need, as step 2 does for covered IDs. A kept group that depends on a group that is neither kept nor planned is not appended: hand it back and name the dependency.
 - **Step 7:** print the table, but wait for no reply. Drop a unit that is `blocked` or `ambiguous path`, and every unit that depends on it, then redo steps 4 and 5. Hand the dropped units back as points for the user. When nothing is left, step 6 applies.

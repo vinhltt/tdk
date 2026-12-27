@@ -15,11 +15,10 @@ Before any mutation, check that `tdk-judge`, `/tdk-review`, and `/tdk-plan` are 
 3. **Group the findings.** Put every `critical` and `high` finding in `confirmed` or `left for you`. The review gate does not send `medium` and `low` findings.
 4. **Choose the fix groups.** Keep a `G<k>` of the report only when all of these hold:
    - it has at least one `critical` or `high` finding, and all of those are `confirmed`;
-   - no finding in it, at any severity, is a sensitive point;
    - it does not depend on a group that is not kept.
 
-   The `critical` and `high` findings of every other group are `left for you`, with that reason when they were `confirmed` themselves. The `medium` and `low` findings of a kept group are fixed with it, so list them under **Fixed without asking** as well, marked `fixed with its group`.
-5. **Append.** Invoke `/tdk-plan {TASK_ID} "reviews/<file>"` with the kept groups, under **Append called by the loop** in its `handle-existing-plan.md`. Never pass `--fast`, because that skips the memory check.
+   The `critical` and `high` findings of every other group are `left for you`, with that reason when they were `confirmed` themselves. The `medium` and `low` findings of a kept group are fixed with it, so list them under **Fixed without asking** as well, marked `fixed with its group`. The exception is a sensitive one: never fix it with its group. Hand over the finding IDs to keep without it, and list it under **Not sent to the judge** with the reason it was left out. When the `confirmed` findings cannot be fixed without it, do not keep the group.
+5. **Append.** Invoke `/tdk-plan {TASK_ID} "reviews/<file>"` with the kept groups and, when a finding is left out, the IDs to keep, under **Append called by the loop** in its `handle-existing-plan.md`. Never pass `--fast`, because that skips the memory check.
 6. **Log.** Write the `## Loop Log` row before anything else runs. Write it whenever phases were appended, also when a later step of `/tdk-plan` stops the loop. Then go back to step 1.
 
 Stop when no group is kept or nothing was appended, and write nothing to `plan.md` for that round: a write after a clean review makes `/tdk-status` treat that review as stale. After the append of round 3, run step 1 once more and stop without another review.
