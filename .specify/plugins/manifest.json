@@ -1,7 +1,7 @@
 {
   "algorithm": "sha256",
   "tdk_version": "1.148.0",
-  "generated_at": "2026-12-27T08:52:47Z",
+  "generated_at": "2026-12-27T08:56:35Z",
   "plugins": {
     "tdk-core": {
       "version": "14.8.0",
@@ -109,7 +109,7 @@
         "skills/tdk-implement/references/parallel-phase-orchestration.md": "9e3b7c4d6c0238cc50db433f94c3af0b45576a5d6357e6dd263492304c033580",
         "skills/tdk-implement/references/phase-execution.md": "8de6df373bb209c2cad9d3404b31f7c748a05326e304e38938f8020865035d94",
         "skills/tdk-implement/references/project-and-phase-contract.md": "5f970b3f310b3b0b720c3703bcbc5062c1385fb56ea4d286fd63820df5a0fef9",
-        "skills/tdk-implement/references/review-fix-loop.md": "cb3db8c5f765bbf43e9b57c9da06a27c60b4686dc7a6d34a248f8e3f0564003c",
+        "skills/tdk-implement/references/review-fix-loop.md": "f2b8d7005a4a1081278a2fafa5b1898bdb1feb8412b59a2dd9eb3397533f3204",
         "skills/tdk-implement/references/routing-preflight.md": "e77b71e7e8662b598f64d6259c7f117976e249bcb806fe6089739088104fede3",
         "skills/tdk-plan/SKILL.md": "4247469c3408d06ff9684703718144781f46eb35f875f90559736bd4e12b2908",
         "skills/tdk-plan/references/cross-plan-deps.md": "9bedd7e45c194d3fc59f3c0991227c9412cb7dd9c46741c185cc20585e2fe953",
@@ -120,7 +120,7 @@
         "skills/tdk-plan/references/migrate-artifacts-workflow.md": "e687961168a537e3a31d8c0516e039f5dbedd3e0531b5d3a1c59ee03cb61817f",
         "skills/tdk-plan/references/modes.md": "2117b5f2cc72ad4cfd065b9f79ceed10d9d8858586371f03acb8d8ff6e916ca6",
         "skills/tdk-plan/references/plan-output-contract.md": "62e5a7c0fbc127dbea9669ef08edd7dee7302cc18b8d49d2a830259402db71c0",
-        "skills/tdk-plan/references/red-team-workflow.md": "c4b8dcbae3b660e2fefdd2e8cf0286f15c0173a3774ac4a2a5a454d219709819",
+        "skills/tdk-plan/references/red-team-workflow.md": "f503b37237f8e4d159214529ecf47c171126392b46f2cd049c3539f4354dd194",
         "skills/tdk-plan/references/research-phase.md": "3e702fd28f15d9ad50fe457864ff46a221a43c9c2887799b8de9a5bdd7f74af7",
         "skills/tdk-plan/references/scope-challenge.md": "9f341caed80d5e83989c2e83efc24e8aec7ffcaf84d512919990b0e75dbc1913",
         "skills/tdk-plan/references/templates/delegate-routing-template.tpl": "d366ef6320232bcf8be5bfdf06e74f8e71bfd821d7f150f7f3c2d4fbdc6bf72c",
@@ -763,7 +763,7 @@
         "skills/tdk-judge/SKILL.md": "ed00c23ef4129c364be1c459a26a8921b2301f0d48bb0e09adbd50c73278ee1c",
         "skills/tdk-judge/references/counsel-cross-check.md": "cfbd7adb3ca1dd7dc9979a8242a22d4c51e2719d3a6b5300a6c98a381c79cf6a",
         "skills/tdk-judge/references/decision-kinds.md": "188879d981616dd80b9f6065bdd33d93a6b76a83a91c69fb80133c778de663f1",
-        "skills/tdk-judge/references/fix-loop.md": "5d8d855888f7f462cee261a9c12d3f3c16625beaa8497ba1c45fbc06b6a7082e",
+        "skills/tdk-judge/references/fix-loop.md": "013b7fc58ce58028a54e3eddda9c23c825008d1a93fe934514e8c2e9b0ea678f",
         "skills/tdk-judge/references/reading-and-recording.md": "6bdd17e25a68a51fb15ad315d248f0b8d35922eb3b515310978ac0489d40b59a",
         "skills/tdk-judge/references/setup.md": "39c4d81fc6cbc5042acf24d57d050f69691a28fe5fbd77b9c5740118ca8d1ae1",
         "skills/tdk-load-project-context/SKILL.md": "3b3d9dd102120785f943a7de75a12e721f6ef62bd7426fc86009b6ab1bc2c352",

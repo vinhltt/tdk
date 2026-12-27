@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "tdkVersion": "1.148.0",
   "algorithm": "sha256",
-  "generatedAt": "2026-12-27T08:52:47.946Z",
+  "generatedAt": "2026-12-27T08:56:35.188Z",
   "rules": {
     "source": "distribute.json",
     "ship": [
@@ -146,8 +146,8 @@
       "mode": "0644"
     },
     ".specify/docs/en/guides/skills-guide.md": {
-      "sha256": "fe59ef4a22f7fbf1bf78be6283c16332f23bbb1961e538f47ffcd486fd554905",
-      "size": 149624,
+      "sha256": "44ad25aa71a29395762b5b11c2476db582aa54c3b6fe0eb84ee9e14067b4c5bd",
+      "size": 149655,
       "mode": "0644"
     },
     ".specify/docs/en/guides/workflow-map.md": {
@@ -216,8 +216,8 @@
       "mode": "0644"
     },
     ".specify/docs/vi/guides/skills-guide.md": {
-      "sha256": "fc32344661fa19393dcada088c864b83c81323364bbc38885a2262c01d592f44",
-      "size": 162486,
+      "sha256": "590e219598bfa008fd032383a56cde9eb826496c92829b7df1ae30201ebc8997",
+      "size": 162555,
       "mode": "0644"
     },
     ".specify/docs/vi/guides/workflow-map.md": {
@@ -226,7 +226,7 @@
       "mode": "0644"
     },
     ".specify/plugins/manifest.json": {
-      "sha256": "300a5dbaff6efcd4cb3c04d7c8aec032717c541379e4041f07b54129ed4aca4e",
+      "sha256": "fc3ad7e11f2c04da41128472a8899798077353039b910cdee5bc873f128cd7e4",
       "size": 60249,
       "mode": "0644"
     },
@@ -551,8 +551,8 @@
       "mode": "0644"
     },
     ".specify/plugins/tdk-core/skills/tdk-implement/references/review-fix-loop.md": {
-      "sha256": "cb3db8c5f765bbf43e9b57c9da06a27c60b4686dc7a6d34a248f8e3f0564003c",
-      "size": 8366,
+      "sha256": "f2b8d7005a4a1081278a2fafa5b1898bdb1feb8412b59a2dd9eb3397533f3204",
+      "size": 8401,
       "mode": "0644"
     },
     ".specify/plugins/tdk-core/skills/tdk-implement/references/routing-preflight.md": {
@@ -606,8 +606,8 @@
       "mode": "0644"
     },
     ".specify/plugins/tdk-core/skills/tdk-plan/references/red-team-workflow.md": {
-      "sha256": "c4b8dcbae3b660e2fefdd2e8cf0286f15c0173a3774ac4a2a5a454d219709819",
-      "size": 20401,
+      "sha256": "f503b37237f8e4d159214529ecf47c171126392b46f2cd049c3539f4354dd194",
+      "size": 20458,
       "mode": "0644"
     },
     ".specify/plugins/tdk-core/skills/tdk-plan/references/research-phase.md": {
@@ -2256,8 +2256,8 @@
       "mode": "0644"
     },
     ".specify/plugins/tdk-utils/skills/tdk-judge/references/fix-loop.md": {
-      "sha256": "5d8d855888f7f462cee261a9c12d3f3c16625beaa8497ba1c45fbc06b6a7082e",
-      "size": 7019,
+      "sha256": "013b7fc58ce58028a54e3eddda9c23c825008d1a93fe934514e8c2e9b0ea678f",
+      "size": 7056,
       "mode": "0644"
     },
     ".specify/plugins/tdk-utils/skills/tdk-judge/references/reading-and-recording.md": {

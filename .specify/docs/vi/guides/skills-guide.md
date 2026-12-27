@@ -1154,14 +1154,14 @@ Với `--loop`, command áp dụng các điểm mà gate của nó và judge cù
 | `/tdk-implement <id> --loop` | Sau khi các phase xong và `/tdk-review` đã chạy, những fix group có mọi finding critical và high đều được xác nhận sẽ thành phase mới, không kèm finding nhạy cảm của nhóm, và được implement | `## Loop Log` trong `plan.md` |
 | `/tdk-clarify <id> --loop` | Câu trả lời được khuyến nghị, khi judge cũng chọn nó | `## Clarifications` và `## 9` của `spec.md` |
 | `/tdk-plan <id> --red-team --loop` | Cách sửa được đề xuất của finding đã xác nhận, trong plan và trong các phase còn `todo` | `## Red Team Review` |
-| `/tdk-plan <id> --validate --loop` | Đoạn mà counsel dẫn ra, khi hai bên chọn cùng option | `## Validation Log` |
+| `/tdk-plan <id> --validate --loop` | Đoạn mà counsel dẫn ra, khi hai bên chọn cùng option và counsel nêu rõ nội dung mới | `## Validation Log` |
 
 - **Luôn để lại cho bạn:** điểm về security, compliance và scope; cách sửa làm đổi spec hoặc thêm hành vi mà spec không yêu cầu; điểm hai bên khác nhau hoặc judge không chắc; điểm đã sửa mà xuất hiện lại; và điểm mà trước đây bạn đã từ chối, hoãn, bỏ qua hoặc trả lời khác, kể cả ở command khác.
 - **Tin nhắn cuối** liệt kê mọi điểm đã sửa kèm vị trí, và mọi điểm còn lại. Phần sửa của vòng cuối chưa được review lại, nên tin nhắn nêu lệnh để làm việc đó.
 - **Khi bị ngắt giữa chừng:** chạy lại đúng lệnh đó. `/tdk-implement --loop` đếm tiếp số vòng từ log.
-- **Memory:** khi vòng lặp đã sửa plan, bước kiểm tra memory chạy lại trước tin nhắn cuối. Nếu có xung đột, hoặc memory không có gì để đối chiếu, `/tdk-implement` bị chặn cho tới khi bạn xử lý.
+- **Memory:** khi vòng lặp đã sửa plan, bước kiểm tra memory chạy lại trước tin nhắn cuối. Nếu có xung đột, hoặc lần kiểm có chạy nhưng không xác minh được gì, `/tdk-implement` bị chặn cho tới khi bạn xử lý.
 - **Khi judge unavailable,** không gì được áp dụng trong vòng đó, và command hỏi bạn như khi không có vòng lặp.
-- **Chi phí:** mỗi vòng chạy lại cả gate. Một lần `/tdk-implement --loop` có thể chạy ba lượt review đầy đủ cùng phần sửa của từng lượt, còn một lần `--red-team --loop` có thể gọi chín reviewer. Judge nhận ba request cho mỗi finding red-team, hai cho mỗi finding critical hoặc high của review, và hai cho mỗi câu clarify hoặc validation. Vòng lặp không bao giờ commit, nên hãy xem diff trước khi bạn commit.
+- **Chi phí:** mỗi vòng chạy lại cả gate. Một lần `/tdk-implement --loop` có thể chạy ba lượt review đầy đủ cùng phần sửa của từng lượt, còn một lần `--red-team --loop` có thể gọi chín reviewer. Judge nhận tối đa ba câu hỏi cho mỗi finding red-team, hai cho mỗi finding critical hoặc high của review, và hai cho mỗi câu clarify hoặc validation. Vòng lặp không bao giờ commit, nên hãy xem diff trước khi bạn commit.
 
 ## Workflow Map
 
