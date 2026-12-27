@@ -174,7 +174,7 @@ Decision table:
 | `in_progress` + `currentPhase` | Continue to parse, then Step 4 before any status mutation: every mode enters the F3 recovery gate. |
 | `in_progress` + no `nextPhase` + no `currentPhase` | STOP. Only blocked rows remain after done work; show blocked rows and recommend resolving them with `/tdk-plan {TASK_ID}`. |
 | `blocked` | STOP. No actionable phase is left; show blocked rows and recommend resolving them with `/tdk-plan {TASK_ID}`. |
-| `done` | With `LOOP`, continue at step 2 of `review-fix-loop.md`. Otherwise STOP. Report done. Appended phases must be present in `plan.md` `## Phases` to be detected. |
+| `done` | STOP. Report done. Appended phases must be present in `plan.md` `## Phases` to be detected. The one exception is `LOOP`: do not stop, continue at step 2 of `review-fix-loop.md`. |
 | `cancelled` | STOP. Every phase is skipped or cancelled; nothing to implement. |
 | `archived` | STOP. Feature is archived; it is no longer an active feature. |
 | `ready` | STOP. No plan yet; recommend `/tdk-plan {TASK_ID}`. |

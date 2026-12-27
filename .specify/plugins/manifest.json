@@ -1,7 +1,7 @@
 {
   "algorithm": "sha256",
   "tdk_version": "1.148.0",
-  "generated_at": "2026-12-27T08:50:52Z",
+  "generated_at": "2026-12-27T08:52:47Z",
   "plugins": {
     "tdk-core": {
       "version": "14.8.0",
@@ -108,7 +108,7 @@
         "skills/tdk-implement/SKILL.md": "b03bfd93e7ac18b11e632b472791b57320cd73f837407ada8a215240c9009099",
         "skills/tdk-implement/references/parallel-phase-orchestration.md": "9e3b7c4d6c0238cc50db433f94c3af0b45576a5d6357e6dd263492304c033580",
         "skills/tdk-implement/references/phase-execution.md": "8de6df373bb209c2cad9d3404b31f7c748a05326e304e38938f8020865035d94",
-        "skills/tdk-implement/references/project-and-phase-contract.md": "a4ff7a512d1effd67153f0b740998825246dbb60595921dbb282feb909429a0c",
+        "skills/tdk-implement/references/project-and-phase-contract.md": "5f970b3f310b3b0b720c3703bcbc5062c1385fb56ea4d286fd63820df5a0fef9",
         "skills/tdk-implement/references/review-fix-loop.md": "cb3db8c5f765bbf43e9b57c9da06a27c60b4686dc7a6d34a248f8e3f0564003c",
         "skills/tdk-implement/references/routing-preflight.md": "e77b71e7e8662b598f64d6259c7f117976e249bcb806fe6089739088104fede3",
         "skills/tdk-plan/SKILL.md": "4247469c3408d06ff9684703718144781f46eb35f875f90559736bd4e12b2908",

@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "tdkVersion": "1.148.0",
   "algorithm": "sha256",
-  "generatedAt": "2026-12-27T08:50:52.343Z",
+  "generatedAt": "2026-12-27T08:52:47.946Z",
   "rules": {
     "source": "distribute.json",
     "ship": [
@@ -226,7 +226,7 @@
       "mode": "0644"
     },
     ".specify/plugins/manifest.json": {
-      "sha256": "e6aacbe127de7f010b0ff63a09412d70d95ce6d7eefaa7f6868e94c5333d3809",
+      "sha256": "300a5dbaff6efcd4cb3c04d7c8aec032717c541379e4041f07b54129ed4aca4e",
       "size": 60249,
       "mode": "0644"
     },
@@ -546,8 +546,8 @@
       "mode": "0644"
     },
     ".specify/plugins/tdk-core/skills/tdk-implement/references/project-and-phase-contract.md": {
-      "sha256": "a4ff7a512d1effd67153f0b740998825246dbb60595921dbb282feb909429a0c",
-      "size": 16611,
+      "sha256": "5f970b3f310b3b0b720c3703bcbc5062c1385fb56ea4d286fd63820df5a0fef9",
+      "size": 16630,
       "mode": "0644"
     },
     ".specify/plugins/tdk-core/skills/tdk-implement/references/review-fix-loop.md": {
