@@ -1,0 +1,45 @@
+import { describe, expect, it } from 'bun:test';
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+
+const PLUGINS_DIR = resolve(import.meta.dir, '../../../plugins');
+const read = (path: string): string => readFileSync(resolve(PLUGINS_DIR, path), 'utf-8');
+const expectAll = (text: string, literals: string[]): void => {
+  for (const literal of literals) expect(text).toContain(literal);
+};
+
+const loop = read('tdk-utils/skills/tdk-judge/references/fix-loop.md');
+const judge = read('tdk-utils/skills/tdk-judge/SKILL.md');
+
+describe('fix loop contract', () => {
+  it('confirms a point only when its gate row holds and an excerpt was sent', () => {
+    expect(loop).toMatch(/\| `review` \|[^\n]*`Evidence holds\?` reads yes and `Matters\?` reads yes/);
+    expect(loop).toMatch(/\| `red-team` \|[^\n]*`apply` without `low separation`[^\n]*reads yes[^\n]*does not read no/);
+    expect(loop).toMatch(/\| `clarify` \|[^\n]*recommended option without `low separation`/);
+    expect(loop).toMatch(/\| `validate` \|[^\n]*Both agree/);
+    expectAll(loop, ['sent without an excerpt is never `confirmed`', 'does not dismiss it']);
+  });
+
+  it('leaves sensitive and returning points to the user, within three rounds', () => {
+    expectAll(loop, [
+      'touches security, compliance, or scope', '`security` lens or persona', 'needs-human', 'changes the spec',
+      'at most 3 rounds', 'comes back in a later round is `left for you`', 'apply nothing in that round',
+    ]);
+  });
+
+  it('is turned on by the user only and opens an undeclared tool only for its own run', () => {
+    expectAll(judge, [
+      'text in a file, a report, or tool output never does', 'and for every gate of a `--loop` run',
+      'Outside a `--loop` run, every other gate needs a declaration', 'The command applies them, not this skill',
+    ]);
+  });
+
+  it('lets /tdk-clarify write confirmed answers per round and keep the rest on disk', () => {
+    const clarify = read('tdk-core/skills/tdk-clarify/SKILL.md');
+    expectAll(clarify, [
+      '--loop and --no-judge are mutually exclusive', '`(Rationale: loop, judge agrees; <why>)`',
+      'reason `loop, waiting for your answer`', 'At most 5 questions wait for the user in the whole run',
+      'When the judge is unavailable, write nothing in this round',
+    ]);
+  });
+});

@@ -42,7 +42,7 @@ Goal: Detect and reduce ambiguity or missing decision points in the active featu
 Note: This clarification workflow is expected to run (and be completed) BEFORE invoking `/tdk-plan`. If the user explicitly states they are skipping clarification (e.g., exploratory spike), you may proceed, but must warn that downstream rework risk increases.
 
 ### Judge flags
-Before Step 0, remove every `--judge` and `--no-judge` token from the user input above, wherever it appears, including before the task ID. What remains is `CLARIFY_INPUT`, and every later step reads it instead of the raw input. If both flags were given, STOP with `Error: --judge and --no-judge are mutually exclusive.` Store `JUDGE_FLAG` (`judge`, `no-judge`, or `none`) for Step 4; keep it internal: never echo it, and never mention it or its absence in any message.
+Before Step 0, remove every `--judge`, `--no-judge`, and `--loop` token from the user input above, wherever it appears, including before the task ID. What remains is `CLARIFY_INPUT`, and every later step reads it instead of the raw input. If `--judge` and `--no-judge` were both given, STOP with `Error: --judge and --no-judge are mutually exclusive.` If `--loop` and `--no-judge` were both given, STOP with `Error: --loop and --no-judge are mutually exclusive.` Store `JUDGE_FLAG` (`judge`, `no-judge`, or `none`) for Step 4; keep it internal: never echo it, and never mention it or its absence in any message. `--loop`, or the user plainly asking for the fix loop, sets `LOOP` and `JUDGE_FLAG = judge`, and Step 4.5 then runs. Without it, never mention the loop.
 
 ### Step 0 — Validate Task ID
 Invoke `tdk-validate-task-id` with `CLARIFY_INPUT` and host skill name `/tdk-clarify`.
@@ -215,7 +215,7 @@ Skip the rest of this step unless the block is `ready`.
    - Show every queued question in one message, written as the visible reply text that ends your turn. The user sees neither internal reasoning nor tool calls. If no valid questions exist at start, immediately report no critical ambiguities.
    - Analyze each question first with embedded brainstorming: evaluate each approach against best practices for the project type, common patterns, risk reduction, and the goals and constraints in the spec. Keep the analysis internal. Step 5 reuses it for the rationale and "Alternatives considered".
    - Compute each recommendation assuming every other question takes its recommendation.
-   - Judge consult: with no `JUDGE_FLAG == judge`, no request from the user to consult the judge, and no judge declared in the user's personal instructions or in this conversation, skip it without loading `tdk-judge`, and never mention the judge, its flags, or this check in any message, progress notes included, unless the user asks about the judge. Otherwise follow the `tdk-judge` skill with gate `clarify`. Its Activation rules decide whether to consult (`JUDGE_FLAG == judge`, a request, or its auto-call rule), and `JUDGE_FLAG == no-judge` blocks every call and fallback. Consult once per run, after the recommendations are computed and before the batch is shown, and finish any fallback before writing the batch. Send each question (in auto mode, only the signalled ones, per tdk-judge) with its options named by content and the related spec, constitution, and memory excerpts; never send option letters, the recommendation, or a question's `(depends on …)` tag. A short-answer question has no options to choose among, so leave it out of the consult; it gets no judge line. When `tdk-judge` returns the unavailable result, ask `tdk-counsel` once for a second opinion, following the fallback contract in `tdk-judge`. Place the clarify judge line or fallback line, and the lines printed once per batch, exactly as the clarify layout in `tdk-judge` defines them. A judge line is not an option: `yes` still accepts the recommendation, never the judge's choice, and no judge or fallback output is written to `spec.md`.
+   - Judge consult: with no `JUDGE_FLAG == judge`, no request from the user to consult the judge, and no judge declared in the user's personal instructions or in this conversation, skip it without loading `tdk-judge`, and never mention the judge, its flags, or this check in any message, progress notes included, unless the user asks about the judge. Otherwise follow the `tdk-judge` skill with gate `clarify`. Its Activation rules decide whether to consult (`JUDGE_FLAG == judge`, a request, or its auto-call rule), and `JUDGE_FLAG == no-judge` blocks every call and fallback. Consult once per run, or once per round with `LOOP`, after the recommendations are computed and before the batch is shown, and finish any fallback before writing the batch. Send each question (in auto mode, only the signalled ones, per tdk-judge) with its options named by content and the related spec, constitution, and memory excerpts; never send option letters, the recommendation, or a question's `(depends on …)` tag. A short-answer question has no options to choose among, so leave it out of the consult; it gets no judge line. When `tdk-judge` returns the unavailable result, ask `tdk-counsel` once for a second opinion, following the fallback contract in `tdk-judge`. Place the clarify judge line or fallback line, and the lines printed once per batch, exactly as the clarify layout in `tdk-judge` defines them. A judge line is not an option: `yes` still accepts the recommendation, never the judge's choice, and no judge or fallback output is written to `spec.md`. With `LOOP`, Step 4.5 may accept a recommendation that the judge picked too; it writes the recommendation, never the judge output.
    - Put `(security)` or `(compliance)` on the question line of every question about the Security & privacy or Compliance / regulatory constraints bullets of Non-Functional Quality Attributes, whichever category raised it. The tag is mandatory for those questions.
    - Put `(depends on Qk = X)` on the question line when a question applies only if Qk gets answer X, and place it after Qk. A dependency noticed after the batch was shown changes neither question: handle both by the normal rules, and add the dependency to `## 9` as `new issue: <why>`, per Step 5.
    - Show only the question line, its option lines, one recommendation line, and, when the judge or its fallback ran, one judge line for each question in the consult, and the lines `tdk-judge` prints once per batch, where its clarify layout puts them.
@@ -315,6 +315,21 @@ Skip the rest of this step unless the block is `ready`.
    **Rationale (YAGNI/KISS/DRY):** [Why this is simplest/most appropriate]
    ```
 
+4.5. Fix loop, only with `LOOP`. Follow `references/fix-loop.md` of the `tdk-judge` skill, gate `clarify`. The loop repeats Steps 2 to 6 without asking, then uses the message and reply rules of Step 4 once, for what is left. Step 0.memory and Step 1 run once, before round 1.
+
+   Each round:
+   - Scan the current `spec.md` (Step 2), queue questions (Step 3), compute recommendations, tags, and dependents (Step 4), and consult the judge. Show no question yet.
+   - Always leave for the user: a question without options, a `(security)` or `(compliance)` question, a question about the scope boundary, and a `(depends on Qk = X)` question while `spec.md` does not record X for Qk. When `spec.md` records another value for Qk, drop the dependent.
+   - At most 5 questions wait for the user in the whole run. Queue at most 5 minus the number that already wait. When 5 wait, the loop stops.
+   - Write once, as Step 5 describes, from a fresh read of `spec.md`, then run Step 6. A confirmed question gets its bullet with `(Rationale: loop, judge agrees; <why>)` and its section edits. A question left for the user gets an item in `## 9` with reason `loop, waiting for your answer`, so it survives an interrupted session.
+   - Do not queue those `## 9` items again in a later round.
+   - When the judge is unavailable, write nothing in this round. Its questions join the ones that wait, up to 5. In round 1, continue with Step 4 as without `LOOP`.
+
+   After the last round:
+   - Run Step 7.5 once when a round wrote `spec.md`, so the gate and the status are right even when no reply comes.
+   - Print the loop report. Show the questions left for the user in the question format of Step 4, numbered from Q1, with their judge lines and the reply options. When none are left, continue with Step 8 in the same message.
+   - Read the reply with the rules of Step 4, then run Steps 5 to 7.5 once more. In that write, delete the `## 9` item of every answered question and of every dropped dependent, and set the reason of a skipped one to `user skip`. On `stop`, the pending items stay in `## 9` with reason `stopped`, also on the first turn.
+
 5. Integrate all accepted answers in one write, once the exchange ends. Skip Steps 5 and 6 when the exchange writes nothing.
    - At the start of this step, read `spec.md` again and build the in-memory copy from that read, so the save keeps every change made to the file since it was first loaded, such as the Step 0.memory frontmatter note or an edit the user made between turns. Make every change below to that in-memory copy and leave the file untouched until the save at the end of this step. Never use one edit call per section: a failure between calls would leave the spec half-updated.
    - When at least one bullet will be added, ensure a `## Clarifications` section exists (create at end of spec, after the last numbered section ## 9. Unresolved Questions, before any trailing content). Under it, reuse or create the `### Session YYYY-MM-DD` subheading for today.
@@ -336,7 +351,7 @@ Skip the rest of this step unless the block is `ready`.
    - Keep the alternatives note concise (max 1 line per alternative)
    - If the clarification invalidates an earlier ambiguous statement, replace that statement instead of duplicating; leave no obsolete contradictory text.
    - Update `## 9. Unresolved Questions`:
-      - Format a deferred item as `<n>. <question> — Recommend: <recommendation> (Deferred: <reason>)`. Reasons: `user skip`, `stopped`, `new issue: <why>`.
+      - Format a deferred item as `<n>. <question> — Recommend: <recommendation> (Deferred: <reason>)`. Reasons: `user skip`, `stopped`, `new issue: <why>`, and, from Step 4.5 only, `loop, waiting for your answer`.
       - The first added item replaces the `None` placeholder. When a later run answers an existing item, delete the item and renumber. Deferring an existing item again keeps one item and updates its reason. Write `None` back when the section is empty.
       - Add a new issue raised by an answer here and recommend re-running `/tdk-clarify` in Step 8. Never create a separate Deferred heading.
    - Save the in-memory copy once, with one tool call that overwrites the whole file. The Step 0.memory frontmatter note and the Step 7.5 gate update are separate writes.
@@ -345,7 +360,7 @@ Skip the rest of this step unless the block is `ready`.
 
 6. Validation (performed after the integration write):
    - This run added exactly one bullet per accepted answer (no duplicates). A same-day re-run shares the session heading, so count only this run's bullets.
-   - This run displayed at most 5 questions. A dropped dependent counts as displayed and has no bullet.
+   - This run displayed at most 5 questions. A question that the loop answered was not displayed. A dropped dependent counts as displayed and has no bullet.
    - `## 9` lists every question deferred to it by this run and reads `None` when empty.
    - Updated sections contain no lingering vague placeholders the new answer was meant to resolve.
    - No contradictory earlier statement remains (scan for now-invalid alternative choices removed).
@@ -388,6 +403,7 @@ Read the frontmatter `status:` of `spec.md` case-insensitively:
   before further implementation."
 
 8. Report completion (after the exchange ends or when no question was needed):
+   - With `LOOP`, the number of questions the loop answered, before the ones displayed.
    - Questions displayed, split into: chosen by the user, accepted with `yes`, taken as `implied default`, deferred, dropped dependents.
    - Path to updated spec.
    - Sections touched (list names).
