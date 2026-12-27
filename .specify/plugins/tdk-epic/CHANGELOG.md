@@ -4,6 +4,13 @@ All notable changes to this plugin will be documented in this file.
 
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), Semver.
 
+## [1.0.6] - 2026-12-27
+
+### Changed
+- The review panel of `/tdk-epic-prd` and `/tdk-epic-hld` marks a finding `(split)` when counsel and judge differ; it stays pending across runs until you name it, and at HLD it blocks a PASS verdict
+- `--judge` and `--no-judge` of `/tdk-epic-prd` and `/tdk-epic-hld` cover the review panel as well as the interview
+- The interviews of `/tdk-epic-prd` and `/tdk-epic-hld` settle a `(split)` item by its name and a decision, without a reason
+
 ## [1.0.5] - 2026-12-26
 
 ### Changed

@@ -68,6 +68,16 @@ describe('tdk-plan --validate one-reply contract', () => {
     }
   });
 
+  it('lists the questions on which counsel and judge differ apart, and never accepts them with yes', () => {
+    expect(workflow).toContain('### With a cross-check');
+    expect(workflow.indexOf('Needs your confirmation ({n})')).toBeLessThan(workflow.indexOf('Both agree ({n})'));
+    expect(workflow).toContain('accept every recommendation except those under Needs your confirmation');
+    expect(workflow).toContain('never takes a value from a general `yes`, or from being left out');
+    expect(workflow).toContain('`Vn: yes` is such an answer');
+    expect(workflow).toContain('neither `yes` nor omission covers them');
+    expect(workflow).toContain('every question, also in auto mode');
+  });
+
   it('writes nothing before confirmation and writes the plan once', () => {
     expect(workflow).toContain('Write nothing before the user confirms');
     expect(workflow).toContain('Discard takes effect in the final write');

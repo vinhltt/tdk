@@ -4,6 +4,16 @@ All notable changes to this plugin will be documented in this file.
 
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), Semver.
 
+## [5.3.0] - 2026-12-27
+
+### Added
+- `/tdk-judge` compares the judge's answers with those of `tdk-counsel` at four gates and prints the agreement rate and three groups: needs your confirmation, both agree, not compared
+- A direct answer of `tdk-counsel` in chat is compared with the judge when it recommends an option for at least one decision
+
+### Changed
+- The four gates use the one decision-model tool you installed at user level when no judge is declared; `--no-judge` turns the judge off
+- An unavailable judge at these gates prints only the unavailable line, and no second counsel is asked
+
 ## [5.2.4] - 2026-12-26
 
 ### Changed

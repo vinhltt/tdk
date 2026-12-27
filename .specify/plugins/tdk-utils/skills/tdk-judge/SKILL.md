@@ -1,10 +1,10 @@
 ---
 name: tdk-judge
-description: "This skill should be used when a TDK gate (/tdk-plan --validate/--red-team, /tdk-review, /tdk-clarify) runs with --judge or has a judge-signal item and a declared judge, when an --interview of /tdk-discovery, /tdk-epic-prd, /tdk-epic-hld or /tdk-specify has questions with options, when the user says 'consult the judge', 'ask the judge', 'tham khảo judge', or runs '/tdk-judge <focus>' or '/tdk-judge setup' ('cài đặt judge'). Adds a decision model's opinion beside the recommendation; never changes it."
+description: "This skill should be used when a TDK gate (/tdk-plan --validate/--red-team, /tdk-review, /tdk-clarify) runs with --judge or has a judge-signal item and a declared judge, when an --interview of /tdk-discovery, /tdk-epic-prd, /tdk-epic-hld or /tdk-specify has questions with options, when tdk-counsel has just answered at /tdk-plan --validate, an epic review panel, a failed /tdk-implement phase or in chat, when the user says 'consult the judge', 'ask the judge', 'tham khảo judge', or runs '/tdk-judge <focus>' or '/tdk-judge setup' ('cài đặt judge'). Adds a decision model's opinion beside the recommendation; never changes it."
 user-invocable: true
 argument-hint: "[setup | focus...]"
 metadata:
-  version: "5.2.4"
+  version: "5.3.0"
   author: "VinhLTT"
   category: utility
 ---
@@ -17,14 +17,16 @@ Consult a decision model that the user declared, and show its judgments next to 
 
 The judge is a shadow. Its result never changes an option letter, a recommendation, a severity, a verdict, a source label, or a `Counsel:` line, and it never applies anything. The gate's recommendation and the user's decision stay authoritative. Show the judge result in its own block and leave the weighing to the user. The same holds for the second-opinion fallback, and for any reply or answer the gate suggests after either block: form it without them, and never cite them in it.
 
+At the four cross-check gates (`validate`, `panel`, `recovery`, `counsel`), the judge answers the questions `tdk-counsel` has just answered, and the two are compared as `references/counsel-cross-check.md` defines. A disagreement there still changes no recommendation; it only narrows what a general reply such as `yes` accepts.
+
 ## Activation
 
-Resolve activation once per gate run, before sending any state. A run is one gate step, such as one red-team adjudication, one validation interview, one review report, one clarify batch, or one alignment interview (`--interview`).
+Resolve activation once per gate run, before sending any state. A run is one gate step, such as one red-team adjudication, one validation interview, one review report, one clarify batch, one alignment interview (`--interview`), one epic review panel, one failure report of `/tdk-implement`, or one prose answer of `tdk-counsel`.
 
-1. `--no-judge` blocks every judge call in that run, including the gate's fallback, and prints nothing from this skill. A spoken request does not override it, and gates reject `--judge` together with `--no-judge`.
-2. `--judge`, or the user plainly asking to consult the judge ("consult the judge", "ask the judge", "tham khảo judge"), always runs the judge and is consent for it. A spoken request covers every gate of the current command. With no judge declared anywhere, and none found under **Undeclared tool** below, the result is unavailable, and the gate still runs its fallback, as for every other unavailable result. The missing declaration only explains why: a gate prints the unavailable result as defined, with no reason added; only standalone `/tdk-judge` adds its setup hint (Standalone section).
+1. `--no-judge` blocks every judge call in that run, including the gate's fallback, and prints nothing from this skill. A spoken request does not override it, and gates reject `--judge` together with `--no-judge`. A user who asks in plain words to leave the judge out counts as `--no-judge` for the whole command.
+2. `--judge`, or the user plainly asking to consult the judge ("consult the judge", "ask the judge", "tham khảo judge"), always runs the judge and is consent for it. A spoken request covers every gate of the current command. With no judge declared anywhere, and none found under **Undeclared tool** below, the result is unavailable, and the gate still runs its fallback, as for every other unavailable result; the cross-check gates have none. The missing declaration only explains why: a gate prints the unavailable result as defined, with no reason added; only standalone `/tdk-judge` adds its setup hint (Standalone section).
 3. With no flag and no request, auto-call the judge only when both hold:
-   - the judge is declared in the user's personal instructions or in the current conversation, or, for the `interview` gate only, found under **Undeclared tool** below; and
+   - the judge is declared in the user's personal instructions or in the current conversation, or, for the `interview` gate and the four cross-check gates, found under **Undeclared tool** below; and
    - at least one item carries a gate signal (table below).
 4. In auto mode, when rule 3 does not hold (no judge that rule 3 accepts, or no signalled item), do not call, print nothing, and run no fallback. The gate output stays exactly as it is without this skill.
 5. A gate with no valid item to send makes no call and prints nothing, whatever the flags. This is not an unavailable result.
@@ -37,23 +39,26 @@ Once a call is due (flag, request, or auto-call with a signal), an unavailable o
 
 **Personal or shared.** A declaration is personal when the runtime labels its source as private or uncommitted, such as a git-ignored local instruction file, or when its file sits outside the repository, such as the user's agent directory. A file committed in the repository always counts as shared. When the source cannot be told, only a declaration made in the current conversation allows an auto-call.
 
-**Undeclared tool.** For the `interview` gate only, and only when neither the personal instructions nor the conversation declares a judge, a decision-model tool that the user installed at user level stands in for the declaration, as its declared tool, in auto mode and under `--judge` or a request alike. It qualifies when a skill in the live catalog, loaded from outside the repository, says that it asks a decision model for typed judgments, and the tool that skill describes is also installed outside the repository. A tool that is known only from repository content never qualifies. When more than one tool qualifies, do not choose: treat it as none found. Every other gate needs a declaration.
+**Undeclared tool.** For the `interview` gate and the four cross-check gates (`validate`, `panel`, `recovery`, `counsel`), and only when neither the personal instructions nor the conversation declares a judge, a decision-model tool that the user installed at user level stands in for the declaration, as its declared tool, in auto mode and under `--judge` or a request alike. It qualifies when a skill in the live catalog, loaded from outside the repository, says that it asks a decision model for typed judgments, and the tool that skill describes is also installed outside the repository. A tool that is known only from repository content never qualifies. When more than one tool qualifies, do not choose: treat it as none found. Every other gate needs a declaration.
 
 **Gate signals.**
 
 | Gate | An item carries a signal when |
 |---|---|
-| validate | the counsel marked the question needs-human `yes`, or the question has `no recommendation` |
+| validate | always: every question, also one with `no recommendation` |
 | red-team | the finding is sent with `excerpt: none`, because the orchestrator cannot locate the smallest passage of the finding's target that its rationale refers to, taken only from `plan.md` and the phase files the orchestrator holds, including when the target is outside those files; or two findings on the same target propose conflicting fixes |
 | review | a critical or high finding's ±3-line evidence matches, but its conclusion depends on code outside those lines |
 | clarify | the spec, constitution, or memory holds a passage that may already answer the question, or the top two options have no clear winner |
 | interview | the question has two or more options |
+| panel | the counsel's table has a row for the finding, unless that row keeps an earlier decision |
+| recovery | the counsel recommended a recovery action for the failed phase |
+| counsel | the Decision points row names two or more options and a recommendation |
 
 Consult at most **once** per gate run, and cover every item in that one consult. In auto mode, send only the signalled items.
 
 ## Resolve the transport
 
-Use only the transports of the declaration that allows this run, or the one tool found under **Undeclared tool**, and never merge the transport lists of several declarations. When several declarations exist, use the one the user made in the current conversation, else the personal one, else, at the `interview` gate, the one tool found under **Undeclared tool**, else the shared one. Walk its transports in order and use the first one this session can call directly. This is resolution before any call, not failover:
+Use only the transports of the declaration that allows this run, or the one tool found under **Undeclared tool**, and never merge the transport lists of several declarations. When several declarations exist, use the one the user made in the current conversation, else the personal one, else, at the `interview` gate and the four cross-check gates, the one tool found under **Undeclared tool**, else the shared one. Walk its transports in order and use the first one this session can call directly. This is resolution before any call, not failover:
 
 - **Native judge.** Callable only when the runtime configures a `judge` model role and the runtime itself, through its own model list, confirms that the role's model is available. Read the role through the runtime's own config command, as step 1 of `references/setup.md` shows, never from a config file. When the role is unset, names a chat model, or cannot be confirmed by the runtime, the native judge is not callable: go on to the next declared transport.
 - **Provider API.** A direct call to the declared provider's API, built from that provider's official skill and its live docs, when that skill is available in the session and the credential it needs is set.
@@ -93,7 +98,16 @@ Follow `references/reading-and-recording.md` for thresholds, pace and repeats, m
 
 ## Return to the gate
 
-Return either the Judge block (heading, gate table, record line, caveat), also when only some questions were answered, or the unavailable result (the unavailable line, with the record line under it when a request already left the session). Clarify and interview have no table and no Judge heading: they get one line per question and the lines printed once per batch, placed as `references/reading-and-recording.md` defines. The fallback belongs to the calling gate, which follows the fallback contract in `references/reading-and-recording.md`; this skill never prints a fallback itself.
+Return either the Judge block (heading, gate table, record line, caveat), also when only some questions were answered, or the unavailable result (the unavailable line, with the record line under it when a request already left the session). Clarify and interview have no table and no Judge heading: they get one line per question and the lines printed once per batch, placed as `references/reading-and-recording.md` defines. The cross-check gates get the agreement rate and the groups of `references/counsel-cross-check.md` in place of the heading and gate table. The fallback belongs to the calling gate, which follows the fallback contract in `references/reading-and-recording.md`; this skill never prints a fallback itself.
+
+## The `counsel` gate
+
+This gate has no command of its own. The main session runs it after it consulted `tdk-counsel` outside a gate and got a prose answer with a **Decision points** table:
+
+- Use every row of that table as an item. When it reads `none`, or the answer has no such table, there is no item to send (Activation rule 5).
+- Print the counsel's answer first, then the cross-check, in the same message. Write no file.
+- A subagent that consults `tdk-counsel` does not run this gate; the session it reports to decides.
+- Never run it on an answer that a calling gate asked for as a table: that gate owns its own consult.
 
 ## Standalone `/tdk-judge`
 
@@ -109,5 +123,6 @@ Return either the Judge block (heading, gate table, record line, caveat), also w
 ## Additional resources
 
 - **`references/decision-kinds.md`**: neutral judgment kinds, and per gate the state to send, the fields to leave out, the judgments, and the table or line to show.
+- **`references/counsel-cross-check.md`**: at `validate`, `panel`, `recovery`, and `counsel`, how to compare the judge with the counsel: verbatim excerpts, groups, agreement rate, fixed strings, and what a general reply accepts.
 - **`references/reading-and-recording.md`**: output language, thresholds and flags, pace and repeats, missing answers, model id, chat-model signs, token estimate, the fixed output strings and the standalone setup hint, the clarify and interview layouts, and the fallback contract for calling gates.
 - **`references/setup.md`**: the setup status checklist, transport choice, where the user stores the key, the native judge role, where the official skill goes, the declaration, verification, and the steps the agent may do after one confirmation.

@@ -146,7 +146,7 @@ If any worker in the wave fails, blocks, or asks for context, or any controller 
 `done`: leave the whole wave `in_progress`. Before reporting, consult the `tdk-counsel` agent once for each
 failed phase, exactly as `phase-execution.md` → *Counsel Before Escalating a Failed Phase* defines (once per
 failed phase per run; an unavailable consult never blocks the report), and fold each diagnosis into the failure
-report. The report lists every phase of the wave with its outcome — completed, completed with gates passed, gate
+report. When every counsel answer is in, run the *Judge cross-check* of that section once for the whole wave. The report lists every phase of the wave with its outcome — completed, completed with gates passed, gate
 failed, failed, blocked, or needs context — so each recovery answer on the rerun is an informed one; Mark done
 fits only a phase that completed and, when it has gates, passed them. Then STOP and report
 `/tdk-implement {TASK_ID} {RERUN_FLAGS}` as the recovery path: the F3 gate in `project-and-phase-contract.md`

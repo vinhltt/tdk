@@ -2,7 +2,7 @@
 name: tdk-implement
 description: "Execute phases from plan.md: all remaining phases in parallel waves by default, stopping at an unfinished blocker; in row order with --serial; or exactly one with --phase NN. Use only when the user explicitly asks to implement a task or phase; pass a phase the user names as --phase NN, and --serial only when asked to run phases one at a time. Do not use when the user only asks what a phase contains, its status, or its dependencies; read the files and answer instead."
 metadata:
-  version: "14.6.9"
+  version: "14.7.7"
 ---
 
 ## Error Handling
@@ -33,7 +33,7 @@ This skill reads plan.md and executes phases using the `## Phases` table as the 
 - **Phase validation**: validates every phase contract before status mutation;
   spike phases require executable evidence and a user decision gate
 - **F3 crash recovery**: detects stale `in_progress` rows at startup. Every mode requires an explicit recovery choice before any status mutation, then continues in that mode
-- **Counsel on failure**: when a phase fails during execution, consults the `tdk-counsel` agent once and folds its diagnosis into the failure report before handing the recovery decision back to the user; never blocks recovery when the consult is unavailable
+- **Counsel on failure**: when a phase fails during execution, consults the `tdk-counsel` agent once and folds its diagnosis into the failure report before handing the recovery decision back to the user; then the optional `tdk-judge` cross-check (`--judge` always, `--no-judge` never) shows whether a decision model picks the same recovery action; neither blocks recovery when it is unavailable
 - **Branch preflight**: on polyrepo projects, `tdk-branch-preflight` places every affected sub-workspace repository on the agreed feature branch at Step 6A; `--no-branch` skips every Git step, and `--worktree` asks for a worktree even when the main checkout is free
 - **Parallel by default**: the default mode runs waves, `--serial` and `--phase NN` stay serial, and no invocation locks the repository — do not run two TDK commands on the same `TASK_ID` concurrently, and two different `TASK_ID`s sharing one working root of a sub-workspace repository are equally unsupported as a concurrent run — give the second task a worktree (`--worktree`, or the busy-repository route)
 

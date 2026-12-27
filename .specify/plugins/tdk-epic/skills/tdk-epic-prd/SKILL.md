@@ -3,7 +3,7 @@ name: tdk-epic-prd
 description: "EPIC-ONLY product alignment and slice-map step after tdk-discovery; writes tracker-neutral epic PRD artifacts without minting requirements"
 argument-hint: "<epic-id> [--force] [--interview] [--review | --no-review] [--judge | --no-judge]"
 metadata:
-  version: "1.0.5"
+  version: "1.0.6"
 ---
 
 # tdk-epic-prd
@@ -132,11 +132,12 @@ If `--force` is present, set `FORCE_PRD=true`.
 If `--interview` is present, set `INTERVIEW_PRD=true`.
 If `--review` is present, set `REVIEW_PRD=true`.
 If `--no-review` is present, set `NO_REVIEW_PRD=true`.
-If `--judge` or `--no-judge` is present, set `JUDGE_FLAG` for the interview's judge
-consult; never echo it or mention its absence. STOP before any file is read or
+If `--judge` or `--no-judge` is present, set `JUDGE_FLAG` for the judge consults of
+the interview and of the review panel; never echo it or mention its absence. STOP before any file is read or
 written when both are present, with `--judge and --no-judge are mutually exclusive.`,
-or when either is present without `--interview`, with
-`--judge and --no-judge need --interview.`
+or when either is present with `--no-review` and without `--interview`, so that neither
+consult can run, with
+`--judge and --no-judge need --interview or the review panel.`
 
 `--review` reviews the existing epic PRD set without regenerating it.
 `--no-review` skips only the review panel of Step 5.7. When `--review` appears
@@ -312,7 +313,7 @@ creation, or after the current artifacts are loaded for
      `| Slice | Blocking item | Proposal |` table in its `## Readiness Gate`;
    - every question under `## Blocking Questions`;
    - every item on the `- Pending:` line of the latest session of `## Review Log`
-     that needs a name and a reason.
+     that needs a name and a reason, or is marked `(split)`.
    List an item that appears in more than one of these places once.
 5. Build an internal claim map from product objective, MVP appetite, no-gos,
    slice boundaries, and build order.
@@ -347,7 +348,9 @@ dismiss or lower it or this interview makes the change, as `## User Decision` of
 that reference defines. Then record the decision and the reason in `prd.md`
 `## Risks And No-Gos`, remove the blocking question or pending item, and record
 the item and the reason on the `- Decisions:` line of this run's session in
-`epic-prd.md` `## Review Log`. Without the name and the reason, the item stays. A
+`epic-prd.md` `## Review Log`. Without the name and the reason, the item stays.
+An item that is only `(split)` needs its name and a decision, and no reason; an
+answer to its question is such a decision. A
 gate row stays in `high-level-design.md`: this run records the answer. When this
 run changed a slice or the scope, the user regenerates the HLD with
 `/tdk-epic-hld <epic-id>` and clears the row by name in reply to its panel

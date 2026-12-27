@@ -21,6 +21,12 @@ const REQUIRED: Record<string, string[]> = {
     '[MUST NAME]', 'rejecting a security finding', 'overriding a memory FAIL or CONFLICT',
     'accepting a change to scope or to the slice set', 'a finding that challenges a settled decision',
   ],
+  'judge cross-check': [
+    'with gate `panel` once', 'An item under Needs your confirmation is marked `(split)`.', 'The judge is not a panel member.',
+    'the items marked `(split)` on that same line, whatever their category', 'also when counsel and judge agree on it in a later run',
+    'naming a `(split)` item with a decision settles it, and no reason is needed',
+    'Agreement between counsel and judge never clears `[MUST NAME]`', '- Judge: <a> of <c> agree; split: <IDs or none>',
+  ],
   'disposition mapping': [
     '`apply`', '`blocking-question`', '`non-blocking`', '`assumption`', '`risk`', '`reject`',
     'open-questions.md ## Blocking Questions', 'open-questions.md ## Non-Blocking Questions',

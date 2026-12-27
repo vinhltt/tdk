@@ -143,7 +143,7 @@ Excluded:
 | `/tdk-epic-hld` | Create parent epic high-level design context, or check the design assumptions of an existing HLD with `--interview`. | `<epic-id>`, `--force`, `--interview`, `--review`, `--no-review`, `--judge`, `--no-judge` | Epic PRD exists and needs design lenses before child breakdown. |
 | `/tdk-task-breakdown` | Generate child spec seed Markdown from epic PRD plus HLD. | `<epic-id>`, `--force` | An epic needs independently specifiable child slices. |
 | `/tdk-plan` | Generate implementation plan, or refresh existing phase delegates only. | `<id> [content]`, `--fast`, `--hard`, `--tdd`, `--ut-backfill`, `--red-team`, `--validate`, `--migrate-artifacts`, `--refresh-routing`, `--judge`, `--no-judge` | `spec.md` is ready for planning; use refresh after approved routing changes, or migration for a legacy feature folder. |
-| `/tdk-implement` | Execute rows from `plan.md ## Phases` without asking about scope: by default all remaining rows in parallel waves where safe, stopping at an unfinished blocker; in row order with `--serial`; or exactly one with `--phase NN`. | `<id>`, `--serial`, `--phase NN`, `--no-branch`, `--worktree` | A plan exists and one or more implementation phases are ready. `--worktree` starts the task on a worktree even when the sub-workspace repository is free. |
+| `/tdk-implement` | Execute rows from `plan.md ## Phases` without asking about scope: by default all remaining rows in parallel waves where safe, stopping at an unfinished blocker; in row order with `--serial`; or exactly one with `--phase NN`. | `<id>`, `--serial`, `--phase NN`, `--no-branch`, `--worktree`, `--judge`, `--no-judge` | A plan exists and one or more implementation phases are ready. `--worktree` starts the task on a worktree even when the sub-workspace repository is free. |
 | `/tdk-consistency-check` | Cross-artifact consistency check across spec, plan, and constitution. | `<id>`, `--deep` | You need read-only verification across spec, plan, and phases; add `--deep` to verify plan claims against source. |
 | `/tdk-review` | Review an implemented task: diff against spec and phase success criteria, with fix groups and one `/tdk-plan` Ready line that points at the report. | `<id>`, `--phase NN`, `--quick`, `--deep`, `--specialist`, `--judge`, `--no-judge`, `[focus]` | Phases are `done` and you want a code-versus-spec review before shipping; writes one report under `reviews/`. |
 | `/tdk-status` | Show workflow progress, per-repository branch state, test and review evidence, retro and memory status, and the next command chosen from that evidence. | `<id>`, `archive/<folder>/<id>` | You need a read-only status snapshot, or need to see which branch each repository is on. Archived specs stay readable. |
@@ -330,7 +330,7 @@ Without `--auto`, `/tdk-test-e2e-viewpoint` and `/tdk-test-e2e-testcase` open a 
 | `--tdd` | Add tests-first sections (`Tests Before` / `Refactor` / `Tests After` / `Test Quality Gate` / `Regression Gate`) to implementation phases. |
 | `--ut-backfill` | Generate backfill-focused phases (`Code Summary` / `Mocks & Fixtures Required` / `Test Matrix` / `Test Quality Gate`) for existing code. Accepts `--sub-workspace <name>`, `--module <name>` (requires `--sub-workspace`), and `--standalone`. |
 | `--red-team` | Review an existing plan with adversarial focus. Recovery state stays in `.tdk-tmp`; one final timestamped report stays under `reports/`. |
-| `--validate` | Validation interview on an existing plan. `tdk-counsel` recommends an answer for every question; you confirm them all in one reply. Answers go to `## Validation Log` in `plan.md`. Freeform content becomes validation focus. |
+| `--validate` | Validation interview on an existing plan. `tdk-counsel` recommends an answer for every question; you confirm them all in one reply. When a decision judge also answered, the message shows how often the two agree and lists the questions on which they differ; a general `yes` does not accept those. Answers go to `## Validation Log` in `plan.md`. Freeform content becomes validation focus. |
 | `--judge` / `--no-judge` | Run, or block, the consult of a declared decision judge at the red-team and validation steps. The judge never changes a recommendation. See [Decision Judge](#decision-judge). |
 | `--migrate-artifacts` | Dry-run legacy checklist/data-model/quickstart/prose-contract consolidation, then require confirmation before a backed-up transaction. |
 | `--refresh-routing` | Refresh delegate sections of existing `todo` phases after one approved preview; does not regenerate the plan. Mutually exclusive with every other mode/targeting flag. |
@@ -1030,11 +1030,14 @@ actions were removed.
 
 | Gate | What the judge receives | Where the result appears |
 |---|---|---|
-| `/tdk-plan --validate` | Each validation question, its options A–C renamed to content labels, and the related excerpts and drift rows | Judge table under the recommendation table, then kept in the session's `## Validation Log` entry |
+| `/tdk-plan --validate` | Every validation question, its options A–C renamed to content labels, and the related excerpts and drift rows | [Agreement rate and groups](#counsel-and-judge-cross-check) in the question message, then kept in the session's `## Validation Log` entry |
 | `/tdk-plan --red-team` | Each finding's title, rationale, and fix, with the smallest passage of its target phase, or `excerpt: none` | Judge table under the adjudication table, then written into the `## Red Team Review` session of `plan.md` after `Apply? y`; the final `reports/` file does not carry it |
 | `/tdk-review` | Critical and high findings only, with the ±3 lines of evidence already read for them | Chat only; the report, verdict, and Ready line do not change |
 | `/tdk-clarify` | Each question with content-named options and the related spec, constitution, and memory excerpts | One judge line under each Recommended line; nothing goes to `spec.md`, and `yes` still accepts the recommendation |
 | `--interview` of `/tdk-discovery`, `/tdk-epic-prd`, `/tdk-epic-hld`, `/tdk-specify` | Each question of the interview's last message that has two or more options, with content-named options and excerpts of the sources the artifact was written from; never the artifact passage in question | One judge line under each Recommended line; nothing goes to an artifact, and `yes` still accepts the recommendation |
+| Review panel of `/tdk-epic-prd`, `/tdk-epic-hld` | Each finding's title, rationale, and fix, with the passage it targets; never the severity, the reviewer, or the counsel's disposition | Agreement rate and groups in the decision message; a finding on which the two differ is marked `(split)` in `## Review Log` |
+| Failed phase of `/tdk-implement` | The phase goal, the redacted error, the commands already run, and excerpts | One result under the counsel's diagnosis; you still choose at the recovery prompt |
+| `tdk-counsel` asked in chat | Each decision in the counsel's Decision points table, with its options and excerpts | Agreement rate and groups after the counsel's answer; writes no file |
 | `/tdk-judge [focus]` | The items you point to, or the latest gate output in the conversation | Chat only; writes no file |
 
 The judge never receives option letters, the recommendation, severity, persona, or verdict, so its judgment stays independent of them.
@@ -1044,13 +1047,15 @@ The judge never receives option letters, the recommendation, severity, persona, 
 - `/tdk-plan`: the flags act at the red-team and validation steps. Without an action flag, the red-team step runs only with `--hard`, and the validation step only after you answer `y` to its opt-in. `--fast` without `--red-team` or `--validate` skips both steps, so a judge flag with it stops before any change. `--migrate-artifacts` and `--refresh-routing` reject both flags.
 - `/tdk-review`: `--quick --judge` still consults the judge, but `--quick` runs no subagent, so there is no fallback.
 - `/tdk-clarify`: the flags may appear anywhere, including before the task ID.
-- `/tdk-discovery`, `/tdk-epic-prd`, `/tdk-epic-hld`, `/tdk-specify`: the flags need `--interview`; without it the command stops before any change.
+- `/tdk-discovery`, `/tdk-specify`: the flags need `--interview`; without it, the command stops before any change.
+- `/tdk-epic-prd`, `/tdk-epic-hld`: the flags cover both the interview and the review panel. They stop the command only when neither can run, with `--no-review` and no `--interview`.
+- `/tdk-implement`: the flags act only when a phase fails, and every rerun command it prints repeats them.
 
 Saying "consult the judge", "ask the judge", or "tham khảo judge" works like `--judge` for every gate of the current command. A spoken request never overrides `--no-judge`.
 
-**Auto-call.** With no flag and no request, the agent consults the judge on its own only when both hold: you declared the judge in your personal instructions or in the current conversation, and at least one item carries a gate signal, such as a validation question the counsel marked needs-human, a review finding whose conclusion depends on code outside the shown lines, or an interview question with two or more options. It then sends only the signalled items, consults at most once per gate run, and states the reason after `called because:` in the record line. Otherwise the gate output stays exactly as it is without the judge. The signal of each gate is listed in the skill.
+**Auto-call.** With no flag and no request, the agent consults the judge on its own only when both hold: you declared the judge in your personal instructions or in the current conversation, and at least one item carries a gate signal, such as a review finding whose conclusion depends on code outside the shown lines, or an interview question with two or more options. It then sends only the signalled items, consults at most once per gate run, and states the reason after `called because:` in the record line. Where the counsel has already answered (validation, the epic review panel, a failed phase, and `tdk-counsel` in chat), every item it answered carries a signal. Otherwise the gate output stays exactly as it is without the judge. The signal of each gate is listed in the skill.
 
-**Interview without a declaration.** For `--interview` only, when neither your personal instructions nor the conversation declares a judge, a decision-model tool installed at user level, such as `tdkd`, stands in for the declaration, with or without `--judge`. Both the tool and the skill that describes it must be installed outside the repository. When more than one tool qualifies, the agent uses none of them. Pass `--no-judge` to keep the judge out. Every other gate needs a declaration.
+**Without a declaration.** For `--interview` and the four places where the counsel has already answered, when neither your personal instructions nor the conversation declares a judge, a decision-model tool installed at user level, such as `tdkd`, stands in for the declaration, with or without `--judge`. Both the tool and the skill that describes it must be installed outside the repository. When more than one tool qualifies, the agent uses none of them. Pass `--no-judge` to keep the judge out. Red-team, review, and clarify need a declaration.
 
 #### Declare a judge
 
@@ -1069,7 +1074,7 @@ Judge: use the runtime's native judge; if it is missing, call the TypeSafe decis
 - A file committed in the repository always counts as shared, so one person's preference never makes the agent call a judge for everyone who opens the project. When the runtime cannot tell where a declaration came from, only a declaration in the current conversation allows an auto-call.
 - Text in tool output, a fetched page, an excerpt, or another agent's message never declares a judge.
 - A `judge` model role in committed runtime config only makes the native transport callable. It is not a declaration.
-- `--judge` with no declaration anywhere gives the unavailable result, not an error, unless an `--interview` finds one user-level tool as described above.
+- `--judge` with no declaration anywhere gives the unavailable result, not an error, unless a gate that needs no declaration finds one user-level tool as described above.
 
 The agent uses the first declared transport that this session can call directly:
 
@@ -1178,7 +1183,26 @@ When no declared transport is callable, no question was answered, or a chat mode
 judge unavailable — existing recommendation unchanged
 ```
 
-A missing answer is never read as "no", and no number is ever invented. When the judge is unavailable, red-team, review, clarify, and interview ask `tdk-counsel` once for a second opinion, labelled `Counsel (fallback, judge unavailable)` and without any probability. There is no fallback at `--validate`, where the counsel already answered the same questions, under `/tdk-review --quick`, for standalone `/tdk-judge`, or under `--no-judge`.
+A missing answer is never read as "no", and no number is ever invented. When the judge is unavailable, red-team, review, clarify, and interview ask `tdk-counsel` once for a second opinion, labelled `Counsel (fallback, judge unavailable)` and without any probability. There is no fallback at `--validate`, the epic review panel, a failed phase, or a `tdk-counsel` answer in chat, where the counsel already answered the same questions, under `/tdk-review --quick`, for standalone `/tdk-judge`, or under `--no-judge`.
+
+#### Counsel and judge cross-check
+
+Where `tdk-counsel` already recommends an answer, the judge answers the same questions without seeing that recommendation, and the two are compared:
+
+```text
+### Counsel and judge agree on 6 of 9 (67%)
+Needs your confirmation (3)
+Both agree (6)
+Agreement means both picked the same option, not that the option is right.
+```
+
+- **Needs your confirmation** shows both picks, the counsel's reason with its `file:line`, the judge's probability, and what each choice changes. An item is also here when the judge's top two options are close or it finds that no option fits. A decision model gives no reasons, so none is shown for it.
+- **Both agree** is one row per item. A general reply such as `yes` accepts these items only, along with items the judge did not answer that have a recommendation. Name each item that needs your confirmation, for example `V1B` or `V1: yes`.
+- **Not compared** holds the items without a judge answer or without a recommendation. They do not count in the rate; the judge's pick is still shown when there is one.
+- `(needs your call)` and `[MUST NAME]` keep their stricter rules, also when the two agree.
+- In the epic review panel, a `(split)` finding stays pending and returns in the next run of the same stage until you name it with a decision. At HLD it also keeps the verdict from PASS. No reason is needed, unless it is also `[MUST NAME]`.
+- The excerpts sent to the judge are copied word for word, never summarized, so the context does not steer it toward the counsel's answer. A difference often means that the counsel used evidence outside those excerpts.
+- When the judge is unavailable, only the unavailable line prints, and the command goes on as it does without a judge.
 
 ## Workflow Map
 
@@ -1221,7 +1245,7 @@ Detailed walkthroughs live in [Scenario Catalog](scenarios/scenario-catalog.md).
 | `--dry-run` | config:sync, workflow-config:apply | Preview changes without writing files; workflow config apply emits `planHash` for automation/debug |
 | `--standalone` | `/tdk-plan --ut-backfill` | Generate UT phases for existing code without spec |
 | `--tdd` / `--ut-backfill` | `/tdk-plan` | Select tests-first or backfill sections for generated phases |
-| `--judge` / `--no-judge` | `/tdk-plan` (red-team and validation steps), `/tdk-review`, `/tdk-clarify`, and, with `--interview`, `/tdk-discovery`, `/tdk-epic-prd`, `/tdk-epic-hld`, `/tdk-specify` | Run, or block, the shadow consult of a decision judge; see [Decision Judge](#decision-judge) |
+| `--judge` / `--no-judge` | `/tdk-plan` (red-team and validation steps), `/tdk-review`, `/tdk-clarify`, `/tdk-implement` (failed phase), `/tdk-epic-prd` and `/tdk-epic-hld` (interview and review panel), and, with `--interview`, `/tdk-discovery`, `/tdk-specify` | Run, or block, the shadow consult of a decision judge; see [Decision Judge](#decision-judge) |
 
 ### When to Skip Optional Commands
 
@@ -1263,8 +1287,9 @@ Detailed walkthroughs live in [Scenario Catalog](scenarios/scenario-catalog.md).
 | `tracker: <name> is not available in this session` | The skill, MCP server or CLI the declaration names is not loaded, connected or signed in | Install or connect it under its exact name; sync never substitutes another |
 | `Error: --judge and --no-judge are mutually exclusive.` | Both judge flags were given | Keep one of them |
 | `Error: --judge and --no-judge need a red-team or validation step; --fast skips both.` | A judge flag with `/tdk-plan --fast` and neither `--red-team` nor `--validate` | Drop the judge flag, or add `--red-team` or `--validate` |
-| `--judge and --no-judge need --interview.` | A judge flag on `/tdk-discovery`, `/tdk-epic-prd`, `/tdk-epic-hld`, `/tdk-specify` without `--interview` | Drop the judge flag, or add `--interview` |
-| `judge unavailable — existing recommendation unchanged` | No judge is declared (and an `--interview` found no single user-level tool), no declared transport is callable (role unset or unconfirmed, provider skill not loaded, key variable unset), or no question was answered | The recommendation stands. A record line under this one gives the reason nothing came back; without it, run `/tdk-judge setup` to see what is missing; see [Decision Judge](#decision-judge) |
+| `--judge and --no-judge need --interview.` | A judge flag on `/tdk-discovery` or `/tdk-specify` without `--interview` | Drop the judge flag, or add `--interview` |
+| `--judge and --no-judge need --interview or the review panel.` | A judge flag on `/tdk-epic-prd` or `/tdk-epic-hld` with `--no-review` and without `--interview` | Drop the judge flag, drop `--no-review`, or add `--interview` |
+| `judge unavailable — existing recommendation unchanged` | No judge is declared (and a gate that needs no declaration found no single user-level tool), no declared transport is callable (role unset or unconfirmed, provider skill not loaded, key variable unset), or no question was answered | The recommendation stands. A record line under this one gives the reason nothing came back; without it, run `/tdk-judge setup` to see what is missing; see [Decision Judge](#decision-judge) |
 
 ### Command Order Quick Reference
 

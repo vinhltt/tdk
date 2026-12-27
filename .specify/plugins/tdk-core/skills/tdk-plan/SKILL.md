@@ -2,7 +2,7 @@
 name: tdk-plan
 description: "Execute the implementation planning workflow using the plan template to generate design artifacts."
 metadata:
-  version: "14.7.6"
+  version: "14.7.7"
 ---
 
 ## Error Handling
@@ -516,7 +516,7 @@ Skip if `MODE in {default, fast}` AND `--red-team` not set. Otherwise spawn the 
 
 ### Step 4.7 — Validation Interview
 Load: `references/validate-workflow.md`
-Skip if `MODE == "fast"`. Otherwise ask `Run validation interview? [y/N]` first (`N` ends the step; the `--validate` action never asks it, see Step 1.7). Then check for a legacy `(in-progress)` session from an older TDK version and offer Discard or Cancel in chat. Generate questions via the template framework, biasing toward `USER_CONTENT` as validation focus when non-empty. Consult `tdk-counsel` once for recommended answers, ask every question in one chat message, and read one reply (at most one repair prompt). Then write `## Validation Log` and phase markers once. Bumps `validation_session: N` only when it writes. Judge consult per the reference, which first skips it silently when no judge can be called; otherwise activation follows `tdk-judge` (`JUDGE_FLAG == judge` counts as `--judge`); never with `--no-judge`.
+Skip if `MODE == "fast"`. Otherwise ask `Run validation interview? [y/N]` first (`N` ends the step; the `--validate` action never asks it, see Step 1.7). Then check for a legacy `(in-progress)` session from an older TDK version and offer Discard or Cancel in chat. Generate questions via the template framework, biasing toward `USER_CONTENT` as validation focus when non-empty. Consult `tdk-counsel` once for recommended answers, ask every question in one chat message, and read one reply (at most one repair prompt). When the judge consult answered, the message shows the agreement rate and lists the questions on which counsel and judge differ apart; a general `yes` does not accept those. Then write `## Validation Log` and phase markers once. Bumps `validation_session: N` only when it writes. Judge consult per the reference, which first skips it silently when no judge can be called; otherwise activation follows `tdk-judge` (`JUDGE_FLAG == judge` counts as `--judge`); never with `--no-judge`.
 
 ### Step 4.9 — Tracker Handoff
 **Inline.** <!-- terminal output -->

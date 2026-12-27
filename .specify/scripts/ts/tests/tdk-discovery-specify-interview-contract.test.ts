@@ -72,7 +72,7 @@ describe('tdk discovery/specify interview contract', () => {
   it('gives tdk-judge an interview gate that needs no declaration for a user-installed tool', () => {
     const judgeDir = resolve(import.meta.dir, '../../../plugins/tdk-utils/skills/tdk-judge');
     const judge = readIfExists(resolve(judgeDir, 'SKILL.md'));
-    expect(judge).toContain('**Undeclared tool.** For the `interview` gate only');
+    expect(judge).toContain('**Undeclared tool.** For the `interview` gate and the four cross-check gates');
     expect(judge).toContain('| interview | the question has two or more options |');
     expect(readIfExists(resolve(judgeDir, 'references/decision-kinds.md'))).toContain('\n## interview\n');
     expect(readIfExists(resolve(judgeDir, 'references/reading-and-recording.md'))).toContain('\n## Interview layout\n');

@@ -62,7 +62,7 @@ Natural-language sub-workspace/module mentions and CWD auto-detection remain acc
 
 - `--judge` runs the consult at every red-team and validation gate the command reaches. At Step 4.7 it applies only after the user answers `y` to the opt-in; any other answer ends the step and prints nothing from the judge.
 - `--no-judge` blocks every judge consult in the command, including the gate's fallback.
-- With neither flag, the gate first skips the consult silently when there is no request from the user and no judge declared in personal instructions or in this conversation; otherwise `tdk-judge` decides activation (a plain request from the user, or its auto-call criteria); when it yields no call, the gate prints nothing from the judge.
+- With neither flag, the gate first skips the consult silently when there is no request from the user and no judge declared in personal instructions or in this conversation. The validation gate also accepts a decision-model tool that the user installed at user level, as `tdk-judge` defines under **Undeclared tool**, and sends every question; the red-team gate does not. Otherwise `tdk-judge` decides activation (a plain request from the user, or its auto-call criteria); when it yields no call, the gate prints nothing from the judge.
 - Both flags compose with the default speed mode, `--hard`, `--red-team`, `--validate`, and either test flag.
 - `--fast` without `--red-team` or `--validate` skips both gates, so either judge flag with it STOPs at Step 0. With an action flag the action outranks `--fast`, so the judge flag applies to that action.
 - `--migrate-artifacts` and `--refresh-routing` reject both flags with their existing errors.

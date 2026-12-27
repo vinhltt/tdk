@@ -82,7 +82,7 @@ describe('tdk-epic-hld routing contract', () => {
   it('interviews material assumptions on a complete set or a new HLD, without writing the epic PRD', () => {
     for (const literal of [
       '.specify/_shared/skills/interview-alignment-protocol.md', 'set `HLD_REPLAY_INTERVIEW=true`',
-      '--interview needs the complete HLD set or none of it.', '--judge and --no-judge need --interview.',
+      '--interview needs the complete HLD set or none of it.', '--judge and --no-judge need --interview or the review panel.',
       'Never write an epic PRD', 'design assumptions not confirmed yet',
     ]) expect(skill).toContain(literal);
     for (const literal of ['## Interview Alignment', 'An assumption is **material** when', 'assumed (confirmed by user)']) {
