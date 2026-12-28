@@ -180,7 +180,7 @@ Các dạng khác: `use skill gh-official:gh-cli`, `use mcp github — repo samp
 ### Sync Làm Gì
 
 - Epic thành issue cha, mỗi seed trong manifest `tasks-breakdown.md` thành issue
-  con. Child spec cập nhật issue của seed; spec độc lập có issue riêng.
+  con. Issue epic có thêm sơ đồ phụ thuộc của manifest. Child spec cập nhật issue của seed; spec độc lập có issue riêng.
 - Link được ghi vào `tracker-links.md` trong thư mục epic và vào `tracker_issue`
   trong frontmatter của spec. Body mỗi issue kết thúc bằng `tdk-ref: <key>`, nên
   chạy lại sẽ tìm thấy issue cũ thay vì tạo trùng. Commit các file này cùng công

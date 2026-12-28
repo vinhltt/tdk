@@ -4,6 +4,11 @@ All notable changes to this plugin will be documented in this file.
 
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), Semver.
 
+## [2.1.1] - 2026-12-28
+
+### Changed
+- `/tdk-tracker-sync` copies the dependency graph of `tasks-breakdown.md` into the epic issue
+
 ## [2.1.0] - 2026-12-24
 
 ### Added

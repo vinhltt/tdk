@@ -4,6 +4,15 @@ All notable changes to this plugin will be documented in this file.
 
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), Semver.
 
+## [14.9.0] - 2026-12-28
+
+### Added
+- `/tdk-plan` writes a `## Dependency Graph` section after the phase table: which phases can start together, the longest chain, and a Mermaid diagram; append and rewrite generate it again
+- `/tdk-status` shows which phases are ready now and which are waiting, with the unfinished phases each one waits for
+
+### Changed
+- `/tdk-implement` schedules phases from the phase table only, never from the dependency graph
+
 ## [14.8.1] - 2026-12-28
 
 ### Changed

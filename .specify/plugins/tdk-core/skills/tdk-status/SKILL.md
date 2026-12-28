@@ -2,7 +2,7 @@
 name: tdk-status
 description: "This skill should be used when the user asks to 'check status', 'tdk-status', 'what's the progress of <task-id>', 'which branch is each repo on', or needs a read-only report of a TDK feature's artifacts, phase progress, and per-repository branch state. Never modifies files."
 metadata:
-  version: "14.7.1"
+  version: "14.9.0"
 ---
 
 # /tdk-status - Track Workflow Progress
@@ -215,6 +215,23 @@ share one worktree, so several rows can show the same `@ {worktreePath}`.
   - `⏳ Phase {number}: {fileLabel}` — if `phase_status` = `in_progress`
   - `🚫 Phase {number}: {fileLabel} (blocked)` — if `phase_status` = `blocked`
   - `⏸️ Phase {number}: {fileLabel}` — if `phase_status` = `todo`
+- Ready and waiting phases, on two plain lines right after the phase list:
+
+  ```text
+  Ready now: 02, 06
+  Waiting: 08 (needs 02, 06), 09 (needs 08)
+  ```
+
+  - Take each status from `phases.rows[]`, and the blockers from the `BlockedBy` column of the `## Phases` table in
+    `plan.md`. The JSON has no blocker field, so read that table. Write numbers as the table does.
+  - A blocker is finished only when its phase is `done` or `skipped`. A `cancelled` phase and a number without a row
+    are unfinished.
+  - `Ready now:` lists the `todo` phases whose blockers are all finished, or `none`.
+  - `Waiting:` lists the `todo` and `blocked` phases that still have an unfinished blocker, each with its unfinished
+    blockers only. Leave the line out when there is none.
+  - A `blocked` phase whose blockers are all finished is on neither line; the phase list already shows it.
+  - Leave both lines out when no phase is `todo` or `blocked`, and when `feature_status` is `cancelled` or `archived`.
+  - These lines inform only. They never change the Recommendation.
 - Current phase: `phases.currentPhase` (first in_progress)
 - Next phase: `phases.nextPhase` (first todo)
 
@@ -277,6 +294,7 @@ After the Recommendation, add this section only when something material is worth
 - At most 3 bullets. Each cites the JSON field or file path it rests on.
 - Suggest existing TDK commands only, and never run them; this skill stays read-only.
 - Never rewrite or replace the primary line. To disagree, write `differs from primary because <evidence>`.
+- When the primary or alternative command names one phase and that phase is on the `Waiting:` line, say so with its unfinished blockers.
 - Skill availability: when the primary or alternative names a skill missing from your live skill catalog
   (for example `/tdk-retro-collect` without the `tdk-retro` plugin), say so and point at installing it or at the
   other option.

@@ -2,7 +2,7 @@
 name: tdk-plan
 description: "Execute the implementation planning workflow using the plan template to generate design artifacts."
 metadata:
-  version: "14.8.0"
+  version: "14.9.0"
 ---
 
 ## Error Handling
@@ -235,10 +235,9 @@ Includes Solution Design, Embedded Brainstorming, Sequential Thinking for phase 
 Draft generated phase bodies without `## Delegate Skills` / `## Delegate Agents`, with matching provisional `todo` table/frontmatter statuses and their required final statuses retained in memory. Step 3d injects exactly this invocation's new/rewritten/appended draft phase set, then finalizes required `blocked` spike dependents before validation/reporting. Never reset untouched existing statuses, omit dependents from injection, or compute delegates inline.
 
 #### 3c — Plan Layout & Output
-Load: `references/plan-output-contract.md`
+Load: `references/plan-output-contract.md` and `references/shared/dependency-graph-section.md`
 STOP before writing `plan.md`, `phases/*.md`, or any conditional supporting
-artifact unless `references/plan-output-contract.md` has been loaded
-successfully in this step. Use the loaded contract as the only source for
+artifact unless both files have been loaded successfully in this step. Use the loaded contract as the only source for
 output layout, frontmatter, phase file conventions, supporting-artifact index,
 quality checklist, Decisions Made table, and sanitization rules; do not guess
 or reconstruct the layout from memory.

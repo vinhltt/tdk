@@ -62,7 +62,14 @@ tracker_sync: "consumer-owned"
 
 | # | Slice key | Child spec title | Depends on | Seed file | Status |
 |---|-----------|------------------|------------|-----------|--------|
-| 001 | avatar-upload-validation | Avatar upload validation | none | [task-001-avatar-upload-validation.md](./task-001-avatar-upload-validation.md) | |
+| 001 | avatar-upload-validation | Avatar upload validation | none | [task-001-avatar-upload-validation.md](./tasks-breakdown/task-001-avatar-upload-validation.md) | |
+
+## Dependency Graph
+
+Generated from the dependency table. Do not edit this section.
+
+- Wave 1: 001
+- Longest chain: 001 (1)
 
 ## Tracker Boundary
 
@@ -72,6 +79,22 @@ These files are portable, tracker-neutral Markdown child spec seeds. TDK core do
 
 Consumer-owned tracker sync must treat `tasks-breakdown.md` as the manifest. Files not listed in the current manifest are non-authoritative and must not be synced just because they exist in the directory.
 ```
+
+## Dependency Graph Rules
+
+Derive `## Dependency Graph` from the `## Child Spec Seeds` table with
+`.specify/_shared/skills/dependency-graph-section.md`. The table's `#` is the
+number and `Slice key` is the item name.
+
+- Write `Depends on` as a comma-separated list, or `none`. Name another seed by the
+  `Slice key` of its row, without a note. When the needed slice was grouped into
+  another seed, write that seed's `Slice key`; when it was grouped into this seed,
+  leave it out.
+- Name an external dependency in a few words without a comma. Conditions, owners,
+  impact labels, and explanations go in the seed's `## Dependencies`, not in this cell.
+- Rewrite the section every time the table is written.
+- An ordering preference, such as `## Suggested Build Order` in the slice map,
+  appears in the graph only when the `Depends on` cell already states it.
 
 ## Seed File Schema
 
@@ -131,7 +154,7 @@ Seed ref: {TASK_ID}#avatar-upload-validation"
 
 ## Filename Rules
 
-- Number items from `001`.
+- Number items from `001`, in the order of the `Slice Table` in `epic-prd/slice-map.md`. A seed that groups several slices takes the place of the first one. When regenerating, seeds that already have a number keep it, and a new seed takes the next number after the highest one in the manifest or in `tasks-breakdown/`.
 - Use `task-NNN-{slice}.md`.
 - Use lowercase kebab-case for `{slice}`.
 - `{slice}` derives from the source slice key.

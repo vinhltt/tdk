@@ -110,6 +110,10 @@ directories captured above]
 | # | File | Status | Blocks | BlockedBy |
 |---|------|--------|--------|-----------|
 
+## Dependency Graph
+
+<!-- Generated from the Phases table when the plan is written; never edited by hand. -->
+
 ## Complexity Tracking
 
 > **Fill ONLY if Constitution Check has violations that must be justified**

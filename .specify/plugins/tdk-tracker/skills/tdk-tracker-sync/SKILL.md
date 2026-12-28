@@ -6,7 +6,7 @@ compatibility: "Requires a `tracker` declaration in .specify/.specify.json and t
 user-invocable: true
 license: MIT
 metadata:
-  version: "2.0.0"
+  version: "2.1.1"
   category: "Integration"
   requires:
     - tdk-load-project-context (tdk-utils)
@@ -94,12 +94,14 @@ Never create a second issue for a key. For each unit, in order:
 ## Step 6: Compose content
 
 Follow the template the declaration names, if any. The default issue has the artifact's H1 as its title, and a body
-of `##` headings Summary, Details and Source, then the marker:
+of `##` headings Summary, Details, Dependency Graph (epic only) and Source, then the marker:
 
 - **Summary:** two to four sentences from the artifact. Epic: the PRD lead text, else the lead of `tasks-breakdown.md`.
   Seed: its H1 and `## Boundary`. Spec: `Problem Statement`. Say that open questions remain when there are any.
 - **Details:** seed: its `## Boundary` section and the "Depends on" cell of its manifest row, verbatim. Spec: every
   `SC-<n>` line of `Success Criteria`, verbatim, then the `Unresolved Questions` section, verbatim (`None` when empty).
+- **Dependency Graph:** epic only, its own `##` section between Details and Source: the `## Dependency Graph` section of
+  `tasks-breakdown.md`, verbatim, Mermaid block included. A manifest without that section: leave it out; never build one.
 - **Source:** a link to the artifact on the repository's web host and default branch, else its project-relative path.
 - **Marker:** the last line, alone: `tdk-ref: <key>`.
 

@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: breakdown-empty-cells
+context:
+  scaffold_script: fixture.sh

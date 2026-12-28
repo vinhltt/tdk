@@ -181,7 +181,8 @@ Other forms: `use skill gh-official:gh-cli`, `use mcp github — repo sample-org
 ### What Sync Does
 
 - An epic becomes a parent issue and each seed in the `tasks-breakdown.md`
-  manifest a child issue. A child spec updates its seed's issue; a standalone
+  manifest a child issue. The epic issue also carries the manifest's dependency
+  graph. A child spec updates its seed's issue; a standalone
   spec gets its own issue.
 - Links go to `tracker-links.md` in the epic folder and to `tracker_issue` in the
   spec frontmatter. Each issue body ends with `tdk-ref: <key>`, so a rerun finds

@@ -4,6 +4,17 @@ All notable changes to this plugin will be documented in this file.
 
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), Semver.
 
+## [1.0.7] - 2026-12-28
+
+### Added
+- `/tdk-task-breakdown` writes a `## Dependency Graph` section after the seed table and prints its waves and longest chain in the report
+- `/tdk-task-breakdown` stops before writing any file when seeds depend on each other in a cycle, and names the command that corrects it
+
+### Changed
+- Seed links in `tasks-breakdown.md` open the seed files in `tasks-breakdown/`
+- `Depends on` is a comma-separated list of slice keys or `none`, and seeds are numbered in slice table order
+- The suggested next step of `/tdk-task-breakdown` is the first seed that depends on no other seed
+
 ## [1.0.6] - 2026-12-27
 
 ### Changed

@@ -43,7 +43,8 @@ with exact diagnostics. Never retain an orphan phase or table row.
 
 ## plan.md Structure
 
-Keep `plan.md` less than or equal to 80 lines, with these sections in order:
+Keep `plan.md` less than or equal to 80 lines, not counting `## Dependency Graph`, with
+these sections in order:
 
 1. YAML frontmatter using the closed schema below.
 2. `## Context` - links to spec, research reports, brainstorm, related plans.
@@ -51,12 +52,13 @@ Keep `plan.md` less than or equal to 80 lines, with these sections in order:
 4. `## Goal` - desired end state in 1 paragraph.
 5. `## Scope` - writable and read-only zones.
 6. `## Phases` - 5-column table linking each `phases/phase-NN-*.md`.
-7. `## Success Metrics` - measurable criteria.
-8. `## Key Constraints` - non-negotiables.
-9. `## Supporting Artifacts` - include only when optional artifacts exist.
-10. `## Decisions Made` - table using the format below.
-11. `## Unresolved Questions` - omit only when there are none.
-12. `## Loop Log` - only `/tdk-implement --loop` writes it; the format is in its
+7. `## Dependency Graph` - generated from the Phases table; see Dependency Graph Rules.
+8. `## Success Metrics` - measurable criteria.
+9. `## Key Constraints` - non-negotiables.
+10. `## Supporting Artifacts` - include only when optional artifacts exist.
+11. `## Decisions Made` - table using the format below.
+12. `## Unresolved Questions` - omit only when there are none.
+13. `## Loop Log` - only `/tdk-implement --loop` writes it; the format is in its
     `review-fix-loop.md`. Never generate it, and keep it unchanged on append.
 
 `## Supporting Artifacts` uses:
@@ -181,6 +183,24 @@ New plans start at `planned`; a legacy root `todo` reads as `planned`. Manual
 root edits are overwritten by the next status write — to cancel or hold a whole
 plan, set every row to `cancelled` or `blocked`. `archived` is written only by
 `(cd "$PROJECT_DIR" && node "<tdk-script:commands/feature/archive.js>" <feature-id>)` and is never recomputed.
+
+## Dependency Graph Rules
+
+Derive `## Dependency Graph` from the `## Phases` table with
+`references/shared/dependency-graph-section.md`. An item is a phase: `#` is its
+number, the file name without `phase-NN-` is its name, and `BlockedBy` holds its
+dependencies. Keep it a `##` section of its own, because the prose gate rejects a
+diagram inside `## Phases`.
+
+- Add the note `serial` to every phase whose file does not say `parallel_safe: auto`,
+  a legacy file without the key included: `05 (serial)`, `05 (after 01; serial)`.
+- Put this line between the line about the source and the list:
+  `Waves follow dependencies only. /tdk-implement can split a wave further: it runs at most four phases at once, runs serial phases one at a time, and keeps phases that write the same file apart.`
+- Write the section after the table and the parallel classification are final and
+  before the post-write gates. Rewrite it whenever a row, a `BlockedBy` cell, or a
+  `parallel_safe` value changes. A status change does not touch it.
+- On a cycle, write nothing more, restore as for a failed gate, and STOP with the
+  `Dependency cycle:` line.
 
 ## Phase File Conventions
 
@@ -423,6 +443,7 @@ artifacts for manual cleanup after a failed gate.
 - [ ] Dependencies are documented with `blockedBy` / `blocks` where applicable.
 - [ ] Every BlockedBy edge is a real data or contract dependency; numbering order alone adds no edge.
 - [ ] The five-column phases table is unchanged; no parallel column was added.
+- [ ] `## Dependency Graph` matches the final Phases table, with `serial` on every phase that is not `parallel_safe: auto`.
 - [ ] Every generated phase has canonical parallel metadata and exact access entries.
 - [ ] New/touched artifacts pass the ordered transactional validation gates.
 - [ ] Security concerns are addressed.

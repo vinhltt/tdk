@@ -1,0 +1,16 @@
+{
+  "version": "1.0",
+  "name": "sample-library",
+  "docs": {
+    "path": ".specify/configurations"
+  },
+  "git": {
+    "mainBranch": "main",
+    "prefixList": "sample"
+  },
+  "specs": {
+    "root": ".specify",
+    "defaultFolder": "feature",
+    "ticketFormat": "^([a-zA-Z]+/)?([a-zA-Z]+)-([0-9]+)$"
+  }
+}

@@ -22,3 +22,6 @@ experiments/
 
 # Repo-local Bun runtime installed by bootstrap.sh
 .tdk/
+
+# Results of `claude plugin eval` runs
+.specify/tests/evals/results/
