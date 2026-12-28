@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "tdkVersion": "1.148.0",
   "algorithm": "sha256",
-  "generatedAt": "2026-12-28T10:05:03.668Z",
+  "generatedAt": "2026-12-28T10:08:41.915Z",
   "rules": {
     "source": "distribute.json",
     "ship": [
@@ -2326,8 +2326,8 @@
       "mode": "0644"
     },
     ".specify/scripts/ts/package.json": {
-      "sha256": "624576c94607d944399474d51bcc7d37f2c55d75a5c234916e1cb44dc38fb1b9",
-      "size": 568,
+      "sha256": "17f5d11d78f651741588ea7ecf4bd4de72822dd6968ea767239e0ac9a108ffb7",
+      "size": 569,
       "mode": "0644"
     },
     ".specify/scripts/ts/src/commands/changelog/checks/check-changelog-header.ts": {
