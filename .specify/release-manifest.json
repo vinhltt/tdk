@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "tdkVersion": "1.148.0",
   "algorithm": "sha256",
-  "generatedAt": "2026-12-27T08:56:35.188Z",
+  "generatedAt": "2026-12-28T10:04:01.459Z",
   "rules": {
     "source": "distribute.json",
     "ship": [
@@ -156,8 +156,8 @@
       "mode": "0644"
     },
     ".specify/docs/tdk-memory-subtree.md": {
-      "sha256": "5ea0ecf38e2f1d9c3845116cceda4c373223823621b2476dd3d3f94042179a81",
-      "size": 6694,
+      "sha256": "c318d56bfdddffff45aa05e53928d65c874b3ceb7212332c2d475b8caddf5f4c",
+      "size": 6892,
       "mode": "0644"
     },
     ".specify/docs/vi/guides/concepts/glossary.md": {
@@ -2745,11 +2745,6 @@
       "size": 1095,
       "mode": "0644"
     },
-    ".specify/scripts/ts/src/commands/util/check-memory-subtree.ts": {
-      "sha256": "3da8a75c4dbb2a97f0f3654d2c9bedacda43149409bb4ba6e5d6a53668bfc895",
-      "size": 17101,
-      "mode": "0644"
-    },
     ".specify/scripts/ts/src/commands/util/check-phase-write-disjointness-core.ts": {
       "sha256": "902f2f227e633f4e0c21a00d0bfa2b3bf27b1a67c6644583ad0585d5fd7dd58c",
       "size": 18681,
@@ -2788,11 +2783,6 @@
     ".specify/scripts/ts/src/commands/util/migrate-plan-artifacts.ts": {
       "sha256": "adac5f7dba6687a9c853dacfb3e9c2e24089c8456b80378b0e3995e51e2fed53",
       "size": 2419,
-      "mode": "0644"
-    },
-    ".specify/scripts/ts/src/commands/util/normalize-agent-version.ts": {
-      "sha256": "62e9cca90788125c8e3f91e78fe33ce0565662b0e66e04d533b2542791473479",
-      "size": 3566,
       "mode": "0644"
     },
     ".specify/scripts/ts/src/commands/util/parallel-phase-status-reconciler.ts": {
@@ -2888,11 +2878,6 @@
     ".specify/scripts/ts/src/commands/util/spike-decision-transitions.ts": {
       "sha256": "78760064e3a8f955900225d494f4657b512166f6bee249a230c8a6fdddaf1db7",
       "size": 2263,
-      "mode": "0644"
-    },
-    ".specify/scripts/ts/src/commands/util/sync-commands.ts": {
-      "sha256": "4be1c5514835b7bf8f57f3dfa4bd35fb783fa3d42a62b1f4199e93b2f737093d",
-      "size": 5933,
       "mode": "0644"
     },
     ".specify/scripts/ts/src/commands/util/sync-docs-helpers/sync-file.ts": {

@@ -48,36 +48,38 @@ working tree. Do not push the TDK repository's root history to the standalone re
    bun .claude/skills/tdk-bump/scripts/generate-release-manifest.ts --project-root "$PWD" --write
    ```
 
-5. Check the pin, inventories, and integration tests before committing the synchronization:
+5. Check the pin, inventories, and integration tests before committing the synchronization. The
+   changes are not committed yet, so stage the prefix and compare the staged tree with the pin:
 
    ```sh
-   bun .specify/scripts/ts/src/commands/util/check-memory-subtree.ts --project-root "$PWD"
+   git add .specify/plugins/tdk-memory
+   git diff --exit-code "$upstream_commit" "$(git write-tree --prefix=.specify/plugins/tdk-memory/)"
    bun .specify/scripts/ts/src/commands/manifest/compute.ts --project-root "$PWD" --check
    bun .claude/skills/tdk-bump/scripts/generate-release-manifest.ts --project-root "$PWD" --check
    (cd .specify/scripts/ts && bun run typecheck && bun test)
    (cd .specify/plugins/tdk-memory && node --test tests/*.test.mjs)
    ```
 
-## What the guard proves
+## What the comparison proves
 
-`.specify/plugins/tdk-memory.upstream-pin` contains exactly `repo` and a 40-character
-commit ID. The guard requires that commit object locally, derives expected paths, modes,
-and Git blob IDs from `git ls-tree`, and compares them with the actual plugin files.
-It checks tracked files even if later ignore rules hide them, reports untracked extra
-files, and allows ignored local maintainer dependencies. It also rejects `.git`, `.logs/`,
-and plugin-local `tests/` entries in the release inventory. A self-authored tree hash is
-not accepted. Editing a plugin file and merely rewriting the same pin cannot make it pass.
+`.specify/plugins/tdk-memory.upstream-pin` contains `repo` and a 40-character commit ID. CI
+requires `repo` to be the public upstream URL, fetches that commit from it, and runs
+`git diff --exit-code <commit> HEAD:.specify/plugins/tdk-memory`. The command fails when a
+committed file in the prefix differs from the pinned commit in content or mode, is missing, or
+is extra. Editing a plugin file and rewriting the same pin cannot make it pass. To list only the
+differing paths, add `--name-status`.
 
-A fresh clone may not contain the pinned upstream object. Follow the exact fetch command
-printed by the guard; a missing object is a blocking diagnostic, not permission to skip
-comparison. The guard is a local content/provenance check, not a cryptographic proof that
-an arbitrary local commit was published: maintainers must fetch and pin the actual public
-upstream revision, never fabricate a replacement commit to bless local drift.
+The comparison reads Git trees, not the working directory. Before a commit, `git add` the prefix
+and compare against `git write-tree --prefix` as in step 5; files that ignore rules hide are not
+part of that tree unless they are already tracked. A fresh clone may not contain the pinned
+object. Fetch it first with `git fetch https://github.com/vinhltt/tdk-memory <commit>`; a missing
+object is a blocking failure, not permission to skip the comparison. Maintainers must pin the
+actual published upstream revision, never a locally fabricated commit that blesses local drift.
 
 Release rules exclude `.specify/plugins/tdk-memory/tests/`, its `node_modules/`, the retired
 `.specify/templates/memory/` source, and all nested `.logs/` directories. Directory-glob
 exclusions are compiled once by the release resolver and excluded directories are pruned
-before traversal. No GitHub Actions workflow is introduced.
+before traversal. The pin comparison runs in the CI workflow, `.github/workflows/ci.yml`.
 
 ## Standalone checks and installation
 
@@ -99,5 +101,5 @@ The #169 sync encountered a checkout with no `git-subtree-dir` history marker;
 published upstream first. Its exact diff from pinned `ccb46d4` to published
 `8bfe2d6` was applied to the prefix, then the pin and inventories were updated.
 The `4.1.0`, `4.1.1` and `4.2.0` syncs hit the same condition and used the same path (exact
-diffs `8bfe2d6..0345296`, `0345296..e9e4b25` and `e9e4b25..61efe1e` applied to the prefix); so did the `4.4.0` sync (`1b17495..57430fe`), the `4.5.0` sync (`57430fe..7978050`), the `4.5.1` sync (`7978050..8120876`) the `4.5.2` sync (`8120876..82b539c`), the `4.5.3` sync (`82b539c..44c96b9`, then `44c96b9..f9acc13` and `f9acc13..355fd17`) and the `4.5.4` sync (`355fd17..2bc6248`). The full commit-derived guard described above
-proves the imported files, not a successful subtree merge. Do not fabricate ancestry markers or bypass a failed guard.
+diffs `8bfe2d6..0345296`, `0345296..e9e4b25` and `e9e4b25..61efe1e` applied to the prefix); so did the `4.4.0` sync (`1b17495..57430fe`), the `4.5.0` sync (`57430fe..7978050`), the `4.5.1` sync (`7978050..8120876`) the `4.5.2` sync (`8120876..82b539c`), the `4.5.3` sync (`82b539c..44c96b9`, then `44c96b9..f9acc13` and `f9acc13..355fd17`) and the `4.5.4` sync (`355fd17..2bc6248`). The pin comparison described above
+proves the imported files, not a successful subtree merge. Do not fabricate ancestry markers or bypass a failed comparison.

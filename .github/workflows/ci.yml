@@ -64,7 +64,7 @@ jobs:
             echo "::endgroup::"
           done
 
-      # The tdk-memory subtree guard checks the vendored plugin against the upstream commit it pins.
+      # The vendored tdk-memory plugin is compared with the upstream commit it pins.
       # That commit lives in the public tdk-memory repo, not in this repo's history.
       - name: Fetch the pinned tdk-memory upstream commit
         run: |
@@ -72,6 +72,13 @@ jobs:
           repo=$(sed -n 's/^repo: //p' .specify/plugins/tdk-memory.upstream-pin)
           test -n "$pin" && test -n "$repo"
           git fetch --no-tags --depth=1 "$repo" "$pin"
+
+      - name: Check the tdk-memory subtree matches the pinned commit
+        run: |
+          pin=$(sed -n 's/^commit: //p' .specify/plugins/tdk-memory.upstream-pin)
+          repo=$(sed -n 's/^repo: //p' .specify/plugins/tdk-memory.upstream-pin)
+          test "$repo" = https://github.com/vinhltt/tdk-memory
+          git diff --exit-code "$pin" HEAD:.specify/plugins/tdk-memory
 
       # Every test step below writes its temporary files to one empty directory, so the check after
       # them can tell whether a suite left anything behind. TMPDIR is read on Linux and macOS,
