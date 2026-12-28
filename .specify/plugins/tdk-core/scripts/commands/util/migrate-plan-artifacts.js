@@ -1,7 +1,7 @@
 import {
   Command
 } from "../../chunks/archive-rbv83yyc.js";
-import"../../chunks/archive-9yq52g7m.js";
+import"../../chunks/archive-2e6etmy4.js";
 import"../../chunks/archive-1tx9m5kt.js";
 import {
   parsePhasesTable
@@ -16,8 +16,8 @@ import {
 } from "../../chunks/archive-t5qksaf6.js";
 import {
   writeAgentJson
-} from "../../chunks/archive-trfgj95w.js";
-import"../../chunks/archive-7pr27nyj.js";
+} from "../../chunks/archive-a28qr2sy.js";
+import"../../chunks/archive-9smcghc9.js";
 
 // .specify/scripts/ts/src/commands/util/artifact-migration-planner.ts
 import { existsSync, readdirSync, readFileSync } from "node:fs";

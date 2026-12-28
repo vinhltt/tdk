@@ -32,25 +32,37 @@
         "communication": {
           "description": "Service communication metadata.",
           "type": "object",
-          "additionalProperties": {}
+          "additionalProperties": {},
+          "propertyNames": {
+            "type": "string"
+          }
         },
         "deployment": {
           "description": "Deployment metadata.",
           "type": "object",
-          "additionalProperties": {}
+          "additionalProperties": {},
+          "propertyNames": {
+            "type": "string"
+          }
         },
         "layers": {
           "description": "Architecture layer metadata.",
           "type": "array",
           "items": {
             "type": "object",
-            "additionalProperties": {}
+            "additionalProperties": {},
+            "propertyNames": {
+              "type": "string"
+            }
           }
         },
         "stack": {
           "description": "Technology stack metadata.",
           "type": "object",
-          "additionalProperties": {}
+          "additionalProperties": {},
+          "propertyNames": {
+            "type": "string"
+          }
         }
       }
     },
@@ -70,7 +82,10 @@
     "commands": {
       "description": "Plugin-specific command metadata.",
       "type": "object",
-      "additionalProperties": {}
+      "additionalProperties": {},
+      "propertyNames": {
+        "type": "string"
+      }
     },
     "docs": {
       "description": "Documentation settings.",
@@ -153,7 +168,7 @@
         },
         "reader": {
           "description": "Optional memory read backend. Absent means file.",
-          "anyOf": [
+          "oneOf": [
             {
               "type": "object",
               "required": [
@@ -207,7 +222,10 @@
     "metadata": {
       "description": "Plugin-specific metadata.",
       "type": "object",
-      "additionalProperties": {}
+      "additionalProperties": {},
+      "propertyNames": {
+        "type": "string"
+      }
     },
     "name": {
       "description": "Workspace name shown in config detection output.",
@@ -309,7 +327,10 @@
     "test": {
       "description": "tdk-test-api plugin settings.",
       "type": "object",
-      "additionalProperties": {}
+      "additionalProperties": {},
+      "propertyNames": {
+        "type": "string"
+      }
     },
     "tracker": {
       "description": "Free-text declaration of the issue-tracker integration, for example \"use skill gh-community:gh-cli — repo sample-org/sample-repo\".",

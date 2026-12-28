@@ -20,10 +20,10 @@ export const SubWorkspaceSchema = z.object({
 export const ArchitectureSchema = z.object({
   type: z.enum(['monolith', 'modular-monolith', 'microservices', 'layered-application']).describe('Workspace architecture pattern.'),
   description: z.string().optional().describe('Optional human-readable architecture summary.'),
-  stack: z.record(z.unknown()).optional().describe('Technology stack metadata.'),
-  layers: z.array(z.record(z.unknown())).optional().describe('Architecture layer metadata.'),
-  communication: z.record(z.unknown()).optional().describe('Service communication metadata.'),
-  deployment: z.record(z.unknown()).optional().describe('Deployment metadata.'),
+  stack: z.record(z.string(), z.unknown()).optional().describe('Technology stack metadata.'),
+  layers: z.array(z.record(z.string(), z.unknown())).optional().describe('Architecture layer metadata.'),
+  communication: z.record(z.string(), z.unknown()).optional().describe('Service communication metadata.'),
+  deployment: z.record(z.string(), z.unknown()).optional().describe('Deployment metadata.'),
 });
 
 export const RulesPathSchema = z.object({
@@ -81,8 +81,8 @@ export const SpecifyConfigSchema = z.object({
   }).optional().describe('Changelog settings.'),
   subWorkspaces: z.array(SubWorkspaceSchema).optional().describe('Child workspaces managed by this TDK config.'),
   rules: RulesConfigSchema.optional(),
-  metadata: z.record(z.unknown()).optional().describe('Plugin-specific metadata.'),
-  commands: z.record(z.unknown()).optional().describe('Plugin-specific command metadata.'),
+  metadata: z.record(z.string(), z.unknown()).optional().describe('Plugin-specific metadata.'),
+  commands: z.record(z.string(), z.unknown()).optional().describe('Plugin-specific command metadata.'),
   validation: z.object({
     hook: z.string().optional().describe('Optional validation hook command.'),
     timeout: z.number().default(30).describe('Validation hook timeout in seconds.'),
@@ -92,7 +92,7 @@ export const SpecifyConfigSchema = z.object({
   // every TDK command. It parses as absent here; detect-config reports it from the raw value.
   tracker: z.string().min(1).optional().catch(undefined).describe('Free-text declaration of the issue-tracker integration, for example "use skill gh-community:gh-cli — repo sample-org/sample-repo".'),
   // [RT3-10] test config for tdk-test-api plugin
-  test: z.record(z.unknown()).optional().describe('tdk-test-api plugin settings.'),
+  test: z.record(z.string(), z.unknown()).optional().describe('tdk-test-api plugin settings.'),
   logLevel: z.enum([
     'Trace', 'Debug', 'Information', 'Warning', 'Error', 'Critical',
   ]).default('Information').describe('TDK logging level.'),

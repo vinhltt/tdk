@@ -6,7 +6,7 @@ import {
   parseConfig,
   runGit,
   gitToplevel
-} from "./archive-9yq52g7m.js";
+} from "./archive-2e6etmy4.js";
 
 // .specify/scripts/ts/src/utils/common.ts
 import { resolve, join } from "node:path";

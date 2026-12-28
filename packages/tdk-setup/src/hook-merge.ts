@@ -18,11 +18,11 @@ const HookEntrySchema = z.object({
 }).passthrough();
 
 const SourceHooksSchema = z.object({
-  hooks: z.record(z.array(HookEntrySchema)),
+  hooks: z.record(z.string(), z.array(HookEntrySchema)),
 }).passthrough();
 
 const SettingsSchema = z.object({
-  hooks: z.record(z.array(HookEntrySchema)).optional(),
+  hooks: z.record(z.string(), z.array(HookEntrySchema)).optional(),
 }).passthrough();
 
 type Settings = z.infer<typeof SettingsSchema>;

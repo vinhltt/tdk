@@ -1,7 +1,7 @@
 import {
   Command
 } from "../../chunks/archive-rbv83yyc.js";
-import"../../chunks/archive-9yq52g7m.js";
+import"../../chunks/archive-2e6etmy4.js";
 import {
   __require
 } from "../../chunks/archive-1tx9m5kt.js";
@@ -14,8 +14,8 @@ import"../../chunks/archive-yeyth31e.js";
 import {
   formatAgentJson,
   writeAgentJson
-} from "../../chunks/archive-trfgj95w.js";
-import"../../chunks/archive-7pr27nyj.js";
+} from "../../chunks/archive-a28qr2sy.js";
+import"../../chunks/archive-9smcghc9.js";
 
 // .specify/scripts/ts/src/commands/util/check-phase-write-disjointness.ts
 import { readFileSync as readFileSync2, realpathSync } from "node:fs";

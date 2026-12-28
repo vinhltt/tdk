@@ -429,7 +429,7 @@ import { lstatSync as lstatSync2, mkdirSync, realpathSync } from "fs";
 import { join } from "path";
 
 // ../../../../../scripts/ts/src/utils/path-within.ts
-import { relative, isAbsolute } from "path";
+import { relative, isAbsolute, sep } from "path";
 function isWithin(ancestor, descendant) {
   if (ancestor === descendant)
     return true;

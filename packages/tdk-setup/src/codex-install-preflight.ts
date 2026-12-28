@@ -6,10 +6,10 @@ import { validateSafeSegment } from './install-settings-paths';
 
 const ManifestEntrySchema = z.object({
   version: z.string().min(1),
-  files: z.record(z.string().regex(/^[a-f0-9]{64}$/)).optional(),
+  files: z.record(z.string(), z.string().regex(/^[a-f0-9]{64}$/)).optional(),
 }).passthrough();
 const ManifestSchema = z.object({
-  plugins: z.record(ManifestEntrySchema),
+  plugins: z.record(z.string(), ManifestEntrySchema),
 }).passthrough();
 
 function readManifest(manifestPath: string, label: string): z.infer<typeof ManifestSchema> {

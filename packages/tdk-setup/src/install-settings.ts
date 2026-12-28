@@ -84,11 +84,11 @@ const HarnessSchema = z.object({
 }).passthrough();
 
 const OmpHarnessSchema = HarnessSchema.extend({
-  modelMap: z.record(z.string()).optional(),
+  modelMap: z.record(z.string(), z.string()).optional(),
 });
 
 const ClaudeHarnessSchema = HarnessSchema.extend({
-  skillOverrides: z.record(z.enum(SKILL_OVERRIDE_VALUES)).optional(),
+  skillOverrides: z.record(z.string(), z.enum(SKILL_OVERRIDE_VALUES)).optional(),
 });
 
 const SettingsSchema = z.object({
