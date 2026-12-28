@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
-  "tdkVersion": "1.148.0",
+  "tdkVersion": "1.149.0",
   "algorithm": "sha256",
-  "generatedAt": "2026-12-27T08:56:35.188Z",
+  "generatedAt": "2026-12-28T01:16:15.953Z",
   "rules": {
     "source": "distribute.json",
     "ship": [
@@ -38,6 +38,11 @@
     ".specify/.specify.json.example": {
       "sha256": "c5c063c3201d18002b586d3a314a6700d77f5b2370e7be3d3034bbe4386c1005",
       "size": 1392,
+      "mode": "0644"
+    },
+    ".specify/_shared/skills/dependency-graph-section.md": {
+      "sha256": "3418cc5f4b8ea136611a4247623d5c50cbf7140c1d9cf2f32465e4cb1aa8e4a4",
+      "size": 3953,
       "mode": "0644"
     },
     ".specify/_shared/skills/embedded-brainstorm.md": {
@@ -141,13 +146,13 @@
       "mode": "0644"
     },
     ".specify/docs/en/guides/setup/setup-guide.md": {
-      "sha256": "89cb64b773e657f4a64707b7f7d1474242a9eb5cc7a5b546458a0f534d8b6865",
-      "size": 14647,
+      "sha256": "07361c0e0204560208f4cbeea8bec1f432b604ee7d7d1d74f283a0a434250ff7",
+      "size": 14710,
       "mode": "0644"
     },
     ".specify/docs/en/guides/skills-guide.md": {
-      "sha256": "44ad25aa71a29395762b5b11c2476db582aa54c3b6fe0eb84ee9e14067b4c5bd",
-      "size": 149655,
+      "sha256": "34b44037533bddc886d5c4c0cbe1d77ddb2f8ba075f30cefc43703c48369a53e",
+      "size": 150531,
       "mode": "0644"
     },
     ".specify/docs/en/guides/workflow-map.md": {
@@ -211,13 +216,13 @@
       "mode": "0644"
     },
     ".specify/docs/vi/guides/setup/setup-guide.md": {
-      "sha256": "cfd5ae83886259beddbb1154f69bde40f34f7f4016fc36762c1ffd8b9487f070",
-      "size": 16322,
+      "sha256": "ddcc36822f0478608f485376b115c9e3b4ac0f631387e7b73111cdd8ce769efe",
+      "size": 16383,
       "mode": "0644"
     },
     ".specify/docs/vi/guides/skills-guide.md": {
-      "sha256": "590e219598bfa008fd032383a56cde9eb826496c92829b7df1ae30201ebc8997",
-      "size": 162555,
+      "sha256": "d3d95d15f9d53d9517e30a7172a64db09712ab4a4ec711903d0edeb3c3be98f3",
+      "size": 163595,
       "mode": "0644"
     },
     ".specify/docs/vi/guides/workflow-map.md": {
@@ -226,8 +231,8 @@
       "mode": "0644"
     },
     ".specify/plugins/manifest.json": {
-      "sha256": "fc3ad7e11f2c04da41128472a8899798077353039b910cdee5bc873f128cd7e4",
-      "size": 60249,
+      "sha256": "69737dfb84b82d31be8a4187a0d47a7b57a502a9b25e45efb6b63aedc3340de3",
+      "size": 60390,
       "mode": "0644"
     },
     ".specify/plugins/tdk-core/.claude-plugin/interface.json": {
@@ -236,23 +241,23 @@
       "mode": "0644"
     },
     ".specify/plugins/tdk-core/.claude-plugin/plugin.json": {
-      "sha256": "99b3d495c46ec289a27b9b06dc0657d70720de7edeeb04ced3b91ef7e1baa6a2",
+      "sha256": "b8fd9bec679c2a798dcfff873034618e887ea9faed052832dcd6d6effa41e71f",
       "size": 191,
       "mode": "0644"
     },
     ".specify/plugins/tdk-core/.codex-plugin/plugin.json": {
-      "sha256": "7f78b283b8e50a398ae668be80d5433e12072319b2b5de1e4b3b961936f9ad6c",
+      "sha256": "dfa5a27172464918e54eec120421356f74e5520a4c9bdd0b998b059cac98d0a6",
       "size": 181,
       "mode": "0644"
     },
     ".specify/plugins/tdk-core/.cursor-plugin/plugin.json": {
-      "sha256": "7f78b283b8e50a398ae668be80d5433e12072319b2b5de1e4b3b961936f9ad6c",
+      "sha256": "dfa5a27172464918e54eec120421356f74e5520a4c9bdd0b998b059cac98d0a6",
       "size": 181,
       "mode": "0644"
     },
     ".specify/plugins/tdk-core/CHANGELOG.md": {
-      "sha256": "0084d661f89d304ae64e45625be9e08d4d55c3ee6a59d205143de0ba4467e390",
-      "size": 67533,
+      "sha256": "bd1f08f0662d0bc1f4a3889b4c7b55f7fc6920569ca0507b1deab3191b1b8c60",
+      "size": 67984,
       "mode": "0644"
     },
     ".specify/plugins/tdk-core/agents/tdk-counsel.md": {
@@ -531,13 +536,13 @@
       "mode": "0644"
     },
     ".specify/plugins/tdk-core/skills/tdk-implement/SKILL.md": {
-      "sha256": "b03bfd93e7ac18b11e632b472791b57320cd73f837407ada8a215240c9009099",
+      "sha256": "ba268235ff1f621b57ead856f3f710de3dfd582496100ddd71042035f9532d0f",
       "size": 17970,
       "mode": "0644"
     },
     ".specify/plugins/tdk-core/skills/tdk-implement/references/parallel-phase-orchestration.md": {
-      "sha256": "9e3b7c4d6c0238cc50db433f94c3af0b45576a5d6357e6dd263492304c033580",
-      "size": 16334,
+      "sha256": "d396bd2d8908fc65f26ae385453e5c2528f22ae7794c22d27ea62b4adf0da01c",
+      "size": 16420,
       "mode": "0644"
     },
     ".specify/plugins/tdk-core/skills/tdk-implement/references/phase-execution.md": {
@@ -561,8 +566,8 @@
       "mode": "0644"
     },
     ".specify/plugins/tdk-core/skills/tdk-plan/SKILL.md": {
-      "sha256": "4247469c3408d06ff9684703718144781f46eb35f875f90559736bd4e12b2908",
-      "size": 43400,
+      "sha256": "cec3585a6867f66880e9d86cf81d16424a672ed8ae6eff195dba26943d41f2ae",
+      "size": 43427,
       "mode": "0644"
     },
     ".specify/plugins/tdk-core/skills/tdk-plan/references/cross-plan-deps.md": {
@@ -586,8 +591,8 @@
       "mode": "0644"
     },
     ".specify/plugins/tdk-core/skills/tdk-plan/references/handle-existing-plan.md": {
-      "sha256": "28227766727fef1fe5a137d7ddabec75ce73374fec35ad4ea2bfb8bea28291b7",
-      "size": 24042,
+      "sha256": "70c8eb93fbbebfd6ff7178576815910c3eb6ddcd8bfc19d11006d01a4ed0e114",
+      "size": 24372,
       "mode": "0644"
     },
     ".specify/plugins/tdk-core/skills/tdk-plan/references/migrate-artifacts-workflow.md": {
@@ -601,8 +606,8 @@
       "mode": "0644"
     },
     ".specify/plugins/tdk-core/skills/tdk-plan/references/plan-output-contract.md": {
-      "sha256": "62e5a7c0fbc127dbea9669ef08edd7dee7302cc18b8d49d2a830259402db71c0",
-      "size": 22745,
+      "sha256": "f179b2e4b50994decc5bf6e8704365c9b04f4c4d14475f3eb5414a6abb7524fe",
+      "size": 24127,
       "mode": "0644"
     },
     ".specify/plugins/tdk-core/skills/tdk-plan/references/red-team-workflow.md": {
@@ -620,14 +625,19 @@
       "size": 4672,
       "mode": "0644"
     },
+    ".specify/plugins/tdk-core/skills/tdk-plan/references/shared/dependency-graph-section.md": {
+      "sha256": "3418cc5f4b8ea136611a4247623d5c50cbf7140c1d9cf2f32465e4cb1aa8e4a4",
+      "size": 3953,
+      "mode": "0644"
+    },
     ".specify/plugins/tdk-core/skills/tdk-plan/references/templates/delegate-routing-template.tpl": {
       "sha256": "d366ef6320232bcf8be5bfdf06e74f8e71bfd821d7f150f7f3c2d4fbdc6bf72c",
       "size": 1625,
       "mode": "0644"
     },
     ".specify/plugins/tdk-core/skills/tdk-plan/references/templates/plan-template.md.tpl": {
-      "sha256": "48c82b4a1b625e77a2397d2312fa825ea6282d4ee1596b12a51503c83ccc56f9",
-      "size": 4835,
+      "sha256": "2ced28d51d7c082b24d47c564ec47b0e5c87814c494ff1c4c1527306c03bf931",
+      "size": 4946,
       "mode": "0644"
     },
     ".specify/plugins/tdk-core/skills/tdk-plan/references/validate-question-framework.md": {
@@ -746,8 +756,8 @@
       "mode": "0644"
     },
     ".specify/plugins/tdk-core/skills/tdk-status/SKILL.md": {
-      "sha256": "07699fe98b96c39f9e4b4e4d4af3508f3aec9d1ba0d8098e095b9d6691ba3c1d",
-      "size": 19930,
+      "sha256": "89a6e2f5cde9fe598d37f3afef8ff4c35a78b1646f2b118af3ef0fca05f95d25",
+      "size": 21129,
       "mode": "0644"
     },
     ".specify/plugins/tdk-epic/.claude-plugin/interface.json": {
@@ -756,23 +766,23 @@
       "mode": "0644"
     },
     ".specify/plugins/tdk-epic/.claude-plugin/plugin.json": {
-      "sha256": "704f332270299549b589e164dfcb3b97895ac587b4bee84b621a16e7f934a1b1",
+      "sha256": "3d2b9fcac4d3abaed7c24fa91a944e995a5b100ecd1f85449eb0629d9cb4395d",
       "size": 145,
       "mode": "0644"
     },
     ".specify/plugins/tdk-epic/.codex-plugin/plugin.json": {
-      "sha256": "704f332270299549b589e164dfcb3b97895ac587b4bee84b621a16e7f934a1b1",
+      "sha256": "3d2b9fcac4d3abaed7c24fa91a944e995a5b100ecd1f85449eb0629d9cb4395d",
       "size": 145,
       "mode": "0644"
     },
     ".specify/plugins/tdk-epic/.cursor-plugin/plugin.json": {
-      "sha256": "704f332270299549b589e164dfcb3b97895ac587b4bee84b621a16e7f934a1b1",
+      "sha256": "3d2b9fcac4d3abaed7c24fa91a944e995a5b100ecd1f85449eb0629d9cb4395d",
       "size": 145,
       "mode": "0644"
     },
     ".specify/plugins/tdk-epic/CHANGELOG.md": {
-      "sha256": "0b129fd6890b5fadd58822273c430b8c6817a54e3b5096fffd76913dd59940bc",
-      "size": 3472,
+      "sha256": "1268c16ad1079a14fda4c16d8fbfa0ae346bd774fcbb07de267837fd391750ee",
+      "size": 4083,
       "mode": "0644"
     },
     ".specify/plugins/tdk-epic/skills/tdk-discovery/SKILL.md": {
@@ -841,13 +851,13 @@
       "mode": "0644"
     },
     ".specify/plugins/tdk-epic/skills/tdk-task-breakdown/SKILL.md": {
-      "sha256": "c6183f74761c2a369937ce89a86fd0b0c316346d84a1b10ff2e72be8a04e53a4",
-      "size": 10575,
+      "sha256": "4174a96df4e30efb879e74f6f05e38acd1e1585c0c075e772e319f7c3ec9b9c1",
+      "size": 11684,
       "mode": "0644"
     },
     ".specify/plugins/tdk-epic/skills/tdk-task-breakdown/references/task-breakdown-output-contract.md": {
-      "sha256": "1a085d7bdf3d12ce0ea315af2f4e64911436e4073f1a026ca140ad27b87c327c",
-      "size": 7662,
+      "sha256": "ab2505276a7818002f1b366d8039e56804f14fef111fc834e26843f5f99730a1",
+      "size": 8956,
       "mode": "0644"
     },
     ".specify/plugins/tdk-inception/.claude-plugin/interface.json": {
@@ -1876,23 +1886,23 @@
       "mode": "0644"
     },
     ".specify/plugins/tdk-tracker/.claude-plugin/plugin.json": {
-      "sha256": "5737fff2f78ef8ac06a5b87d9d19674945784f239d6d8aeae64482b812924b42",
+      "sha256": "e5507fe0765908a73ec777a546cd72d0ff865d1adebbbdc6dec3eff7897e10fc",
       "size": 201,
       "mode": "0644"
     },
     ".specify/plugins/tdk-tracker/.codex-plugin/plugin.json": {
-      "sha256": "5737fff2f78ef8ac06a5b87d9d19674945784f239d6d8aeae64482b812924b42",
+      "sha256": "e5507fe0765908a73ec777a546cd72d0ff865d1adebbbdc6dec3eff7897e10fc",
       "size": 201,
       "mode": "0644"
     },
     ".specify/plugins/tdk-tracker/.cursor-plugin/plugin.json": {
-      "sha256": "5737fff2f78ef8ac06a5b87d9d19674945784f239d6d8aeae64482b812924b42",
+      "sha256": "e5507fe0765908a73ec777a546cd72d0ff865d1adebbbdc6dec3eff7897e10fc",
       "size": 201,
       "mode": "0644"
     },
     ".specify/plugins/tdk-tracker/CHANGELOG.md": {
-      "sha256": "8252ce859ee2dbbf507824270c38710287d3a60b7475702c08ffba504342e4d6",
-      "size": 5098,
+      "sha256": "5ae4def1c1f35cdaab1fa42fdf70766fa4b166af5dcc92986b0e8679faac6c87",
+      "size": 5230,
       "mode": "0644"
     },
     ".specify/plugins/tdk-tracker/skills/tdk-tracker-pull/SKILL.md": {
@@ -1906,8 +1916,8 @@
       "mode": "0644"
     },
     ".specify/plugins/tdk-tracker/skills/tdk-tracker-sync/SKILL.md": {
-      "sha256": "67b65f3f9167eaf81890430ed7a51944be09b3a95d776d5e83705fa06a749c02",
-      "size": 10670,
+      "sha256": "c986a2a5c4bf28cf9353e74fc13eeeaa9d34695a1b4be4cfc8e49c7e45e35047",
+      "size": 10943,
       "mode": "0644"
     },
     ".specify/plugins/tdk-utils/.claude-plugin/interface.json": {
@@ -3141,8 +3151,8 @@
       "mode": "0644"
     },
     ".specify/templates/plan-template.md.tpl": {
-      "sha256": "48c82b4a1b625e77a2397d2312fa825ea6282d4ee1596b12a51503c83ccc56f9",
-      "size": 4835,
+      "sha256": "2ced28d51d7c082b24d47c564ec47b0e5c87814c494ff1c4c1527306c03bf931",
+      "size": 4946,
       "mode": "0644"
     },
     ".specify/templates/plan/delegate-routing-template.tpl": {

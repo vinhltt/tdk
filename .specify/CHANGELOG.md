@@ -6,6 +6,27 @@ will be documented in this file.
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
+## [1.149.0] - 2026-12-28
+
+### Added
+- **[tdk-core]**
+  - `/tdk-plan` writes a `## Dependency Graph` section after the phase table: which phases can start together, the longest chain, and a Mermaid diagram; append and rewrite generate it again
+  - `/tdk-status` shows which phases are ready now and which are waiting, with the unfinished phases each one waits for
+- **[tdk-epic]**
+  - `/tdk-task-breakdown` writes a `## Dependency Graph` section after the seed table and prints its waves and longest chain in the report
+  - `/tdk-task-breakdown` stops before writing any file when seeds depend on each other in a cycle, and names the command that corrects it
+- **[tdk-tracker]** `/tdk-tracker-sync` copies the dependency graph of `tasks-breakdown.md` into the epic issue
+- **[General]** `.specify/tests/evals` holds nine `claude plugin eval` cases for `/tdk-task-breakdown` and `/tdk-status`; its README gives the run command
+
+### Changed
+- **[tdk-core]** `/tdk-implement` schedules phases from the phase table only, never from the dependency graph
+- **[tdk-epic]**
+  - Seed links in `tasks-breakdown.md` open the seed files in `tasks-breakdown/`
+  - `Depends on` is a comma-separated list of slice keys or `none`, and seeds are numbered in slice table order
+  - The suggested next step of `/tdk-task-breakdown` is the first seed that depends on no other seed
+- **[Claude Skills]** The `tdk-bump` bundle build copies the dependency graph rule into `tdk-plan`
+- **[Docs]** The skills and setup guides describe the dependency graph and the ready and waiting phases in English and Vietnamese
+
 ## [1.148.0] - 2026-12-27
 
 ### Added

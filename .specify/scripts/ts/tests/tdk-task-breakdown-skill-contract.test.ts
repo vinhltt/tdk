@@ -71,7 +71,7 @@ describe('tdk-task-breakdown skill contract', () => {
     expect(skill).toContain('### Step 8 - Recommend Next Step');
     expect(skill).toContain('Use `AskUserQuestion` with header "Next Step"');
     expect(skill).toContain('Start first child `/tdk-specify` (Recommended)');
-    expect(skill).toContain('Read the first seed listed in `tasks-breakdown.md`');
+    expect(skill).toContain('Read the first seed in `tasks-breakdown.md` whose `Depends on` names no other seed');
     expect(skill).toContain('Choose a different child seed');
   });
 
@@ -96,5 +96,16 @@ describe('tdk-task-breakdown skill contract', () => {
     expect(reference).toContain('## Self-Review');
     const seedCommand = reference.slice(reference.indexOf('## Suggested Child Spec Command'), reference.indexOf('## Boundary'));
     expect(seedCommand).toMatch(/\nImpact: [^\n]+\nSeed ref: /);
+  });
+
+  it('derives the dependency graph from the seed table and stops on a cycle before writing', () => {
+    const rulePath = '_shared/skills/dependency-graph-section.md';
+    expect(existsSync(resolve(import.meta.dir, '../../..', rulePath))).toBe(true);
+    expect(skill).toContain(`- \`.specify/${rulePath}\``);
+    expect(reference).toMatch(/## Child Spec Seeds\n[\s\S]+\n## Dependency Graph\n[\s\S]+\n## Tracker Boundary\n/);
+    expect(skill).toMatch(/On a cycle, write no\s+file[\s\S]+### Step 6 - Write Markdown Artifacts/);
+    expect(reference).toContain('in the order of the `Slice Table`');
+    expect(reference).toContain('](./tasks-breakdown/task-001-');
+    expect(reference).not.toContain('](./task-001-');
   });
 });

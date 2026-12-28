@@ -113,6 +113,16 @@ describe('tdk-plan parallel safety contract', () => {
     expect(output).not.toContain('controllerId');
   });
 
+  it('draws the dependency graph from the Phases table on create and on append', () => {
+    expect(output).toMatch(/6\. `## Phases`.*\n7\. `## Dependency Graph`/);
+    expect(output).toMatch(/80 lines, not counting `## Dependency Graph`/);
+    expect(output).toContain('`05 (after 01; serial)`');
+    expect(skill).toContain('`references/shared/dependency-graph-section.md`');
+    expect(existing.match(/rewrite `## Dependency Graph`/g)).toHaveLength(2);
+    expect(existing).toContain('the generated `## Dependency Graph` is the only exception');
+    expect(read('../tdk-implement/references/parallel-phase-orchestration.md')).toContain('Never schedule from `## Dependency Graph`');
+  });
+
   it('preserves the five-column table and capability-only routing boundary', () => {
     expect(output).toContain('| # | File | Status | Blocks | BlockedBy |');
     expect(output).not.toMatch(/\|\s*Parallel(?: Safe)?\s*\|/i);

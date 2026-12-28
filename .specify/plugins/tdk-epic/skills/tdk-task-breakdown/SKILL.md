@@ -2,7 +2,7 @@
 name: tdk-task-breakdown
 description: "Generate parent epic child-spec-seed breakdown artifacts from epic PRD plus /tdk-epic-hld context. Use before child /tdk-specify loops."
 metadata:
-  version: "1.0.4"
+  version: "1.0.7"
 ---
 
 # tdk-task-breakdown
@@ -41,6 +41,7 @@ implementation units after this stage.
 
 Load before deriving any breakdown content:
 - `references/task-breakdown-output-contract.md`
+- `.specify/_shared/skills/dependency-graph-section.md`
 
 ## Execution Steps
 
@@ -159,6 +160,17 @@ each question it adds to `## Clarify In Child Spec` in the Step 7 report.
 If a slice is too broad to become a child spec, STOP and tell the user to refine
 the epic PRD slice map before writing output.
 
+Then check the final seed set, after any grouping, for a dependency cycle as
+`.specify/_shared/skills/dependency-graph-section.md` defines it. On a cycle, write no
+file, the dashboard included, and take the first case that applies:
+
+- The slice map already contains the cycle: STOP, print the `Dependency cycle:` line, name
+  the slices, and tell the user to correct their dependencies with `/tdk-epic-prd {TASK_ID}`.
+- The HLD's `## Slice Boundary Decisions` require the grouping that creates it: STOP, print
+  the line, name the grouped slices, and tell the user to correct that decision with
+  `/tdk-epic-hld {TASK_ID}`.
+- This run chose the grouping: do not stop. Split the grouped seed and check again.
+
 ### Step 6 - Write Markdown Artifacts
 
 If `tasks-breakdown/index.md` exists and sibling `tasks-breakdown.md` is missing,
@@ -179,12 +191,15 @@ implementation files.
 set. Consumers and agents must read the child spec seed files listed in the
 stage manifest, not glob every file in `tasks-breakdown/`.
 
+Write `## Dependency Graph` in `tasks-breakdown.md` from the seed table of the same run.
+
 ### Step 6.5 - Update Epic Dashboard
 
 Update the generated task-breakdown section in `{FEATURE_DIR}/index.md`. Link
-the `tasks-breakdown.md` stage manifest, summarize seed count and tracker
-boundary (this skill's own steps never create tracker issues; opt-in sync is
-the `tdk-tracker` plugin), and show the next command for child `/tdk-specify`. Preserve
+the `tasks-breakdown.md` stage manifest and its `## Dependency Graph` section
+without copying the graph, summarize seed count and tracker boundary (this
+skill's own steps never create tracker issues; opt-in sync is the
+`tdk-tracker` plugin), and show the next command for child `/tdk-specify`. Preserve
 user-owned content outside generated sections. Replace an existing generated
 task-breakdown section only after confirmation or when `--force` is supplied.
 
@@ -192,6 +207,7 @@ task-breakdown section only after confirmation or when `--force` is supplied.
 
 Report:
 - Number of child spec seed files written
+- The wave list and the longest chain from `## Dependency Graph`
 - Relative paths for `{FEATURE_DIR}/index.md`, `tasks-breakdown.md`, and each seed file
 - Reminder: child specs start with `/tdk-specify <child-id> "<seed>"`
 - Reminder: this skill's own steps never create tracker issues; opt-in sync is the `tdk-tracker` plugin
@@ -212,7 +228,7 @@ Use `AskUserQuestion` with header "Next Step" after reporting results:
 
 | Option | Action |
 |--------|--------|
-| Start first child `/tdk-specify` (Recommended) | Read the first seed listed in `tasks-breakdown.md`, then invoke its suggested `/tdk-specify <child-id> "<seed>"` command exactly |
+| Start first child `/tdk-specify` (Recommended) | Read the first seed in `tasks-breakdown.md` whose `Depends on` names no other seed, then invoke its suggested `/tdk-specify <child-id> "<seed>"` command exactly |
 | Choose a different child seed | Stop and tell the user to choose one seed file from `tasks-breakdown.md`; do not infer a different child order |
 | End session | Stop |
 
@@ -224,5 +240,6 @@ Use `AskUserQuestion` with header "Next Step" after reporting results:
 - [ ] `references/task-breakdown-output-contract.md` was loaded
 - [ ] Only `{FEATURE_DIR}/index.md`, `tasks-breakdown.md`, and `tasks-breakdown/task-NNN-{slice}.md` were written
 - [ ] Every seed cites a source slice key and PRD/HLD refs
+- [ ] The seed set has no dependency cycle, and `## Dependency Graph` matches the seed table
 - [ ] No `UR-*`, `FR-*`, `SC-*`, or `FS-*` identifiers were minted
 - [ ] No child spec, plan, code, tracker API, or tracker CLI call was made by this skill's own steps

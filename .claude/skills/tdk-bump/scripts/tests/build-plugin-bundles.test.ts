@@ -17,6 +17,7 @@ const UTILS_BUNDLE = ".specify/plugins/tdk-utils/scripts/commands/util/ping.js";
 const COPIES = [
   `${PLUGIN}/skills/tdk-plan/references/templates/plan-template.md.tpl`,
   `${PLUGIN}/skills/tdk-plan/references/templates/delegate-routing-template.tpl`,
+  `${PLUGIN}/skills/tdk-plan/references/shared/dependency-graph-section.md`,
 ];
 
 let repo: string;
@@ -49,6 +50,7 @@ beforeEach(() => {
   put(".specify/scripts/ts/src/lib/greet.ts", 'export const greet = (name: string) => `hello ${name}\\n`;\n');
   put(".specify/templates/plan-template.md.tpl", "# plan template\n");
   put(".specify/templates/plan/delegate-routing-template.tpl", "routing template\n");
+  put(".specify/_shared/skills/dependency-graph-section.md", "# graph rule\n");
 });
 
 afterEach(() => {
@@ -56,7 +58,7 @@ afterEach(() => {
 });
 
 describeMaintainerTooling("build-plugin-bundles", () => {
-  test("build writes each plugin's own bundle and both template copies", async () => {
+  test("build writes each plugin's own bundle and every copied file", async () => {
     const result = await run();
     expect(result.exitCode).toBe(0);
     expect(existsSync(join(repo, BUNDLE))).toBe(true);
@@ -64,6 +66,7 @@ describeMaintainerTooling("build-plugin-bundles", () => {
     expect(existsSync(join(repo, BUNDLE.replace("tdk-core", "tdk-utils")))).toBe(false);
     expect(readFileSync(join(repo, COPIES[0]!), "utf8")).toBe("# plan template\n");
     expect(readFileSync(join(repo, COPIES[1]!), "utf8")).toBe("routing template\n");
+    expect(readFileSync(join(repo, COPIES[2]!), "utf8")).toBe("# graph rule\n");
   });
 
   test("built bundle runs under Node 22", async () => {

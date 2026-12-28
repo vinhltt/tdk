@@ -34,6 +34,14 @@ describe('status preflight skill contract', () => {
     expect(statusSkill).toMatch(/with a finding ID that no phase covers\s+through a `Review:` line in `## Context Links` naming that report/);
   });
 
+  it('tdk-status names the runnable and the waiting phases from the plan table', () => {
+    expect(statusSkill).toMatch(/Ready now: 02, 06\n\s+Waiting: 08 \(needs 02, 06\)/);
+    expect(statusSkill).toContain('the blockers from the `BlockedBy` column of the `## Phases` table');
+    expect(statusSkill).toContain('A blocker is finished only when its phase is `done` or `skipped`');
+    expect(statusSkill).toContain('Leave both lines out when no phase is `todo` or `blocked`');
+    expect(statusSkill).toContain('They never change the Recommendation');
+  });
+
   it('tdk-implement runs the status collector before execution', () => {
     expect(implementSkill).toContain('### Step 2: Status Preflight');
     expect(implementContract).toContain('src/commands/feature/status.ts {TASK_ID}');

@@ -20,6 +20,7 @@ Six steps, in order, once per wave.
 Read the `## Phases` table from `plan.md` and the `parallel_safe` frontmatter key of every phase file that is
 not already `done` or `skipped`. `plan.md` stays status source of truth. Phase frontmatter keeps its existing
 schema unchanged: `parallel_safe` is exactly `auto` or `never`, with `parallel_reason` explaining the value.
+Never schedule from `## Dependency Graph`: it is a drawing of this table for readers.
 
 ### 2. Build the candidate set
 

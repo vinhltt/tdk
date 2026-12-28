@@ -14,6 +14,7 @@ const TDK_CORE = `${PLUGINS}/tdk-core`;
 const TEMPLATE_COPIES: [from: string, to: string][] = [
   [".specify/templates/plan-template.md.tpl", `${TDK_CORE}/skills/tdk-plan/references/templates/plan-template.md.tpl`],
   [".specify/templates/plan/delegate-routing-template.tpl", `${TDK_CORE}/skills/tdk-plan/references/templates/delegate-routing-template.tpl`],
+  [".specify/_shared/skills/dependency-graph-section.md", `${TDK_CORE}/skills/tdk-plan/references/shared/dependency-graph-section.md`],
 ];
 const SCRIPT_REF = /\$\{CLAUDE_PLUGIN_ROOT\}\/scripts\/([A-Za-z0-9_./-]+?)\.js\b/g;
 
