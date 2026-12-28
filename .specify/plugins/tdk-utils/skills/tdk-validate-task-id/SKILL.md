@@ -2,12 +2,12 @@
 name: tdk-validate-task-id
 description: "Validate and normalize task ID from $ARGUMENTS or conversation context.
   Called by: tdk-consistency-check, tdk-review, tdk-clarify,
-  tdk-implement, tdk-plan,
+  tdk-implement, tdk-plan, tdk-test-evidence,
   tdk-specify (supports --fast mode).
   NOT user-invocable."
 user-invocable: false
 metadata:
-  version: "5.2.1"
+  version: "5.4.3"
   category: "Validation"
   input_format: "$ARGUMENTS, host skill name, allow_infer_from_context flag"
   output_format: "TASK_ID (validated, lowercase), TASK_ID_SOURCE (arg|inferred|confirmed)"

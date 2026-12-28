@@ -415,6 +415,7 @@ Always run `config:diff` before `config:sync` to preview changes. Use `--dry-run
 | `phases/*.md` owner sections | `/tdk-plan` | `spec.md`, plan graph | `/tdk-implement` | Required; data model, prose interfaces, and runbook live with owning work |
 | `research/`, `reports/` | `/tdk-plan` | Unresolved external question or declared durable evidence consumer | Indexed supporting evidence | Conditional only |
 | `contracts/*.{json,yaml,yml,graphql,proto}` | `/tdk-plan` | Declared machine consumer plus validation command | Generator, validator, runtime, or downstream integration | Conditional only |
+| `test-evidence/<yyyyMMdd-HHmmss>/report.md` | `/tdk-test-evidence` | `spec.md`, the running app, a browser driver for UI scenarios | Human review; the `PR summary` block goes into the pull request; commit before `/tdk-archive` | Optional, before a pull request; one folder per run |
 | `close-out.md` | `/tdk-archive` | `spec.md`, `plan.md`, phases, reviews, retro files | `/tdk-archive --ingest`; project memory candidates | Once per archive; row statuses update on ingest |
 | `<specsRoot>/archive/<folder>/<id>/` | `/tdk-archive` (via `archive.ts`) | Feature directory with status `done` or `cancelled` | `/tdk-status archive/<folder>/<id>`, `/tdk-retro-*` | On archive; not read by plan or specify |
 | `backend/src/**` | `/tdk-implement` | `plan.md ## Phases` | Testing | Implementation |

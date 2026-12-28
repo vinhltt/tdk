@@ -2,13 +2,13 @@
 name: tdk-load-project-context
 description: "Load project configuration and resolve feature directory from validated TASK_ID.
   Called by: tdk-consistency-check, tdk-review, tdk-clarify,
-  tdk-implement, tdk-plan, tdk-archive, tdk-task-breakdown,
+  tdk-implement, tdk-plan, tdk-archive, tdk-task-breakdown, tdk-test-evidence,
   tdk-tracker-sync, tdk-tracker-pull,
   tdk-specify (supports --fast mode).
   NOT user-invocable."
 user-invocable: false
 metadata:
-  version: "5.2.0"
+  version: "5.4.3"
   category: "Configuration"
   input_format: "Validated TASK_ID, require_feature_dir flag (default true), require_prefix_validation flag (default true)"
   output_format: "PROJECT_CONTEXT object, FEATURE_DIR path, TRACKER_CONFIG and TRACKER_CONFIG_ERROR"

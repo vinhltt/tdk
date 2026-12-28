@@ -43,6 +43,7 @@ const RETAINED_CORE_SKILLS = [
   'tdk-review',
   'tdk-status',
   'tdk-archive',
+  'tdk-test-evidence',
 ];
 const DOCS_WRITER_AGENT = 'tdk-docs-writer';
 

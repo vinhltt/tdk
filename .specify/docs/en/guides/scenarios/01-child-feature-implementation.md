@@ -148,7 +148,7 @@ Then verify:
 - No unresolved questions remain.
 - No unrelated files were changed.
 
-When every phase is `done`, `/tdk-implement` ends with the next step from `/tdk-status`: tests first (`/tdk-plan feat-001 --ut-backfill` when none exist), then `/tdk-review feat-001`, and `/tdk-archive feat-001` only after the review passes and the work is committed.
+When every phase is `done`, `/tdk-implement` ends with the next step from `/tdk-status`: tests first (`/tdk-plan feat-001 --ut-backfill` when none exist), then `/tdk-review feat-001`, and `/tdk-archive feat-001` only after the review passes and the work is committed. It also offers `/tdk-test-evidence feat-001`, an optional try-out on the running app that writes a report for the pull request.
 
 ## Common Mistakes
 

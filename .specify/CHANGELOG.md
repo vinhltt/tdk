@@ -6,6 +6,19 @@ will be documented in this file.
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
+## [1.151.0] - 2026-12-28
+
+### Added
+- **[tdk-core]** `/tdk-test-evidence` tries a finished change on the running app and writes one report for the pull request
+  - Bug fixes and behaviour changes run on the old and the new version with the same scenario and data; new features run on the new version only
+  - The old version runs from the base commit in a temporary worktree, after one question that names every command and data write
+  - `report.md` lives in the ticket's `test-evidence/` folder and can be committed; screenshots and videos stay in a git-ignored folder beside it
+
+### Changed
+- **[tdk-core]** `/tdk-implement` prints an optional `Evidence: /tdk-test-evidence <id>` line when every phase is done, and never runs it
+- **[General]** The workflow routing rule sends a try-out of a finished change to `tdk-test-evidence`, and QA test cases to `tdk-test-e2e-viewpoint`
+- **[Docs]** The skills guide, workflow map and child feature scenario describe `/tdk-test-evidence` in English and Vietnamese
+
 ## [1.150.1] - 2026-12-28
 
 ### Removed

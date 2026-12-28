@@ -4,6 +4,11 @@ All notable changes to this plugin will be documented in this file.
 
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), Semver.
 
+## [5.4.3] - 2026-12-28
+
+### Changed
+- `tdk-validate-task-id` and `tdk-load-project-context` list `tdk-test-evidence` as a caller
+
 ## [5.4.2] - 2026-12-28
 
 ### Changed

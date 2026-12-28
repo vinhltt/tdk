@@ -101,6 +101,7 @@ Each parent epic stage has a manifest beside its detail folder:
 | Check that spec and plan agree, before building | `tdk-consistency-check` | Read-only; recommended for non-trivial plans; `--deep` checks claims against source |
 | Build plan phases | `tdk-implement` | Executes the plan |
 | Check implemented code against the spec | `tdk-review` | After phases are done; writes one report, fixes nothing |
+| Try a finished change on the running app, with before and after evidence for the pull request | `tdk-test-evidence` | The implementer's own check; QA test cases: `tdk-test-e2e-viewpoint` first |
 | Close out a done or cancelled spec | `tdk-archive` | Retrospective on an implemented spec: `tdk-retro-collect` |
 | See progress | `tdk-status` | Read-only |
 
