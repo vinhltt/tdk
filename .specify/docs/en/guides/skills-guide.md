@@ -146,6 +146,7 @@ Excluded:
 | `/tdk-implement` | Execute rows from `plan.md ## Phases` without asking about scope: by default all remaining rows in parallel waves where safe, stopping at an unfinished blocker; in row order with `--serial`; or exactly one with `--phase NN`. | `<id>`, `--serial`, `--phase NN`, `--no-branch`, `--worktree`, `--judge`, `--no-judge`, `--loop` | A plan exists and one or more implementation phases are ready. `--worktree` starts the task on a worktree even when the sub-workspace repository is free. |
 | `/tdk-consistency-check` | Cross-artifact consistency check across spec, plan, and constitution. | `<id>`, `--deep` | You need read-only verification across spec, plan, and phases; add `--deep` to verify plan claims against source. |
 | `/tdk-review` | Review an implemented task: diff against spec and phase success criteria, with fix groups and one `/tdk-plan` Ready line that points at the report. | `<id>`, `--phase NN`, `--quick`, `--deep`, `--specialist`, `--judge`, `--no-judge`, `[focus]` | Phases are `done` and you want a code-versus-spec review before shipping; writes one report under `reviews/`. |
+| `/tdk-test-evidence` | Try a finished change on the running app and write one report for the pull request: before and after for a bug fix or a behaviour change, after only for a new feature. | `<id>`, `[what to test, URLs, driver, account role]`; [usage](#tdk-test-evidence) | The change is implemented and you want to see it work before opening a pull request, or you want to show that a bug can be reproduced. For QA test cases use the `tdk-test-e2e` skills. |
 | `/tdk-status` | Show workflow progress, which phases are ready and which wait for another phase, per-repository branch state, test and review evidence, retro and memory status, and the next command chosen from that evidence. | `<id>`, `archive/<folder>/<id>` | You need a read-only status snapshot, or need to see which branch each repository is on. Archived specs stay readable. |
 | `/tdk-archive` | Close out a `done` or `cancelled` spec: write `close-out.md` from its artifacts, archive the folder, optionally ingest memory candidates. | `<id>`, `--auto-upmem`, `--ingest [id]`; [usage](#close-out-and-archive) | A feature is finished and should leave the active specs list; also to ingest or retry memory rows of an already archived spec. |
 
@@ -399,6 +400,23 @@ The report numbers its findings `F1`…`Fn` and groups them into fix groups `G<k
 
 With `--judge` or a request, the validated critical and high findings go to the decision judge after the report is written; an auto-call of a declared judge sends only the findings that carry the review signal. Its table appears in chat only: the report, verdict, severities, and Ready line never change. See [Decision Judge](#decision-judge).
 
+#### `/tdk-test-evidence`
+
+The implementer's own check before a pull request. It needs a ticket with `spec.md` and an app that can run; it needs no finished phase, viewpoints or test cases. When every phase is `done`, `/tdk-implement` prints an optional `Evidence: /tdk-test-evidence <id>` line and never runs it.
+
+| Task | Before | After |
+|---|---|---|
+| Bug fix | Yes; skipped only with your consent, and then the report never says the bug was fixed | Yes |
+| Bug without a fix yet | Yes, on the current version | Not run |
+| Changed behaviour of an existing feature | Yes; skipped only with your consent | Yes |
+| New feature | Never asked for | Yes |
+
+- The skill writes the scenarios and expected results first, then asks you once about the versions, start commands, ports, driver, account role and any step that writes data. Nothing runs before you answer.
+- The old version runs from the base commit in a temporary worktree, beside the new one. The skill stops its servers at the end and asks before removing the worktree.
+- UI scenarios need a browser driver in the session, API scenarios do not. Screenshots and video depend on the driver; the report says when it cannot save them.
+- Output is `test-evidence/<yyyyMMdd-HHmmss>/` in the ticket's directory. `report.md` can be committed and has a `PR summary` block to paste. Images and videos in `evidence/` are git-ignored: attach them to the pull request yourself.
+- Commit the report before `/tdk-archive`: uncommitted files block it. The skill never commits, edits code, or opens a pull request.
+
 #### Architecture Inception
 
 Use `greenfield-start` or `brownfield-start` first when project shape is uncertain. Use `architecture-advisor` for report-only options/decision/recovery. Use `workspace-layout-propose` for proposal-only layout artifacts. Use `workflow-config-apply` only after layout evidence is ready for guarded config review/apply.
@@ -455,6 +473,7 @@ These exist in source but are not cataloged as direct user commands: `_shared`, 
 | 10 | `/tdk-consistency-check <id> [--deep]` | Cross-artifact consistency check; `--deep` verifies plan claims against source |
 | 11 | `/tdk-status <id>` | Show workflow progress, per-repository branch state, test and review evidence, and retro status; recommends the first unmet step (read-only, any time) |
 | 12 | `/tdk-review <id> [--phase NN] [--quick\|--deep] [--specialist] [--judge\|--no-judge] [focus]` | Review implemented code against the spec; writes a report whose Ready line `/tdk-plan <id> "reviews/<file>"` appends its fix phases |
+| 40 | `/tdk-test-evidence <id> [what to test]` | Try the change on the running app and write a report with screenshots for the pull request |
 | 12a | `/tdk-archive <id> [--auto-upmem]` \| `/tdk-archive --ingest [id]` | Close out and archive a `done`/`cancelled` spec; optional memory ingest |
 | 13 | `/tdk-constitution` (update) or `/tdk-constitution --init <brief\|file>` | Update project authority or initialize constitution and Memory v3 artifacts |
 | 13a | `/tdk-project-bootstrap [brief\|file] [--brownfield\|--greenfield] [--quick]` | One command from install to a configured project; one config question, then `project-bootstrap-report.md` to review |
@@ -530,6 +549,7 @@ For the full scenario list, use the [Scenario Catalog](scenarios/scenario-catalo
 | implement | `/tdk-implement <id> [--serial] [--phase NN \| --loop]` | `--serial`, `--phase NN`, `--loop` | `plan.md` | Source code, `plan.md` Status column | plan |
 | consistency-check | `/tdk-consistency-check <id>` | `--deep` | `spec.md`, `plan.md ## Phases` | Report (no file created) | plan |
 | review | `/tdk-review <id> [--phase NN]` | `--quick`, `--deep`, `--specialist`, `--judge`, `--no-judge` | `spec.md`, `plan.md ## Phases`, git diff of the done phases | One new `reviews/<timestamp>-<slug>.md` report with fix groups and one Ready line | implement |
+| test-evidence | `/tdk-test-evidence <id> [what to test]` | None | `spec.md`, the running app, a browser driver for UI scenarios | `test-evidence/<yyyyMMdd-HHmmss>/report.md`, with images and videos in its git-ignored `evidence/` | specify; usually implement |
 | status | `/tdk-status <id>` | — | Feature directory, `git-map.md` | Progress report with `Ready now` and `Waiting` phases, and next command, such as `/tdk-plan <id> "reviews/<file>"` after a review that proposed fixes (no file created) | specify |
 | archive | `/tdk-archive <id>` | `--auto-upmem`, `--ingest [id]` | Feature directory with status `done` or `cancelled`, committed artifacts | `close-out.md`; feature moved to `<specsRoot>/archive/<folder>/<id>/` | implement |
 

@@ -2,7 +2,7 @@
 name: tdk-validate-task-id
 description: "Validate and normalize task ID from $ARGUMENTS or conversation context.
   Called by: tdk-consistency-check, tdk-review, tdk-clarify,
-  tdk-implement, tdk-plan,
+  tdk-implement, tdk-plan, tdk-test-evidence,
   tdk-specify (supports --fast mode).
   NOT user-invocable."
 user-invocable: false

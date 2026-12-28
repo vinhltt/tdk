@@ -1,0 +1,76 @@
+# Running the versions
+
+How to find, build and start the version before and the version after a change. Load it in Step 4 of the skill, before
+the question to the user: it decides what that question must contain.
+
+## Which commit is which
+
+Work per repository the change touches. A repository the change does not touch is shared by both versions.
+
+| Version | Where | Commit |
+|---|---|---|
+| after | The checkout that holds the change: the `Worktree path` of the repository in `<FEATURE_DIR>/git-map.md` when it has one, else the repository itself | `HEAD`, plus the list of uncommitted files when there are any |
+| before | A temporary worktree this run creates | The base commit: where the branch left its base |
+
+Find the base commit in this order, and show it with its subject line in the Step 4 message:
+
+1. `base_commit_by_repo` in `git-map.md`, when it is a full object name, exists in the repository, and is an ancestor of
+   the tested commit. When the branch has since merged its base in, use source 2, or the old version misses those
+   changes and the comparison shows more than this ticket.
+2. `git -C <repo> merge-base HEAD <base branch>`, with the base branch the user or `git-map.md` names. Ask when neither
+   does.
+
+When the base commit is `HEAD`:
+
+- with uncommitted changes, `HEAD` is the old version and the checkout is the new one;
+- with a clean checkout, there is no change to test, unless the user names the commit before it. For a bug, this is the "no fix exists yet" row of Step 2: run the
+  current checkout as `before` and create no worktree. For any other type, STOP and say so.
+
+When the user gives two URLs, use them and build nothing. Ask which commit each one runs, and write `commit: not
+confirmed` when nobody can tell.
+
+## The worktree for the old version
+
+After the user agreed in Step 4:
+
+```bash
+git -C "<repo>" worktree add --detach "<worktree path>" "<base commit>"
+```
+
+- The path is `<project root>/_worktrees/evidence/<repo name>-<short commit>` when
+  `git -C "<project root>" check-ignore -q _worktrees/` succeeds. Otherwise use a new folder in the system's temporary
+  directory. Never edit `.gitignore` for this.
+- `tdk-repo-worktree` does not fit here: it opens a task branch and records it in `git-map.md`. This worktree is
+  detached, is never recorded there, and no work is done in it.
+- Never check out the old commit in the user's own checkout, and never stash or reset anything there.
+- A new worktree has tracked files only. List the ignored files the app needs (`.env`, local settings, certificates) and
+  let the user provide them; never copy a secret yourself. Install dependencies there with the project's own lockfile
+  command, once the user has agreed to it.
+- When the repository has submodules, run `git -C "<worktree path>" submodule update --init`.
+
+Remove it only after a yes, with its servers stopped: `git -C "<repo>" worktree remove "<worktree path>"`. When git refuses
+because of changed files, name them in the question, and add `--force` only when the user agrees to lose them.
+
+## Starting both versions
+
+- Take the build and start commands from the project's own docs, scripts and settings, and show them in Step 4. Never
+  invent one.
+- Run both versions side by side on different ports. Set the port through an environment variable or an argument. When
+  only a config file can set it, change it in the temporary worktree, never in the user's checkout; when that is not
+  possible, ask, keep a copy, and restore it in Step 7.
+- Before starting, check that each port is free. A port held by a process this run did not start belongs to someone else:
+  pick another port, never stop that process. When the user already runs the new version, use it, after checking which
+  commit it runs.
+- Start servers so that they can be stopped again: note the command, process ID, port and version of each one.
+- A front end and an API that changed together need a pair per version. Check that each front end calls its own API.
+- Wait until the app answers before the first scenario. A page that does not load is a setup problem, not a result.
+
+## Data
+
+- Point both versions at the same database, so that the data is identical. Use a local or test database, never production.
+- When `git -C <repo> diff --name-only <base commit>` shows a database migration or schema change, or the app migrates at
+  start, one shared database can break the old version or lose data. Propose a separate database for each version, loaded
+  with the same data, and let the user choose.
+- When a scenario writes data, give each version its own fresh record with the same values, or restore the starting state
+  in between. Say in the report which one was done.
+- Remove records a scenario created only when the user agreed to it in Step 4.

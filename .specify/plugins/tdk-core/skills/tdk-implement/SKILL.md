@@ -190,8 +190,8 @@ create branches for a task that then executes nothing.
 
 ### Step 6.1: Branch by Execution Mode
 
-When `PARALLEL_MODE` is true, load and execute `references/parallel-phase-orchestration.md`, then apply the Step 8 tracker handoff and STOP;
-do not enter the serial Step 7 loop. With `LOOP`, skip both that handoff and that STOP, and return to step 1 of `references/review-fix-loop.md`. When Step 6A was skipped, the message that makes that reference's first tool call starts with the Step 6 preview line. Otherwise (`--serial` or `--phase NN`) continue with serial execution.
+When `PARALLEL_MODE` is true, load and execute `references/parallel-phase-orchestration.md`, then print the Step 8 evidence line, apply the Step 8 tracker handoff and STOP;
+do not enter the serial Step 7 loop. With `LOOP`, skip that line, that handoff and that STOP, and return to step 1 of `references/review-fix-loop.md`. When Step 6A was skipped, the message that makes that reference's first tool call starts with the Step 6 preview line. Otherwise (`--serial` or `--phase NN`) continue with serial execution.
 
 ### Step 7: Execute Phases — Row Order
 
@@ -225,6 +225,8 @@ until approval or a replan updates the graph.
 With `LOOP`, return to step 1 of `references/review-fix-loop.md`, which decides whether to review or to stop. This step then runs once, as part of its final message.
 
 After all phases, report executed/skipped counts, then print the next step per `references/phase-execution.md` Completion Summary: run the `src/commands/feature/status.ts` collector last and print its `recommendation.primary` (and `recommendation.alternative`) verbatim, falling back to `/tdk-status {task_id}` only. Never suggest a lifecycle step of your own. Print it, apply the tracker handoff below, then end the run; never execute the printed command in this invocation. The tracker handoff is the only skill this run may invoke after its report. With `LOOP`, a `fix` reply also invokes `/tdk-plan`.
+
+Evidence line (after the next step, before the tracker handoff): when the collector's `feature_status` is `done`, also print `Evidence: /tdk-test-evidence {TASK_ID}` with a short note that it is optional: it tries the change on the running app and writes a report for the pull request. It is an offer beside the next step, never a replacement for it, and never run it from here. Any other status, or a collector error: print nothing about it.
 
 Tracker handoff (after the report above):
 - When `tracker` is present in the project config (TRACKER_CONFIG or TRACKER_CONFIG_ERROR is set) and `tdk-tracker-sync` is in the live skill catalog, print `Tracker: /tdk-tracker-sync {TASK_ID}`. Otherwise print nothing about trackers. Do not check or report the declaration here; `/tdk-tracker-sync` does that.

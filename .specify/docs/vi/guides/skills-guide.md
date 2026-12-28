@@ -147,6 +147,7 @@ Excluded:
 | `/tdk-implement` | Execute các row từ `plan.md ## Phases` mà không hỏi về phạm vi: mặc định chạy tất cả row còn lại theo wave song song khi an toàn, dừng ở blocker chưa xong; theo thứ tự row với `--serial`; hoặc đúng một phase với `--phase NN`. | `<id>`, `--serial`, `--phase NN`, `--no-branch`, `--worktree`, `--judge`, `--no-judge`, `--loop` | Plan đã tồn tại và một hoặc nhiều implementation phases đã ready. `--worktree` chạy task trên worktree kể cả khi sub-workspace repository đang rảnh. |
 | `/tdk-consistency-check` | Cross-artifact consistency check trên spec, plan, và constitution. | `<id>`, `--deep` | Bạn cần read-only verification trên spec, plan, và phases; thêm `--deep` để verify claim của plan so với source. |
 | `/tdk-review` | Review một task đã implement: diff so với spec và success criteria của phase, kèm các fix group và một Ready line `/tdk-plan` trỏ về chính report. | `<id>`, `--phase NN`, `--quick`, `--deep`, `--specialist`, `--judge`, `--no-judge`, `[focus]` | Các phase đã `done` và bạn muốn review code so với spec trước khi ship; ghi một report trong `reviews/`. |
+| `/tdk-test-evidence` | Chạy thử một thay đổi đã xong trên app thật và ghi một report cho pull request: có before và after với bug fix hoặc thay đổi hành vi, chỉ có after với feature mới. | `<id>`, `[cần test gì, URL, driver, role của tài khoản]`; [cách dùng](#tdk-test-evidence) | Thay đổi đã implement và bạn muốn thấy nó chạy được trước khi mở pull request, hoặc muốn chứng minh một bug tái hiện được. Với test case của QA, dùng các skill `tdk-test-e2e`. |
 | `/tdk-status` | Hiển thị workflow progress, phase nào làm được ngay và phase nào đang chờ phase khác, branch state theo từng repository, evidence về test và review, retro và memory status, cùng command tiếp theo chọn từ evidence đó. | `<id>`, `archive/<folder>/<id>` | Bạn cần read-only status snapshot. Spec đã archive vẫn đọc được. |
 | `/tdk-archive` | Close-out spec `done` hoặc `cancelled`: ghi `close-out.md` từ artifact của spec, archive folder, có thể ingest memory candidate. | `<id>`, `--auto-upmem`, `--ingest [id]`; [cách dùng](#close-out-và-archive) | Feature đã xong và nên rời danh sách specs đang hoạt động; cũng dùng để ingest hoặc retry memory row của spec đã archive. |
 
@@ -393,6 +394,23 @@ Report đánh số các finding `F1`…`Fn` và gom chúng thành các fix group
 
 Với `--judge` hoặc một lời yêu cầu, các finding critical và high đã được xác thực sẽ được gửi tới decision judge sau khi report đã ghi; khi judge đã khai báo tự gọi, chỉ các finding mang tín hiệu của review được gửi. Bảng của judge chỉ hiện trong chat: report, verdict, severity, và Ready line không bao giờ đổi. Xem [Decision Judge](#decision-judge).
 
+#### `/tdk-test-evidence`
+
+Đây là bước người implement tự kiểm tra trước khi mở pull request. Skill cần ticket có `spec.md` và một app chạy được; không cần phase đã `done`, viewpoint hay test case. Khi mọi phase đã `done`, `/tdk-implement` in thêm dòng tùy chọn `Evidence: /tdk-test-evidence <id>` và không bao giờ tự chạy lệnh đó.
+
+| Task | Before | After |
+|---|---|---|
+| Bug fix | Có; chỉ bỏ khi bạn đồng ý, và khi đó report không bao giờ nói bug đã được fix | Có |
+| Bug chưa có fix | Có, trên version hiện tại | Không chạy |
+| Đổi hành vi của feature đang có | Có; chỉ bỏ khi bạn đồng ý | Có |
+| Feature mới | Không bao giờ hỏi | Có |
+
+- Skill viết scenario và kết quả mong đợi trước, rồi hỏi bạn một lần về các version, lệnh khởi động, port, driver, role của tài khoản và mọi bước ghi dữ liệu. Không có gì chạy trước khi bạn trả lời.
+- Version cũ chạy từ base commit trong một worktree tạm, song song với version mới. Cuối lượt chạy, skill tắt các server của nó và hỏi trước khi xóa worktree.
+- Scenario trên UI cần browser driver trong session, scenario gọi API thì không. Ảnh và video phụ thuộc vào driver; report ghi rõ khi driver không lưu được.
+- Output nằm ở `test-evidence/<yyyyMMdd-HHmmss>/` trong thư mục của ticket. `report.md` commit được và có khối `PR summary` để dán. Ảnh và video trong `evidence/` bị git ignore: bạn tự đính kèm vào pull request.
+- Commit report trước khi chạy `/tdk-archive`: file chưa commit sẽ chặn lệnh này. Skill không bao giờ commit, sửa code hay mở pull request.
+
 #### Architecture Inception
 
 Dùng `greenfield-start` hoặc `brownfield-start` trước khi project shape chưa chắc chắn. Dùng `architecture-advisor` cho options/decision/recovery dạng report-only. Dùng `workspace-layout-propose` cho proposal-only layout artifacts. Chỉ dùng `workflow-config-apply` sau khi layout evidence đã ready cho guarded config review/apply.
@@ -449,6 +467,7 @@ Các helper này tồn tại trong source nhưng không được catalog như di
 | 10 | `/tdk-consistency-check <id> [--deep]` | Cross-artifact consistency check; `--deep` verify claim của plan so với source |
 | 11 | `/tdk-status <id>` | Hiển thị workflow progress, branch state theo repository, evidence về test và review, retro status; khuyên bước đầu tiên chưa xong, read-only, bất cứ lúc nào |
 | 12 | `/tdk-review <id> [--phase NN] [--quick\|--deep] [--specialist] [--judge\|--no-judge] [focus]` | Review code đã implement so với spec; ghi report có Ready line `/tdk-plan <id> "reviews/<file>"` để append các fix phase |
+| 40 | `/tdk-test-evidence <id> [cần test gì]` | Chạy thử thay đổi trên app thật và ghi report kèm ảnh cho pull request |
 | 12a | `/tdk-archive <id> [--auto-upmem]` \| `/tdk-archive --ingest [id]` | Close-out và archive spec `done`/`cancelled`; ingest memory là tùy chọn |
 | 13 | `/tdk-constitution` (update) hoặc `/tdk-constitution --init <brief\|file>` | Update project authority hoặc initialize constitution và Memory v3 artifacts |
 | 13a | `/tdk-project-bootstrap [brief\|file] [--brownfield\|--greenfield] [--quick]` | Một lệnh từ lúc cài đặt đến project đã configure; một câu hỏi config, rồi review `project-bootstrap-report.md` |
@@ -524,6 +543,7 @@ Dùng file này để tra cứu command. Nếu cần workflow từng bước đ�
 | implement | `/tdk-implement <id> [--serial] [--phase NN \| --loop]` | `--serial`, `--phase NN`, `--loop` | `plan.md` | Source code, `plan.md` Status column | plan |
 | consistency-check | `/tdk-consistency-check <id>` | `--deep` | `spec.md`, `plan.md ## Phases` | Report, không tạo file | plan |
 | review | `/tdk-review <id> [--phase NN]` | `--quick`, `--deep`, `--specialist`, `--judge`, `--no-judge` | `spec.md`, `plan.md ## Phases`, git diff của các phase done | Một report mới `reviews/<timestamp>-<slug>.md`, có các fix group và một Ready line | implement |
+| test-evidence | `/tdk-test-evidence <id> [cần test gì]` | Không có | `spec.md`, app đang chạy, browser driver cho scenario trên UI | `test-evidence/<yyyyMMdd-HHmmss>/report.md`, ảnh và video nằm trong `evidence/` bị git ignore | specify; thường là implement |
 | status | `/tdk-status <id>` | — | Feature directory | Progress report với các phase `Ready now` và `Waiting`, cùng lệnh tiếp theo, ví dụ `/tdk-plan <id> "reviews/<file>"` sau một review có đề xuất fix; không tạo file | specify |
 | archive | `/tdk-archive <id>` | `--auto-upmem`, `--ingest [id]` | Feature directory có status `done` hoặc `cancelled`, artifact đã commit | `close-out.md`; feature được move sang `<specsRoot>/archive/<folder>/<id>/` | implement |
 

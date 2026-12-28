@@ -2,7 +2,7 @@
 name: tdk-load-project-context
 description: "Load project configuration and resolve feature directory from validated TASK_ID.
   Called by: tdk-consistency-check, tdk-review, tdk-clarify,
-  tdk-implement, tdk-plan, tdk-archive, tdk-task-breakdown,
+  tdk-implement, tdk-plan, tdk-archive, tdk-task-breakdown, tdk-test-evidence,
   tdk-tracker-sync, tdk-tracker-pull,
   tdk-specify (supports --fast mode).
   NOT user-invocable."

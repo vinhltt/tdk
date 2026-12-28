@@ -415,6 +415,7 @@ Luôn chạy `config:diff` trước `config:sync` để preview changes. Dùng `
 | `phases/*.md` owner sections | `/tdk-plan` | `spec.md`, plan graph | `/tdk-implement` | Required; data model, prose interface, và runbook nằm cùng owning work |
 | `research/`, `reports/` | `/tdk-plan` | Unresolved external question hoặc declared durable evidence consumer | Indexed supporting evidence | Chỉ conditional |
 | `contracts/*.{json,yaml,yml,graphql,proto}` | `/tdk-plan` | Declared machine consumer cộng validation command | Generator, validator, runtime, hoặc downstream integration | Chỉ conditional |
+| `test-evidence/<yyyyMMdd-HHmmss>/report.md` | `/tdk-test-evidence` | `spec.md`, app đang chạy, browser driver cho scenario trên UI | Người review; khối `PR summary` đưa vào pull request; commit trước `/tdk-archive` | Tùy chọn, trước khi mở pull request; mỗi lượt chạy một thư mục |
 | `close-out.md` | `/tdk-archive` | `spec.md`, `plan.md`, phases, reviews, retro files | `/tdk-archive --ingest`; project memory candidates | Một lần cho mỗi archive; row status cập nhật khi ingest |
 | `<specsRoot>/archive/<folder>/<id>/` | `/tdk-archive` (qua `archive.ts`) | Feature directory có status `done` hoặc `cancelled` | `/tdk-status archive/<folder>/<id>`, `/tdk-retro-*` | Khi archive; plan và specify không đọc |
 | `backend/src/**` | `/tdk-implement` | `plan.md ## Phases` | Testing | Implementation |

@@ -148,7 +148,7 @@ Sau đó verify:
 - Không còn unresolved questions.
 - Không đổi unrelated files.
 
-Khi mọi phase đã `done`, `/tdk-implement` kết thúc bằng bước tiếp theo từ `/tdk-status`: test trước (`/tdk-plan feat-001 --ut-backfill` khi chưa có), rồi `/tdk-review feat-001`, và chỉ `/tdk-archive feat-001` sau khi review pass và công việc đã được commit.
+Khi mọi phase đã `done`, `/tdk-implement` kết thúc bằng bước tiếp theo từ `/tdk-status`: test trước (`/tdk-plan feat-001 --ut-backfill` khi chưa có), rồi `/tdk-review feat-001`, và chỉ `/tdk-archive feat-001` sau khi review pass và công việc đã được commit. Lệnh này cũng gợi ý `/tdk-test-evidence feat-001`, bước tùy chọn để chạy thử trên app thật và ghi report cho pull request.
 
 ## Lỗi Thường Gặp
 
