@@ -67,7 +67,7 @@ describe('tdk-test-evidence skill', () => {
 
   it('stops instead of claiming a bug that did not appear', () => {
     const run = flat(between(skill, '## Step 5', '## Step 6'));
-    expect(run).toContain('do not run `after`, write the report with the conclusion `not reproduced`');
+    expect(run).toContain('Do not run `after`, write the report with the conclusion `not reproduced`');
     expect(run).toContain('Never skip on your own');
     expect(run).toContain('at least five times on each version');
     expect(run).toContain('| The new version cannot be built or started | That is a setup problem, not a `fail`');

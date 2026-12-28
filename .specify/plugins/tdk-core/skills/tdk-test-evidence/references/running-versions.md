@@ -23,8 +23,7 @@ Find the base commit in this order, and show it with its subject line in the Ste
    is an error: STOP and ask, never fall through to source 2. Ask too when it is not an ancestor of the tested commit.
 2. `git -C <checkout> merge-base HEAD <base branch>`, when source 1 has no value, or when it gives a newer commit than
    source 1: the branch has then merged its base in or was rebased, and the recorded commit would show more than this
-   ticket. Take the base branch
-   from the user or `git-map.md`, and ask when neither names one.
+   ticket. Take the base branch from the user or `git-map.md`, and ask when neither names one.
 
 When the base commit is `HEAD`, look at the uncommitted and untracked files, leaving out those under `FEATURE_DIR`:
 

@@ -115,9 +115,9 @@ Create the run folder first, as Step 6 says. Run `before` first when the type ne
   HTTP 200 or the absence of an error proves nothing by itself. When the result is stored, also check it with a
   read-only query or a second request when possible.
 - **Screenshot** the step that shows the result, on both versions, as
-  `evidence/<before|after>-<scenario>-step-<n>.png` (`deployed-` for a deployed run). Record a video of the main scenario when the driver can, as
-  `evidence/<before|after>-<scenario>.<ext>`. When the driver cannot, write `screenshot: n/a (driver)` or
-  `video: n/a (driver)` and go on.
+  `evidence/<before|after>-<scenario>-step-<n>.png` (`deployed-` for a deployed run). Record a video of the main scenario
+  when the driver can, as `evidence/<before|after>-<scenario>.<ext>`. When the driver cannot, write
+  `screenshot: n/a (driver)` or `video: n/a (driver)` and go on.
 - **Never record a sign-in.** Start the video after it.
 
 | Seen | Do |
