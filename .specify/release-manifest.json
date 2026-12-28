@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "tdkVersion": "1.149.0",
   "algorithm": "sha256",
-  "generatedAt": "2026-12-28T10:10:53.109Z",
+  "generatedAt": "2026-12-28T10:21:11.424Z",
   "rules": {
     "source": "distribute.json",
     "ship": [
@@ -226,7 +226,7 @@
       "mode": "0644"
     },
     ".specify/plugins/manifest.json": {
-      "sha256": "7df0a4a109cb89573e3c169245933433dc996b781c33306b6a4ab36e387b4ac2",
+      "sha256": "49e8a182b029f0ab02c5548d59e66c3e7521cc2878017ba18321e90ea2949e6c",
       "size": 60249,
       "mode": "0644"
     },
@@ -1931,8 +1931,8 @@
       "mode": "0644"
     },
     ".specify/plugins/tdk-utils/CHANGELOG.md": {
-      "sha256": "ee312087f412c147f330561e315ad3774b701642293fc928052cb3c913554a5a",
-      "size": 18663,
+      "sha256": "5b888064c549ba2fe8fccade6ccccb99e0a7959fb209c5de3de47c99d47a68b5",
+      "size": 18713,
       "mode": "0644"
     },
     ".specify/plugins/tdk-utils/agents/researcher.md": {

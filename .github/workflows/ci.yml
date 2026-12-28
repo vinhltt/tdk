@@ -114,9 +114,11 @@ jobs:
 
       - name: Typecheck skill scripts (tdk-review, tdk-handoff)
         if: ${{ !cancelled() }}
+        # tsc runs from the package that installs it: Bun on Windows cannot open a bin in another package.
+        working-directory: .specify/scripts/ts
         run: |
-          (cd .specify/plugins/tdk-core/skills/tdk-review/scripts && bun run typecheck)
-          (cd .specify/plugins/tdk-utils/skills/tdk-handoff/scripts && bun run typecheck)
+          bunx tsc --noEmit -p ../../plugins/tdk-core/skills/tdk-review/scripts/tsconfig.json
+          bunx tsc --noEmit -p ../../plugins/tdk-utils/skills/tdk-handoff/scripts/tsconfig.json
 
       - name: Test plugin hooks (node --test __tests__)
         if: ${{ !cancelled() }}
@@ -209,7 +211,6 @@ jobs:
         if: ${{ !cancelled() }}
         run: bun .claude/skills/tdk-bump/scripts/generate-release-manifest.ts --project-root . --check
 
-      # These skill bundles are committed build output that the plugin bundle check does not cover.
       - name: Check skill bundles are up to date
         if: ${{ !cancelled() && runner.os == 'Linux' }}
         run: |

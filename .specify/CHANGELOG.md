@@ -13,6 +13,7 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
   - Config and settings validation errors are worded differently
   - Config and settings validation no longer accepts `Infinity` as a number
   - `specify.schema.json` adds `propertyNames` to open records and uses `oneOf` for `memory.reader`
+  - If you run the TypeScript sources instead of the shipped bundles, run `.specify/setup.sh` again to install `zod` 4.6.7
 - **[GitHub Config]** CI compares `tdk-memory` with its pinned upstream commit, rebuilds the `tdk-review` and `tdk-handoff` bundles, and typechecks their sources
 - **[Claude Agent Config]** `tdk-bump` requires the `tdk-review` and `tdk-handoff` bundles to rebuild without changes before a release
 

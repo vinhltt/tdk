@@ -1,7 +1,7 @@
 {
   "algorithm": "sha256",
   "tdk_version": "1.149.0",
-  "generated_at": "2026-12-28T10:10:53Z",
+  "generated_at": "2026-12-28T10:21:11Z",
   "plugins": {
     "tdk-core": {
       "version": "14.8.1",
@@ -698,7 +698,7 @@
         ".claude-plugin/plugin.json": "8400e9a0374b897bbd29e98e590a9d4d588e637c450f4ba5423b3545f2fecdc3",
         ".codex-plugin/plugin.json": "8400e9a0374b897bbd29e98e590a9d4d588e637c450f4ba5423b3545f2fecdc3",
         ".cursor-plugin/plugin.json": "8400e9a0374b897bbd29e98e590a9d4d588e637c450f4ba5423b3545f2fecdc3",
-        "CHANGELOG.md": "ee312087f412c147f330561e315ad3774b701642293fc928052cb3c913554a5a",
+        "CHANGELOG.md": "5b888064c549ba2fe8fccade6ccccb99e0a7959fb209c5de3de47c99d47a68b5",
         "agents/researcher.md": "06eab6cfbe67df5337abc33ee1e3f356dd77c78875ca32c53e3ccd85441288b6",
         "agents/tdk-code-reviewer.md": "f4c9a0fba197299da94da4343b0cc3b49c225d7113bd0453c29728f0df297b63",
         "agents/tdk-red-team-reliability.md": "eec89223a491ff0d7cfd42178f106e6144457a93ae25833fb10b50d0508bcf0a",
