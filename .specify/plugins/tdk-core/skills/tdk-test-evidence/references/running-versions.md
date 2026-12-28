@@ -59,8 +59,8 @@ git -C "<repo>" worktree add --detach "<worktree path>" "<base commit>"
 - Never check out the old commit in the user's own checkout, and never stash or reset anything there.
 - A new worktree has tracked files only. List in Step 4 the ignored files the app needs (`.env`, local settings,
   certificates). After creating the worktree, print the commands that copy them there, and wait until the user says that they
-  ran them; never copy or open a secret yourself. This pause is planned: it is no reason to skip before. Install dependencies there with the project's own lockfile
-  command, once the user has agreed to it.
+  ran them; never copy or open a secret yourself. This pause is planned: it is no reason to skip before.
+- Install dependencies there with the project's own lockfile command, once the user has agreed to it.
 - When the repository has submodules, run `git -C "<worktree path>" submodule update --init`. This also writes the submodule
   URLs to the repository's shared git config, so list it in Step 4.
 

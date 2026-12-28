@@ -117,8 +117,7 @@ Create the run folder first, as Step 6 says. Run `before` first when the type ne
   read-only query or a second request when possible.
 - **Screenshot** the step that shows the result, on both versions, as
   `evidence/<before|after>-<scenario>-step-<n>.png` (`deployed-` for a deployed run). From several attempts, keep
-  the images of one that shows the reported result. Record a video of the main scenario
-  when the driver can, as `evidence/<before|after>-<scenario>.<ext>`. When the driver cannot, write
+  the images of one that shows the reported result. Record a video of the main scenario when the driver can, as `evidence/<before|after>-<scenario>.<ext>`. When the driver cannot, write
   `screenshot: n/a (driver)` or `video: n/a (driver)` and go on.
 - **Never record a sign-in.** Start the video after it.
 
