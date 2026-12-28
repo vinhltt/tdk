@@ -2,10 +2,10 @@ import {
   Command
 } from "./chunks/archive-rbv83yyc.js";
 import {
-  stringType,
-  unknownType,
-  arrayType,
-  objectType,
+  string,
+  unknown,
+  array,
+  object,
   SubWorkspaceSchema,
   ArchitectureSchema,
   SpecifyConfigSchema,
@@ -16,7 +16,7 @@ import {
   subWorkspaceDocsDir,
   detectConfig,
   runGit
-} from "./chunks/archive-9yq52g7m.js";
+} from "./chunks/archive-2e6etmy4.js";
 import"./chunks/archive-1tx9m5kt.js";
 import {
   parsePhasesTable
@@ -35,12 +35,12 @@ import {
   formatAgentJson,
   writeAgentJson,
   writeStderrLine
-} from "./chunks/archive-trfgj95w.js";
+} from "./chunks/archive-a28qr2sy.js";
 import {
   loadFeatureEnv,
   readTestApiConfig,
   getRepoRoot
-} from "./chunks/archive-7pr27nyj.js";
+} from "./chunks/archive-9smcghc9.js";
 
 // .specify/scripts/ts/src/commands/config/index.ts
 import { existsSync, readdirSync, statSync } from "node:fs";
@@ -1006,25 +1006,25 @@ function applyPlan(plan, paths, opts = {}) {
 import { isAbsolute as isAbsolute2, win32 } from "node:path";
 var reportOnlyFields = ["boundaryType", "owner", "contracts", "allowedDependencies", "routing"];
 var shellLikePattern = /(&&|\|\||;|`|\$\(|\||>|<|\r|\n)/;
-var TopologyModuleSchema = objectType({
-  name: stringType().min(1),
-  path: stringType().min(1)
+var TopologyModuleSchema = object({
+  name: string().min(1),
+  path: string().min(1)
 });
-var TopologySubWorkspaceSchema = objectType({
-  name: stringType().min(1),
-  path: stringType().min(1),
-  owner: unknownType().optional(),
-  contracts: unknownType().optional(),
-  allowedDependencies: unknownType().optional(),
-  routing: unknownType().optional(),
-  modules: arrayType(TopologyModuleSchema).optional()
+var TopologySubWorkspaceSchema = object({
+  name: string().min(1),
+  path: string().min(1),
+  owner: unknown().optional(),
+  contracts: unknown().optional(),
+  allowedDependencies: unknown().optional(),
+  routing: unknown().optional(),
+  modules: array(TopologyModuleSchema).optional()
 });
-var WorkspaceTopologySchema = objectType({
-  architecture: objectType({
-    type: stringType().optional(),
-    boundaryType: unknownType().optional()
+var WorkspaceTopologySchema = object({
+  architecture: object({
+    type: string().optional(),
+    boundaryType: unknown().optional()
   }).optional(),
-  subWorkspaces: arrayType(TopologySubWorkspaceSchema).default([])
+  subWorkspaces: array(TopologySubWorkspaceSchema).default([])
 });
 function hasOwn(value, key) {
   return Object.prototype.hasOwnProperty.call(value, key);

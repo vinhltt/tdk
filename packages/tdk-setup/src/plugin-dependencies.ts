@@ -17,7 +17,7 @@ export interface ResolvedPluginSelection {
 const PolicySchema = z.object({
   version: z.literal(1),
   requiredPlugins: z.array(z.string()),
-  dependencies: z.record(z.array(z.string())),
+  dependencies: z.record(z.string(), z.array(z.string())),
 }).strict();
 
 function sortedUnique(values: string[], label: string): string[] {

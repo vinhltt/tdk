@@ -13,6 +13,12 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), Semver.
 ### Changed
 - `/tdk-implement` schedules phases from the phase table only, never from the dependency graph
 
+## [14.8.1] - 2026-12-28
+
+### Changed
+- Scripts run on `zod` 4.6.7: config errors are worded differently and `Infinity` is no longer accepted as a number
+- tdk-review: the shipped bundle includes the path fix in `git-map.ts` that it was missing
+
 ## [14.8.0] - 2026-12-27
 
 ### Added

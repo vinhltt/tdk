@@ -4,6 +4,12 @@ All notable changes to this plugin will be documented in this file.
 
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), Semver.
 
+## [5.4.1] - 2026-12-28
+
+### Changed
+- `detect-config` and tdk-handoff run on `zod` 4.6.7
+- `detect-config` words config errors differently and no longer accepts `Infinity` as a number
+
 ## [5.4.0] - 2026-12-27
 
 ### Added

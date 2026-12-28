@@ -13,13 +13,13 @@ const TdkSettingsSchema = z.object({
   plugins: z.object({}).passthrough(),
   harnesses: z.object({
     claude: z.object({
-      skillOverrides: z.record(z.enum(SKILL_OVERRIDE_VALUES)).optional(),
+      skillOverrides: z.record(z.string(), z.enum(SKILL_OVERRIDE_VALUES)).optional(),
     }).passthrough().optional(),
   }).passthrough().optional(),
 }).passthrough();
 const ReleaseManifestSchema = z.object({
   algorithm: z.literal('sha256'),
-  files: z.record(z.object({
+  files: z.record(z.string(), z.object({
     sha256: z.string().regex(/^[a-f0-9]{64}$/),
     size: z.number().int().nonnegative(),
   }).passthrough()),
