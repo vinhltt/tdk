@@ -6,6 +6,11 @@ will be documented in this file.
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
+## [1.150.1] - 2026-12-28
+
+### Removed
+- **[General]** The `typecheck` scripts in the `tdk-review` and `tdk-handoff` `scripts/package.json` files; typecheck both skills with `bunx tsc --noEmit -p <tsconfig>` from `.specify/scripts/ts`
+
 ## [1.150.0] - 2026-12-28
 
 ### Added

@@ -4,6 +4,11 @@ All notable changes to this plugin will be documented in this file.
 
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), Semver.
 
+## [5.4.2] - 2026-12-28
+
+### Changed
+- `tdk-handoff/scripts/package.json` no longer has a `typecheck` script; typecheck it with `bunx tsc --noEmit -p <tsconfig>` from `.specify/scripts/ts`
+
 ## [5.4.1] - 2026-12-28
 
 ### Changed
