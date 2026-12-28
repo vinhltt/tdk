@@ -9,22 +9,28 @@ Work per repository the change touches. A repository the change does not touch i
 
 | Version | Where | Commit |
 |---|---|---|
-| after | The checkout that holds the change: the `Worktree path` of the repository in `<FEATURE_DIR>/git-map.md` when it has one, else the repository itself | `HEAD`, plus the list of uncommitted files when there are any |
+| after | The checkout that holds the change: the `Worktree path` of the repository in `<FEATURE_DIR>/git-map.md` when it has one, else the repository itself | `HEAD`, plus the list of uncommitted and untracked files when there are any |
 | before | A temporary worktree this run creates | The base commit: where the branch left its base |
+
+Check first that the checkout holds this ticket's change: compare `git -C <checkout> rev-parse --abbrev-ref HEAD` with the
+repository's `Branch` in `git-map.md`, or with `feature_branch` of the spec when there is no such row. When they differ, or a
+recorded worktree is gone, ask which checkout or commit to test. A checkout on another task's branch would put that task's
+result in this report.
 
 Find the base commit in this order, and show it with its subject line in the Step 4 message:
 
-1. `base_commit_by_repo` in `git-map.md`, when it is a full object name, exists in the repository, and is an ancestor of
-   the tested commit. When the branch has since merged its base in, use source 2, or the old version misses those
-   changes and the comparison shows more than this ticket.
-2. `git -C <repo> merge-base HEAD <base branch>`, with the base branch the user or `git-map.md` names. Ask when neither
-   does.
+1. `base_commit_by_repo` in `git-map.md`. A value that is not a full object name, or that does not exist in the repository,
+   is an error: STOP and ask, never fall through to source 2. Ask too when it is not an ancestor of the tested commit.
+2. `git -C <checkout> merge-base HEAD <base branch>`, when source 1 has no value, or when the branch has merged its base in
+   since: source 1 would then miss those changes, and the comparison would show more than this ticket. Take the base branch
+   from the user or `git-map.md`, and ask when neither names one.
 
 When the base commit is `HEAD`:
 
 - with uncommitted changes, `HEAD` is the old version and the checkout is the new one;
-- with a clean checkout, there is no change to test, unless the user names the commit before it. For a bug, this is the "no fix exists yet" row of Step 2: run the
-  current checkout as `before` and create no worktree. For any other type, STOP and say so.
+- with a clean checkout, the change may already be on the base branch. Ask. When it is, ask for the commit just before it
+  and use that as `before`. Only when the user confirms that a bug has no fix yet, use that row of Step 2: run the current
+  checkout as `before` and create no worktree. For any other type with no change to test, STOP and say so.
 
 When the user gives two URLs, use them and build nothing. Ask which commit each one runs, and write `commit: not
 confirmed` when nobody can tell.
@@ -39,17 +45,21 @@ git -C "<repo>" worktree add --detach "<worktree path>" "<base commit>"
 
 - The path is `<project root>/_worktrees/evidence/<repo name>-<short commit>` when
   `git -C "<project root>" check-ignore -q _worktrees/` succeeds. Otherwise use a new folder in the system's temporary
-  directory. Never edit `.gitignore` for this.
+  directory. Never edit `.gitignore` for this. When the path already exists, use it only if it is a clean worktree at the
+  same commit; otherwise add a suffix such as `-2`, and leave the old one alone.
 - `tdk-repo-worktree` does not fit here: it opens a task branch and records it in `git-map.md`. This worktree is
   detached, is never recorded there, and no work is done in it.
 - Never check out the old commit in the user's own checkout, and never stash or reset anything there.
 - A new worktree has tracked files only. List the ignored files the app needs (`.env`, local settings, certificates) and
   let the user provide them; never copy a secret yourself. Install dependencies there with the project's own lockfile
   command, once the user has agreed to it.
-- When the repository has submodules, run `git -C "<worktree path>" submodule update --init`.
+- When the repository has submodules, run `git -C "<worktree path>" submodule update --init`. This also writes the submodule
+  URLs to the repository's shared git config, so list it in Step 4.
 
 Remove it only after a yes, with its servers stopped: `git -C "<repo>" worktree remove "<worktree path>"`. When git refuses
-because of changed files, name them in the question, and add `--force` only when the user agrees to lose them.
+because of changed files, name them in the question, and add `--force` only when the user agrees to lose them. Git also
+refuses a worktree with submodules even when it is clean: check that the worktree and its submodules have no changes, say
+that `--force` is needed for this reason, and use it after a yes.
 
 ## Starting both versions
 
@@ -68,8 +78,9 @@ because of changed files, name them in the question, and add `--force` only when
 ## Data
 
 - Point both versions at the same database, so that the data is identical. Use a local or test database, never production.
-- When `git -C <repo> diff --name-only <base commit>` shows a database migration or schema change, or the app migrates at
-  start, one shared database can break the old version or lose data. Propose a separate database for each version, loaded
+- List the changed files with `git -C <checkout> diff --name-only <base commit>` and the new ones with
+  `git -C <checkout> ls-files --others --exclude-standard`. When either shows a database migration or schema change, or the
+  app migrates at start, one shared database can break the old version or lose data. Propose a separate database for each version, loaded
   with the same data, and let the user choose.
 - When a scenario writes data, give each version its own fresh record with the same values, or restore the starting state
   in between. Say in the report which one was done.

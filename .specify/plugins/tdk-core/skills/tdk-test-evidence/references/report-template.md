@@ -105,7 +105,7 @@ Checked against the database: 7 orders of this buyer have the status `paid`.
 
 | Word | When |
 |---|---|
-| `reproduced` / `not reproduced` | Only in Before of a bug: the wrong result the scenario predicts was seen, or was not seen |
+| `reproduced` / `not reproduced` | Only in Before of a bug: the wrong result the scenario predicts was seen, or was not seen. Add the counts when it did not appear every time: `reproduced (2 of 5)` |
 | `old behaviour` | Only in Before of a `change`: what the old version does, stated in the cell |
 | `pass` | The whole expected result was seen |
 | `fail` | Something else was seen; the cell says what, and how often |
@@ -114,7 +114,7 @@ Checked against the database: 7 orders of this buyer have the status `paid`.
 
 | `conclusion` | When |
 |---|---|
-| `fixed` | Bug fix: main scenario `reproduced` before and `pass` after, and no scenario failed after |
+| `fixed` | Bug fix: main scenario `reproduced` before and `pass` after, and no scenario failed after. When it was reproduced only in some attempts, every one of at least five attempts passed after, and the prose gives both counts |
 | `reproduced` | Bug without a fix yet, seen on the current version |
 | `not reproduced` | The bug did not appear on the old version; After is `not run` |
 | `changed` | Change: `old behaviour` before, `pass` after, and no scenario failed after |
@@ -133,6 +133,9 @@ When several rows fit, `failed` wins. The prose never claims more than this word
   example another role, say so under that scenario.
 - **Steps to repeat** lets another person repeat the test from the report alone: how to get each version running, the data,
   and every step or request.
+- **Several repositories**: write each commit as `<repo>@<commit>`, separated by commas, in the frontmatter and the tables.
+- **A deployed run** adds a `Deployed` column to "Comparison" and "Environment and data", and its files start with `deployed-`
+  instead of `before-` or `after-`.
 - **Not tested** is never left out and never empty. Name at least the environments that were not used, each with a reason.
 - Quote what was seen verbatim, and only the part the expected result needs.
 

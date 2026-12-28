@@ -54,6 +54,8 @@ describe('tdk-test-evidence skill', () => {
     expect(feature).toContain('No column. Never ask for it, never invent it');
     const skipped = table.split('\n').find((line) => line.includes('before skipped with'));
     expect(skipped).toContain('Never that the bug was reproduced or fixed');
+    const change = table.split('\n').find((line) => line.startsWith('| `change`'));
+    expect(change).toContain("Required, skipped only with the user's consent");
   });
 
   it('writes scenarios first and asks once before anything runs', () => {
@@ -71,19 +73,24 @@ describe('tdk-test-evidence skill', () => {
 
   it('keeps evidence honest and the workspace untouched', () => {
     const rules = flat(between(skill, '## Boundaries', '## Step 1'));
-    expect(missing(rules, ['inferred from code', 'never commit', 'Never edit application code', 'never open a pull request', 'other people use', 'No password'])).toEqual([]);
+    expect(missing(rules, ['A result inferred from code, logs of an earlier run, or the spec is never evidence', 'get a yes that names that step', 'remove only worktrees this run created', 'never commit', 'Never edit application code', 'never open a pull request', 'other people use', 'No password'])).toEqual([]);
   });
 
   it('puts the report in the ticket folder and ignores images and videos', () => {
     const step = flat(between(skill, '## Step 6', '## Step 7'));
-    expect(missing(step, ['<FEATURE_DIR>/test-evidence/<yyyyMMdd-HHmmss>/', '`report.md`', '`evidence/`', '`.gitignore`', '`!.gitignore`'])).toEqual([]);
+    expect(missing(step, ['<FEATURE_DIR>/test-evidence/<yyyyMMdd-HHmmss>/', '`report.md`', '`evidence/`', '`.gitignore` has the single line `*`'])).toEqual([]);
     expect(missing(skill, ['screenshot: n/a (driver)', 'video: n/a (driver)'])).toEqual([]);
+  });
+
+  it('cleans up only with consent and leaves the commit to the user', () => {
+    const step = flat(skill.slice(skill.indexOf('## Step 7')));
+    expect(missing(step, ['Ask before removing the worktrees this run created', 'Do not commit it'])).toEqual([]);
   });
 });
 
 describe('tdk-test-evidence references', () => {
   it('runs the old version from a detached worktree and leaves the user checkout alone', () => {
-    expect(missing(flat(versions), ['worktree add --detach', 'merge-base HEAD', 'base_commit_by_repo', "Never check out the old commit in the user's own checkout", 'never stop that process', 'migration'])).toEqual([]);
+    expect(missing(flat(versions), ['worktree add --detach', 'merge-base HEAD', 'base_commit_by_repo', "Never check out the old commit in the user's own checkout", 'never stop that process', 'migration', 'ls-files --others --exclude-standard', 'rev-parse --abbrev-ref HEAD', 'STOP and ask, never fall through to source 2'])).toEqual([]);
   });
 
   it('keeps every report section, in order', () => {
@@ -91,6 +98,14 @@ describe('tdk-test-evidence references', () => {
     const positions = sections.map((section) => template.indexOf(`\n${section}\n`));
     expect(sections.filter((_, index) => positions[index]! < 0)).toEqual([]);
     expect(positions).toEqual([...positions].sort((a, b) => a - b));
+  });
+
+  it('lets the conclusion claim only what both runs showed', () => {
+    const row = (word: string): string => template.split('\n').find((line) => line.startsWith(`| \`${word}\` |`)) ?? '';
+    expect(missing(row('fixed'), ['`reproduced` before and `pass` after', 'no scenario failed after', 'at least five attempts'])).toEqual([]);
+    expect(row('works')).toContain('every main scenario passed and none failed');
+    expect(row('not reproduced')).toContain('After is `not run`');
+    expect(row('incomplete')).toContain('None of the above holds');
   });
 
   it('makes "Not tested" mandatory and masks what it cannot show', () => {
