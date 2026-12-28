@@ -107,11 +107,15 @@ Create the run folder first, as Step 6 says. Run `before` first when the type ne
   the bug.
 - **Same scenario, same data.** Bring the data back to the same starting state before the second version when a
   scenario changes it.
+- **Repeat a bug's main scenario.** Run it at least twice on the old version. When it does not show the bug every time, or
+  the spec or the user calls the bug intermittent, timing-related or concurrent, run it at least five times on each
+  version, each in a new session, and report the counts, for example `reproduced (2 of 5)`. One pass never shows that such a
+  bug is fixed.
 - **Record what came back,** verbatim: the visible text, or the status and the relevant part of the response body. An
   HTTP 200 or the absence of an error proves nothing by itself. When the result is stored, also check it with a
   read-only query or a second request when possible.
 - **Screenshot** the step that shows the result, on both versions, as
-  `evidence/<before|after>-<scenario>-step-<n>.png`. Record a video of the main scenario when the driver can, as
+  `evidence/<before|after>-<scenario>-step-<n>.png` (`deployed-` for a deployed run). Record a video of the main scenario when the driver can, as
   `evidence/<before|after>-<scenario>.<ext>`. When the driver cannot, write `screenshot: n/a (driver)` or
   `video: n/a (driver)` and go on.
 - **Never record a sign-in.** Start the video after it.
@@ -119,8 +123,7 @@ Create the run folder first, as Step 6 says. Run `before` first when the type ne
 | Seen | Do |
 |---|---|
 | The old version cannot be built or started, or takes longer than the user accepts | Show the error or the time, and ask: fix the setup, skip before, or stop. Never skip on your own |
-| `bug-fix`: the bug does not appear on the old version | Try once more in a new session. Still absent: do not run `after`, write the report with the conclusion `not reproduced`, and never write that the bug was reproduced |
-| `bug-fix`: the bug appears in only some attempts on the old version | Run the scenario at least five times on each version, each time in a new session, and report the counts, for example `reproduced (2 of 5)`. A bug that comes and goes is never shown to be fixed by one pass |
+| `bug-fix`: the bug appears in none of the attempts on the old version | Do not run `after`, write the report with the conclusion `not reproduced`, and never write that the bug was reproduced |
 | `change`: the old version already behaves like the new one | Go on, and say in the conclusion that no difference was seen |
 | The new version cannot be built or started | That is a setup problem, not a `fail`. Show the error and ask: fix the setup or stop. On stop, write the report with After `not run: <reason>` and the conclusion `incomplete` |
 | The new version fails an expected result | Try once more in a new session, report `fail` with how often it failed, and go on with the other scenarios. Never fix the code in this run |

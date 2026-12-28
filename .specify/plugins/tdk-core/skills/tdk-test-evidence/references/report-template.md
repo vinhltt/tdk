@@ -120,10 +120,11 @@ Checked against the database: 7 orders of this buyer have the status `paid`.
 | `changed` | Change: `old behaviour` before, `pass` after, and no scenario failed after |
 | `no difference` | Change: the old version already did what the new one does |
 | `works` | New feature, or before skipped: every main scenario passed and none failed |
-| `failed` | At least one scenario failed after |
+| `failed` | At least one scenario failed after, or on the deployed environment |
 | `incomplete` | None of the above holds, for example a main scenario is `not observable` or `not run` |
 
-When several rows fit, `failed` wins. The prose never claims more than this word.
+When several rows fit, `failed` wins. The prose never claims more than this word: without a before run, it never says "as
+before", "still" or "unchanged".
 
 ## Section rules
 
@@ -134,8 +135,8 @@ When several rows fit, `failed` wins. The prose never claims more than this word
 - **Steps to repeat** lets another person repeat the test from the report alone: how to get each version running, the data,
   and every step or request.
 - **Several repositories**: write each commit as `<repo>@<commit>`, separated by commas, in the frontmatter and the tables.
-- **A deployed run** adds a `Deployed` column to "Comparison" and "Environment and data", and its files start with `deployed-`
-  instead of `before-` or `after-`.
+- **A deployed run** adds a `Deployed` column to "Comparison" and "Environment and data", its files start with `deployed-`,
+  and "PR summary" gives its result.
 - **Not tested** is never left out and never empty. Name at least the environments that were not used, each with a reason.
 - Quote what was seen verbatim, and only the part the expected result needs.
 

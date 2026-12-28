@@ -69,11 +69,14 @@ describe('tdk-test-evidence skill', () => {
     const run = flat(between(skill, '## Step 5', '## Step 6'));
     expect(run).toContain('do not run `after`, write the report with the conclusion `not reproduced`');
     expect(run).toContain('Never skip on your own');
+    expect(run).toContain('at least five times on each version');
+    expect(run).toContain('| The new version cannot be built or started | That is a setup problem, not a `fail`');
   });
 
   it('keeps evidence honest and the workspace untouched', () => {
     const rules = flat(between(skill, '## Boundaries', '## Step 1'));
     expect(missing(rules, ['A result inferred from code, logs of an earlier run, or the spec is never evidence', 'get a yes that names that step', 'remove only worktrees this run created', 'never commit', 'Never edit application code', 'never open a pull request', 'other people use', 'No password'])).toEqual([]);
+    expect(rules).toContain('Never change one to match what the app does');
   });
 
   it('puts the report in the ticket folder and ignores images and videos', () => {
@@ -106,6 +109,7 @@ describe('tdk-test-evidence references', () => {
     expect(row('works')).toContain('every main scenario passed and none failed');
     expect(row('not reproduced')).toContain('After is `not run`');
     expect(row('incomplete')).toContain('None of the above holds');
+    expect(template).toContain('When several rows fit, `failed` wins');
   });
 
   it('makes "Not tested" mandatory and masks what it cannot show', () => {

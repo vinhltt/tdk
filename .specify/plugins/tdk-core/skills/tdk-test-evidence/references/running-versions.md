@@ -21,14 +21,15 @@ Find the base commit in this order, and show it with its subject line in the Ste
 
 1. `base_commit_by_repo` in `git-map.md`. A value that is not a full object name, or that does not exist in the repository,
    is an error: STOP and ask, never fall through to source 2. Ask too when it is not an ancestor of the tested commit.
-2. `git -C <checkout> merge-base HEAD <base branch>`, when source 1 has no value, or when the branch has merged its base in
-   since: source 1 would then miss those changes, and the comparison would show more than this ticket. Take the base branch
+2. `git -C <checkout> merge-base HEAD <base branch>`, when source 1 has no value, or when it gives a newer commit than
+   source 1: the branch has then merged its base in or was rebased, and the recorded commit would show more than this
+   ticket. Take the base branch
    from the user or `git-map.md`, and ask when neither names one.
 
-When the base commit is `HEAD`:
+When the base commit is `HEAD`, look at the uncommitted and untracked files, leaving out those under `FEATURE_DIR`:
 
-- with uncommitted changes, `HEAD` is the old version and the checkout is the new one;
-- with a clean checkout, the change may already be on the base branch. Ask. When it is, ask for the commit just before it
+- with changes to the application, `HEAD` is the old version and the checkout is the new one;
+- with none, the change may already be on the base branch. Ask. When it is, ask for the commit just before it
   and use that as `before`. Only when the user confirms that a bug has no fix yet, use that row of Step 2: run the current
   checkout as `before` and create no worktree. For any other type with no change to test, STOP and say so.
 
@@ -45,8 +46,8 @@ git -C "<repo>" worktree add --detach "<worktree path>" "<base commit>"
 
 - The path is `<project root>/_worktrees/evidence/<repo name>-<short commit>` when
   `git -C "<project root>" check-ignore -q _worktrees/` succeeds. Otherwise use a new folder in the system's temporary
-  directory. Never edit `.gitignore` for this. When the path already exists, use it only if it is a clean worktree at the
-  same commit; otherwise add a suffix such as `-2`, and leave the old one alone.
+  directory. Never edit `.gitignore` for this. When the path exists, or `git -C "<repo>" worktree list` still
+  names it, add a suffix such as `-2`. Never reuse or remove a worktree another run left behind; name it in the final message.
 - `tdk-repo-worktree` does not fit here: it opens a task branch and records it in `git-map.md`. This worktree is
   detached, is never recorded there, and no work is done in it.
 - Never check out the old commit in the user's own checkout, and never stash or reset anything there.
@@ -80,8 +81,8 @@ that `--force` is needed for this reason, and use it after a yes.
 - Point both versions at the same database, so that the data is identical. Use a local or test database, never production.
 - List the changed files with `git -C <checkout> diff --name-only <base commit>` and the new ones with
   `git -C <checkout> ls-files --others --exclude-standard`. When either shows a database migration or schema change, or the
-  app migrates at start, one shared database can break the old version or lose data. Propose a separate database for each version, loaded
-  with the same data, and let the user choose.
+  app migrates at start, one shared database can break the old version or lose data. Propose a separate database for each
+  version, loaded with the same data, and let the user choose.
 - When a scenario writes data, give each version its own fresh record with the same values, or restore the starting state
   in between. Say in the report which one was done.
 - Remove records a scenario created only when the user agreed to it in Step 4.
