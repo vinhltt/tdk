@@ -4,6 +4,14 @@ All notable changes to this plugin will be documented in this file.
 
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), Semver.
 
+## [14.10.0] - 2026-12-28
+
+### Added
+- `/tdk-test-evidence` tries a finished change on the running app, before and after for a bug fix or a behaviour change and after only for a new feature, and writes one report for the pull request
+
+### Changed
+- `/tdk-implement` prints an optional `Evidence: /tdk-test-evidence <id>` line when every phase is done, and never runs it
+
 ## [14.9.1] - 2026-12-28
 
 ### Changed

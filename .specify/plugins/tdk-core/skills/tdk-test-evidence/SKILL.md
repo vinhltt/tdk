@@ -6,7 +6,7 @@ compatibility: "Requires a TDK ticket with spec.md and an app that can run on th
 user-invocable: true
 license: MIT
 metadata:
-  version: "1.0.0"
+  version: "14.10.0"
   category: "Testing"
   requires:
     - tdk-validate-task-id (tdk-utils)

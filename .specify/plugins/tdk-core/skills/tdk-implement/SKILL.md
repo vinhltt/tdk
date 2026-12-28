@@ -2,7 +2,7 @@
 name: tdk-implement
 description: "Execute phases from plan.md: all remaining phases in parallel waves by default, stopping at an unfinished blocker; in row order with --serial; or exactly one with --phase NN. Use only when the user explicitly asks to implement a task or phase; pass a phase the user names as --phase NN, and --serial only when asked to run phases one at a time. Pass --loop only when the user types it or asks to review and fix after implementing: it fixes the findings that a decision model confirms and asks about the rest once. Do not use when the user only asks what a phase contains, its status, or its dependencies; read the files and answer instead."
 metadata:
-  version: "14.9.0"
+  version: "14.10.0"
 ---
 
 ## Error Handling
