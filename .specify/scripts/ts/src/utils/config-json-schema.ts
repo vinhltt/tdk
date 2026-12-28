@@ -1,4 +1,4 @@
-import { zodToJsonSchema } from 'zod-to-json-schema';
+import { z } from 'zod';
 import { SpecifyConfigSchema } from './types';
 
 export type JsonValue = null | boolean | number | string | JsonValue[] | { [key: string]: JsonValue };
@@ -69,10 +69,8 @@ function sortJson(value: JsonValue): JsonValue {
 }
 
 export function getSpecifyConfigJsonSchema(): JsonObject {
-  const generated = zodToJsonSchema(SpecifyConfigSchema, {
-    target: 'jsonSchema7',
-    $refStrategy: 'none',
-  }) as JsonObject;
+  // Input mode keeps fields that have defaults optional in the editor schema.
+  const generated = z.toJSONSchema(SpecifyConfigSchema, { target: 'draft-7', io: 'input' }) as JsonObject;
 
   const schema: JsonObject = {
     ...generated,

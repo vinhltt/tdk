@@ -6,6 +6,23 @@ will be documented in this file.
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
+## [1.149.0] - 2026-12-28
+
+### Changed
+- **[General]** TDK runs on `zod` 4.6.7, which fixes GHSA-mrhx-c7xc-m3w5
+  - Config and settings validation errors are worded differently
+  - Config and settings validation no longer accepts `Infinity` as a number
+  - `specify.schema.json` adds `propertyNames` to open records and uses `oneOf` for `memory.reader`
+  - If you run the TypeScript sources instead of the shipped bundles, run `.specify/setup.sh` again to install `zod` 4.6.7
+- **[GitHub Config]** CI compares `tdk-memory` with its pinned upstream commit, rebuilds the `tdk-review` and `tdk-handoff` bundles, and typechecks their sources
+- **[Claude Agent Config]** `tdk-bump` requires the `tdk-review` and `tdk-handoff` bundles to rebuild without changes before a release
+
+### Fixed
+- **[tdk-core]** The shipped `/tdk-review` bundle includes the path fix that it was missing
+
+### Removed
+- **[Scripts]** The `check-memory-subtree`, `normalize-agent-version` and `sync-commands` scripts
+
 ## [1.148.0] - 2026-12-27
 
 ### Added
