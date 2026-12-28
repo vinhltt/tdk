@@ -69,7 +69,7 @@ describe('tdk-test-evidence skill', () => {
     const run = flat(between(skill, '## Step 5', '## Step 6'));
     expect(run).toContain('Do not run `after`, write the report with the conclusion `not reproduced`');
     expect(run).toContain('Never skip on your own');
-    expect(run).toContain('never conclude `fixed`: passes cannot show that such a bug is gone');
+    expect(run).toContain('never conclude `fixed`: passes cannot show that it is gone');
     expect(run).toContain('Every attempt starts from the same state, on both versions');
     expect(run).toContain('| The new version cannot be built or started | That is a setup problem, not a `fail`');
   });
@@ -106,7 +106,7 @@ describe('tdk-test-evidence references', () => {
 
   it('lets the conclusion claim only what both runs showed', () => {
     const row = (word: string): string => template.split('\n').find((line) => line.startsWith(`| \`${word}\` |`)) ?? '';
-    expect(missing(row('fixed'), ['`reproduced` before in every attempt and `pass` after', 'no scenario failed after', 'Never for a bug that appeared only in some attempts'])).toEqual([]);
+    expect(missing(row('fixed'), ['`reproduced` before in every attempt and `pass` after', 'no scenario failed after', 'Never for an intermittent bug, as Step 5 defines it'])).toEqual([]);
     expect(row('works')).toContain('every main scenario passed and none failed');
     expect(row('not reproduced')).toContain('After is `not run`');
     expect(row('incomplete')).toContain('None of the above holds');

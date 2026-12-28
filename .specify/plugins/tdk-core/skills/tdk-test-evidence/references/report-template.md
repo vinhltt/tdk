@@ -33,7 +33,7 @@ scenario with the same data.
 > | Filter orders by "Paid" | 12 orders, 5 of them unpaid | 7 orders, all paid |
 > | No filter | 12 orders | 12 orders |
 >
-> **Attach:** before-S1-step-3.png, after-S1-step-3.png, after-S1.webm
+> **Attach:** before-S1-step-3.png, after-S1-step-3.png, after-S1.webm; the rest of `evidence/` on request
 >
 > **Not tested:** the deployed test environment
 
@@ -42,7 +42,7 @@ scenario with the same data.
 | Scenario | Expected | Before (a1b2c3d) | After (d4e5f6a) | Evidence |
 |---|---|---|---|---|
 | S1 Filter orders by "Paid" | Old: unpaid orders are listed. New: paid orders only (UR-1/AS-2) | reproduced: 12 orders, 5 unpaid | pass: 7 orders, all paid | before-S1-step-3.png, after-S1-step-3.png |
-| S2 No filter (valid case) | All 12 orders (UR-1/AS-1) | pass | pass | after-S2-step-1.png |
+| S2 No filter (valid case) | All 12 orders (UR-1/AS-1) | pass | pass | before-S2-step-1.png, after-S2-step-1.png |
 | S3 Filter without a match (edge case) | The message "No orders" (Edge-1) | not run: edge case, new version only | pass | after-S3-step-2.png |
 
 ## Environment and data
@@ -114,12 +114,12 @@ Checked against the database: 7 orders of this buyer have the status `paid`.
 
 | `conclusion` | When |
 |---|---|
-| `fixed` | Bug fix: main scenario `reproduced` before in every attempt and `pass` after, and no scenario failed after. Never for a bug that appeared only in some attempts |
+| `fixed` | Bug fix: main scenario `reproduced` before in every attempt and `pass` after, and no scenario failed after. Never for an intermittent bug, as Step 5 defines it |
 | `reproduced` | Bug without a fix yet, seen on the current version |
 | `not reproduced` | The bug did not appear on the old version; After is `not run` |
 | `changed` | Change: `old behaviour` before, `pass` after, and no scenario failed after |
 | `no difference` | Change: the old version already did what the new one does |
-| `works` | New feature, before skipped, or a bug that appeared only in some attempts before: every main scenario passed and none failed. For such a bug the prose gives both counts and says that the passes do not prove the fix |
+| `works` | New feature, before skipped, or an intermittent bug that was reproduced before: every main scenario passed and none failed. For such a bug the prose gives both counts and says that the passes do not prove the fix |
 | `failed` | At least one scenario failed after, or on the deployed environment |
 | `incomplete` | None of the above holds, for example a main scenario is `not observable` or `not run` |
 

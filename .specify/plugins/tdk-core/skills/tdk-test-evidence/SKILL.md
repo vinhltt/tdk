@@ -108,10 +108,10 @@ Create the run folder first, as Step 6 says. Run `before` first when the type ne
   the bug.
 - **Same scenario, same data.** Every attempt starts from the same state, on both versions. When a scenario changes data,
   use a fresh record for each attempt, or the reset the user agreed to in Step 4.
-- **Repeat a bug's main scenario.** Run it twice on the old version, each in a new session. When it shows the bug only
-  sometimes, or the spec or the user calls the bug intermittent, timing-related or concurrent, report the counts on both
-  versions, for example `reproduced (1 of 2)`, and never conclude `fixed`: passes cannot show that such a bug is gone. Run
-  more attempts only when the user asks for a number.
+- **Repeat a bug's main scenario.** Run it twice on the old version, each in a new session. The bug is **intermittent** when
+  it shows only in some attempts, or when the spec or the user calls it intermittent, timing-related or concurrent. For such
+  a bug, report the counts on both versions, for example `reproduced (1 of 2)`, and never conclude `fixed`: passes cannot
+  show that it is gone. Run more attempts only when the user asks for a number.
 - **Record what came back,** verbatim: the visible text, or the status and the relevant part of the response body. An
   HTTP 200 or the absence of an error proves nothing by itself. When the result is stored, also check it with a
   read-only query or a second request when possible.
@@ -145,7 +145,7 @@ every image before keeping it.
 ## Step 7: Clean up and report
 
 1. Stop every server, browser session and recording this run started, and restore every config file it changed. Check that
-   the ports are free again. When something cannot be stopped or restored, say so.
+   the ports are free again. Name every database or record this run created and left behind. When something cannot be stopped or restored, say so.
 2. Ask before removing the worktrees this run created. A "no" leaves them, with their paths in the final message.
 3. Print the conclusion, the comparison table, the report path, the files under `evidence/` to attach to the pull request,
    and what was not tested. Suggest that the user review the report and commit it: an uncommitted report blocks

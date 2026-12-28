@@ -35,8 +35,8 @@ Then compare the application with the base commit, counting committed, uncommitt
 under `FEATURE_DIR`:
 
 - **It differs:** the base commit is the old version and the checkout is the new one, also when the change is not committed yet.
-- **It does not differ:** ask whether the change is already on the base branch. When it is, ask for the commit just before it
-  and use that as `before`. Only when the user confirms that a bug has no fix yet, use that row of Step 2: run the current
+- **It does not differ:** ask whether the change is already on the base branch. When it is, a `feature` runs the checkout as
+  `after`; for the other types, ask for the commit just before the change and use that as `before`. Only when the user confirms that a bug has no fix yet, use that row of Step 2: run the current
   checkout as `before` and create no worktree. For any other type with no change to test, STOP and say so.
 
 When the user gives two URLs, use them and build nothing. Ask which commit each one runs, and write `commit: not
