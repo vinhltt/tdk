@@ -70,6 +70,7 @@ describe('tdk-test-evidence skill', () => {
     expect(run).toContain('Do not run `after`, write the report with the conclusion `not reproduced`');
     expect(run).toContain('Never skip on your own');
     expect(run).toContain('at least five times on each version');
+    expect(run).toContain('Every attempt starts from the same state, on both versions');
     expect(run).toContain('| The new version cannot be built or started | That is a setup problem, not a `fail`');
   });
 
@@ -93,7 +94,7 @@ describe('tdk-test-evidence skill', () => {
 
 describe('tdk-test-evidence references', () => {
   it('runs the old version from a detached worktree and leaves the user checkout alone', () => {
-    expect(missing(flat(versions), ['worktree add --detach', 'merge-base HEAD', 'base_commit_by_repo', "Never check out the old commit in the user's own checkout", 'never stop that process', 'migration', 'ls-files --others --exclude-standard', 'rev-parse --abbrev-ref HEAD', 'STOP and ask, never fall through to source 2'])).toEqual([]);
+    expect(missing(flat(versions), ['worktree add --detach', 'merge-base HEAD', 'base_commit_by_repo', "Never check out the old commit in the user's own checkout", 'never stop that process', 'migration', 'ls-files --others --exclude-standard', 'rev-parse --abbrev-ref HEAD', 'is an error: STOP and ask', 'the branch is already merged, so propose the recorded one', 'leaving out those under `FEATURE_DIR`', 'Never reuse or remove a worktree another run left behind', 'before each attempt'])).toEqual([]);
   });
 
   it('keeps every report section, in order', () => {
@@ -109,7 +110,8 @@ describe('tdk-test-evidence references', () => {
     expect(row('works')).toContain('every main scenario passed and none failed');
     expect(row('not reproduced')).toContain('After is `not run`');
     expect(row('incomplete')).toContain('None of the above holds');
-    expect(template).toContain('When several rows fit, `failed` wins');
+    expect(row('failed')).toContain('or on the deployed environment');
+    expect(missing(flat(template), ['When several rows fit, `failed` wins', 'without a before run, it never says'])).toEqual([]);
   });
 
   it('makes "Not tested" mandatory and masks what it cannot show', () => {

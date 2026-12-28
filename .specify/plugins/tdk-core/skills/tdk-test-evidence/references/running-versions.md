@@ -17,18 +17,23 @@ repository's `Branch` in `git-map.md`, or with `feature_branch` of the spec when
 recorded worktree is gone, ask which checkout or commit to test. A checkout on another task's branch would put that task's
 result in this report.
 
-Find the base commit in this order, and show it with its subject line in the Step 4 message:
+Find the base commit from two sources:
 
-1. `base_commit_by_repo` in `git-map.md`. A value that is not a full object name, or that does not exist in the repository,
-   is an error: STOP and ask, never fall through to source 2. Ask too when it is not an ancestor of the tested commit.
-2. `git -C <checkout> merge-base HEAD <base branch>`, when source 1 has no value, or when it gives a newer commit than
-   source 1: the branch has then merged its base in or was rebased, and the recorded commit would show more than this
-   ticket. Take the base branch from the user or `git-map.md`, and ask when neither names one.
+- **Recorded:** `base_commit_by_repo` in `git-map.md`. A value that is not a full object name, or that does not exist in the
+  repository, is an error: STOP and ask. Ask too when it is not an ancestor of the tested commit.
+- **Computed:** `git -C <checkout> merge-base HEAD <base branch>`. Take the base branch from the user or `git-map.md`, and ask
+  when neither names one.
 
-When the base commit is `HEAD`, look at the uncommitted and untracked files, leaving out those under `FEATURE_DIR`:
+Use the recorded one when there is one and both agree, else the computed one. When they differ, list
+`git -C <checkout> log --oneline <recorded>..<computed>`, propose one, and let the user decide in Step 4: commits of other
+work mean that the branch was rebased or has merged its base in, so propose the computed one; commits of this ticket mean
+that the branch is already merged, so propose the recorded one. Always show the chosen commit with its subject line.
 
-- with changes to the application, `HEAD` is the old version and the checkout is the new one;
-- with none, the change may already be on the base branch. Ask. When it is, ask for the commit just before it
+Then compare the application with the base commit, counting committed, uncommitted and untracked files and leaving out those
+under `FEATURE_DIR`:
+
+- **It differs:** the base commit is the old version and the checkout is the new one, also when the change is not committed yet.
+- **It does not differ:** ask whether the change is already on the base branch. When it is, ask for the commit just before it
   and use that as `before`. Only when the user confirms that a bug has no fix yet, use that row of Step 2: run the current
   checkout as `before` and create no worktree. For any other type with no change to test, STOP and say so.
 
@@ -82,6 +87,6 @@ that `--force` is needed for this reason, and use it after a yes.
   `git -C <checkout> ls-files --others --exclude-standard`. When either shows a database migration or schema change, or the
   app migrates at start, one shared database can break the old version or lose data. Propose a separate database for each
   version, loaded with the same data, and let the user choose.
-- When a scenario writes data, give each version its own fresh record with the same values, or restore the starting state
-  in between. Say in the report which one was done.
+- When a scenario writes data, give each attempt its own fresh record with the same values, or restore the starting state
+  before each attempt. Say in the report which one was done.
 - Remove records a scenario created only when the user agreed to it in Step 4.

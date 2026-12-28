@@ -92,7 +92,7 @@ and wait for the answer. Until then, start nothing, send no request and create n
 - each version: repository, branch, commit, uncommitted changes, URL or start command, port, database
 - commands that change something: the worktree, the dependency install, submodules, a config file
 - the driver, the account role, and whether the driver can save screenshots and record video
-- steps that write data, with the environment each one writes to; steps on a shared environment on their own line
+- steps that write data, with the environment each one writes to and how many attempts repeat them; steps on a shared environment on their own line
 - files the user must provide, questions the spec leaves open, and anything missing
 
 A missing driver blocks only UI scenarios: offer the API path when it reaches the same behaviour, or wait for the user to
@@ -105,8 +105,8 @@ Create the run folder first, as Step 6 says. Run `before` first when the type ne
 
 - **New session per attempt.** Use a fresh browser session or a new sign-in for every attempt; a session cache can hide
   the bug.
-- **Same scenario, same data.** Bring the data back to the same starting state before the second version when a
-  scenario changes it.
+- **Same scenario, same data.** Every attempt starts from the same state, on both versions. When a scenario changes data,
+  reset it or use a fresh record before each attempt.
 - **Repeat a bug's main scenario.** Run it at least twice on the old version. When it does not show the bug every time, or
   the spec or the user calls the bug intermittent, timing-related or concurrent, run it at least five times on each
   version, each in a new session, and report the counts, for example `reproduced (2 of 5)`. One pass never shows that such a
@@ -115,7 +115,8 @@ Create the run folder first, as Step 6 says. Run `before` first when the type ne
   HTTP 200 or the absence of an error proves nothing by itself. When the result is stored, also check it with a
   read-only query or a second request when possible.
 - **Screenshot** the step that shows the result, on both versions, as
-  `evidence/<before|after>-<scenario>-step-<n>.png` (`deployed-` for a deployed run). Record a video of the main scenario
+  `evidence/<before|after>-<scenario>-step-<n>.png` (`deployed-` for a deployed run). From several attempts, keep
+  the images of one that shows the reported result. Record a video of the main scenario
   when the driver can, as `evidence/<before|after>-<scenario>.<ext>`. When the driver cannot, write
   `screenshot: n/a (driver)` or `video: n/a (driver)` and go on.
 - **Never record a sign-in.** Start the video after it.
