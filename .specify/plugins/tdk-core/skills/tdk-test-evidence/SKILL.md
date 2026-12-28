@@ -92,8 +92,9 @@ and wait for the answer. Until then, start nothing, send no request and create n
 - each version: repository, branch, commit, uncommitted changes, URL or start command, port, database
 - commands that change something: the worktree, the dependency install, submodules, a config file
 - the driver, the account role, and whether the driver can save screenshots and record video
-- steps that write data, with the environment each one writes to and how many attempts repeat them; steps on a shared environment on their own line
-- files the user must provide, questions the spec leaves open, and anything missing
+- steps that write data, with the environment each one writes to, and how each attempt gets its starting state: a fresh
+  record, or the exact command that resets it and what that deletes; steps on a shared environment on their own line
+- ignored files the old version needs from the user, questions the spec leaves open, and anything missing
 
 A missing driver blocks only UI scenarios: offer the API path when it reaches the same behaviour, or wait for the user to
 name a driver. Ask again only for something the user has not agreed to: a new data write, a new command that changes
@@ -106,11 +107,11 @@ Create the run folder first, as Step 6 says. Run `before` first when the type ne
 - **New session per attempt.** Use a fresh browser session or a new sign-in for every attempt; a session cache can hide
   the bug.
 - **Same scenario, same data.** Every attempt starts from the same state, on both versions. When a scenario changes data,
-  reset it or use a fresh record before each attempt.
-- **Repeat a bug's main scenario.** Run it at least twice on the old version. When it does not show the bug every time, or
-  the spec or the user calls the bug intermittent, timing-related or concurrent, run it at least five times on each
-  version, each in a new session, and report the counts, for example `reproduced (2 of 5)`. One pass never shows that such a
-  bug is fixed.
+  use a fresh record for each attempt, or the reset the user agreed to in Step 4.
+- **Repeat a bug's main scenario.** Run it twice on the old version, each in a new session. When it shows the bug only
+  sometimes, or the spec or the user calls the bug intermittent, timing-related or concurrent, report the counts on both
+  versions, for example `reproduced (1 of 2)`, and never conclude `fixed`: passes cannot show that such a bug is gone. Run
+  more attempts only when the user asks for a number.
 - **Record what came back,** verbatim: the visible text, or the status and the relevant part of the response body. An
   HTTP 200 or the absence of an error proves nothing by itself. When the result is stored, also check it with a
   read-only query or a second request when possible.

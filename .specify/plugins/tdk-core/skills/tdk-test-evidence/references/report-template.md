@@ -105,7 +105,7 @@ Checked against the database: 7 orders of this buyer have the status `paid`.
 
 | Word | When |
 |---|---|
-| `reproduced` / `not reproduced` | Only in Before of a bug: the wrong result the scenario predicts was seen, or was not seen. Add the counts when it did not appear every time: `reproduced (2 of 5)` |
+| `reproduced` / `not reproduced` | Only in Before of a bug: the wrong result the scenario predicts was seen, or was not seen. Add the counts when it did not appear every time: `reproduced (1 of 2)` |
 | `old behaviour` | Only in Before of a `change`: what the old version does, stated in the cell |
 | `pass` | The whole expected result was seen |
 | `fail` | Something else was seen; the cell says what, and how often |
@@ -114,12 +114,12 @@ Checked against the database: 7 orders of this buyer have the status `paid`.
 
 | `conclusion` | When |
 |---|---|
-| `fixed` | Bug fix: main scenario `reproduced` before and `pass` after, and no scenario failed after. When it was reproduced only in some attempts, every one of at least five attempts passed after, and the prose gives both counts |
+| `fixed` | Bug fix: main scenario `reproduced` before in every attempt and `pass` after, and no scenario failed after. Never for a bug that appeared only in some attempts |
 | `reproduced` | Bug without a fix yet, seen on the current version |
 | `not reproduced` | The bug did not appear on the old version; After is `not run` |
 | `changed` | Change: `old behaviour` before, `pass` after, and no scenario failed after |
 | `no difference` | Change: the old version already did what the new one does |
-| `works` | New feature, or before skipped: every main scenario passed and none failed |
+| `works` | New feature, before skipped, or a bug that appeared only in some attempts before: every main scenario passed and none failed. For such a bug the prose gives both counts and says that the passes do not prove the fix |
 | `failed` | At least one scenario failed after, or on the deployed environment |
 | `incomplete` | None of the above holds, for example a main scenario is `not observable` or `not run` |
 

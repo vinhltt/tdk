@@ -21,13 +21,15 @@ Find the base commit from two sources:
 
 - **Recorded:** `base_commit_by_repo` in `git-map.md`. A value that is not a full object name, or that does not exist in the
   repository, is an error: STOP and ask. Ask too when it is not an ancestor of the tested commit.
-- **Computed:** `git -C <checkout> merge-base HEAD <base branch>`. Take the base branch from the user or `git-map.md`, and ask
-  when neither names one.
+- **Computed:** `git -C <checkout> merge-base HEAD <base branch>`. Take the base branch from the
+  `Base ref` in `git-map.md`, the `milestone_branch` of the spec, or the user. Ask when none names one, unless there is a
+  recorded commit: then use that one.
 
 Use the recorded one when there is one and both agree, else the computed one. When they differ, list
 `git -C <checkout> log --oneline <recorded>..<computed>`, propose one, and let the user decide in Step 4: commits of other
 work mean that the branch was rebased or has merged its base in, so propose the computed one; commits of this ticket mean
-that the branch is already merged, so propose the recorded one. Always show the chosen commit with its subject line.
+that the branch is already merged, so propose the recorded one. An empty list means that the computed commit is the older
+one: propose the recorded one. Always show the chosen commit with its subject line.
 
 Then compare the application with the base commit, counting committed, uncommitted and untracked files and leaving out those
 under `FEATURE_DIR`:
@@ -55,8 +57,9 @@ git -C "<repo>" worktree add --detach "<worktree path>" "<base commit>"
 - `tdk-repo-worktree` does not fit here: it opens a task branch and records it in `git-map.md`. This worktree is
   detached, is never recorded there, and no work is done in it.
 - Never check out the old commit in the user's own checkout, and never stash or reset anything there.
-- A new worktree has tracked files only. List the ignored files the app needs (`.env`, local settings, certificates) and
-  let the user provide them; never copy a secret yourself. Install dependencies there with the project's own lockfile
+- A new worktree has tracked files only. List in Step 4 the ignored files the app needs (`.env`, local settings,
+  certificates). After creating the worktree, print the commands that copy them there, and wait until the user says that they
+  ran them; never copy or open a secret yourself. This pause is planned: it is no reason to skip before. Install dependencies there with the project's own lockfile
   command, once the user has agreed to it.
 - When the repository has submodules, run `git -C "<worktree path>" submodule update --init`. This also writes the submodule
   URLs to the repository's shared git config, so list it in Step 4.
@@ -87,6 +90,7 @@ that `--force` is needed for this reason, and use it after a yes.
   `git -C <checkout> ls-files --others --exclude-standard`. When either shows a database migration or schema change, or the
   app migrates at start, one shared database can break the old version or lose data. Propose a separate database for each
   version, loaded with the same data, and let the user choose.
-- When a scenario writes data, give each attempt its own fresh record with the same values, or restore the starting state
-  before each attempt. Say in the report which one was done.
+- When a scenario writes data, give each attempt its own fresh record with the same values. Restore the starting state only
+  with the command the user agreed to in Step 4, and never drop, truncate or reseed a whole database. Say in the report
+  which one was done.
 - Remove records a scenario created only when the user agreed to it in Step 4.
