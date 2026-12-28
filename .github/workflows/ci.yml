@@ -112,6 +112,12 @@ jobs:
         working-directory: packages/tdk-setup
         run: bunx tsc --noEmit
 
+      - name: Typecheck skill scripts (tdk-review, tdk-handoff)
+        if: ${{ !cancelled() }}
+        run: |
+          (cd .specify/plugins/tdk-core/skills/tdk-review/scripts && bun run typecheck)
+          (cd .specify/plugins/tdk-utils/skills/tdk-handoff/scripts && bun run typecheck)
+
       - name: Test plugin hooks (node --test __tests__)
         if: ${{ !cancelled() }}
         run: node --test .specify/plugins/*/__tests__/*.test.cjs
@@ -202,3 +208,11 @@ jobs:
       - name: Check release manifest is up to date
         if: ${{ !cancelled() }}
         run: bun .claude/skills/tdk-bump/scripts/generate-release-manifest.ts --project-root . --check
+
+      # These skill bundles are committed build output that the plugin bundle check does not cover.
+      - name: Check skill bundles are up to date
+        if: ${{ !cancelled() && runner.os == 'Linux' }}
+        run: |
+          (cd .specify/plugins/tdk-core/skills/tdk-review/scripts && bun run build)
+          (cd .specify/plugins/tdk-utils/skills/tdk-handoff/scripts && bun run build:handoff-export)
+          git diff --exit-code --stat -- '.specify/plugins/*/skills/*/scripts/*.js'
