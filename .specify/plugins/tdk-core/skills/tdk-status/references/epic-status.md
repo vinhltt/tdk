@@ -36,8 +36,9 @@ Why: epic-prd.md exists and has no blocking question, high-level-design.md does 
 
 1. **Seeds** are the rows of `## Child Spec Seeds` in `tasks-breakdown.md`, and nothing else. Never list the
    `tasks-breakdown/` directory to find seeds, and ignore the `Status` cell: no skill keeps it current.
-2. **Children** are the specs whose `promoted_from` is `<epic-id>#<slice_key>`. Read that frontmatter line of every
-   `<specs root>/<folder>/<id>/spec.md` and `<specs root>/archive/<folder>/<id>/spec.md`, in every folder. Compare the
+2. **Children** are the specs whose `promoted_from` is `<epic-id>#<slice_key>`. Read that frontmatter line of every file
+   that matches `<specs root>/*/*/spec.md` or `<specs root>/archive/*/*/spec.md`. Keep the first `*` a wildcard: a child
+   may sit in any folder, such as `hotfix/`, and a search of the default folder and the archive alone misses it. Compare the
    whole epic id, folder included and ignoring case, so `epic-001` and `epic-0011`, or two epics in different folders, never mix.
 3. **Child state:** run the collector of Step 2 of `SKILL.md` once per child, with `<id>` for the default folder,
    `<folder>/<id>` for another one, and `archive/<folder>/<id>` for an archived child. For an archived child, also read
@@ -113,7 +114,8 @@ finished, or every open seed waits for a cancelled one.
 
 ## 6. Print The Report
 
-Print it as plain text in this shape, in place of every section of Step 3 in `SKILL.md`:
+Print it as plain text in this shape, in place of every section of Step 3 in `SKILL.md`. The report is the whole answer:
+add no comment before or after it, and do not mention specs that belong to other epics.
 
 ```text
 Epic: epic-001    Progress: 1/7 seeds finished
