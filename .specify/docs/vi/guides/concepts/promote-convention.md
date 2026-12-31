@@ -151,8 +151,9 @@ hãy tự close issue trên tracker.
 
 - Không có automatic promote heuristics hoặc marker engine — chỉ manual content-seed.
 - Không có path nesting `{epic}/{child}` và không có project-level epic root.
-- Không có status-rollup dashboards trong TDK. Tracker sync (opt-in) chỉ đổi
-  status của issue spec và seed trên board của tracker khi khai báo `tracker` yêu
-  cầu, và không bao giờ roll up status của epic.
+- TDK không lưu status của epic: `/tdk-status <epic-id>` báo tiến độ các child
+  theo yêu cầu. Tracker sync (opt-in) chỉ đổi status của issue spec và seed trên
+  board của tracker khi khai báo `tracker` yêu cầu, và không bao giờ roll up
+  status của epic.
 - Epic PRD/HLD artifacts là parent decomposition context, không phải parent `spec.md`.
 - Child specs không chạy HLD by default; chúng chạy specify -> clarify -> plan -> implement.

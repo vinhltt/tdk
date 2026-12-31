@@ -42,6 +42,29 @@ describe('status preflight skill contract', () => {
     expect(statusSkill).toContain('They never change the Recommendation');
   });
 
+  it('tdk-status routes an epic to its own report instead of the collector', () => {
+    const epicReport = read(resolve(dirname(STATUS_SKILL), 'references/epic-status.md'));
+    const route = statusSkill.slice(statusSkill.indexOf('## Step 1.5'), statusSkill.indexOf('## Step 2'));
+    expect(statusSkill).toContain('proceed to Step 1.5');
+    expect(route).toContain('it has `tasks-breakdown.md`');
+    expect(route).toContain('it has no `spec.md`, and has');
+    expect(route).toContain('load `references/epic-status.md`');
+    expect(route).toContain('Do not run the collector on the epic');
+    expect(epicReport).not.toContain('/tdk-specify <epic-id>');
+    expect(epicReport).toContain('only a passed review finishes its seed');
+    expect(epicReport).toMatch(/An in-progress child on the\s+Waiting line is never in either/);
+    expect(epicReport).toContain('write no file');
+    expect(epicReport).toContain('A child with an error is never `Do next`');
+    expect(epicReport).toMatch(
+      /1\. In-progress children[\s\S]+2\. Children that need review[\s\S]+3\. Ready seeds without[\s\S]+4\. Ready seeds with an[\s\S]+5\. Children that are finished/
+    );
+  });
+
+  it('tdk-status points a child of an epic back to the epic', () => {
+    expect(statusSkill).toContain('Print nothing for any other value');
+    expect(statusSkill).toMatch(/`promoted_from`[\s\S]+`<epic-id>#<slice_key>`[\s\S]+\nEpic: \/tdk-status <epic-id>\n/);
+  });
+
   it('tdk-implement runs the status collector before execution', () => {
     expect(implementSkill).toContain('### Step 2: Status Preflight');
     expect(implementContract).toContain('src/commands/feature/status.ts {TASK_ID}');

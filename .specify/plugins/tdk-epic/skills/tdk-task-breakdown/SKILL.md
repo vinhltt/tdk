@@ -210,6 +210,7 @@ Report:
 - The wave list and the longest chain from `## Dependency Graph`
 - Relative paths for `{FEATURE_DIR}/index.md`, `tasks-breakdown.md`, and each seed file
 - Reminder: child specs start with `/tdk-specify <child-id> "<seed>"`
+- Reminder: `/tdk-status {TASK_ID}` shows, at any time, which seeds are finished, ready, or waiting, and what to do next
 - Reminder: this skill's own steps never create tracker issues; opt-in sync is the `tdk-tracker` plugin
 - Readiness: the verdict read in Step 2 (`PASS`, `CONCERNS`, or `legacy HLD`) with each concern and its slice key
 - Review Log: the Step 2 warning, when `## Review Log` is missing or its latest session was skipped by `--no-review` or has pending items

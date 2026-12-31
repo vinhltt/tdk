@@ -1,6 +1,6 @@
 ---
 name: tdk-status
-description: "This skill should be used when the user asks to 'check status', 'tdk-status', 'what's the progress of <task-id>', 'which branch is each repo on', or needs a read-only report of a TDK feature's artifacts, phase progress, and per-repository branch state. Never modifies files."
+description: "This skill should be used when the user asks to 'check status', 'tdk-status', 'what's the progress of <task-id>', 'which branch is each repo on', 'how far is epic <epic-id>', 'which child of the epic should I do next', or needs a read-only report of a TDK feature's artifacts, phase progress, and per-repository branch state, or of an epic's child specs, what is ready or waiting, and the next command. Never modifies files."
 metadata:
   version: "14.9.0"
 ---
@@ -11,7 +11,7 @@ metadata:
 If ANY script returns an error, STOP immediately and report to user. Do NOT attempt workarounds.
 
 ## Purpose
-Display comprehensive status for any TDK feature workflow. **Read-only command - never modifies files.**
+Display comprehensive status for any TDK feature workflow, or for the child specs of an epic. **Read-only command - never modifies files.**
 
 Source of truth: `plan.md` `## Phases` table. Missing `plan.md` or missing `## Phases` section → clear error.
 
@@ -121,12 +121,24 @@ The collector reads `plan.md` `## Phases`; appended phase files are visible only
 Parse `$ARGUMENTS` for feature ID:
 
 **If provided** (e.g., `mrr-1823`, `hotfix/aa-2`):
-- Convert to lowercase, proceed to Step 2. The collector finds the feature folder whatever its case on disk
+- Convert to lowercase, proceed to Step 1.5. The collector finds the feature folder whatever its case on disk
 
 **If missing**:
 - Search conversation for previous `/tdk-*` command with task_id
 - If found: confirm with AskUserQuestion → proceed
-- If not found: show `Usage: /tdk-status <task-id>` → STOP
+- If not found: show `Usage: /tdk-status <task-id | epic-id>` → STOP
+
+## Step 1.5: Route An Epic
+
+Look at the feature directory, `<specsRoot>/<folder>/<ticket>/` (`specs.root` and `specs.defaultFolder` in
+`.specify/.specify.json`, `.specify` and `feature` when unset; match the folder name in any case). It is an epic when:
+
+- it has `tasks-breakdown.md`, or
+- it has no `spec.md`, and has `discovery.md`, `epic-prd.md`, `high-level-design.md` or `tracker-links.md`.
+
+For an epic, load `references/epic-status.md`, follow it, and skip Steps 2 and 3. Do not run the collector on the epic
+id itself: it knows only single specs, reports an epic as `empty`, and recommends `/tdk-specify <epic-id>`, which is
+never right for an epic. Any other directory, or none, continues with Step 2.
 
 ## Step 2: Run Status Collector
 
@@ -144,7 +156,7 @@ fi
 Parse the JSON output. If `error` or `phasesParseError` field exists, display error message and STOP.
 
 **Error conditions (no fallback):**
-- Missing `plan.md` → show error: "No plan.md found. Run `/tdk-plan <task-id>` to create one."
+- Missing `plan.md` → show error: "No plan.md found. Run `/tdk-plan <task-id>` to create one." Then print the `Epic:` line of Step 3 when it applies.
 - Missing `## Phases` section → show error: "plan.md has no ## Phases table. Run `/tdk-plan <task-id>` to regenerate."
 
 ## Step 3: Render Formatted Report
@@ -288,6 +300,13 @@ matching row wins, in this order. `recommendation.rule` names the row:
 | `review-stale` | latest full review older than `plan.md` / phase files | `/tdk-review <id>` | — |
 | `review-changes` | latest full verdict `changes_requested` | `/tdk-plan <id> "reviews/<file>"` when a seed was parsed, else `/tdk-plan <id>` | `/tdk-review <id>` |
 | `archive-ready` | latest full verdict `pass` / `pass_with_concerns` | `/tdk-archive <id>` | `/tdk-plan <id> "reviews/<file>"` when `pass_with_concerns` left seeds |
+
+When `promoted_from` in the feature's `spec.md` frontmatter has the form `<epic-id>#<slice_key>`, print one more line
+right after the recommendation, with the epic id copied as written. Print nothing for any other value:
+
+```text
+Epic: /tdk-status <epic-id>
+```
 
 ### 💭 Agent Insight (optional)
 After the Recommendation, add this section only when something material is worth saying; omit it otherwise.
