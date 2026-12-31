@@ -6,6 +6,19 @@ will be documented in this file.
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
+## [1.151.1] - 2026-12-31
+
+### Added
+- **[tdk-core]**
+  - `/tdk-status <epic-id>` reports every child spec of an epic, the seeds that are ready or waiting, and the next command to run
+  - `/tdk-status <epic-id>` names the next epic command when the epic has no `tasks-breakdown.md` yet, and never suggests `/tdk-specify` for the epic itself
+- **[General]** `.specify/tests/evals` holds two more cases for `/tdk-status`: an epic in progress and an epic without a breakdown
+
+### Changed
+- **[tdk-core]** `/tdk-status` of a child spec prints an `Epic: /tdk-status <epic-id>` line that leads back to the epic report
+- **[tdk-epic]** `/tdk-task-breakdown` ends with a reminder that `/tdk-status <epic-id>` shows the progress of the epic
+- **[Docs]** The skills guide, workflow map, promote convention, epic start guide and progress scenario describe the epic report in English and Vietnamese
+
 ## [1.151.0] - 2026-12-28
 
 ### Added

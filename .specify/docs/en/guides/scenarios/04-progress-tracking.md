@@ -66,6 +66,54 @@ Sub-workspaces (3)
 A ⚠️ line means that repository is on a different branch than the task recorded — often because it is busy
 with other work. `/tdk-repo-worktree create` gives the task its own working root without disturbing it.
 
+### 3. Check epic progress
+
+```
+/tdk-status epic-001
+```
+
+**What happens**: for an epic id, the report covers the epic's child specs, with one line per child and one for each
+seed of `tasks-breakdown.md` that has none. Before `tasks-breakdown.md` exists, it prints the next epic command instead.
+
+Example output:
+
+```text
+Epic: epic-001    Progress: 1/7 seeds finished
+
+001 sample-core    feat-011  finished (archived)
+002 sample-store   feat-012  in progress, 1/2 phases
+003 sample-api     feat-013  done, not reviewed
+004 sample-ui      -         not started
+005 sample-report  feat-015  draft
+006 sample-export  -         not started
+007 sample-login   -         not started
+
+Ready to start: 004, 007 (check: SSO rollout)
+Waiting: 005 (002 in progress), 006 (003 needs review, 004 not started)
+
+Do next: /tdk-implement feat-012 --phase 02
+Also possible:
+- /tdk-review feat-013
+- 004 sample-ui: run the Suggested Child Spec Command in tasks-breakdown/task-004-sample-ui.md
+- 007 sample-login: run the Suggested Child Spec Command in tasks-breakdown/task-007-sample-login.md (check: SSO rollout)
+
+A child spec created without its "Seed ref:" line is not linked and shows as not started.
+```
+
+How to read it:
+
+- **Progress** counts finished seeds. A seed is finished only after its child passed review; an implemented child
+  without a passed review does not count. The exception is a child archived from `done`: it counts, and shows
+  `finished (archived without review)` when it never had a full review.
+- **Ready to start** lists seeds not started whose dependencies on other seeds are all finished. `(check: ...)` names
+  an external dependency that only you can confirm.
+- **Waiting** lists seeds held back by an unfinished seed, with that seed's state.
+- **Do next** is the work to take first; **Also possible** lists what else you can do now.
+- The report is computed on each call and never stored.
+- A child spec created without its `Seed ref:` line is not linked, so its seed shows as not started.
+
+`/tdk-status` on a child of an epic also prints an `Epic: /tdk-status <epic-id>` line after the recommendation.
+
 ## Tips
 
 - `status` is read-only — safe to run at any time without side effects.

@@ -73,6 +73,7 @@ describe('tdk-task-breakdown skill contract', () => {
     expect(skill).toContain('Start first child `/tdk-specify` (Recommended)');
     expect(skill).toContain('Read the first seed in `tasks-breakdown.md` whose `Depends on` names no other seed');
     expect(skill).toContain('Choose a different child seed');
+    expect(skill).toContain('Reminder: `/tdk-status {TASK_ID}` shows');
   });
 
   it('keeps child implementation lane out of HLD by default', () => {

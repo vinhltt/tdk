@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
-  "tdkVersion": "1.151.0",
+  "tdkVersion": "1.151.1",
   "algorithm": "sha256",
-  "generatedAt": "2026-12-28T15:23:38.822Z",
+  "generatedAt": "2026-12-31T13:59:00.032Z",
   "rules": {
     "source": "distribute.json",
     "ship": [
@@ -101,8 +101,8 @@
       "mode": "0644"
     },
     ".specify/docs/en/guides/concepts/promote-convention.md": {
-      "sha256": "681af6d1a3f51efffc994e4c8109124fce602c283e555ea2d491a84602d63b9e",
-      "size": 7394,
+      "sha256": "8d5ef89e7244b4e81a036622bbf845e2fbce9f73420dd21d03d94ec044cc53b6",
+      "size": 7445,
       "mode": "0644"
     },
     ".specify/docs/en/guides/index.md": {
@@ -111,8 +111,8 @@
       "mode": "0644"
     },
     ".specify/docs/en/guides/scenarios/00-epic-start-guide.md": {
-      "sha256": "e9964e923d0f17c7a3ac505a92264695aeedbc626ebb2ef72876dab703e34008",
-      "size": 16138,
+      "sha256": "db0ded1fe5b433ebf9a460a8b151711a6db0b086915f24fd0ec116e3d7db9a8c",
+      "size": 16423,
       "mode": "0644"
     },
     ".specify/docs/en/guides/scenarios/01-child-feature-implementation.md": {
@@ -126,8 +126,8 @@
       "mode": "0644"
     },
     ".specify/docs/en/guides/scenarios/04-progress-tracking.md": {
-      "sha256": "3a26ce35e8f1033f2a29b8455c23ad9edb5e5a163bee09284fd6a952b9cb9a34",
-      "size": 3088,
+      "sha256": "6203e809d84f0d70223447a5005d566679111fc777e35456830e50b00bb4fd31",
+      "size": 5209,
       "mode": "0644"
     },
     ".specify/docs/en/guides/scenarios/10-greenfield-full-start-architecture-topology.md": {
@@ -151,13 +151,13 @@
       "mode": "0644"
     },
     ".specify/docs/en/guides/skills-guide.md": {
-      "sha256": "d3f3a696079efd48a4d84b0fb2bfa7baef72a164c07984cbc0c16566dee23822",
-      "size": 152961,
+      "sha256": "7d4af4b8a3822a1c47e4b3c3629c19a4e73038a59ca8512e36d3bea5e276e0bb",
+      "size": 153322,
       "mode": "0644"
     },
     ".specify/docs/en/guides/workflow-map.md": {
-      "sha256": "258ad292e332bbe130813a25899aab041038401dd6e8fe917687643d5f06c9fc",
-      "size": 36798,
+      "sha256": "9c2e8ac6002a519585eaabc5703f3e9411883fa5b015e3f0dfb7e48cd244da21",
+      "size": 36861,
       "mode": "0644"
     },
     ".specify/docs/tdk-memory-subtree.md": {
@@ -171,8 +171,8 @@
       "mode": "0644"
     },
     ".specify/docs/vi/guides/concepts/promote-convention.md": {
-      "sha256": "bdb7e7a9b849069676e6f4f67d0310025e21c09f3c49bfd969e21c32506db3da",
-      "size": 7824,
+      "sha256": "00d835a27d9593f09fa088076f4b2c7f28f05404c61e2f93b63d64d021534f16",
+      "size": 7884,
       "mode": "0644"
     },
     ".specify/docs/vi/guides/index.md": {
@@ -181,8 +181,8 @@
       "mode": "0644"
     },
     ".specify/docs/vi/guides/scenarios/00-epic-start-guide.md": {
-      "sha256": "3375a68b1bdd4c79ba42bad8de6db43645a1040f7128238e5621c4d253b0d1a9",
-      "size": 17677,
+      "sha256": "05d6ccf7c4a1c293391431c75481564928b3d1b14a4ae3f68ec37562d6419913",
+      "size": 17994,
       "mode": "0644"
     },
     ".specify/docs/vi/guides/scenarios/01-child-feature-implementation.md": {
@@ -196,8 +196,8 @@
       "mode": "0644"
     },
     ".specify/docs/vi/guides/scenarios/04-progress-tracking.md": {
-      "sha256": "3a9baaded072de723d0e357fc449b01f5cca901b1d0e2c90c0954eada710edbd",
-      "size": 2294,
+      "sha256": "69e35d8df52ffa4bfa777784d36ad55aa6aea32520eaa12a8df3b33ac1748096",
+      "size": 4625,
       "mode": "0644"
     },
     ".specify/docs/vi/guides/scenarios/10-greenfield-full-start-architecture-topology.md": {
@@ -221,18 +221,18 @@
       "mode": "0644"
     },
     ".specify/docs/vi/guides/skills-guide.md": {
-      "sha256": "0ff73692b48a6580e84929be8deee43fa71b58d4cc4c9b093976fb3d7e602364",
-      "size": 166367,
+      "sha256": "9fb50a2da2fa7443891671f70e3291112a94c17e5e7792f2353b8f78af407ecb",
+      "size": 166801,
       "mode": "0644"
     },
     ".specify/docs/vi/guides/workflow-map.md": {
-      "sha256": "889dca0f82c42a51b19b0e5b03d88032a90481f1411629982d7b0306c30b822d",
-      "size": 37637,
+      "sha256": "bc3c3765b33b3f184a36159b0f86fc0f5cbf8ef6d4e5edea345c5260a49ae6fc",
+      "size": 37713,
       "mode": "0644"
     },
     ".specify/plugins/manifest.json": {
-      "sha256": "7bdeab0c110c453e3ac180dc1eb05489b76519bd95a0b4447341c17a7925e8c8",
-      "size": 60853,
+      "sha256": "58ef25f13fa2d6be1cb1c401d8449a8d6a1b6206aa067636bcd956360c6e02ef",
+      "size": 60977,
       "mode": "0644"
     },
     ".specify/plugins/tdk-core/.claude-plugin/interface.json": {
@@ -241,23 +241,23 @@
       "mode": "0644"
     },
     ".specify/plugins/tdk-core/.claude-plugin/plugin.json": {
-      "sha256": "1c11efc843ffa831e7a02b4b7e179820ccc4b12cf6fb1092d46987edede19804",
+      "sha256": "aec8e53d0b31c8da47b534399b04ee363448b15f8eb88f1bcd15566e80f56d7f",
       "size": 192,
       "mode": "0644"
     },
     ".specify/plugins/tdk-core/.codex-plugin/plugin.json": {
-      "sha256": "ff6cbd7f9ee25c90f4718cb24b280140bb6843ec4001423f9ed6c51ddfb5aa9f",
+      "sha256": "ca1597f66bfb15cdc7185e1e0e013a13fba97db51d7609ef2697cf05cdde9a9c",
       "size": 182,
       "mode": "0644"
     },
     ".specify/plugins/tdk-core/.cursor-plugin/plugin.json": {
-      "sha256": "ff6cbd7f9ee25c90f4718cb24b280140bb6843ec4001423f9ed6c51ddfb5aa9f",
+      "sha256": "ca1597f66bfb15cdc7185e1e0e013a13fba97db51d7609ef2697cf05cdde9a9c",
       "size": 182,
       "mode": "0644"
     },
     ".specify/plugins/tdk-core/CHANGELOG.md": {
-      "sha256": "5a5d4afb6ddc615daa7ea69e6105704d6ef0ee2d8b79849061b80e6cbd37a345",
-      "size": 68791,
+      "sha256": "b8a526e9354056a77fb8eb2480fddce761b5a14b0db7c7290d88650c6796ca9c",
+      "size": 69237,
       "mode": "0644"
     },
     ".specify/plugins/tdk-core/agents/tdk-counsel.md": {
@@ -756,8 +756,13 @@
       "mode": "0644"
     },
     ".specify/plugins/tdk-core/skills/tdk-status/SKILL.md": {
-      "sha256": "89a6e2f5cde9fe598d37f3afef8ff4c35a78b1646f2b118af3ef0fca05f95d25",
-      "size": 21129,
+      "sha256": "147060400a7745ce27cdb4e4374cbb7d9ad90829eeebdc9f96c9c06c95033d93",
+      "size": 22358,
+      "mode": "0644"
+    },
+    ".specify/plugins/tdk-core/skills/tdk-status/references/epic-status.md": {
+      "sha256": "31a1553c6ad35d79becf2257865f9a7d66cd1f5e2e0c455ed6add807b609725e",
+      "size": 9465,
       "mode": "0644"
     },
     ".specify/plugins/tdk-core/skills/tdk-test-evidence/SKILL.md": {
@@ -781,23 +786,23 @@
       "mode": "0644"
     },
     ".specify/plugins/tdk-epic/.claude-plugin/plugin.json": {
-      "sha256": "3d2b9fcac4d3abaed7c24fa91a944e995a5b100ecd1f85449eb0629d9cb4395d",
+      "sha256": "0fc73b364fd8bdd15b54c9ee5dcb0b6e9c436aa21d5d97cf34317262e4599770",
       "size": 145,
       "mode": "0644"
     },
     ".specify/plugins/tdk-epic/.codex-plugin/plugin.json": {
-      "sha256": "3d2b9fcac4d3abaed7c24fa91a944e995a5b100ecd1f85449eb0629d9cb4395d",
+      "sha256": "0fc73b364fd8bdd15b54c9ee5dcb0b6e9c436aa21d5d97cf34317262e4599770",
       "size": 145,
       "mode": "0644"
     },
     ".specify/plugins/tdk-epic/.cursor-plugin/plugin.json": {
-      "sha256": "3d2b9fcac4d3abaed7c24fa91a944e995a5b100ecd1f85449eb0629d9cb4395d",
+      "sha256": "0fc73b364fd8bdd15b54c9ee5dcb0b6e9c436aa21d5d97cf34317262e4599770",
       "size": 145,
       "mode": "0644"
     },
     ".specify/plugins/tdk-epic/CHANGELOG.md": {
-      "sha256": "1268c16ad1079a14fda4c16d8fbfa0ae346bd774fcbb07de267837fd391750ee",
-      "size": 4083,
+      "sha256": "16f6e624650e38c14ae64fbec5836212bf9a39003ba9007b83253ba3ba17b5fe",
+      "size": 4226,
       "mode": "0644"
     },
     ".specify/plugins/tdk-epic/skills/tdk-discovery/SKILL.md": {
@@ -866,8 +871,8 @@
       "mode": "0644"
     },
     ".specify/plugins/tdk-epic/skills/tdk-task-breakdown/SKILL.md": {
-      "sha256": "4174a96df4e30efb879e74f6f05e38acd1e1585c0c075e772e319f7c3ec9b9c1",
-      "size": 11684,
+      "sha256": "adcb9c419eed2bee813ebd65129f7e04ab94cbe02c1adb86fa61ac19ec092b4c",
+      "size": 11805,
       "mode": "0644"
     },
     ".specify/plugins/tdk-epic/skills/tdk-task-breakdown/references/task-breakdown-output-contract.md": {

@@ -28,6 +28,8 @@ Seed ref: epic-001#slice-key"
 /tdk-clarify feat-001
 /tdk-plan feat-001
 /tdk-implement feat-001
+# See child progress and what to do next.
+/tdk-status epic-001
 ```
 
 If the work is already one small clear feature, use [Child Feature Implementation](01-child-feature-implementation.md) instead.
@@ -297,6 +299,9 @@ Continue only if:
 If not:
 
 - Ask Claude Code to revise `plan.md` before implementation.
+
+When the child is done, run `/tdk-status epic-001` to see what comes next. The child's seed counts as finished only
+after the child passed review; see [Check epic progress](04-progress-tracking.md#3-check-epic-progress).
 
 ## Common Mistakes
 
