@@ -2,7 +2,7 @@
 name: tdk-task-breakdown
 description: "Generate parent epic child-spec-seed breakdown artifacts from epic PRD plus /tdk-epic-hld context. Use before child /tdk-specify loops."
 metadata:
-  version: "1.0.7"
+  version: "1.0.8"
 ---
 
 # tdk-task-breakdown

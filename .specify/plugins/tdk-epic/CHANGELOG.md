@@ -4,6 +4,11 @@ All notable changes to this plugin will be documented in this file.
 
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), Semver.
 
+## [1.0.8] - 2026-12-31
+
+### Changed
+- `/tdk-task-breakdown` ends with a reminder that `/tdk-status <epic-id>` shows the progress of the epic
+
 ## [1.0.7] - 2026-12-28
 
 ### Added

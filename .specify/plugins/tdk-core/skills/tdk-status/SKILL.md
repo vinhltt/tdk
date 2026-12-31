@@ -2,7 +2,7 @@
 name: tdk-status
 description: "This skill should be used when the user asks to 'check status', 'tdk-status', 'what's the progress of <task-id>', 'which branch is each repo on', 'how far is epic <epic-id>', 'which child of the epic should I do next', or needs a read-only report of a TDK feature's artifacts, phase progress, and per-repository branch state, or of an epic's child specs, what is ready or waiting, and the next command. Never modifies files."
 metadata:
-  version: "14.9.0"
+  version: "14.11.0"
 ---
 
 # /tdk-status - Track Workflow Progress
