@@ -17,10 +17,11 @@ gives the command:
 |---|---|
 | no `discovery.md` and no `epic-prd.md` | `/tdk-discovery <epic-id> "<brief>"` |
 | no `epic-prd.md` | `/tdk-epic-prd <epic-id>` |
+| `epic-prd.md` exists, but `prd.md`, `slice-map.md` or `open-questions.md` is missing in `epic-prd/` | `/tdk-epic-prd <epic-id> --force` |
 | `epic-prd/open-questions.md` has an item under `## Blocking Questions` | `/tdk-epic-prd <epic-id> --interview` |
-| no `high-level-design.md` | `/tdk-epic-hld <epic-id>` |
+| no `high-level-design.md`, or `requirement-overview.md`, `project-and-technical-overview.md`, `data-flow.md`, `screen-flow.md` or `decisions-and-risks.md` is missing in `high-level-design/` | `/tdk-epic-hld <epic-id>` |
+| the HLD no longer matches the slice keys, boundaries or dependencies of `epic-prd/slice-map.md`, or the scope of `epic-prd/prd.md`, and no blocking row waits for a change the epic PRD has not made yet; a dependency that only the HLD adds is not a mismatch | `/tdk-epic-hld <epic-id>` |
 | the `Ready for /tdk-task-breakdown` box of `high-level-design.md` is ticked, and its `Verdict:` line does not say FAIL | `/tdk-task-breakdown <epic-id>` |
-| the slice keys, boundaries or dependencies of the HLD no longer match `epic-prd/slice-map.md`, and no blocking row waits for a change the epic PRD has not made yet | `/tdk-epic-hld <epic-id>` |
 | the `Verdict:` line says FAIL, and `## Review Log` of `epic-prd.md` already records a decision for every blocking row | `/tdk-epic-hld <epic-id> --interview` |
 | the `Verdict:` line says FAIL | `/tdk-epic-prd <epic-id> --interview` |
 | any other verdict, or none | `/tdk-epic-hld <epic-id> --review` |
@@ -115,7 +116,8 @@ finished, or every open seed waits for a cancelled one.
 ## 6. Print The Report
 
 Print it as plain text in this shape, in place of every section of Step 3 in `SKILL.md`. The report is the whole answer:
-add no comment before or after it, and do not mention specs that belong to other epics.
+add no comment before or after it, and do not mention specs that belong to other epics, except inside
+`(check: <external dependency>)`.
 
 ```text
 Epic: epic-001    Progress: 1/7 seeds finished
