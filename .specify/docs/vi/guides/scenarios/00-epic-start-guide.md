@@ -27,6 +27,8 @@ Seed ref: epic-001#slice-key"
 /tdk-clarify feat-001
 /tdk-plan feat-001
 /tdk-implement feat-001
+# Xem tiến độ các child và việc làm tiếp theo.
+/tdk-status epic-001
 ```
 
 Nếu công việc đã là một feature nhỏ và rõ, dùng [Child Feature Implementation](01-child-feature-implementation.md) thay vì workflow này.
@@ -295,6 +297,9 @@ Chỉ tiếp tục nếu:
 Nếu chưa:
 
 - Yêu cầu Claude Code revise `plan.md` trước implementation.
+
+Khi child đã xong, chạy `/tdk-status epic-001` để biết việc tiếp theo. Seed của child chỉ được tính là finished sau khi
+child pass review; xem [Check epic progress](04-progress-tracking.md#3-check-epic-progress).
 
 ## Lỗi Thường Gặp
 

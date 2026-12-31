@@ -151,8 +151,9 @@ cancelled; otherwise close it on the tracker by hand.
 
 - No automatic promote heuristics or marker engine — manual content-seed only.
 - No `{epic}/{child}` path nesting and no project-level epic root.
-- No status-rollup dashboards in TDK. The opt-in tracker sync sets spec and seed
-  issue status on the tracker board only when the `tracker` declaration asks for
-  it, and never rolls up an epic's status.
+- TDK stores no epic status: `/tdk-status <epic-id>` reports child progress on
+  demand. The opt-in tracker sync sets spec and seed issue status on the tracker
+  board only when the `tracker` declaration asks for it, and never rolls up an
+  epic's status.
 - Epic PRD/HLD artifacts are parent decomposition context, not parent `spec.md`.
 - Child specs do not run HLD by default; they run specify -> clarify -> plan -> implement.

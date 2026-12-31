@@ -4,6 +4,15 @@ All notable changes to this plugin will be documented in this file.
 
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), Semver.
 
+## [14.11.0] - 2026-12-31
+
+### Added
+- `/tdk-status <epic-id>` reports every child spec of an epic, the seeds that are ready or waiting, and the next command to run
+- `/tdk-status <epic-id>` names the next epic command when the epic has no `tasks-breakdown.md` yet, and never suggests `/tdk-specify` for the epic itself
+
+### Changed
+- `/tdk-status` of a child spec prints an `Epic: /tdk-status <epic-id>` line that leads back to the epic report
+
 ## [14.10.0] - 2026-12-28
 
 ### Added
