@@ -72,7 +72,7 @@ Activation, transports, the state sent, output strings, and the fallback contrac
 
 ## Loop Flag
 
-`--loop`, or the user plainly asking for the fix loop together with `--red-team` or `--validate`, sets `LOOP` and `JUDGE_FLAG: judge`. The review then edits plan content for the points that the gate and the judge agree on, reviews again for at most 3 rounds, and asks about the rest once. The rules live in `fix-loop.md` of `tdk-judge`, in **Content Edit Rules** and **Loop** of `red-team-workflow.md`, and in section 9 of `validate-workflow.md`. Without it, never mention the loop.
+`--loop`, or the user plainly asking for the fix loop together with `--red-team` or `--validate`, sets `LOOP` and `JUDGE_FLAG: judge`. The review then edits plan content for the points that the gate and the judge agree on, reviews again for at most 3 rounds of which the last only reviews, and asks about the rest once. The rules live in `fix-loop.md` of `tdk-judge`, in **Content Edit Rules** and **Loop** of `red-team-workflow.md`, and in section 9 of `validate-workflow.md`. Without it, never mention the loop.
 
 ## USER_CONTENT Routing
 

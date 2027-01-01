@@ -511,7 +511,7 @@ If any plan delegate failed Tier 1 readiness, label the result `NOT RUNNABLE: de
 
 ### Step 4.5 — Red Team Review
 Load: `references/red-team-workflow.md`
-Skip if `MODE in {default, fast}` AND `--red-team` not set. Otherwise spawn the 3 hostile personas (skeptic + security + reliability) in parallel, adjudicate via markdown-table + free-text reply, apply accepted findings as session-prefixed markers, append `## Red Team Review` to `plan.md`. With `LOOP`, the reference's **Loop** section fixes confirmed findings in the plan content, for at most 3 rounds, and asks once at the end. Use `USER_CONTENT` as reviewer focus when non-empty. Bumps `red_team_session: N`. Judge consult per the reference, which first skips it silently when no judge can be called; otherwise activation follows `tdk-judge` (`JUDGE_FLAG == judge` counts as `--judge`); never with `--no-judge`.
+Skip if `MODE in {default, fast}` AND `--red-team` not set. Otherwise spawn the 3 hostile personas (skeptic + security + reliability) in parallel, adjudicate via markdown-table + free-text reply, apply accepted findings as session-prefixed markers, append `## Red Team Review` to `plan.md`. With `LOOP`, the reference's **Loop** section fixes confirmed findings in the plan content, for at most 3 rounds of which the last only reviews, and asks once at the end. Use `USER_CONTENT` as reviewer focus when non-empty. Bumps `red_team_session: N`. Judge consult per the reference, which first skips it silently when no judge can be called; otherwise activation follows `tdk-judge` (`JUDGE_FLAG == judge` counts as `--judge`); never with `--no-judge`.
 
 ### Step 4.7 — Validation Interview
 Load: `references/validate-workflow.md`

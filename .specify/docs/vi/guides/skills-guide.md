@@ -327,7 +327,7 @@ Không có `--auto`, `/tdk-test-e2e-viewpoint` và `/tdk-test-e2e-testcase` mở
 | `--red-team` | Review existing plan theo adversarial focus. Recovery state nằm trong `.tdk-tmp`; chỉ final timestamped report ở `reports/`. |
 | `--validate` | Validation interview trên plan đã có. `tdk-counsel` khuyến nghị đáp án cho mọi câu; bạn xác nhận tất cả trong một reply. Khi decision judge cũng trả lời, tin nhắn cho biết hai bên đồng ý bao nhiêu và liệt kê riêng các câu khác nhau; `yes` chung không nhận những câu đó. Câu trả lời được ghi vào `## Validation Log` trong `plan.md`. Freeform content trở thành validation focus. |
 | `--judge` / `--no-judge` | Chạy, hoặc chặn, lượt hỏi decision judge đã khai báo ở bước red-team và bước validation. Judge không bao giờ đổi khuyến nghị. Xem [Decision Judge](#decision-judge). |
-| `--loop` | Chỉ đi cùng `--red-team` hoặc `--validate`. Sửa plan theo các điểm mà review và judge cùng đồng ý, review lại tối đa 3 vòng, rồi hỏi một lần về phần còn lại. Xem [Vòng lặp tự sửa](#vòng-lặp-tự-sửa). |
+| `--loop` | Chỉ đi cùng `--red-team` hoặc `--validate`. Sửa plan theo các điểm mà review và judge cùng đồng ý, review lại tối đa 3 vòng, trong đó vòng cuối chỉ review, rồi hỏi một lần về phần còn lại. Xem [Vòng lặp tự sửa](#vòng-lặp-tự-sửa). |
 | `--migrate-artifacts` | Dry-run việc gộp legacy checklist/data-model/quickstart/prose contract, rồi yêu cầu confirmation trước transaction có backup. |
 | `--refresh-routing` | Làm mới delegate sections của các phase `todo` sau một preview được duyệt; không tạo lại plan. Không kết hợp với bất kỳ mode/targeting flag nào khác. |
 
@@ -1176,7 +1176,7 @@ Agreement means both picked the same option, not that the option is right.
 
 #### Vòng lặp tự sửa
 
-Với `--loop`, command áp dụng các điểm mà gate của nó và judge cùng đồng ý, xem lại, và lặp tối đa 3 vòng. Mọi điểm còn lại chờ bạn trong một tin nhắn ở cuối. Cờ này là sự đồng ý của bạn cho việc dùng judge ở mọi vòng, nên không cần `--judge`, và không đi cùng `--no-judge` được.
+Với `--loop`, command áp dụng các điểm mà gate của nó và judge cùng đồng ý, xem lại, và lặp tối đa 3 vòng. Vòng 1 và 2 áp dụng các điểm; vòng 3 chỉ review, và những gì nó tìm thấy sẽ chờ bạn. Mọi điểm còn lại chờ bạn trong một tin nhắn ở cuối. Cờ này là sự đồng ý của bạn cho việc dùng judge ở mọi vòng, nên không cần `--judge`, và không đi cùng `--no-judge` được.
 
 | Command | Được áp dụng mà không hỏi | Trạng thái nằm ở đâu |
 |---|---|---|
@@ -1186,11 +1186,13 @@ Với `--loop`, command áp dụng các điểm mà gate của nó và judge cù
 | `/tdk-plan <id> --validate --loop` | Đoạn mà counsel dẫn ra, khi hai bên chọn cùng option và counsel nêu rõ nội dung mới | `## Validation Log` |
 
 - **Luôn để lại cho bạn:** điểm về security, compliance và scope; cách sửa làm đổi spec hoặc thêm hành vi mà spec không yêu cầu; điểm hai bên khác nhau hoặc judge không chắc; điểm đã sửa mà xuất hiện lại; và điểm mà trước đây bạn đã từ chối, hoãn, bỏ qua hoặc trả lời khác, kể cả ở command khác.
-- **Tin nhắn cuối** liệt kê mọi điểm đã sửa kèm vị trí, và mọi điểm còn lại. Phần sửa của vòng cuối chưa được review lại, nên tin nhắn nêu lệnh để làm việc đó.
+- **Tin nhắn cuối** liệt kê mọi điểm đã sửa kèm vị trí, và mọi điểm còn lại. Khi vòng lặp dừng trước lúc một vòng sau kịp xem lại phần sửa, tin nhắn nêu lệnh để review lại.
+- **Mỗi điểm đã sửa có một trạng thái,** trừ ở `/tdk-clarify`: `resolved` (đã xong) dẫn `file:line` hiện tại đáp ứng đúng điểm đó, `still open` (chưa xong) nghĩa là bản sửa còn thiếu, và `not checked` (chưa kiểm) nghĩa là chưa có gì xác nhận. Điểm `still open` được để lại cho bạn; vòng lặp không tự sửa nó lần thứ hai.
+- **Điểm mà vòng 3 đáng lẽ đã sửa** được để lại cho bạn vì đã hết vòng. Với `/tdk-implement`, trả lời `fix P1` để lên phase cho điểm đó, cùng các finding medium và low được liệt kê theo nhóm của nó. Các điểm này không được ghi vào `plan.md`, nên nếu bạn không trả lời, lần chạy mới sẽ tìm và đánh giá lại chúng. `/tdk-plan` giữ chúng ở trạng thái pending trong `plan.md`, nên lần chạy sau vẫn để bạn quyết.
 - **Khi bị ngắt giữa chừng:** chạy lại đúng lệnh đó. `/tdk-implement --loop` đếm tiếp số vòng từ log.
 - **Memory:** khi vòng lặp đã sửa plan, bước kiểm tra memory chạy lại trước tin nhắn cuối. Nếu có xung đột, hoặc lần kiểm có chạy nhưng không xác minh được gì, `/tdk-implement` bị chặn cho tới khi bạn xử lý.
 - **Khi judge unavailable,** không gì được áp dụng trong vòng đó, và command hỏi bạn như khi không có vòng lặp.
-- **Chi phí:** mỗi vòng chạy lại cả gate. Một lần `/tdk-implement --loop` có thể chạy ba lượt review đầy đủ cùng phần sửa của từng lượt, còn một lần `--red-team --loop` có thể gọi chín reviewer. Judge nhận tối đa ba câu hỏi cho mỗi finding red-team, hai cho mỗi finding critical hoặc high của review, và hai cho mỗi câu clarify hoặc validation. Vòng lặp không bao giờ commit, nên hãy xem diff trước khi bạn commit.
+- **Chi phí:** mỗi vòng chạy lại cả gate. Một lần `/tdk-implement --loop` có thể chạy ba lượt review đầy đủ và hai đợt sửa, còn một lần `--red-team --loop` có thể gọi chín reviewer. Judge nhận tối đa ba câu hỏi cho mỗi finding red-team, hai cho mỗi finding critical hoặc high của review, và hai cho mỗi câu clarify hoặc validation. Vòng lặp không bao giờ commit, nên hãy xem diff trước khi bạn commit.
 
 ## Workflow Map
 
@@ -1235,7 +1237,7 @@ Walkthrough chi tiết nằm trong [Scenario Catalog](scenarios/scenario-catalog
 | `--standalone` | `/tdk-plan --ut-backfill` | Generate UT phases cho existing code không có spec |
 | `--tdd` / `--ut-backfill` | `/tdk-plan` | Chọn test-first hoặc backfill sections cho generated phases |
 | `--judge` / `--no-judge` | `/tdk-plan` (bước red-team và validation), `/tdk-review`, `/tdk-clarify`, `/tdk-implement` (phase lỗi), `/tdk-epic-prd` và `/tdk-epic-hld` (interview và review panel), và, khi có `--interview`, `/tdk-discovery`, `/tdk-specify` | Chạy, hoặc chặn, lượt hỏi shadow tới decision judge; xem [Decision Judge](#decision-judge) |
-| `--loop` | `/tdk-implement`, `/tdk-clarify`, và `/tdk-plan` với `--red-team` hoặc `--validate` | Áp dụng các điểm mà gate và judge cùng đồng ý, tối đa 3 vòng, rồi hỏi một lần về phần còn lại; xem [Vòng lặp tự sửa](#vòng-lặp-tự-sửa) |
+| `--loop` | `/tdk-implement`, `/tdk-clarify`, và `/tdk-plan` với `--red-team` hoặc `--validate` | Áp dụng các điểm mà gate và judge cùng đồng ý, tối đa 3 vòng, trong đó vòng cuối chỉ review, rồi hỏi một lần về phần còn lại; xem [Vòng lặp tự sửa](#vòng-lặp-tự-sửa) |
 
 ### Khi Nào Skip Optional Commands
 

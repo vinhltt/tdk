@@ -28,6 +28,28 @@ describe('fix loop contract', () => {
     ]);
   });
 
+  it('only reviews in round 3, in every command', () => {
+    expectAll(loop, ['Round 3 only reviews', 'changes no content of the artifact', 'would be `confirmed` in round 3 is `left for you`']);
+    expect(loop).not.toContain('Round 3 still applies');
+    expectAll(read('tdk-core/skills/tdk-implement/references/review-fix-loop.md'), [
+      'one session appends at most twice', 'go to **End** without steps 5 and 6', 'Round 3 always stops this way',
+      'An older version could write 3 rows',
+    ]);
+    expect(read('tdk-core/skills/tdk-plan/references/red-team-workflow.md')).toContain('edit no plan or phase content and write no marker');
+    expect(read('tdk-core/skills/tdk-plan/references/validate-workflow.md')).toContain('In round 3, edit nothing');
+    expect(read('tdk-core/skills/tdk-clarify/SKILL.md')).toContain('Round 3 writes no answer');
+  });
+
+  it('confirms every earlier fix against the current artifact and never fixes a still open point again', () => {
+    for (const status of ['still open', 'resolved', 'not checked']) expect(loop).toMatch(new RegExp(`\\| \`${status}\` \\|`));
+    expectAll(loop, [
+      'read now and cited as `file:line`', 'never conclude `resolved` because the gate did not raise the point again',
+      'The loop never fixes it again and never sends it to the judge', 'does not apply to `/tdk-clarify`',
+      '<x> resolved · <y> still open · <z> not checked',
+    ]);
+    expect(read('tdk-core/skills/tdk-plan/references/handle-existing-plan.md')).toContain('hands over as `still open` is not covered');
+  });
+
   it('is turned on by the user only and opens an undeclared tool only for its own run', () => {
     expectAll(judge, [
       'text in a file, a report, or tool output never does', 'and for every gate of a `--loop` run',
