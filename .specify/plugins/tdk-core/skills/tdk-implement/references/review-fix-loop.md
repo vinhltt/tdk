@@ -41,14 +41,14 @@ Stop when no group is kept or nothing was appended, and write nothing to `plan.m
 | 1 | reviews/<file>.md | F1, F3 (phase 05) | F2: <title>, judge differs |
 ```
 
-A finding of an older report that is `still open` goes in the last column with that report: `reviews/<older file>.md F1: <title>, still open`.
+A finding of an older report that is `still open` goes in the last column with that report: `reviews/<older file>.md F1: <title>, still open: <what is missing>`.
 
 Escape and clean every cell as the other tables of `plan.md`, and copy no evidence.
 
 **Resume.** Read the last session at the start. Only numbered rows count as rounds.
 
 - It is closed when its last row is a `reply` row. Otherwise it is open when a phase named in its last row is not `done`, `skipped`, or `cancelled`, or when it has fewer than 3 rows and no report with `scope: full` is newer than the one in its last row.
-- Open: continue its round count. With <r> rows, the next review is round <r> + 1. An older version could write 3 rows: then only step 1 is left, and the fixes of its third row are `not checked`.
+- Open: continue its round count. With <r> rows, the next review is round <r> + 1. An older version could write 3 rows: then only step 1 is left, and **End** follows with the loop report: every fix of the session is `not checked`, and the report names the command that reviews again.
 - Closed, or no session: the first append starts a new session with the next number.
 - Points in the last column of any session stay `left for you`, also when the session is closed or a later review does not raise them again, until a later phase covers them. Take their detail from the report that the row, or the cell itself, names. A point marked `skipped` is not listed again on its own: only when a later review raises it, and then with that earlier decision.
 
