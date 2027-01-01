@@ -4,6 +4,13 @@ All notable changes to this plugin will be documented in this file.
 
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), Semver.
 
+## [5.4.4] - 2027-01-01
+
+### Changed
+- Round 3 of `--loop` only reviews; a finding it would have fixed is listed under **Left for you** because the rounds are used up
+- Each later round checks every point the loop fixed before, and the report marks it `resolved`, `still open` or `not checked`
+- A point that is `still open` goes to you with what is missing, and the loop never fixes it again on its own
+
 ## [5.4.3] - 2026-12-28
 
 ### Changed

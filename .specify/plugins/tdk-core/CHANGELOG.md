@@ -4,6 +4,15 @@ All notable changes to this plugin will be documented in this file.
 
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), Semver.
 
+## [14.11.1] - 2027-01-01
+
+### Changed
+- `/tdk-implement --loop` adds fix phases in rounds 1 and 2 only, so one session adds them at most twice
+- `/tdk-plan --red-team --loop` and `--validate --loop` change no plan or phase content in round 3
+- `/tdk-clarify --loop` writes no answer to the spec in round 3; its questions wait in `## 9. Unresolved Questions`
+- `/tdk-plan <id> <review-report>` plans a finding again when the loop hands it over as `still open`
+- Rejecting a `still open` red-team finding takes the part that was already applied out of the plan
+
 ## [14.11.0] - 2026-12-31
 
 ### Added
