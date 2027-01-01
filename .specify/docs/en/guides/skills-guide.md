@@ -333,7 +333,7 @@ Without `--auto`, `/tdk-test-e2e-viewpoint` and `/tdk-test-e2e-testcase` open a 
 | `--red-team` | Review an existing plan with adversarial focus. Recovery state stays in `.tdk-tmp`; one final timestamped report stays under `reports/`. |
 | `--validate` | Validation interview on an existing plan. `tdk-counsel` recommends an answer for every question; you confirm them all in one reply. When a decision judge also answered, the message shows how often the two agree and lists the questions on which they differ; a general `yes` does not accept those. Answers go to `## Validation Log` in `plan.md`. Freeform content becomes validation focus. |
 | `--judge` / `--no-judge` | Run, or block, the consult of a declared decision judge at the red-team and validation steps. The judge never changes a recommendation. See [Decision Judge](#decision-judge). |
-| `--loop` | With `--red-team` or `--validate` only. Edits the plan for the points that the review and the judge agree on, reviews again for at most 3 rounds, and asks about the rest once. See [Fix loop](#fix-loop). |
+| `--loop` | With `--red-team` or `--validate` only. Edits the plan for the points that the review and the judge agree on, reviews again for at most 3 rounds, the last of which only reviews, and asks about the rest once. See [Fix loop](#fix-loop). |
 | `--migrate-artifacts` | Dry-run legacy checklist/data-model/quickstart/prose-contract consolidation, then require confirmation before a backed-up transaction. |
 | `--refresh-routing` | Refresh delegate sections of existing `todo` phases after one approved preview; does not regenerate the plan. Mutually exclusive with every other mode/targeting flag. |
 
@@ -1236,7 +1236,7 @@ Agreement means both picked the same option, not that the option is right.
 
 #### Fix loop
 
-With `--loop`, a command applies the points that its gate and the judge agree on, looks again, and repeats for at most 3 rounds. Everything else waits for you in one message at the end. The flag is your consent to use the judge in every round, so `--judge` is not needed, and `--no-judge` conflicts with it.
+With `--loop`, a command applies the points that its gate and the judge agree on, looks again, and repeats for at most 3 rounds. Rounds 1 and 2 apply points; round 3 only reviews, and what it finds waits for you. Everything else waits for you in one message at the end. The flag is your consent to use the judge in every round, so `--judge` is not needed, and `--no-judge` conflicts with it.
 
 | Command | Applied without asking | Where the state is kept |
 |---|---|---|
@@ -1246,11 +1246,13 @@ With `--loop`, a command applies the points that its gate and the judge agree on
 | `/tdk-plan <id> --validate --loop` | The passage that the counsel cites, when both pick the same option and the counsel states the new text | `## Validation Log` |
 
 - **Always left for you:** security, compliance, and scope points, fixes that change the spec or add behavior it does not ask for, points on which the two sides differ or the judge is unsure, a fixed point that comes back, and a point that you rejected, deferred, skipped, or answered differently before, also in another command.
-- **The final message** lists every point that was fixed, with its place, and every point that is left. The fixes of the last round are not reviewed again, so the message names the command that does it.
+- **The final message** lists every point that was fixed, with its place, and every point that is left. When the loop stops before a later round could look at a fix, the message names the command that reviews again.
+- **Each fixed point has a status,** except in `/tdk-clarify`: `resolved` cites the current `file:line` that does what the point asked for, `still open` means that the fix falls short, and `not checked` means that nothing confirms it yet. A `still open` point is left for you; the loop does not fix it a second time.
+- **Points that round 3 would have fixed** are left for you because the rounds are used up. In `/tdk-implement`, reply `fix P1` to plan one, together with the medium and low findings listed under its group. They are not written to `plan.md`, so a new run without your reply finds and judges them again. `/tdk-plan` keeps them as pending in `plan.md`, so a later run leaves them to you.
 - **Interrupted runs:** run the same command again. `/tdk-implement --loop` continues its round count from the log.
 - **Memory:** when the loop edited a plan, the memory check runs again before the final message. A conflict, or a check that runs but can verify nothing, blocks `/tdk-implement` until you resolve it.
 - **When the judge is unavailable,** nothing is applied in that round, and the command asks as it does without the loop.
-- **Cost:** each round repeats the whole gate. One `/tdk-implement --loop` can run three full reviews and the fixes for each, and one `--red-team --loop` can start nine reviewers. The judge gets up to three questions per red-team finding, two per critical or high review finding, and two per clarify or validation question. The loop never commits, so check the diff before you do.
+- **Cost:** each round repeats the whole gate. One `/tdk-implement --loop` can run three full reviews and two sets of fixes, and one `--red-team --loop` can start nine reviewers. The judge gets up to three questions per red-team finding, two per critical or high review finding, and two per clarify or validation question. The loop never commits, so check the diff before you do.
 
 ## Workflow Map
 
@@ -1294,7 +1296,7 @@ Detailed walkthroughs live in [Scenario Catalog](scenarios/scenario-catalog.md).
 | `--standalone` | `/tdk-plan --ut-backfill` | Generate UT phases for existing code without spec |
 | `--tdd` / `--ut-backfill` | `/tdk-plan` | Select tests-first or backfill sections for generated phases |
 | `--judge` / `--no-judge` | `/tdk-plan` (red-team and validation steps), `/tdk-review`, `/tdk-clarify`, `/tdk-implement` (failed phase), `/tdk-epic-prd` and `/tdk-epic-hld` (interview and review panel), and, with `--interview`, `/tdk-discovery`, `/tdk-specify` | Run, or block, the shadow consult of a decision judge; see [Decision Judge](#decision-judge) |
-| `--loop` | `/tdk-implement`, `/tdk-clarify`, and `/tdk-plan` with `--red-team` or `--validate` | Apply the points that the gate and the judge agree on, for at most 3 rounds, then ask about the rest once; see [Fix loop](#fix-loop) |
+| `--loop` | `/tdk-implement`, `/tdk-clarify`, and `/tdk-plan` with `--red-team` or `--validate` | Apply the points that the gate and the judge agree on, for at most 3 rounds, the last of which only reviews, then ask about the rest once; see [Fix loop](#fix-loop) |
 
 ### When to Skip Optional Commands
 

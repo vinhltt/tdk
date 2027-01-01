@@ -327,6 +327,7 @@ Follow `references/fix-loop.md` of the `tdk-judge` skill, gate `validate`, with 
 
 - `confirmed` with action `no-op`: record the answer. It needs no edit.
 - `confirmed` with action `revise`: when the counsel's reason names both the passage and what it must say, edit it and record the answer. Otherwise the question is `left for you`.
+- In round 3, edit nothing: a `confirmed` question with action `revise` is `left for you`. A `no-op` answer is still recorded.
 - An option with action `spec-update-needed` is always `left for you`, since the loop never edits the spec.
 
 **Earlier runs.** A question is `left for you`, and is not sent to the judge, when an earlier session holds it as `pending`, as `user override`, `user skip`, or `user (no counsel)`, or as edited by the loop, or as accepted by the user with another option than the counsel picks now. List every `pending` row of an earlier session in the final message, also when this run does not generate its question again. Once such a question is answered, no older `pending` row of it stays: set its Answer to `answered in Session {N}`. When this run has no row for the question, write the answer into its own row instead.
@@ -335,18 +336,20 @@ Follow `references/fix-loop.md` of the `tdk-judge` skill, gate `validate`, with 
 
 - answered with `no-op`: do not ask again;
 - waiting for the user: do not ask again;
-- edited in the round before, and the counsel again picks a `revise` option: `left for you`.
+- edited in the round before, and the counsel again picks a `revise` option: `still open`, so `left for you`.
+
+An option other than `revise` does not make an edited question `resolved`: confirm every edited passage as **Confirming earlier fixes** of `fix-loop.md` says. A `still open` question gets a `pending` row in the session of the round, also when it was not asked again.
 
 **Write** once per round through sections 6 and 7, and bump `validation_session` once. The content edits of `plan.md`, and the `memory_gate` fields that step 3 of **Content Edit Rules** sets, belong to that same write and to the differences that the `diff` allows. The gates run after the phase edits. A phase edit that fails counts as a failed gate: restore every kept file and follow step 5 of **Content Edit Rules**. In the new session:
 
 - add `**Loop:** round {k} of 3` under `**Mode trigger:**`;
 - a confirmed row has Source `counsel and judge, loop`;
-- a row left for the user has Answer `pending; counsel: B — {label}; why: {reason} ({file:line})`, or `pending; no recommendation`, and `—` as Source and Action. It does not count as answered. While a row is pending, never write `proceed`: write `revise` or `spec-update-needed` when an answered row already gives it, and otherwise `pending — {w} questions unanswered`;
+- a row left for the user has Answer `pending; counsel: B — {label}; why: {reason} ({file:line})`, or `pending; no recommendation`, or `pending; still open: {what is missing} ({file:line})`, and `—` as Source and Action. It does not count as answered. While a row is pending, never write `proceed`: write `revise` or `spec-update-needed` when an answered row already gives it, and otherwise `pending — {w} questions unanswered`;
 - the **Answered** line ends with `, {l} by the loop, {w} pending`.
 
 The loop also stops when a round edited nothing.
 
-**Final message.** Print the loop report, then the questions left for the user, numbered from V1 across all rounds, in the layout of section 4 with their options and reply instructions. Read the reply as in section 5, repair prompt included: `yes` does not accept a question on which counsel and judge differ. An answer with action `revise` is edited under the same rules. When its passage is closed, or the reason does not name both the passage and its new content, write only the marker and say that the content is unchanged. Then replace the `pending` cells of the answered rows in their own sessions, and correct the **Answered** and **Recommendation** lines there. Do not add a session. Make these changes in one more pass through sections 6 and 7, without bumping `validation_session`: the replaced cells and the corrected lines of earlier sessions are differences that the `diff` allows. Wherever sections 5 to 7 would print `Validation stopped — nothing written.` after a round has written, and on `stop`, print `Validation stopped — the changes the loop made stay; {w} questions stay pending.` instead.
+**Final message.** Print the loop report, then the questions left for the user, numbered from V1 across all rounds, in the layout of section 4 with their options and reply instructions. Read the reply as in section 5, repair prompt included: `yes` does not accept a question on which counsel and judge differ. For a `still open` question, show the option that the loop applied as the recommendation; accepting it edits only the missing part that its row names. An answer with action `revise` is edited under the same rules. When its passage is closed, or the reason does not name both the passage and its new content, write only the marker and say that the content is unchanged. Then replace the `pending` cells of the answered rows in their own sessions, and correct the **Answered** and **Recommendation** lines there. Do not add a session. Make these changes in one more pass through sections 6 and 7, without bumping `validation_session`: the replaced cells and the corrected lines of earlier sessions are differences that the `diff` allows. Wherever sections 5 to 7 would print `Validation stopped — nothing written.` after a round has written, and on `stop`, print `Validation stopped — the changes the loop made stay; {w} questions stay pending.` instead.
 
 ## Reports
 

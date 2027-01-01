@@ -6,6 +6,21 @@ will be documented in this file.
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
+## [1.151.2] - 2027-01-01
+
+### Changed
+- **[tdk-utils]**
+  - Round 3 of `--loop` only reviews; a finding it would have fixed is listed under **Left for you** because the rounds are used up
+  - Each later round checks every point the loop fixed before, and the report marks it `resolved`, `still open` or `not checked`
+  - A point that is `still open` goes to you with what is missing, and the loop never fixes it again on its own
+- **[tdk-core]**
+  - `/tdk-implement --loop` adds fix phases in rounds 1 and 2 only, so one session adds them at most twice
+  - `/tdk-plan --red-team --loop` and `--validate --loop` change no plan or phase content in round 3
+  - `/tdk-clarify --loop` writes no answer to the spec in round 3; its questions wait in `## 9. Unresolved Questions`
+  - `/tdk-plan <id> <review-report>` plans a finding again when the loop hands it over as `still open`
+  - Rejecting a `still open` red-team finding takes the part that was already applied out of the plan
+- **[Docs]** The skills guide describes the review-only round 3, the confirmation of earlier fixes and the cost of the loop in English and Vietnamese
+
 ## [1.151.1] - 2026-12-31
 
 ### Added

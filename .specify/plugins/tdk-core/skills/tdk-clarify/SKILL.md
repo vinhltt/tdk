@@ -2,7 +2,7 @@
 name: tdk-clarify
 description: "Identify underspecified areas in the current feature spec by asking up to 5 highly targeted clarification questions in one message, taking one batched reply, and encoding the answers back into the spec."
 metadata:
-  version: "14.8.0"
+  version: "14.11.1"
 ---
 
 ## Error Handling
@@ -324,6 +324,7 @@ Skip the rest of this step unless the block is `ready`.
    - Write once, as Step 5 describes, from a fresh read of `spec.md`, then run Step 6. A confirmed question gets its bullet with `(Rationale: loop, judge agrees; <why>)` and its section edits. A question left for the user gets an item in `## 9` with reason `loop, waiting for your answer`, so it survives an interrupted session.
    - Do not queue those `## 9` items again in a later round, and do not send one that an earlier run left there, or that carries `user skip` or `stopped`, to the judge. Items with reason `loop, waiting for your answer` from an earlier run count toward the 5 that wait and join the final message.
    - A question that asks to change an answer the user gave in an earlier `## Clarifications` session is left for the user.
+   - Round 3 writes no answer. A question that would be confirmed waits for the user too, because the rounds are used up, with its item in `## 9`.
    - When the judge is unavailable, write nothing in this round. Its questions join the ones that wait, up to 5. In round 1, continue with Step 4 as without `LOOP`.
 
    After the last round:

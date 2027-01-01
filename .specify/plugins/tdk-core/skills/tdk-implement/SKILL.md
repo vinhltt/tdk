@@ -2,7 +2,7 @@
 name: tdk-implement
 description: "Execute phases from plan.md: all remaining phases in parallel waves by default, stopping at an unfinished blocker; in row order with --serial; or exactly one with --phase NN. Use only when the user explicitly asks to implement a task or phase; pass a phase the user names as --phase NN, and --serial only when asked to run phases one at a time. Pass --loop only when the user types it or asks to review and fix after implementing: it fixes the findings that a decision model confirms and asks about the rest once. Do not use when the user only asks what a phase contains, its status, or its dependencies; read the files and answer instead."
 metadata:
-  version: "14.10.0"
+  version: "14.11.1"
 ---
 
 ## Error Handling
@@ -30,7 +30,7 @@ This skill reads plan.md and executes phases using the `## Phases` table as the 
 - **`--parallel` alias**: accepted as a no-op so older commands still parse; it never changes the mode
 - **Status tracking**: reads/writes the Status column via `update-phase-status.ts` (parallel waves via the status reconciler), which also syncs the plan root and `spec.md` lifecycle status - no HTML comment markers
 - **Dependency enforcement**: validates BlockedBy before each phase. `--serial` stops at the first `todo` row with an unsatisfied blocker; parallel waves run only phases whose blockers are `done` or `skipped` and stop when every remaining `todo` row is blocked
-- **Review loop**: `--loop`, or the user plainly asking for the fix loop, reviews the finished phases, appends and implements fix phases for the confirmed findings, for at most 3 rounds, and asks about the rest in one message at the end. It never combines with `--phase`. Without it, never mention the loop
+- **Review loop**: `--loop`, or the user plainly asking for the fix loop, reviews the finished phases, appends and implements fix phases for the confirmed findings, for at most 3 rounds of which the last only reviews, and asks about the rest in one message at the end. It never combines with `--phase`. Without it, never mention the loop
 - **Phase validation**: validates every phase contract before status mutation;
   spike phases require executable evidence and a user decision gate
 - **F3 crash recovery**: detects stale `in_progress` rows at startup. Every mode requires an explicit recovery choice before any status mutation, then continues in that mode
