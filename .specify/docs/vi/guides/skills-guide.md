@@ -345,6 +345,19 @@ lại khi append hoặc rewrite. Trong plan,
 `serial` đánh dấu phase không bao giờ vào đợt chạy song song, và
 `/tdk-implement` có thể chia một đợt nhỏ hơn nữa.
 
+`## Success Metrics` trong `plan.md` là một bảng, mỗi tiêu chí có một lệnh kiểm và
+kết quả mong đợi, hoặc ghi `manual` khi không lệnh nào kiểm được. Ở cuối,
+`/tdk-plan` in một câu `/goal` cho Claude Code hoặc OMP. Dán câu đó để chạy
+`/tdk-implement <id> --loop` cho tới khi báo cáo của vòng lặp không còn điểm nào chờ
+bạn và mọi lệnh kiểm cho đúng kết quả. `/tdk-plan` không bao giờ tự bắt đầu goal.
+Goal dừng với dòng `TDK-GOAL-STOP:` kèm lý do khi một bước cần bạn quyết định, khi
+một lệnh kiểm hỏng sau vòng lặp, hoặc sau 20 turn. Để chạy tiếp sau khi dừng, dán
+lại câu đó trong Claude Code. Trong OMP, trả lời và nói rõ cần làm
+gì, ví dụ `run the loop again`; chỉ dùng `/goal resume` khi goal vẫn đang tạm dừng
+sau câu trả lời đó. Không có câu nào được in khi plan chưa chạy được, không còn phase
+`todo`, hoặc các lệnh kiểm làm câu dài hơn 4.000 ký tự. Câu không có `--loop` khi
+chưa cài skill judge hoặc `/tdk-review`.
+
 Executable experiment có thể dùng `phase_type: spike`; downstream phases giữ
 `blocked` đến khi `/tdk-implement` ghi evidence và result được approve hoặc plan
 được revise.

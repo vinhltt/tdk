@@ -6,6 +6,15 @@ will be documented in this file.
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
+## [1.152.0] - 2027-01-02
+
+### Added
+- **[tdk-core]** `/tdk-plan` ends with one `/goal` line for Claude Code or OMP that runs the plan with `/tdk-implement --loop` and stops when the work needs your decision
+
+### Changed
+- **[tdk-core]** New plans list `## Success Metrics` as a table with one verify command and its expected result per metric, or `manual`
+- **[Docs]** The skills guide describes the `/goal` line, its stop rules and the acceptance table in English and Vietnamese
+
 ## [1.151.2] - 2027-01-01
 
 ### Changed

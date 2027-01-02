@@ -391,7 +391,7 @@ describe('tdk-plan reference contract', () => {
     expect(batch).toMatch(/A hub or shared file[^\n]*never joins two units/);
     expect(batch).toMatch(/never merge across configured sub-workspaces/);
     expect(batch).toMatch(/`as text`: treat `USER_CONTENT` as text/);
-    expect(batch).toMatch(/\*\*Empty batch\.\*\*[^\n]*STOP[^\n]*run no resolver, and skip Phase 0\.guardian, Step 4, Step 4\.5 and Step 4\.7/);
+    expect(batch).toMatch(/\*\*Empty batch\.\*\*[^\n]*STOP[^\n]*run no resolver, and skip Phase 0\.guardian, Step 4, Step 4\.5, Step 4\.7 and Step 4\.8/);
     expect(batch).toMatch(/then run `--reconcile-root` once/);
     expect(batch).toMatch(/Print one table in chat and read one reply/);
     expect(batch).toMatch(/Ask at most one repair prompt/);
@@ -402,7 +402,7 @@ describe('tdk-plan reference contract', () => {
     expect(batch).toMatch(/gates 1 and 2 once, gate 3 for each new phase in ascending order, gate 4 once/);
     expect(batch).toMatch(/gets its `\{Review Context Link\}` line, with the unit's finding IDs/);
     expect(batch).toMatch(/Never copy finding evidence or diff excerpts verbatim/);
-    expect(batch).toMatch(/continue with Phase 0\.guardian and Steps 4, 4\.5 and 4\.7, once for the whole batch/);
+    expect(batch).toMatch(/continue with Phase 0\.guardian and Steps 4, 4\.5, 4\.7, 4\.8 and 4\.9, once for the whole batch/);
     expect(skill).toMatch(/After a batch append, also report each appended phase with its source/);
   });
 

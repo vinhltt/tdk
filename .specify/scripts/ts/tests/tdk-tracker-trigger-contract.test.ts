@@ -154,7 +154,7 @@ describe('tracker handoff in lifecycle skills', () => {
   it('runs the plan handoff after Step 4.7, and the implement handoff after parallel runs too', () => {
     const planSkill = plugin('tdk-core/skills/tdk-plan/SKILL.md');
     expect(planSkill.indexOf('### Step 4.7')).toBeLessThan(planSkill.indexOf('### Step 4.9 — Tracker Handoff'));
-    expect(planSkill).toContain('V --> TH[Step 4.9 Tracker Handoff]');
+    expect(planSkill).toContain('GL --> TH[Step 4.9 Tracker Handoff]');
     const implementSkill = plugin('tdk-core/skills/tdk-implement/SKILL.md');
     expect(between(implementSkill, '### Step 6.1', '### Step 7:')).toContain('apply the Step 8 tracker handoff and STOP');
   });

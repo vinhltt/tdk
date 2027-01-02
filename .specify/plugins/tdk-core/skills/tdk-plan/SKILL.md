@@ -2,7 +2,7 @@
 name: tdk-plan
 description: "Execute the implementation planning workflow using the plan template to generate design artifacts."
 metadata:
-  version: "14.11.1"
+  version: "14.12.0"
 ---
 
 ## Error Handling
@@ -76,7 +76,9 @@ flowchart TD
     I --> J[Step 4 Report Results]
     J --> RT2[Step 4.5 Red Team Review]
     RT2 --> V[Step 4.7 Validation Interview]
-    V --> TH[Step 4.9 Tracker Handoff]
+    V --> GL[Step 4.8 Goal Line]
+    RT --> GL
+    GL --> TH[Step 4.9 Tracker Handoff]
 ```
 
 **This diagram is the authoritative workflow.** Prose sections below provide detail per node.
@@ -516,6 +518,10 @@ Skip if `MODE in {default, fast}` AND `--red-team` not set. Otherwise spawn the 
 ### Step 4.7 — Validation Interview
 Load: `references/validate-workflow.md`
 Skip if `MODE == "fast"`. Otherwise ask `Run validation interview? [y/N]` first (`N` ends the step; the `--validate` action never asks it, see Step 1.7). Then check for a legacy `(in-progress)` session from an older TDK version and offer Discard or Cancel in chat. Generate questions via the template framework, biasing toward `USER_CONTENT` as validation focus when non-empty. Consult `tdk-counsel` once for recommended answers, ask every question in one chat message, and read one reply (at most one repair prompt). When the judge consult answered, the message shows the agreement rate and lists the questions on which counsel and judge differ apart; a general `yes` does not accept those. Then write `## Validation Log` and phase markers once. Bumps `validation_session: N` only when it writes. With `LOOP`, section 9 of the reference applies instead of asking after each round. Judge consult per the reference, which first skips it silently when no judge can be called; otherwise activation follows `tdk-judge` (`JUDGE_FLAG == judge` counts as `--judge`); never with `--no-judge`.
+
+### Step 4.8 — Goal Line
+Load: `references/goal-line.md`
+Runs after Step 4.5 and Step 4.7 have finished or been skipped, also for `--red-team` and `--validate`. A STOP earlier in the run skips it, and so do `--migrate-artifacts` and `--refresh-routing`. Print one `/goal` line that runs the plan with `/tdk-implement {TASK_ID} --loop`, for the user to paste into Claude Code or OMP. The reference lists when to print nothing. Never start the goal.
 
 ### Step 4.9 — Tracker Handoff
 **Inline.** <!-- terminal output -->
