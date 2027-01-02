@@ -351,6 +351,18 @@ least one dependency. Do not edit the section or the epic's table by hand: corre
 section again. There, `serial` marks a phase that
 never joins a parallel wave, and `/tdk-implement` can split a wave further.
 
+`## Success Metrics` in `plan.md` is a table with one verify command and the
+expected result per metric, or `manual` when no command can show it. At the end,
+`/tdk-plan` prints one `/goal` line for Claude Code or OMP. Paste it to run
+`/tdk-implement <id> --loop` until the loop report leaves nothing for you and every
+verify command gives its expected result. `/tdk-plan` never starts the goal
+itself. The goal stops with `TDK-GOAL-STOP:` and a reason when a step needs your
+decision, when a verify command fails after the loop, or after 20 turns. To go on
+after a stop, paste the line again in Claude Code. In OMP, say what to do and use
+`/goal resume`. No line is printed when the plan cannot run yet, has no `todo`
+phase, or has verify commands that make the line longer than 4,000 characters. The
+line has no `--loop` when the judge skill or `/tdk-review` is not installed.
+
 Executable experiments may use `phase_type: spike`; downstream phases remain
 blocked until `/tdk-implement` records evidence and the result is approved or
 the plan is revised.

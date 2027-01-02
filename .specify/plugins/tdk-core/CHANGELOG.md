@@ -4,6 +4,14 @@ All notable changes to this plugin will be documented in this file.
 
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), Semver.
 
+## [14.12.0] - 2027-01-02
+
+### Added
+- `/tdk-plan` ends with one `/goal` line for Claude Code or OMP that runs the plan with `/tdk-implement --loop` and stops when the work needs your decision
+
+### Changed
+- New plans list `## Success Metrics` as a table with one verify command and its expected result per metric, or `manual`
+
 ## [14.11.1] - 2027-01-01
 
 ### Changed

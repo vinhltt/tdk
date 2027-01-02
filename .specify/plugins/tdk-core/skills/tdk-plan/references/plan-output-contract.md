@@ -53,7 +53,7 @@ these sections in order:
 5. `## Scope` - writable and read-only zones.
 6. `## Phases` - 5-column table linking each `phases/phase-NN-*.md`.
 7. `## Dependency Graph` - generated from the Phases table; see Dependency Graph Rules.
-8. `## Success Metrics` - measurable criteria.
+8. `## Success Metrics` - acceptance table; see Success Metrics Rules.
 9. `## Key Constraints` - non-negotiables.
 10. `## Supporting Artifacts` - include only when optional artifacts exist.
 11. `## Decisions Made` - table using the format below.
@@ -71,6 +71,23 @@ these sections in order:
 Every row needs a concrete consumer and owner phase. `contracts/` rows also
 need a validation command in the owning phase. Prose-only contracts are not
 valid `contracts/` entries.
+
+### Success Metrics Rules
+
+```markdown
+| Metric | Verify command | Expected |
+|---|---|---|
+| Order totals are rounded to cents | `npm test -- totals` | exit 0 |
+| The page matches the design | manual | the user confirms it |
+```
+
+- One row per measurable outcome of the whole plan. Checks of a single phase stay in its `## Success Criteria`.
+- `Verify command` is one command in backticks, on one line, that runs from the project root, ends on its own, and holds
+  no secret. It only checks: it never deploys, deletes or resets data, or installs packages. Take it from the project: its scripts, CI, or docs, or a test that a phase of this plan creates. Never invent
+  one. When no command can show the metric, write `manual`.
+- `Expected` is what the output or exit code must show.
+- Escape a pipe in a cell as `\|`. Write no prose in this section: the prose gate rejects it.
+- Append leaves this section unchanged, whatever its format.
 
 ### Machine-contract classifier
 
@@ -439,6 +456,7 @@ artifacts for manual cleanup after a failed gate.
 ## Quality Checklist
 
 - [ ] All phases have success criteria.
+- [ ] `## Success Metrics` is a table in which every row has a command taken from the project, or `manual`.
 - [ ] File paths are specific and complete.
 - [ ] Dependencies are documented with `blockedBy` / `blocks` where applicable.
 - [ ] Every BlockedBy edge is a real data or contract dependency; numbering order alone adds no edge.

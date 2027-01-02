@@ -72,7 +72,7 @@ Activation, transports, the state sent, output strings, and the fallback contrac
 
 ## Loop Flag
 
-`--loop`, or the user plainly asking for the fix loop together with `--red-team` or `--validate`, sets `LOOP` and `JUDGE_FLAG: judge`. The review then edits plan content for the points that the gate and the judge agree on, reviews again for at most 3 rounds of which the last only reviews, and asks about the rest once. The rules live in `fix-loop.md` of `tdk-judge`, in **Content Edit Rules** and **Loop** of `red-team-workflow.md`, and in section 9 of `validate-workflow.md`. Without it, never mention the loop.
+`--loop`, or the user plainly asking for the fix loop together with `--red-team` or `--validate`, sets `LOOP` and `JUDGE_FLAG: judge`. The review then edits plan content for the points that the gate and the judge agree on, reviews again for at most 3 rounds of which the last only reviews, and asks about the rest once. The rules live in `fix-loop.md` of `tdk-judge`, in **Content Edit Rules** and **Loop** of `red-team-workflow.md`, and in section 9 of `validate-workflow.md`. Without it, never mention the loop, except in the goal line of Step 4.8.
 
 ## USER_CONTENT Routing
 
@@ -105,6 +105,7 @@ Activation, transports, the state sent, output strings, and the fallback contrac
 | Step 4 Report | yes | yes | yes |
 | Step 4.5 Red team (Phase 06) | no | skip | yes |
 | Step 4.7 Validate (Phase 07) | prompt | skip | prompt |
+| Step 4.8 Goal line | yes | yes | yes |
 
 `--fast` keeps Step 0.memory and skips Phase 0.guardian. `mode: load` returns
 content the plan is actually written from, so it stays; guardian spawns a second
