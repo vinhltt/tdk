@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "tdkVersion": "1.152.0",
   "algorithm": "sha256",
-  "generatedAt": "2027-01-02T03:40:10.076Z",
+  "generatedAt": "2027-01-02T04:11:08.310Z",
   "rules": {
     "source": "distribute.json",
     "ship": [
@@ -151,8 +151,8 @@
       "mode": "0644"
     },
     ".specify/docs/en/guides/skills-guide.md": {
-      "sha256": "a196c2555f7dc5afbb8fd18e43bb79198d8832e65a252f2f0a825bfeaba20bf9",
-      "size": 155064,
+      "sha256": "8c6b9b5872c29c76632fe8f8996524b0105735e95c6def02e40d81488f32a93d",
+      "size": 155148,
       "mode": "0644"
     },
     ".specify/docs/en/guides/workflow-map.md": {
@@ -221,8 +221,8 @@
       "mode": "0644"
     },
     ".specify/docs/vi/guides/skills-guide.md": {
-      "sha256": "0c1da0a92f9f98aa6a16240413f9e4bcc5486dcff1b7198ad7216f0b44c84229",
-      "size": 168945,
+      "sha256": "cdf926bcf591afe2705d16add621363d10b9c66f75f3968a1c20416bd3bdc0b4",
+      "size": 169053,
       "mode": "0644"
     },
     ".specify/docs/vi/guides/workflow-map.md": {
@@ -231,7 +231,7 @@
       "mode": "0644"
     },
     ".specify/plugins/manifest.json": {
-      "sha256": "233fa2885a51c52e9bffc10c7970d638a91427678fca42db201a7ac806fbf2c7",
+      "sha256": "a996c988d21cd6c21d77b6240ae4519f2d448a3678460c07591772561b1756db",
       "size": 61098,
       "mode": "0644"
     },
@@ -591,8 +591,8 @@
       "mode": "0644"
     },
     ".specify/plugins/tdk-core/skills/tdk-plan/references/goal-line.md": {
-      "sha256": "5efcb8174e57ad8df7cf15aecc6a7500c417794b5db50d4709637a7764a85080",
-      "size": 5749,
+      "sha256": "cccc8689c30d8fe4760a0f1b2574728290058ff129e717dcd611b03263818d0e",
+      "size": 5791,
       "mode": "0644"
     },
     ".specify/plugins/tdk-core/skills/tdk-plan/references/handle-existing-plan.md": {

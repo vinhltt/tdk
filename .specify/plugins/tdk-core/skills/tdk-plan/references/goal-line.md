@@ -65,5 +65,5 @@ Print these hints, translated to the language of the report:
 
 - Claude Code: run it in auto mode. The goal is over once it stopped; to go on after answering, paste the line again.
 - After a validation session that recommends `spec-update-needed`: update the spec and run `/tdk-plan` again first.
-- OMP: set a token budget with `/goal budget <tokens>`. A stopped goal is paused; to go on, answer first and say what to do,
-  such as `run the loop again`, then use `/goal resume`.
+- OMP: set a token budget with `/goal budget <tokens>`. A stopped goal is paused; to go on, answer and say what to do,
+  such as `run the loop again`. Use `/goal resume` only when the goal is still paused after that answer.

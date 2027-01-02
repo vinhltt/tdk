@@ -352,8 +352,9 @@ kết quả mong đợi, hoặc ghi `manual` khi không lệnh nào kiểm đư�
 bạn và mọi lệnh kiểm cho đúng kết quả. `/tdk-plan` không bao giờ tự bắt đầu goal.
 Goal dừng với dòng `TDK-GOAL-STOP:` kèm lý do khi một bước cần bạn quyết định, khi
 một lệnh kiểm hỏng sau vòng lặp, hoặc sau 20 turn. Để chạy tiếp sau khi dừng, dán
-lại câu đó trong Claude Code. Trong OMP, nói rõ cần làm gì rồi dùng
-`/goal resume`. Không có câu nào được in khi plan chưa chạy được, không còn phase
+lại câu đó trong Claude Code. Trong OMP, trả lời và nói rõ cần làm
+gì, ví dụ `run the loop again`; chỉ dùng `/goal resume` khi goal vẫn đang tạm dừng
+sau câu trả lời đó. Không có câu nào được in khi plan chưa chạy được, không còn phase
 `todo`, hoặc các lệnh kiểm làm câu dài hơn 4.000 ký tự. Câu không có `--loop` khi
 chưa cài skill judge hoặc `/tdk-review`.
 

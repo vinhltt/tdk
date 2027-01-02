@@ -358,8 +358,9 @@ expected result per metric, or `manual` when no command can show it. At the end,
 verify command gives its expected result. `/tdk-plan` never starts the goal
 itself. The goal stops with `TDK-GOAL-STOP:` and a reason when a step needs your
 decision, when a verify command fails after the loop, or after 20 turns. To go on
-after a stop, paste the line again in Claude Code. In OMP, say what to do and use
-`/goal resume`. No line is printed when the plan cannot run yet, has no `todo`
+after a stop, paste the line again in Claude Code. In OMP, answer and say what to
+do, such as `run the loop again`; use `/goal resume` only when the goal is still
+paused after that. No line is printed when the plan cannot run yet, has no `todo`
 phase, or has verify commands that make the line longer than 4,000 characters. The
 line has no `--loop` when the judge skill or `/tdk-review` is not installed.
 

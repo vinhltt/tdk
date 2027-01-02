@@ -1,7 +1,7 @@
 {
   "algorithm": "sha256",
   "tdk_version": "1.152.0",
-  "generated_at": "2027-01-02T03:40:10Z",
+  "generated_at": "2027-01-02T04:11:08Z",
   "plugins": {
     "tdk-core": {
       "version": "14.12.0",
@@ -119,7 +119,7 @@
         "skills/tdk-plan/references/delegate-routing-injection.md": "fc3c444cc5696d8f9eb55f119f2271c42fc91bc5ab3ee572997ffbc954d49a1b",
         "skills/tdk-plan/references/design-phase.md": "2f53e8a361fdbccf7694a01bb2346615a6be451c8bc4556d7384ba7ee5c47435",
         "skills/tdk-plan/references/gates.md": "f3c70e36f7a281e3a4b218556a9dbcfb211d53f059e81e15ee8ceb892d9edb0d",
-        "skills/tdk-plan/references/goal-line.md": "5efcb8174e57ad8df7cf15aecc6a7500c417794b5db50d4709637a7764a85080",
+        "skills/tdk-plan/references/goal-line.md": "cccc8689c30d8fe4760a0f1b2574728290058ff129e717dcd611b03263818d0e",
         "skills/tdk-plan/references/handle-existing-plan.md": "d82f1b475fbf10b837374ec4eaf138b1b711f5c10e336b7de697ba8f2352a936",
         "skills/tdk-plan/references/migrate-artifacts-workflow.md": "e687961168a537e3a31d8c0516e039f5dbedd3e0531b5d3a1c59ee03cb61817f",
         "skills/tdk-plan/references/modes.md": "c821bbee3ce4adaf9c0eb91b8cc9a942ae2abea934af23113c038953c876cf2c",
